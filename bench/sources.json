@@ -1,0 +1,144 @@
+{
+  "tasks": {
+    "14315": {
+      "id": "django__django-14315",
+      "base": "187118203197801c6cb72dc8b06b714b23b6dd3d",
+      "repo": "django/django",
+      "archive": "099ae553b977a5539cbc66b4a50ee5d20641cf9a44653b4d096f4886b713c2f3",
+      "diff": "7de87499868fcd38b948514b0d90a3cf9eb469e075c60701da9ab60483cd0b0d"
+    },
+    "19783": {
+      "id": "sympy__sympy-19783",
+      "base": "586a43201d0357e92e8c93548d69a9f42bf548f4",
+      "repo": "sympy/sympy",
+      "archive": "9fb7bd3c5dfed22f993d829b757c30692aae3d642b0bea78ed7bad6f531813b4",
+      "diff": "27963d05fa64c636f1227a522ca50b0edd6222b90a438a70082b44e33bb0f52c"
+    },
+    "10999": {
+      "id": "django__django-10999",
+      "base": "36300ef336e3f130a0dadc1143163ff3d23dc843",
+      "repo": "django/django",
+      "archive": "fe8d9dca697aaecad09e3bc981a032010e2dbd4c8b6e342a106996d0009ec2f2",
+      "diff": "5ff24108c8ccd390d67f7debd2a591cde648ad5669faca626640042cefe69125"
+    },
+    "11206": {
+      "id": "django__django-11206",
+      "base": "571ab44e8a8936014c22e7eebe4948d9611fd7ce",
+      "repo": "django/django",
+      "archive": "00e6a9d8f49678ab58d1eef2f2c661f27acf05601f48b180069e82eb2b482b56",
+      "diff": "e91b21003fba2459c2ffd3c94e2632cbd7e69e5bf60031fb610edcf11091bfc0"
+    },
+    "14531": {
+      "id": "sympy__sympy-14531",
+      "base": "205da797006360fc629110937e39a19c9561313e",
+      "repo": "sympy/sympy",
+      "archive": "a745296dfdd079b0210dfdcbc2d6304fefa6ad981ce797052c68c8e63d0bcd91",
+      "diff": "5c3844eb5d971ba1722648b5c68c48fd571cd5a16d84d391a95ceeda2464206f"
+    },
+    "17139": {
+      "id": "sympy__sympy-17139",
+      "base": "1d3327b8e90a186df6972991963a5ae87053259d",
+      "repo": "sympy/sympy",
+      "archive": "dbccc7700e216e38d232481d029c4552b6d338dc9c1bad12803a4e926b306f85",
+      "diff": "4ebb0483f2289e2b9b7b9c8dfd01e462eb63ff00b16d257a49b796dc27f21ac5"
+    },
+    "17655": {
+      "id": "sympy__sympy-17655",
+      "base": "f5e965947af2410ded92cfad987aaf45262ea434",
+      "repo": "sympy/sympy",
+      "archive": "7c540ebe23a4078fbaa41a90fc972fc61c5019a7e1ca1e2dfca5e2a052c624e7",
+      "diff": "cfdde217f4f453a1fc3c009c79c4847ab629c089392b0cf2abc781a29e6ab749"
+    },
+    "1142": {
+      "id": "psf__requests-1142",
+      "base": "22623bd8c265b78b161542663ee980738441c307",
+      "repo": "psf/requests",
+      "archive": "d15dfee1539ca385122a041c8a91f7c04785063fa7ceeed054f8465ee57cbfb6",
+      "diff": "a3a9e208fb9dc217e3398f7667ef8b11d66588ebd1768ca535977411645ceb13"
+    },
+    "1921": {
+      "id": "psf__requests-1921",
+      "base": "3c88e520da24ae6f736929a750876e7654accc3d",
+      "repo": "psf/requests",
+      "archive": "0f6375a24b3322b74234f1a6c12d7759c304e9c4c4739ad059d30072deda8269",
+      "diff": "18d9bb45bed780e80ff47995055917a44b5b5c4eb67d0c56b99334adf65f7f72"
+    },
+    "5414": {
+      "id": "psf__requests-5414",
+      "base": "39d0fdd9096f7dceccbc8f82e1eda7dd64717a8e",
+      "repo": "psf/requests",
+      "archive": "3f584cc5cd8ce4846c5ae7439461878d0813246efdc10eb18d049a00cf2ceb83",
+      "diff": "6b48d9d23bea784a50c8e970374797e6133fb67a1e14a058ea6ba25ae8e91c34"
+    }
+  },
+  "submissions": {
+    "20240402_sweagent_claude3opus": {
+      "pred": "f1d420be50924018af6992267ca636c8bb6aaed51aeaf6c52d5e975421725333",
+      "result": "b046555bc98a232327a677b500fc368d1d529e8c1d36e4ac7665879a081782ec"
+    },
+    "20240402_sweagent_gpt4": {
+      "pred": "ed3da60d2f0f064d4b916b3ebbb1d7612e53e3207444fd4aa63954b27c8a5cb8",
+      "result": "26971f1a55d711fd7c5f585443ce6945ff612f7ced94b3bca70268d2d030f65a"
+    },
+    "20240509_amazon-q-developer-agent-20240430-dev": {
+      "pred": "f87974219f983b2ad1cafeed5fd7916079de3506b5b8aba9a9e09dc9d647dbfa",
+      "result": "1db605c4bdedf41565e9b664a090ad28cb1308f41da8bb95863e125c30768652"
+    },
+    "20240615_appmap-navie_gpt4o": {
+      "pred": "504d223ffb4dfae2e1ba3867e3307f6f241b0de1c9ed915c158bff40d10a5267",
+      "result": "6d77257699e32ef112b943345f89c3856327584bc323507a65fb4dea2bbce484"
+    },
+    "20240628_autocoderover-v20240620": {
+      "pred": "4e4516897dd6e6ea2c1235125052436c7569846b3e823c44c62aa84bce91ab3d",
+      "result": "aede356c9ac372a25626e8cb41df456f7523a7ba300a18a82d73be9bec283aee"
+    },
+    "20240721_amazon-q-developer-agent-20240719-dev": {
+      "pred": "267a3b705ad27459fc5f1027eec128804f5d379b904fe057974be7fa79b6227c",
+      "result": "7dfd78f25aa2611fb72c0da11a7cf6ac602e770c532d11d91bc3a9d3f887f191"
+    },
+    "20240728_sweagent_gpt4o": {
+      "pred": "b33d439a157c2c7d910d47852ebc48394f84a1d7b074ca92f05468a9720ccb7b",
+      "result": "05644958c59c9e7d7992f2e6787a926e938f23803c3cd3d64901e0df951cd434"
+    },
+    "20241016_composio_swekit": {
+      "pred": "59eee8b8b2f105bdd7e452fe85cf8e705ad0def3123b9086456c99ad1cddd238",
+      "result": "c2d0f700f5b8ba67164e887f12a9f485b2085a8865c8e6422995b16995efb8c6"
+    },
+    "20241022_tools_claude-3-5-haiku": {
+      "pred": "74bcf8a1dffd223bc3bf0e744e6ef84007c07bf812b56776605dcfa96fd903e5",
+      "result": "ad182915863e5d120e6bc7b99902b43b8c8a4d54cd1ecb0d139ec6013ce5df35"
+    },
+    "20241022_tools_claude-3-5-sonnet-updated": {
+      "pred": "3822b89ed78c92911818509be23d1f6e518677c0f95f5cce90b4f700e0e0d815",
+      "result": "eb2b4bb8052434b389c513ae1edd9a7e552dddafddf3ef8a865801190f347a0c"
+    },
+    "20241025_composio_swekit": {
+      "pred": "c80082a0c5b4b586de44e6783c064c66bf9f2614ebcf372f31e9fe6f860e664d",
+      "result": "066628505cbfff463283147e3ccadd004631be472fa0d33ae3da2db339fcb076"
+    },
+    "20241028_agentless-1.5_gpt4o": {
+      "pred": "36e71807a34492f2e27303a9389ff14ce42c87972a5254309c37872eb478470e",
+      "result": "d4348eed42bb970040e057b353ddc04e94b9e0c0a1b3685242c9e1647a8c82a2"
+    },
+    "20241029_OpenHands-CodeAct-2.1-sonnet-20241022": {
+      "pred": "85600971d3a9b270517197236168284c1e52ffe7c770286ab0f3f91518042808",
+      "result": "4dcf8bbaa5c2a7d77ba0c5aea3940449aabd307c9e72eaad58da119301ff767b"
+    },
+    "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022": {
+      "pred": "2d268749b41b67228b8d1492a537933569d3009ad1df799203531d1e27ded520",
+      "result": "227c31d32e0880c33c68d4bfd81899a2ca65e9ac4837b2e191e5e809de21473d"
+    },
+    "20241125_marscode-agent-dev": {
+      "pred": "3e0e178e92a41a6d35ee5a55210debff7994134983ad2f1c53ff4e071f0487e8",
+      "result": "4a9908df803e987bc350f3c502aa2e7a07d0fc9f4950b5592c1475e167745f68"
+    },
+    "20241202_agentless-1.5_claude-3.5-sonnet-20241022": {
+      "pred": "a7aade935dd7842b81e65fbc9d69dbfc87ae80571638f519d15df870c33d30ac",
+      "result": "b022851abf1b7dcd9c47b0c1007130799015bfe28abf1d7385718e2687e0595c"
+    },
+    "20241202_amazon-q-developer-agent-20241202-dev": {
+      "pred": "d4c9e871d4114e87518ba670b2874c3d9de373497447d4ab7caf55e41e27eddd",
+      "result": "b7e19d75f9d93f40e6f598c9b6b0318fc9bf9d5cfbff3622170969463c297fd8"
+    }
+  }
+}

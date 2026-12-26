@@ -1,0 +1,38 @@
+# Historical cohort and frozen analysis
+
+The ten cases were chosen by inspection for local replay feasibility and
+variation in the failure patterns, with partial knowledge of upstream tests.
+Django 14315 was also a published motivating example for PatchFusion. Treat
+this as an exploratory study. There is no claim that these issues represent
+random software work or a hidden benchmark.
+
+Django 14315 and SymPy 19783 are development cases. A pilot used a 90 second
+per-process limit. Compatibility fixes use Python 3.9 for older packages,
+omit the data argument when testing an empty Requests body, and give a
+process 300 seconds. Check both base and upstream solution before scoring.
+The eight remaining cases are a transfer check after development with the
+same public source filters. A separate controlled split tests policy learning.
+
+Use the 17 contributors in sources.json. Read the archived results. Exclude a
+reported pass, invalid or missing generation, duplicate instance ID, empty
+patch, patch above 12,000 characters, files outside the declared source list,
+or a failed Git application. Never peel off test or reproduction scripts.
+Replay all eligible inputs and count identical content once. Restriction to
+failed runs answers a conditional reuse question. It confers no advantage
+over generating a new portfolio from scratch.
+
+Compare adaptive, frozen initial evidence, compatible whole submissions,
+repeated edit support, sparse-first enumeration, seeded random exploration,
+greedy local changes, crossover plus mutation, and adaptive without nested
+inversions. Use seed 378 and a cap of 12 additional distinct proposals. Charge
+the base and the same full input pool to each. Search sees the public probes
+only. Seal proposals for all methods before scoring with the separate oracle.
+Never feed a failed oracle decision back into the same study.
+
+A success needs both stages. A new recovery also needs every individually
+replayed input to fail the independent gate. Record failures, budget exhaustion,
+selected originals and gate rejections. Cost accounting must separate observed
+shared work from per-method charges. Count actual interpreter CPU, elapsed
+test time, planning and independent replay separately. Retain unknown model
+costs and generation latency as missing. Do not compare scores with official
+containerized runs. Run all gates locally, without an API.
