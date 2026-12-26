@@ -99,9 +99,66 @@ def _bindings(source):
     return names
 
 
+def _inversions(base, originals):
+    """Subtract a shared sub-edit from a larger, incompatible replacement.
+
+    Two independent runs may have made the same damaging change. Removing an
+    entire donor loses the good part too. Instead require the inserted text
+    to be unique in a wider replacement, plus a shared lexical anchor at
+    the same base site. No recursive rewrites or invented tokens.
+    """
+    recipes = {}
+    for host in originals:
+        if host.file or not host.text or len(host.text) > 8192:
+            continue
+        source = base[host.path]
+        if not source:
+            continue
+        for part in originals:
+            if (
+                part.path != host.path
+                or part.file
+                or part == host
+                or not part.text
+                or not host.start <= part.start <= part.end <= host.end
+                or (part.start, part.end) == (host.start, host.end)
+                or not 3 <= len(part.text.strip()) <= 160
+                or host.text.count(part.text) != 1
+            ):
+                continue
+            left, _, right = host.text.partition(part.text)
+            before = source[host.start : part.start]
+            after = source[part.end : host.end]
+
+            def words(t):
+                return re.findall(r"\w+", t)
+
+            prefix = words(before)[-2:]
+            suffix = words(after)[:2]
+            if not (
+                (len(prefix) == 2 and words(left)[-2:] == prefix)
+                or (len(suffix) == 2 and words(right)[:2] == suffix)
+            ):
+                continue
+            replacement = left + source[part.start : part.end] + right
+            if replacement == source[host.start : host.end]:
+                continue
+            derived = Edit(host.path, host.start, host.end, replacement)
+            if derived not in originals:
+                recipes.setdefault(derived, (host, part))
+            if len(recipes) >= 64:
+                return recipes
+    return recipes
+
+
 class Space:
     def __init__(
-        self, base: Tree, snapshots: list[Tree], requires: dict[str, list[str]] | None = None
+        self,
+        base: Tree,
+        snapshots: list[Tree],
+        requires: dict[str, list[str]] | None = None,
+        *,
+        expand=True,
     ):
         self.base = base
         sources = []
@@ -112,10 +169,15 @@ class Space:
         unique = sorted(set().union(*sources), key=Edit.key)
         if len(unique) > 1024:
             raise ValueError("over 1024 edits, scope the task to fewer source paths or snapshots")
+        inversions = _inversions(base, unique) if expand else {}
+        unique.extend(sorted(inversions, key=Edit.key))
         self.items = {1 << i: e for i, e in enumerate(unique)}
         self.full = (1 << len(unique)) - 1
         index = {e: b for b, e in self.items.items()}
         self.originals = [sum(index[e] for e in src) for src in sources]
+        self.recipes = {
+            index[e]: (index[host], index[part]) for e, (host, part) in inversions.items()
+        }
         self.conflicts = {b: 0 for b in self.items}
         self.paths = defaultdict(int)
         for bit, edit in self.items.items():
@@ -165,6 +227,14 @@ class Space:
             if deps:
                 hints[b] = deps
         return hints
+
+    def inputs(self, mask):
+        result = mask
+        for b in bits(mask):
+            if b in self.recipes:
+                host, part = self.recipes[b]
+                result = (result ^ b) | host | part
+        return result
 
     def valid(self, mask: int) -> bool:
         return (

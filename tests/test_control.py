@@ -1,0 +1,129 @@
+import json
+import sys
+from pathlib import Path
+from unittest.mock import patch
+
+from test_engine import SPEC, Project, tree
+
+from mosaic.cli import main
+from mosaic.control import certify, drive, resume_point
+from mosaic.engine import recover
+from mosaic.search import fit
+from mosaic.workspace import digest
+
+GATE = {
+    "version": 1,
+    "goal": "Check the return value as a whole.",
+    "paths": SPEC["paths"],
+    "checks": {"exact": ["{python}", "-c", "from code_under_test import f; assert f()==(1,2,0)"]},
+}
+
+
+class ControlTests(Project):
+    def test_certify_rejects_an_incorrect_contract_and_tampered_bytes(self):
+        self.log.record("x", "end", tree(1))
+        self.log.record("y", "end", tree(0, 2))
+        _, out = recover(self.log, budget=1)
+        report = out / "report.json"
+        with self.assertRaises(ValueError):
+            certify(self.log, report, SPEC)
+        invalid = {**GATE, "checks": {"bad": ["{python}", "-c", "pass"]}}
+        self.assertFalse(certify(self.log, report, invalid)["passed"])
+        receipt = certify(self.log, report, GATE)
+        self.assertTrue(receipt["new_over_failed_pool"])
+        self.assertTrue(receipt["votes"])
+        self.assertEqual(len(receipt["confirmations"]), 2)
+        with self.assertRaises(ValueError):
+            recover(self.log, policy=fit([receipt]))
+        (out / "solution.patch").write_bytes(b"")
+        with self.assertRaises(ValueError):
+            certify(self.log, report, GATE)
+
+    def test_stale_residual_cannot_run(self):
+        self.log.record("a", "end", tree(1))
+        _, out = recover(self.log)
+        point = out / "next.json"
+        current, _ = resume_point(self.log, point)
+        self.assertEqual(current, tree(1))
+        wrong = json.loads(point.read_text())
+        wrong["missing"] = []
+        point.write_text(json.dumps(wrong))
+        with self.assertRaises(ValueError):
+            resume_point(self.log, point)
+
+    def test_adaptive_driver_reuses_checks_and_stops_after_recovery(self):
+        # Offline deterministic subprocesses, each wrong in isolation.
+        def proposal(x, y):
+            return [
+                sys.executable,
+                "-c",
+                f"""from pathlib import Path
+import json,os
+task=json.loads(os.environ['MOSAIC_TASK'])
+assert task['resume']['missing']
+Path("code_under_test.py").write_text({tree(x, y, 9)["code_under_test.py"]!r})
+raise SystemExit(7)
+""",
+            ]
+
+        agents = [
+            {
+                "name": n,
+                "checks": [n],
+                "limit": 2,
+                "argv": proposal(x, y),
+                "reserve_usd": 0.25,
+                "timeout": 10,
+            }
+            for n, x, y in [("x", 1, 0), ("y", 0, 2)]
+        ]
+        plan = {"agents": agents, "reserve_usd": 1.0, "search_budget": 6}
+        result = drive(self.log, plan)
+        self.assertTrue(result["solved"])
+        self.assertEqual(result["calls"], {"x": 1, "y": 1})
+        self.assertEqual(result["reserved_usd"], 0.50)
+        self.assertEqual([r["outcome"]["exit"] for r in self.log.runs()], [7, 7])
+        second = drive(self.log, plan)
+        self.assertEqual(len(second["history"]), 1)
+        self.assertEqual(len(self.log.runs()), 2)
+
+    def test_driver_reservation_is_persistent(self):
+        a = {
+            "name": "s",
+            "limit": 4,
+            "argv": [sys.executable, "-c", "pass"],
+            "reserve_usd": 1,
+            "timeout": 10,
+        }
+        plan = {"agents": [a], "reserve_usd": 1}
+        self.assertFalse(drive(self.log, plan)["solved"])
+        self.assertFalse(drive(self.log, plan)["solved"])
+        self.assertEqual(len(self.log.runs()), 1)
+        other = {**plan, "reserve_usd": 2}
+        self.log.start_run("drive-" + digest(other)[:16] + "/1", "s", None)
+        with self.assertRaises(ValueError):
+            drive(self.log, other)
+
+    def test_cli_dirty_tree_and_imports(self):
+        def cli(*args):
+            with patch("mosaic.cli.emit") as output:
+                code = main(["--state", str(self.state), *map(str, args)])
+                return code, output.call_args.args[0]
+
+        for label, snap in [("north", tree(1, 0, 6)), ("south", tree(0, 2, 6))]:
+            (self.repo / "code_under_test.py").write_text(snap["code_under_test.py"])
+            self.assertEqual(cli("snapshot", label)[1]["tree"], digest(snap))
+        code, r = cli("recover", "--budget", "3")
+        self.assertEqual(code, 0)
+        out = Path(r["directory"])
+        code, verified = cli("verify", "--patch", out / "solution.patch")
+        self.assertEqual(code, 0)
+        self.assertTrue(verified["passed"])
+        code, r = cli("verify", "--worktree", self.repo)
+        self.assertEqual(code, 1)
+        self.assertFalse(r["passed"])
+        saved = self.root / "bundled.json"
+        saved.write_text(json.dumps(cli("export")[1]))
+        code, r = cli("import", saved, "--prefix", "peer")
+        self.assertEqual(len(self.log.snapshots()), 4)
+        self.assertEqual(cli("inspect", "--evidence", "1")[1]["tree"], digest(tree()))

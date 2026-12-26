@@ -190,6 +190,11 @@ class Planner:
 
         for m in _joins(s, groups):
             offer(m, "explain")
+        for derived, (host, _) in s.recipes.items():
+            offer(derived, "subtract")
+            for parent in parents:
+                if parent & host or unknown:
+                    offer(s.overlay(parent, derived), "subtract")
         for a, b in itertools.permutations(parents, 2):
             offer(s.overlay(a, b), "merge")
             offer(a & b, "subtract")
@@ -225,7 +230,14 @@ class Planner:
             size = mask.bit_count()
             # Cap pair rewards so a large edit cannot win by size alone.
             curiosity = min(4, new_pairs) + min(2, nearest)
-            return (predicted - missing_deps, curiosity if unknown else 0, -size, -nearest, -mask)
+            return (
+                predicted - missing_deps,
+                int(unknown > 0 and bool(mask & sum(s.recipes))),
+                curiosity if unknown else 0,
+                -size,
+                -nearest,
+                -mask,
+            )
 
         choices = {}
         for m in sorted(pool, key=score, reverse=True):
@@ -236,6 +248,8 @@ class Planner:
         if sorted(order) != sorted(ARMS):
             raise ValueError("invalid search policy")
         # Prevent starvation of exploration and the finite fallback.
+        if unknown and s.recipes and self.steps % 3 == 1 and not self.policy.get(context):
+            order = ["subtract", *order]
         if self.method == "adaptive" and self.steps % 7 == 0:
             return None
         if self.method == "adaptive" and self.steps % 4 == 0:

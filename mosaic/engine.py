@@ -1,0 +1,271 @@
+"""Search and evidence accounting, independent of how runs were produced."""
+
+from __future__ import annotations
+
+import time
+from dataclasses import asdict
+
+from .diagnosis import diagnose
+from .edits import Space, bits
+from .execution import evaluate
+from .search import Planner
+from .workspace import canonical, digest
+
+
+def solve(
+    space, names, measure, *, budget=32, method="adaptive", seed=0, policy=None, seconds=None
+):
+    """Replay all unique inputs first. The budget counts additional distinct trees.
+
+    measure(tree, role) returns {'passed': bitset or None, ...}. The bitset
+    indexes names, and None indicates a broken or missing observation.
+    """
+    if budget < 0 or (seconds is not None and seconds <= 0):
+        raise ValueError("negative budget or nonpositive time limit")
+    start = time.monotonic()
+    target = (1 << len(names)) - 1
+    planner = Planner(space, target, method, seed, policy)
+    seen = set()
+    rows = {}
+    cache = {}
+    trace = []
+
+    def visit(mask, role, why):
+        tree = space.render(mask)
+        key = digest(tree)
+        seen.add(mask)
+        new = key not in cache
+        if new:
+            rec = measure(tree, role)
+            cache[key] = rec
+            trace.append({"mask": mask, "tree": key, "role": role, "decision": why, **rec})
+        value = cache[key]["passed"]
+        if value is not None and space.valid(mask):
+            rows[mask] = value
+        return new
+
+    visit(0, "base", {})
+    if 0 not in rows or rows[0] == target:
+        return {
+            "status": "broken_base" if 0 not in rows else "already_passes",
+            "trace": trace,
+            "attempts": 0,
+            "elapsed": time.monotonic() - start,
+            "winner": None,
+            "residual": None,
+            "exhaustive": False,
+        }
+    for mask in dict.fromkeys(space.originals):
+        if mask:
+            visit(mask, "input", {})
+    winner = next((m for m, v in rows.items() if v == target), None)
+    status = "selected" if winner else "budget"
+    attempts = 0
+    while winner is None and attempts < budget:
+        if seconds is not None and time.monotonic() - start >= seconds:
+            status = "time_limit"
+            break
+        step = planner.choose(rows, seen)
+        if step is None:
+            status = "no_proposal"
+            break
+        mask, why = step
+        attempts += int(visit(mask, "search", why))
+        if rows.get(mask) == target:
+            winner = mask
+            status = "recovered"
+    exhaustive = planner.exhausted(rows)
+    if winner is None and exhaustive:
+        status = "exhausted"
+    # A broken probe could mask a success. It cannot support a negative claim.
+    errors = [r["tree"] for r in trace if r["passed"] is None]
+    if winner is None and errors and not exhaustive:
+        status = "inconclusive"
+    residual = diagnose(rows, names, exhaustive) if winner is None else None
+    return {
+        "status": status,
+        "winner": winner,
+        "attempts": attempts,
+        "trace": trace,
+        "elapsed": time.monotonic() - start,
+        "exhaustive": exhaustive,
+        "residual": residual,
+        "universe": len(planner.universe) if planner.complete else None,
+        "invalid_observations": errors,
+    }
+
+
+def _write(path, data):
+    """Never replace existing evidence if another process has the same name."""
+    with path.open("xb") as f:
+        f.write(data)
+
+
+def _account(ledger, snaps, measurements):
+    runs = ledger.runs()
+    known = {r["run"]: r["usd"] for r in runs if r["usd"] is not None}
+    sources = {r["run"] for r in runs} | {s["run"] for s in snaps}
+    unknown = sorted(sources - set(known))
+    return {
+        "runs": len(sources),
+        "recorded_agent_usd": sum(known.values()),
+        "unpriced_runs": unknown,
+        "total_agent_usd": None if unknown else sum(known.values()),
+        "recovery_model_calls": 0,
+        "test_processes": sum(len(r["commands"]) for r in measurements),
+        "test_wall_seconds": sum(r["elapsed"] for r in measurements),
+    }
+
+
+def recover(
+    ledger,
+    *,
+    budget=32,
+    method="adaptive",
+    seed=0,
+    reuse=False,
+    repeat=2,
+    policy=None,
+    seconds=None,
+):
+    if repeat < 1:
+        raise ValueError("at least one fresh confirmation required")
+    start = time.monotonic()
+    ws = ledger.ws
+    fingerprint = ws.fingerprint()
+    snaps = ledger.snapshots()
+    unique = list(dict.fromkeys(s["tree"] for s in snaps))
+    space = Space(ws.base, [ledger.tree(oid) for oid in unique], ws.spec.get("requires"))
+    observations = []
+
+    def measure(tree, role, patch=None):
+        prior = (
+            ledger.previous(digest(tree), fingerprint)
+            if reuse and role in ("search", "input")
+            else None
+        )
+        if prior is not None and prior[1]["passed"] is not None:
+            seq, rec = prior
+            cached = True
+        else:
+            rec = evaluate(ws, tree, patch=patch)
+            observations.append(rec)
+            seq = ledger.measure(tree, fingerprint, rec)
+            cached = False
+        return {
+            "passed": rec["passed"],
+            "evidence": seq,
+            "cached": cached,
+            "error": rec["error"],
+            "checks": rec["checks"],
+            "duration": 0 if cached else rec["elapsed"],
+        }
+
+    if policy and (policy["version"] != 1 or ws.key in policy["tasks"]):
+        raise ValueError("bad policy version or training task reused for evaluation")
+    result = solve(
+        space,
+        ws.names,
+        measure,
+        budget=budget,
+        method=method,
+        seed=seed,
+        policy=policy["order"] if policy else None,
+        seconds=seconds,
+    )
+    winner = result["winner"]
+    residual = result["residual"]
+    chosen = winner if winner is not None else residual["witness"] if residual else None
+    masks = dict(zip(unique, space.originals))
+    result.update(
+        version=1,
+        task=ws.key,
+        base=ws.revision,
+        names=ws.names,
+        method=method,
+        seed=seed,
+        budget=budget,
+        seconds=seconds,
+        policy=digest(policy) if policy else None,
+        snapshots=[{**s, "mask": masks[s["tree"]]} for s in snaps],
+        edits={str(b): asdict(e) for b, e in space.items.items()},
+        inversions={str(b): list(pair) for b, pair in space.recipes.items()},
+        conflicts={str(b): c for b, c in space.conflicts.items() if c},
+        hints={str(b): c for b, c in space.hints.items()},
+        requires=ws.spec.get("requires", {}),
+        confirmations=[],
+        fingerprint=fingerprint,
+    )
+    patch = None
+    if chosen is not None:
+        tree = space.render(chosen)
+        patch = ws.patch(tree)
+        expected = next(row["passed"] for row in result["trace"] if row["tree"] == digest(tree))
+        for _ in range(repeat):
+            rec = measure(tree, "confirm", patch)
+            result["confirmations"].append(rec)
+            if rec["passed"] != expected or fingerprint != ws.fingerprint():
+                result.update(status="unstable", winner=None, residual=None)
+                patch = None
+                break
+        else:
+            result["tree"] = digest(tree)
+            result["patch_sha256"] = digest(patch)
+            result["donors"] = {
+                str(b): sorted({s["run"] for s in snaps if masks[s["tree"]] & b})
+                for b in bits(space.inputs(chosen))
+            }
+            if winner is not None:
+                passed_original = any(
+                    row["passed"] == ws.target for row in result["trace"] if row["role"] == "input"
+                )
+                failed_all = not passed_original and all(
+                    r["passed"] is not None for r in result["trace"] if r["role"] == "input"
+                )
+                result["new_over_failed_pool"] = bool(
+                    unique and digest(tree) not in unique and failed_all
+                )
+                by_run = {}
+                for s in snaps:
+                    by_run[s["run"]] = by_run.get(s["run"], 0) | masks[s["tree"]]
+                result["cross_run_required"] = not any(
+                    (mask & space.inputs(chosen)) == space.inputs(chosen)
+                    for mask in by_run.values()
+                )
+    result["cost"] = _account(ledger, snaps, observations)
+    result["wall_seconds"] = time.monotonic() - start
+    out = ledger.state / "results" / digest(result)[:20]
+    out.mkdir(parents=True, exist_ok=False)
+    if patch is not None:
+        _write(out / ("solution.patch" if winner is not None else "witness.patch"), patch)
+        if residual:
+            task = {
+                "goal": ws.spec["goal"],
+                "base": ws.revision,
+                "task": ws.key,
+                "tree": result["tree"],
+                "patch_sha256": result["patch_sha256"],
+                "paths": ws.spec["paths"],
+                "requires": ws.spec.get("requires", {}),
+                **residual,
+                "check": ["mosaic", "--state", str(ledger.state), "verify", "--worktree", "."],
+            }
+            _write(out / "next.json", (canonical(task) + "\n").encode())
+    _write(out / "report.json", (canonical(result) + "\n").encode())
+    return result, out
+
+
+def verify(ledger, tree, repeat=1, *, patch=None):
+    if repeat < 1:
+        raise ValueError("positive repeat required")
+    ws = ledger.ws
+    results = []
+    for _ in range(repeat):
+        record = evaluate(ws, tree, patch=patch)
+        ledger.measure(tree, ws.fingerprint(), record)
+        results.append(record)
+    return {
+        "tree": digest(tree),
+        "passed": all(r["passed"] == ws.target for r in results),
+        "runs": results,
+    }

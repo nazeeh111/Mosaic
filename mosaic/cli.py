@@ -1,0 +1,228 @@
+"""The Mosaic CLI keeps model calls explicit and Git writes opt-in."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+
+from . import __version__
+from .control import certify, drive, read_json, resume_point
+from .engine import recover, verify
+from .execution import capture
+from .ledger import Ledger
+from .search import METHODS, fit
+from .workspace import Workspace, read_tree
+
+
+def parser():
+    p = argparse.ArgumentParser(
+        prog="mosaic", description="Recover Git patches from executable evidence."
+    )
+    p.add_argument(
+        "--state",
+        type=Path,
+        default=Path(os.getenv("MOSAIC_STATE", ".mosaic")),
+        help="local task directory (default .mosaic or MOSAIC_STATE)",
+    )
+    p.add_argument("--version", action="version", version=__version__)
+    sub = p.add_subparsers(dest="action", required=True)
+    init = sub.add_parser("init", help="pin a Git commit and a reviewed JSON task")
+    init.add_argument("task", type=Path)
+    init.add_argument("--repo", type=Path, default=Path.cwd())
+    init.add_argument("--base", default="HEAD")
+    snap = sub.add_parser("snapshot", help="record a worktree, commit or Git patch")
+    snap.add_argument("run")
+    snap.add_argument("--label", default="snapshot")
+    group = snap.add_mutually_exclusive_group()
+    group.add_argument("--patch", type=Path)
+    group.add_argument("--worktree", type=Path)
+    group.add_argument("--ref")
+    cp = sub.add_parser("checkpoint", help="save an edit from inside a running agent")
+    cp.add_argument("label")
+    run = sub.add_parser("run", help="launch an explicit command in a fresh monitored repository")
+    run.add_argument("--timeout", type=float, default=900)
+    run.add_argument("--interval", type=float, default=0.25)
+    run.add_argument("--from-next", type=Path)
+    run.add_argument("--inherit", action="append", default=[], metavar="ENV_NAME")
+    run.add_argument("--usd", type=float, help="known cost for this run, otherwise unknown")
+    run.add_argument("run")
+    run.add_argument("argv", nargs=argparse.REMAINDER)
+    l = sub.add_parser("inspect", help="list snapshots, run outcomes or a stored observation")
+    l.add_argument("--evidence", type=int)
+    l.add_argument("--tree", help="emit a Git patch for a stored tree ID")
+    imp = sub.add_parser("import", help="pool a peer's snapshots without executing them")
+    imp.add_argument("bundle", type=Path)
+    imp.add_argument("--prefix", required=True)
+    sub.add_parser("export", help="write a portable, source-only bundle to stdout")
+    r = sub.add_parser("recover", help="search and retest without calling any agent")
+    r.add_argument("--budget", type=int, default=32, help="extra distinct candidate trees")
+    r.add_argument("--seconds", type=float, help="soft wall cap checked between proposals")
+    r.add_argument("--method", choices=METHODS, default="adaptive")
+    r.add_argument("--seed", type=int, default=0)
+    r.add_argument("--repeat", type=int, default=2)
+    r.add_argument(
+        "--reuse", action="store_true", help="reuse valid local observations for unchanged inputs"
+    )
+    r.add_argument("--policy", type=Path)
+    v = sub.add_parser("verify", help="execute a contract against a patch or a worktree")
+    v.add_argument("--repeat", type=int, default=1)
+    opt = v.add_mutually_exclusive_group(required=True)
+    opt.add_argument("--patch", type=Path)
+    opt.add_argument("--worktree", type=Path)
+    c = sub.add_parser(
+        "certify", help="replay the base, pool and solution against a second contract"
+    )
+    c.add_argument("report", type=Path)
+    c.add_argument("--gate", required=True, type=Path)
+    c.add_argument("--repeat", type=int, default=2)
+    learn = sub.add_parser("learn", help="fit an auditable search order from local gate receipts")
+    learn.add_argument("receipts", nargs="+", type=Path)
+    d = sub.add_parser("drive", help="run an explicit bounded agent plan, recovering between calls")
+    d.add_argument("plan", type=Path)
+    d.add_argument("--policy", type=Path)
+    return p
+
+
+def emit(obj):
+    print(json.dumps(obj, ensure_ascii=False, indent=2, allow_nan=False))
+
+
+def dispatch(args, ledger):
+    ws = ledger.ws
+    action = args.action
+    if action == "init":
+        emit({"base": ws.revision, "task": ws.key, "state": str(ledger.state), "checks": ws.names})
+    elif action == "snapshot":
+        if args.patch:
+            tree = ws.apply(args.patch.read_bytes())
+        elif args.ref:
+            tree = Workspace(ws.repo, ws.state, args.ref, ws.spec).base
+        else:
+            tree = read_tree(args.worktree or ws.repo, ws.base)
+        emit({"tree": ledger.record(args.run, args.label, tree)})
+    elif action == "checkpoint":
+        emit(
+            {
+                "tree": ledger.record(
+                    os.environ["MOSAIC_RUN"], args.label, read_tree(Path.cwd(), ws.base)
+                )
+            }
+        )
+    elif action == "run":
+        tree, task = resume_point(ledger, args.from_next) if args.from_next else (None, None)
+        argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
+        outcome = capture(
+            ledger,
+            args.run,
+            argv,
+            timeout=args.timeout,
+            interval=args.interval,
+            tree=tree,
+            task=task,
+            usd=args.usd,
+            inherit=args.inherit,
+        )
+        emit(outcome)
+        return 0 if outcome["exit"] == 0 else 1
+    elif action == "inspect":
+        if args.tree:
+            sys.stdout.buffer.write(ws.patch(ledger.tree(args.tree)))
+        elif args.evidence:
+            row = ledger.db.execute(
+                "SELECT tree,record FROM evidence WHERE seq=?", (args.evidence,)
+            ).fetchone()
+            if not row:
+                raise ValueError("no such observation")
+            emit({"tree": row[0], **json.loads(row[1])})
+        else:
+            emit(
+                {
+                    "base": ws.revision,
+                    "task": ws.spec,
+                    "snapshots": ledger.snapshots(),
+                    "runs": ledger.runs(),
+                }
+            )
+    elif action == "export":
+        emit(ledger.export())
+    elif action == "import":
+        emit({"records": ledger.ingest(read_json(args.bundle), args.prefix)})
+    elif action == "recover":
+        result, folder = recover(
+            ledger,
+            method=args.method,
+            budget=args.budget,
+            seed=args.seed,
+            seconds=args.seconds,
+            reuse=args.reuse,
+            repeat=args.repeat,
+            policy=read_json(args.policy) if args.policy else None,
+        )
+        emit(
+            {
+                "status": result["status"],
+                "directory": str(folder),
+                "new_over_failed_pool": result.get("new_over_failed_pool"),
+                "attempts": result["attempts"],
+                "cost": result["cost"],
+                "wall_seconds": result["wall_seconds"],
+                "residual": result["residual"],
+            }
+        )
+        if result["status"] in ("broken_base", "unstable", "inconclusive"):
+            return 2
+        return 0 if result["winner"] is not None or result["status"] == "already_passes" else 1
+    elif action == "verify":
+        patch = args.patch.read_bytes() if args.patch else None
+        tree = ws.apply(patch) if patch is not None else read_tree(args.worktree, ws.base)
+        result = verify(ledger, tree, args.repeat)
+        emit(result)
+        if any(r["error"] for r in result["runs"]):
+            return 2
+        return 0 if result["passed"] else 1
+    elif action == "certify":
+        result = certify(ledger, args.report, read_json(args.gate), args.repeat)
+        emit(result)
+        return 0 if result["passed"] else 1
+    elif action == "drive":
+        result = drive(
+            ledger, read_json(args.plan), policy=read_json(args.policy) if args.policy else None
+        )
+        emit(result)
+        return 0 if result["solved"] else 1
+    return 0
+
+
+def main(argv=None):
+    args = parser().parse_args(argv)
+    try:
+        if args.action == "learn":
+            records = [read_json(p) for p in args.receipts]
+            if not all(r.get("new_over_failed_pool") and r.get("passed") for r in records):
+                raise ValueError(
+                    "only independently checked new solutions can provide training votes"
+                )
+            emit(fit(records))
+            return 0
+        kw = (
+            {"repo": args.repo, "spec": read_json(args.task), "revision": args.base}
+            if args.action == "init"
+            else {}
+        )
+        with Ledger(args.state, **kw) as ledger:
+            return dispatch(args, ledger)
+    except (
+        KeyError,
+        ValueError,
+        TypeError,
+        OSError,
+        sqlite3.Error,
+        subprocess.TimeoutExpired,
+    ) as exc:
+        print(f"mosaic: {exc}", file=sys.stderr)
+        return 2

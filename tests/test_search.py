@@ -100,3 +100,18 @@ class SearchTests(unittest.TestCase):
             s = Space({"a": strings[0]}, [{"a": v} for v in strings[1:]])
             for i, value in zip(s.originals, strings[1:]):
                 self.assertEqual(s.render(i)["a"], value)
+
+    def test_inverse_with_unique_anchor(self):
+        base = {"x": "if flag:\n    val = convert(value)\n"}
+        inputs = [
+            {"x": "if flag is set:\n    val = convert(value)\n"},
+            {"x": "val = convert(value) if flag is set else default\n"},
+        ]
+        s = Space(base, inputs)
+        self.assertEqual(len(s.recipes), 1)
+        inv = next(iter(s.recipes))
+        self.assertEqual(s.render(inv)["x"], "val = convert(value) if flag else default\n")
+        self.assertEqual(s.inputs(inv), sum(s.originals))
+        self.assertFalse(Space(base, inputs, expand=False).recipes)
+        inputs[1] = {"x": "val = convert(value) if other is set else default\n"}
+        self.assertFalse(Space(base, inputs).recipes)

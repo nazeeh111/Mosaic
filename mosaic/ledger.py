@@ -1,0 +1,187 @@
+"""Durable local evidence. Small transactions survive interrupted searches."""
+
+from __future__ import annotations
+
+import json
+import math
+import sqlite3
+import time
+from pathlib import Path
+
+from .workspace import Workspace, canonical, digest, git, resolve, validate_tree
+
+_SCHEMA = """
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE trees (id TEXT PRIMARY KEY, body TEXT NOT NULL);
+CREATE TABLE runs (name TEXT PRIMARY KEY, start REAL NOT NULL, finish REAL,
+                  outcome TEXT, usd REAL, agent TEXT NOT NULL);
+CREATE TABLE snapshots (seq INTEGER PRIMARY KEY, run TEXT NOT NULL, label TEXT NOT NULL,
+                        tree TEXT NOT NULL, at REAL NOT NULL,
+                        UNIQUE(run,label,tree));
+CREATE TABLE evidence (seq INTEGER PRIMARY KEY, tree TEXT NOT NULL,
+                       fingerprint TEXT NOT NULL, at REAL NOT NULL, record TEXT NOT NULL);
+CREATE INDEX by_tree ON evidence(tree,fingerprint);
+"""
+
+
+class Ledger:
+    def __init__(self, state, repo=None, spec=None, revision="HEAD"):
+        self.state = Path(state).resolve()
+        path = self.state / "mosaic.sqlite3"
+        if spec is not None:
+            if path.exists():
+                raise ValueError("task already initialized")
+            root = Path(git(Path(repo).resolve(), "rev-parse", "--show-toplevel").decode().strip())
+            meta = {
+                "repo": str(root),
+                "spec": spec,
+                "revision": resolve(root, revision),
+                "version": 1,
+            }
+            self.ws = Workspace(root, self.state, meta["revision"], spec)
+            path.touch(mode=0o600, exist_ok=False)
+            self.db = sqlite3.connect(path, timeout=30)
+            with self.db:
+                self.db.executescript(_SCHEMA)
+                self.db.execute("INSERT INTO meta VALUES ('config',?)", (canonical(meta),))
+        else:
+            if not path.is_file():
+                raise ValueError("no task here, run mosaic init first")
+            self.db = sqlite3.connect(path, timeout=30)
+            meta = json.loads(
+                self.db.execute("SELECT value FROM meta WHERE key='config'").fetchone()[0]
+            )
+            if meta["version"] != 1:
+                raise ValueError("unsupported ledger version")
+            self.ws = Workspace(Path(meta["repo"]), self.state, meta["revision"], meta["spec"])
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.db.close()
+
+    def _put(self, tree):
+        validate_tree(tree, self.ws.base)
+        oid = digest(tree)
+        self.db.execute("INSERT OR IGNORE INTO trees VALUES(?,?)", (oid, canonical(tree)))
+        return oid
+
+    def tree(self, oid):
+        row = self.db.execute("SELECT body FROM trees WHERE id=?", (oid,)).fetchone()
+        if not row or digest(json.loads(row[0])) != oid:
+            raise ValueError("unknown or corrupted snapshot")
+        return validate_tree(json.loads(row[0]), self.ws.base)
+
+    def record(self, run, label, tree):
+        if (
+            not isinstance(run, str)
+            or not run.strip()
+            or not isinstance(label, str)
+            or not label.strip()
+        ):
+            raise ValueError("nonempty run and label required")
+        with self.db:
+            oid = self._put(tree)
+            self.db.execute(
+                "INSERT OR IGNORE INTO snapshots(run,label,tree,at) VALUES (?,?,?,?)",
+                (run, label, oid, time.time()),
+            )
+        return oid
+
+    def snapshots(self):
+        return [
+            {"seq": seq, "run": run, "label": label, "tree": oid, "at": at}
+            for seq, run, label, oid, at in self.db.execute("SELECT * FROM snapshots ORDER BY seq")
+        ]
+
+    def start_run(self, name, agent, usd):
+        if not name.strip() or (usd is not None and (not math.isfinite(usd) or usd < 0)):
+            raise ValueError("invalid run name or cost")
+        with self.db:
+            if self.db.execute("SELECT 1 FROM snapshots WHERE run=?", (name,)).fetchone():
+                raise ValueError("run name already recorded")
+            try:
+                self.db.execute(
+                    "INSERT INTO runs(name,start,agent,usd) VALUES(?,?,?,?)",
+                    (name, time.time(), agent, usd),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ValueError(
+                    "run already started, inspect it before choosing a new ID"
+                ) from exc
+
+    def finish_run(self, name, result):
+        with self.db:
+            self.db.execute(
+                "UPDATE runs SET outcome=?,finish=? WHERE name=?",
+                (canonical(result), time.time(), name),
+            )
+
+    def runs(self):
+        return [
+            {
+                "run": name,
+                "agent": agent,
+                "start": start,
+                "finish": end,
+                "usd": usd,
+                "outcome": json.loads(outcome) if outcome else None,
+            }
+            for name, start, end, outcome, usd, agent in self.db.execute(
+                "SELECT * FROM runs ORDER BY start"
+            )
+        ]
+
+    def measure(self, tree, fingerprint, record):
+        with self.db:
+            oid = self._put(tree)
+            cur = self.db.execute(
+                "INSERT INTO evidence(tree,fingerprint,at,record) VALUES (?,?,?,?)",
+                (oid, fingerprint, time.time(), canonical(record)),
+            )
+        return cur.lastrowid
+
+    def previous(self, oid, fingerprint):
+        row = self.db.execute(
+            "SELECT seq,record FROM evidence WHERE tree=? AND fingerprint=? ORDER BY seq DESC LIMIT 1",
+            (oid, fingerprint),
+        ).fetchone()
+        return (row[0], json.loads(row[1])) if row else None
+
+    def export(self):
+        snaps = self.snapshots()
+        content = {
+            "version": 1,
+            "task": self.ws.key,
+            "snapshots": [{k: s[k] for k in ("run", "label", "tree")} for s in snaps],
+            "trees": {s["tree"]: self.tree(s["tree"]) for s in snaps},
+        }
+        return {"digest": digest(content), "content": content}
+
+    def ingest(self, bundle, prefix):
+        # A peer sends data. Never import check commands, success claims,
+        # billing records or executable instructions from another ledger.
+        body = bundle["content"]
+        if (
+            bundle["digest"] != digest(body)
+            or body["task"] != self.ws.key
+            or body["version"] != 1
+            or not prefix.strip()
+        ):
+            raise ValueError("damaged bundle, empty prefix, or wrong task")
+        records = []
+        for s in body["snapshots"]:
+            tree = validate_tree(body["trees"][s["tree"]], self.ws.base)
+            if digest(tree) != s["tree"] or not all(
+                isinstance(s[k], str) and s[k].strip() for k in ("run", "label")
+            ):
+                raise ValueError("bad snapshot in bundle")
+            records.append((prefix + "/" + s["run"], s["label"], tree))
+        with self.db:
+            for run, label, tree in records:
+                self.db.execute(
+                    "INSERT OR IGNORE INTO snapshots(run,label,tree,at) VALUES (?,?,?,?)",
+                    (run, label, self._put(tree), time.time()),
+                )
+        return len(records)
