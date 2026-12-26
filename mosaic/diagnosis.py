@@ -1,0 +1,128 @@
+"""Signed local explanations and bounded, auditable residuals."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from .edits import bits
+
+
+def minimal(edges):
+    """Remove redundant supersets from a family of bit sets."""
+    kept = []
+    for value in sorted(set(edges), key=lambda v: (v.bit_count(), v)):
+        if not any(k & value == k for k in kept):
+            kept.append(value)
+    return kept
+
+
+def transversals(edges, limit=32, work=4096):
+    """Small inclusion-minimal hitting sets. Return completeness separately.
+
+    A failed row must differ on at least one selected literal. The frontier
+    consists of consistent explanations for every row processed so far.
+    Truncation loses recall, never permits an inconsistent explanation.
+    """
+    groups = minimal(edges)
+    if 0 in groups:
+        return [], True
+    front, complete = [0], True
+    for edge in groups:
+        pool = set()
+        for value in front:
+            if value & edge:
+                pool.add(value)
+            else:
+                for bit in bits(edge):
+                    pool.add(value | bit)
+                    if len(pool) >= work:
+                        complete = False
+                        break
+            if len(pool) >= work:
+                complete = False
+                break
+        front = minimal(pool)
+        if len(front) > limit:
+            complete = False
+            front = front[:limit]
+    # After a width cut, a retained cover can still be reduced.
+    if not complete:
+        reduced = []
+        for hit in front:
+            for bit in bits(hit):
+                if all((hit ^ bit) & group for group in groups):
+                    hit ^= bit
+            reduced.append(hit)
+        front = minimal(reduced)
+    return front, complete
+
+
+@dataclass(frozen=True)
+class Rule:
+    present: int
+    absent: int
+
+    def matches(self, mask):
+        return self.present & mask == self.present and not self.absent & mask
+
+
+def explain(rows: dict[int, int], obligation: int, width=12):
+    """For a passing tree p, hit every p XOR f for counterexamples f.
+
+    The sign of each literal comes from p. Even *absence* can predict
+    success, e.g. when a donor solves one check while breaking another.
+    """
+    good = [m for m, out in rows.items() if out & obligation]
+    bad = [m for m, out in rows.items() if not out & obligation]
+    if not bad:
+        return [Rule(0, 0)] if good else []
+    votes = {}
+    for p in sorted(good, key=lambda v: (v.bit_count(), v))[:16]:
+        covers, _ = transversals((p ^ f for f in bad), width, 256)
+        for cover in covers:
+            rule = Rule(cover & p, cover & ~p)
+            if rule not in votes:
+                votes[rule] = sum(rule.matches(m) for m in good)
+    return sorted(
+        votes,
+        key=lambda r: (
+            (r.present | r.absent).bit_count(),
+            -votes[r],
+            r.present.bit_count(),
+            r.present,
+            r.absent,
+        ),
+    )[:width]
+
+
+def labels(mask, names):
+    return [name for i, name in enumerate(names) if mask & (1 << i)]
+
+
+def diagnose(rows, names, exhaustive):
+    """Two different certificates. A nearest tree may fail one of several
+    mutually incompatible checks even if each can pass separately.
+    """
+    if not rows:
+        return None
+    target = (1 << len(names)) - 1
+    best = min(rows, key=lambda m: (-rows[m].bit_count(), m.bit_count(), m))
+    misses = [target ^ passed for passed in rows.values()]
+    if 0 in misses:
+        return None
+    covers, complete = transversals(misses, limit=256)
+    core = covers[0]
+    return {
+        "scope": "enumerated" if exhaustive else "observed",
+        "witness": best,
+        "missing": labels(target ^ rows[best], names),
+        "preserve": labels(rows[best], names),
+        "incompatible": labels(core, names),
+        "core_minimum_cardinality": complete,
+        "drop_witnesses": {
+            names[b.bit_length() - 1]: next(
+                m for m, v in rows.items() if v & (core ^ b) == core ^ b
+            )
+            for b in bits(core)
+        },
+    }

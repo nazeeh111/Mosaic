@@ -1,0 +1,280 @@
+"""Bounded search policies. No agents, subprocesses or filesystem access."""
+
+from __future__ import annotations
+
+import itertools
+import random
+from collections import Counter
+
+from .diagnosis import explain
+from .edits import Space, bits
+
+METHODS = ("adaptive", "frozen", "whole", "consensus", "smallest", "random", "greedy", "evolve")
+ARMS = ("explain", "merge", "subtract", "explore")
+
+
+def _rank(mask):
+    return mask.bit_count(), mask
+
+
+def _joins(space, groups, width=48):
+    # Each state requests positive and negative literals. Conflicts include
+    # overlapping source spans, not just opposing signs of the same atom.
+    beam = {(0, 0)}
+    for rules in sorted(groups, key=len):
+        next_beam = set()
+        for yes, no in beam:
+            for rule in rules:
+                if (
+                    yes & rule.absent
+                    or no & rule.present
+                    or any(space.conflicts[b] & yes for b in bits(rule.present))
+                ):
+                    continue
+                next_beam.add((yes | rule.present, no | rule.absent))
+        if next_beam:
+            beam = set(sorted(next_beam, key=lambda s: (_rank(s[0]), _rank(s[1])))[:width])
+    for yes, no in sorted(beam, key=lambda s: (_rank(s[0]), _rank(s[1]))):
+        yield yes
+        closed = space.close(yes)
+        if closed != yes and not closed & no:
+            yield closed
+
+
+def _consensus(originals):
+    """Repeated edit evidence. Deliberately simpler than PatchFusion."""
+    support = Counter(b for m in originals for b in bits(m))
+    for t in sorted(set(support.values()), reverse=True):
+        if t < 2:
+            break
+        recurrent = sum(b for b, n in support.items() if n >= t)
+        yield recurrent
+        for m in originals:
+            yield m & recurrent
+
+
+def _sample(space, rng, n):
+    active = list(space.items)
+    if not active:
+        return
+    for i in range(n):
+        if i % 3:
+            m = 0
+            for b in rng.sample(active, rng.randint(1, min(6, len(active)))):
+                m = space.overlay(m, b)
+        else:
+            m = 0
+            rng.shuffle(active)
+            for b in active:
+                if rng.randrange(2) and not space.conflicts[b] & m:
+                    m |= b
+        yield m
+
+
+def _whole(originals):
+    # All unions up to a cap. Skipping structurally conflicting unions is
+    # required for the baseline as well as the evidence-guided planner.
+    pool = sorted(set(originals) - {0}, key=_rank)
+    for size in range(2, len(pool) + 1):
+        for combo in itertools.combinations(pool, size):
+            mask = 0
+            for m in combo:
+                mask |= m
+            yield mask
+
+
+def _neighbors(space, parents, rng, method):
+    if not parents:
+        return
+    if method == "evolve":
+        population = parents[:12]
+        if not space.items:
+            return
+        for _ in range(96):
+            p, q = rng.choices(population, k=2)
+            cut = rng.getrandbits(len(space.items))
+            child = space.overlay(p & cut, q & ~cut)
+            yield (
+                space.overlay(child, rng.choice(tuple(space.items))) if rng.randrange(2) else child
+            )
+    for p in parents[:12]:
+        for b in space.items:
+            yield p ^ b if p & b else space.overlay(p, b)
+
+
+def _best(rows):
+    return sorted(rows, key=lambda m: (-rows[m].bit_count(), _rank(m)))
+
+
+class Planner:
+    """Choose a distinct executable mask after each measurement.
+
+    Sampled proposals bound planning time when full enumeration is too large.
+    A proof of exhaustion uses the enumerator, never an empty proposal queue.
+    """
+
+    def __init__(self, space: Space, target: int, method="adaptive", seed=0, policy=None):
+        if method not in METHODS:
+            raise ValueError(f"unknown method {method}")
+        self.space = space
+        self.target = target
+        self.method = method
+        self.policy = policy or {}
+        self.rng = random.Random(seed)
+        self.universe, self.complete = space.universe()
+        self.initial = None
+        self.steps = 0
+        self.fallback = sorted(self.universe, key=_rank)
+        if method == "random":
+            self.rng.shuffle(self.fallback)
+        if method == "whole":
+            self.fallback = list(itertools.islice(_whole(space.originals), 8192))
+        elif method == "consensus":
+            self.fallback = list(itertools.islice(_consensus(space.originals), 8192))
+        elif not self.complete:
+            sample = list(_sample(space, self.rng, 1024))
+            if method == "random":
+                self.fallback = sample + self.fallback
+            else:
+                self.fallback = sorted(set(self.fallback + sample + list(space.items)), key=_rank)
+
+    def exhausted(self, measured):
+        return self.complete and set(self.universe).issubset(measured)
+
+    def choose(self, rows, seen):
+        def eligible(m):
+            return m not in seen and self.space.valid(m)
+
+        if self.initial is None:
+            self.initial = rows.copy()
+        self.steps += 1
+        if self.method in ("greedy", "evolve"):
+            for m in _neighbors(self.space, _best(rows), self.rng, self.method):
+                if eligible(m):
+                    return m, {"arm": self.method}
+        if self.method in ("adaptive", "frozen"):
+            data = self.initial if self.method == "frozen" else rows
+            proposal = self._plan(data, eligible)
+            if proposal is not None:
+                return proposal
+        for m in self.fallback:
+            if eligible(m):
+                return m, {"arm": "enumerate"}
+        return None
+
+    def _plan(self, rows, eligible):
+        s = self.space
+        if not rows or not s.items:
+            return None
+        parents = _best(rows)[:16]
+        groups = []
+        unknown = 0
+        # Checks with identical pass/fail columns share an explanation.
+        columns = {}
+        for obligation in bits(self.target):
+            column = tuple(m for m, r in rows.items() if r & obligation)
+            if not column:
+                unknown += 1
+            elif len(column) < len(rows):
+                columns[column] = obligation
+        for b in columns.values():
+            groups.append(explain(rows, b))
+        context = ("blind" if unknown else "separable") + (
+            "+conflict" if any(s.conflicts.values()) else ""
+        )
+        pool = {}
+
+        def offer(m, arm):
+            if eligible(m):
+                pool.setdefault(m, set()).add(arm)
+
+        for m in _joins(s, groups):
+            offer(m, "explain")
+        for a, b in itertools.permutations(parents, 2):
+            offer(s.overlay(a, b), "merge")
+            offer(a & b, "subtract")
+            offer(a & ~b, "subtract")
+        for p in parents:
+            offer(s.close(p), "merge")
+            for bit in itertools.islice(bits(p), 64):
+                offer(p ^ bit, "subtract")
+        for m in itertools.islice(_consensus(s.originals), 64):
+            offer(m, "subtract")
+        for m in itertools.islice(s.items, 128):
+            offer(s.close(m), "explore")
+            offer(m, "explore")
+        for m in _sample(s, self.rng, 48):
+            offer(m, "explore")
+        for m in self.universe if self.complete and len(self.universe) <= 256 else ():
+            offer(m, "explore")
+        if not pool:
+            return None
+
+        # Favor candidates satisfying observed contrasts. For unseen behavior,
+        # propose new pairwise interactions between previously separate donors.
+        partners = {}
+        for m in rows:
+            for b in bits(m):
+                partners[b] = partners.get(b, 0) | m
+
+        def score(mask):
+            predicted = sum(any(r.matches(mask) for r in group) for group in groups)
+            missing_deps = (s.close(mask) & ~mask).bit_count()
+            new_pairs = sum((mask & ~partners.get(b, b)).bit_count() for b in bits(mask)) // 2
+            nearest = min((p ^ mask).bit_count() for p in parents)
+            size = mask.bit_count()
+            # Cap pair rewards so a large edit cannot win by size alone.
+            curiosity = min(4, new_pairs) + min(2, nearest)
+            return (predicted - missing_deps, curiosity if unknown else 0, -size, -nearest, -mask)
+
+        choices = {}
+        for m in sorted(pool, key=score, reverse=True):
+            for arm in sorted(pool[m]):
+                choices.setdefault(arm, m)
+        defaults = ("merge", "explore", "explain", "subtract") if unknown else ARMS
+        order = self.policy.get(context, defaults)
+        if sorted(order) != sorted(ARMS):
+            raise ValueError("invalid search policy")
+        # Prevent starvation of exploration and the finite fallback.
+        if self.method == "adaptive" and self.steps % 7 == 0:
+            return None
+        if self.method == "adaptive" and self.steps % 4 == 0:
+            order = ["explore", *order]
+        arm = next(a for a in order if a in choices)
+        m = choices[arm]
+        return m, {
+            "arm": arm,
+            "context": context,
+            "nominations": choices,
+            "contrasts": len(groups),
+            "unseen_checks": unknown,
+        }
+
+
+def fit(records):
+    """Learn an ordering from completed, independently checked searches.
+
+    Only count nominations whose outcomes were actually measured. One vote
+    per (training task, context, arm) prevents long traces dominating.
+    """
+    support = {}
+    sources = set()
+    for rec in records:
+        if rec["task"] in sources:
+            raise ValueError("training task repeated")
+        sources.add(rec["task"])
+        for context, arms in rec["votes"].items():
+            counts = support.setdefault(context, {a: [0, 0] for a in ARMS})
+            for arm, hit in arms.items():
+                counts[arm][0] += int(hit)
+                counts[arm][1] += 1
+    order = {}
+    for ctx, counts in support.items():
+        default = ("merge", "explore", "explain", "subtract") if ctx.startswith("blind") else ARMS
+
+        def utility(arm, counts=counts, default=default):
+            yes, total = counts[arm]
+            return ((yes + 1) / (total + 2), -default.index(arm))
+
+        order[ctx] = sorted(ARMS, key=utility, reverse=True)
+    return {"version": 1, "order": order, "support": support, "tasks": sorted(sources)}

@@ -1,0 +1,102 @@
+import random
+import unittest
+
+from mosaic.diagnosis import diagnose, explain, transversals
+from mosaic.edits import Space
+from mosaic.search import Planner, fit
+
+
+class SearchTests(unittest.TestCase):
+    def test_independent_tokens_and_conflict(self):
+        base = {"x": "return (0, 0)\r\n"}
+        space = Space(base, [{"x": f"return ({a}, {b})\r\n"} for a, b in [(1, 0), (0, 2), (3, 0)]])
+        a, b, c = space.originals
+        self.assertEqual(space.render(a | b)["x"], "return (1, 2)\r\n")
+        self.assertFalse(space.valid(a | c))
+        self.assertEqual(len(space.universe()[0]), 6)
+        self.assertTrue(space.universe()[1])
+        self.assertFalse(space.universe(5)[1])
+
+    def test_unsupported_mixing_and_reconstruction(self):
+        base = {"x": "one\ntwo\n", "lib.py": None}
+        a = {"x": None, "lib.py": None}
+        b = {"x": "one\nTWO\n", "lib.py": ""}
+        space = Space(base, [a, b], {"x": ["lib.py"]})
+        self.assertFalse(space.valid(space.originals[0]))
+        self.assertFalse(space.valid(space.full))
+        self.assertEqual(space.render(space.originals[1]), b)
+        self.assertEqual(set(space.universe()[0]), {i for i in range(8) if space.valid(i)})
+
+    def test_python_provider(self):
+        s = Space(
+            {"x.py": "x = 1\n", "util.py": None},
+            [
+                {"x.py": "x = new(1)\n", "util.py": None},
+                {"x.py": "x = 1\n", "util.py": "def new(v): return v+1\n"},
+            ],
+        )
+        self.assertEqual(s.close(s.originals[0]), s.full)
+        self.assertTrue(s.valid(s.originals[0]))
+
+    def test_signed_contrast_can_remove_a_regression(self):
+        rows = {0: 4, 3: 1, 6: 2, 2: 0}
+        s = Space({"x": "a b c"}, [{"x": "A B c"}, {"x": "a B C"}, {"x": "a B c"}])
+        choice, why = Planner(s, 7).choose(rows, set(rows))
+        self.assertEqual((choice, why["arm"]), (5, "explain"))
+        self.assertTrue(any(r.absent for r in explain(rows, 4)))
+        # Counterexamples invalidate every old prediction they contradicted.
+        for rule in explain({**rows, 5: 0}, 1):
+            self.assertFalse(rule.matches(5))
+
+    def test_residual_is_not_necessarily_an_impossible_individual(self):
+        report = diagnose({0: 0, 1: 1, 2: 2}, ["left", "right"], True)
+        self.assertEqual(report["missing"], ["right"])
+        self.assertEqual(report["incompatible"], ["left", "right"])
+        self.assertEqual(report["drop_witnesses"], {"left": 2, "right": 1})
+        self.assertIsNone(diagnose({1: 3}, ["a", "b"], False))
+
+    def test_hitting_sets_against_brute_force_and_truncated_soundness(self):
+        rng = random.Random(392)
+        for _ in range(200):
+            edges = [rng.randrange(1, 128) for _ in range(9)]
+
+            def covers(i, edges=edges):
+                return all(i & e for e in edges)
+
+            wanted = {
+                i
+                for i in range(128)
+                if covers(i) and not any(covers(i ^ (1 << b)) for b in range(7) if i & (1 << b))
+            }
+            hits, complete = transversals(edges, 256)
+            self.assertTrue(complete)
+            self.assertEqual(set(hits), wanted)
+            self.assertTrue(set(transversals(edges, 1, 3)[0]) <= wanted)
+
+    def test_finite_search_never_confuses_budget_and_proof(self):
+        s = Space({"a": "0 0 0 0"}, [{"a": "1 1 1 1"}])
+        for method in ("adaptive", "frozen", "smallest", "random", "greedy", "evolve"):
+            planner = Planner(s, 7, method)
+            rows = {0: 1, 15: 2}
+            self.assertFalse(planner.exhausted(rows))
+            for _ in range(14):
+                m, _ = planner.choose(rows, set(rows))
+                self.assertNotIn(m, rows)
+                rows[m] = m % 7
+            self.assertTrue(planner.exhausted(rows))
+            self.assertIsNone(planner.choose(rows, set(rows)))
+
+    def test_learned_order_and_duplicate_protection(self):
+        case = {"task": "t1", "votes": {"separable": {"merge": True, "explain": False}}}
+        self.assertEqual(fit([case])["order"]["separable"][0], "merge")
+        with self.assertRaises(ValueError):
+            fit([case, case])
+
+    def test_randomized_round_trip(self):
+        words = ["a", "b", "\r\n", "é", " ", "->", "\n", "😀"]
+        rng = random.Random(991)
+        for _ in range(250):
+            strings = ["".join(rng.choices(words, k=rng.randrange(15))) for _ in range(4)]
+            s = Space({"a": strings[0]}, [{"a": v} for v in strings[1:]])
+            for i, value in zip(s.originals, strings[1:]):
+                self.assertEqual(s.render(i)["a"], value)
