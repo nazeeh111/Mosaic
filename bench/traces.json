@@ -1,0 +1,65 @@
+{
+  "predictions": "74e15b9ceb4b4e2e53a92fc8b87465aaf594a7754a2f707bc02ab69487b212f9",
+  "tasks": {
+    "10999": {
+      "trace": "442a7c774937fd6f09b8308b7e16137790587d73d7aaae84fdc8a221109cb446",
+      "paths": [
+        "django/utils/dateparse.py"
+      ]
+    },
+    "11206": {
+      "trace": "4bfea240d04ec3ead1c68390659e106bb1eeea1f291a502dbe4a014322c332ad",
+      "paths": [
+        "django/utils/numberformat.py"
+      ]
+    },
+    "14315": {
+      "trace": "b82f8fcd440744be580812641138f0c983f2d29ef8121b6d38e3fe5405b9dd8a",
+      "paths": [
+        "django/db/backends/base/client.py"
+      ]
+    },
+    "1142": {
+      "trace": "0547fc4c04015adb494b9ea7be4cc4fdb1be70fc4edb5582c98a9269955ab565",
+      "paths": [
+        "requests/models.py"
+      ]
+    },
+    "1921": {
+      "trace": "88c487ffe918e351413b1b83276f4b02695ebf58befe0fbeeb91824eba63ec3b",
+      "paths": [
+        "requests/models.py"
+      ]
+    },
+    "5414": {
+      "trace": "5997a011ec251114332428a5dad90355a80bde4d0f265fdbaaf5c30c4499ec98",
+      "paths": [
+        "requests/models.py"
+      ]
+    },
+    "14531": {
+      "trace": "db6ea0d1c35c84022187f3c559e557297df611e257a940fbfbbb4062ac1ad1aa",
+      "paths": [
+        "sympy/printing/str.py"
+      ]
+    },
+    "17139": {
+      "trace": "f09fa32250e013a427d8cdfe570dd6a7d6f7c652606cb3355203e5484358a8d0",
+      "paths": [
+        "sympy/simplify/fu.py"
+      ]
+    },
+    "17655": {
+      "trace": "78fed59091d18df17f67bae94e30697fa4482eae88dc548520a0c5925ec7d328",
+      "paths": [
+        "sympy/geometry/point.py"
+      ]
+    },
+    "19783": {
+      "trace": "7ccecc46c62469ba32e2a7c05d863a7859a721ba66d42bffa96536afed715f05",
+      "paths": [
+        "sympy/physics/quantum/operator.py"
+      ]
+    }
+  }
+}

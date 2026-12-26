@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .engine import recover, verify
 from .execution import capture, evaluate
+from .search import feedback
 from .workspace import Workspace, _check_command, digest
 
 
@@ -78,17 +79,7 @@ def certify(ledger, report_path, spec, repeat=2):
         and digest(tree) not in originals
         and all(r["passed"] is False for r in controls)
     )
-    # Restrict feedback to tested nominations. A nominated but unmeasured
-    # proposal never becomes a training negative.
-    votes = {}
-    known = {r["mask"] for r in report["trace"] if r["passed"] is not None}
-    for row in report["trace"]:
-        why = row["decision"]
-        if "nominations" in why:
-            ctx = votes.setdefault(why["context"], {})
-            for arm, mask in why["nominations"].items():
-                if mask in known:
-                    ctx[arm] = ctx.get(arm, False) or (passed and mask == report["winner"])
+    votes = feedback(report, passed)
     return {
         "version": 1,
         "task": ws.key,
@@ -183,6 +174,7 @@ def drive(ledger, plan, *, policy=None):
             task=task,
             inherit=agent.get("inherit", ()),
             interval=agent.get("interval", 0.25),
+            meter=agent.get("meter"),
         )
         step["exit"] = outcome["exit"]
     return {

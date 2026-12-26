@@ -42,7 +42,7 @@ def solve(
         value = cache[key]["passed"]
         if value is not None and space.valid(mask):
             rows[mask] = value
-        return new
+        return new and not cache[key].get("cached", False)
 
     visit(0, "base", {})
     if 0 not in rows or rows[0] == target:
@@ -108,6 +108,15 @@ def _account(ledger, snaps, measurements):
     unknown = sorted(sources - set(known))
     return {
         "runs": len(sources),
+        "agent_elapsed_seconds": sum((r["outcome"] or {}).get("elapsed", 0) for r in runs),
+        "observed_trace_span_seconds": sum(
+            (r["outcome"] or {}).get("observed_span") or 0 for r in runs
+        ),
+        "usage": {
+            r["run"]: r["outcome"].get("usage") or r["outcome"].get("reported")
+            for r in runs
+            if r["outcome"] and (r["outcome"].get("usage") or r["outcome"].get("reported"))
+        },
         "recorded_agent_usd": sum(known.values()),
         "unpriced_runs": unknown,
         "total_agent_usd": None if unknown else sum(known.values()),

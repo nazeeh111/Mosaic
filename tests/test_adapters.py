@@ -1,0 +1,103 @@
+import io
+import json
+import sys
+
+from test_engine import Project, tree
+
+from mosaic.adapters import codex_usage, import_trace
+from mosaic.engine import recover
+from mosaic.execution import capture
+from mosaic.workspace import digest
+
+
+class AdapterTests(Project):
+    def test_codex_stream_and_private_events(self):
+        completed = {"type": "turn.completed", "usage": {"input_tokens": 43, "output_tokens": 7}}
+        stream = io.BytesIO(
+            b'not json\n{"type":"note","message":"private"}\n'
+            + (json.dumps(completed) + "\n").encode() * 2
+        )
+        self.assertEqual(
+            codex_usage(stream),
+            {"completed_turns": 2, "reported": {"input_tokens": 86, "output_tokens": 14}},
+        )
+        result = capture(
+            self.log,
+            "tiny",
+            [sys.executable, "-c", f"print('private info');print({json.dumps(completed)!r})"],
+            meter="codex",
+        )
+        self.assertEqual(result["usage"]["reported"]["input_tokens"], 43)
+        self.assertNotIn("private info", str(self.log.runs()))
+
+    def test_trajectory_only_uses_matching_git_diff_tool_calls(self):
+        messages = []
+        for i, cmd in enumerate(
+            [
+                "git log -p",
+                "git diff | tail",
+                "git diff -- code_under_test.py",
+                "git diff HEAD",
+                "git diff && echo hijack",
+                "git diff",
+            ]
+        ):
+            messages.extend(
+                [
+                    {
+                        "role": "assistant",
+                        "extra": {
+                            "actions": [{"command": cmd, "tool_call_id": str(i)}],
+                            "timestamp": i + 1,
+                            "response": {"usage": {"prompt_tokens": 12, "completion_tokens": 3}},
+                        },
+                    },
+                    {
+                        "role": "tool",
+                        "tool_call_id": str(i),
+                        "extra": {
+                            "raw_output": self.ws.patch(tree(i + 1)).decode(),
+                            "returncode": 0 if i != 5 else 1,
+                        },
+                    },
+                ]
+            )
+        trace = {
+            "info": {
+                "submission": self.ws.patch(tree(1)).decode(),
+                "model_stats": {"api_calls": 6, "instance_cost": 0},
+            },
+            "messages": messages,
+        }
+        path = self.root / "sample.json"
+        path.write_text(json.dumps(trace))
+        summary = import_trace(self.log, "mini", path)
+        self.assertEqual(summary["accepted"], 3)
+        self.assertEqual(summary["observed_span"], 5)
+        self.assertEqual(summary["reported"]["prompt_tokens"], 72)
+        self.assertEqual(
+            [s["tree"] for s in self.log.snapshots()], [digest(tree(x)) for x in [3, 4, 1]]
+        )
+        self.assertIsNone(self.log.runs()[0]["usd"])
+        with self.assertRaises(ValueError):
+            import_trace(self.log, "mini", path)
+
+    def test_prediction_and_duplicate(self):
+        row = {"instance_id": "abc", "model_patch": self.ws.patch(tree(1)).decode()}
+        p = self.root / "preds.jsonl"
+        p.write_text((json.dumps(row) + "\n") * 2)
+        with self.assertRaises(ValueError):
+            import_trace(self.log, "a", p, instance="abc")
+        self.assertFalse(self.log.snapshots())
+        p.write_text(json.dumps(row))
+        import_trace(self.log, "a", p, instance="abc")
+        self.assertEqual(self.log.snapshots()[0]["tree"], digest(tree(1)))
+
+    def test_reuse_adds_a_fresh_candidate_per_call(self):
+        self.log.record("a", "first", tree(6, 9, 8))
+        first, _ = recover(self.log, budget=1, reuse=True)
+        second, _ = recover(self.log, budget=1, reuse=True)
+        self.assertEqual(first["attempts"], 1)
+        self.assertEqual(second["attempts"], 1)
+        self.assertEqual(len(second["trace"]), len(first["trace"]) + 1)
+        self.assertTrue(any(row["cached"] for row in second["trace"] if row["role"] == "search"))

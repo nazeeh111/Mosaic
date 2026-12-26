@@ -9,7 +9,17 @@ from collections import Counter
 from .diagnosis import explain
 from .edits import Space, bits
 
-METHODS = ("adaptive", "frozen", "whole", "consensus", "smallest", "random", "greedy", "evolve")
+METHODS = (
+    "adaptive",
+    "frozen",
+    "whole",
+    "consensus",
+    "smallest",
+    "random",
+    "greedy",
+    "evolve",
+    "additive",
+)
 ARMS = ("explain", "merge", "subtract", "explore")
 
 
@@ -148,6 +158,24 @@ class Planner:
         if self.initial is None:
             self.initial = rows.copy()
         self.steps += 1
+        if self.method == "additive":
+            # Main effects are a strong baseline on independent faults.
+            values = {}
+            for bit in self.space.items:
+                positive = [r.bit_count() for m, r in rows.items() if m & bit]
+                negative = [r.bit_count() for m, r in rows.items() if not m & bit]
+                values[bit] = (
+                    sum(positive) / len(positive) - sum(negative) / len(negative)
+                    if positive and negative
+                    else 0
+                )
+
+            def rank(m):
+                return -sum(values[b] for b in bits(m)), *_rank(m)
+
+            choice = min((m for m in self.fallback if eligible(m)), key=rank, default=None)
+            if choice is not None:
+                return choice, {"arm": "additive"}
         if self.method in ("greedy", "evolve"):
             for m in _neighbors(self.space, _best(rows), self.rng, self.method):
                 if eligible(m):
@@ -292,3 +320,18 @@ def fit(records):
 
         order[ctx] = sorted(ARMS, key=utility, reverse=True)
     return {"version": 1, "order": order, "support": support, "tasks": sorted(sources)}
+
+
+def feedback(report, passed):
+    # Restrict feedback to tested nominations. A nominated but unmeasured
+    # proposal never becomes a training negative.
+    votes = {}
+    known = {r["mask"] for r in report["trace"] if r["passed"] is not None}
+    for row in report["trace"]:
+        why = row["decision"]
+        if "nominations" in why:
+            ctx = votes.setdefault(why["context"], {})
+            for arm, mask in why["nominations"].items():
+                if mask in known:
+                    ctx[arm] = ctx.get(arm, False) or (passed and mask == report["winner"])
+    return votes

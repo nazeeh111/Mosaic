@@ -12,6 +12,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from .adapters import codex_usage
 from .workspace import digest, git, read_tree
 
 MAX_OUTPUT = 65536
@@ -32,7 +33,7 @@ def _stop(proc):
     proc.wait()
 
 
-def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25):
+def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25, meter=None):
     """Keep subprocess output out of memory, even for very noisy compilers."""
     start = time.monotonic()
     home = root.parent
@@ -86,6 +87,7 @@ def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25):
         finally:
             if proc.poll() is None:
                 _stop(proc)
+        usage = codex_usage(out) if meter == "codex" else None
         stdout, t1 = _tail(out)
         stderr, t2 = _tail(err, 4096)
     return {
@@ -95,6 +97,7 @@ def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25):
         "stdout": stdout,
         "stderr": stderr,
         "truncated": t1 or t2,
+        "usage": usage,
     }
 
 
@@ -187,6 +190,7 @@ def capture(
     usd=None,
     inherit=(),
     limit=128,
+    meter=None,
 ):
     """Sample changes and preserve the terminal state even on nonzero exit."""
     if not argv or timeout <= 0 or interval <= 0 or limit < 1:
@@ -228,11 +232,14 @@ def capture(
             env.update(
                 MOSAIC_STATE=str(ledger.state),
                 MOSAIC_RUN=run,
+                MOSAIC_ROOT=str(root),
                 MOSAIC_TASK=json.dumps(prompt, ensure_ascii=False),
             )
             args = [env["MOSAIC_TASK"] if a == "{task}" else a for a in argv]
             try:
-                result = execute(root, args, timeout, env=env, observe=observe, interval=interval)
+                result = execute(
+                    root, args, timeout, env=env, observe=observe, interval=interval, meter=meter
+                )
                 # Command transcripts can contain secrets. Store digests only.
                 for key in ("stderr", "stdout"):
                     result[key + "_tail_digest"] = digest(result.pop(key))

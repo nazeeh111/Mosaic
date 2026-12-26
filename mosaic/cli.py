@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .adapters import import_trace
 from .control import certify, drive, read_json, resume_point
 from .engine import recover, verify
 from .execution import capture
@@ -42,9 +43,19 @@ def parser():
     group.add_argument("--patch", type=Path)
     group.add_argument("--worktree", type=Path)
     group.add_argument("--ref")
+    archive = sub.add_parser(
+        "ingest", help="import a mini-SWE-agent trace or a SWE-bench JSONL prediction"
+    )
+    archive.add_argument("run")
+    archive.add_argument("file", type=Path)
+    archive.add_argument("--instance", help="instance_id when reading predictions JSONL")
+    archive.add_argument("--usd", type=float, help="known cost of the original run")
     cp = sub.add_parser("checkpoint", help="save an edit from inside a running agent")
     cp.add_argument("label")
     run = sub.add_parser("run", help="launch an explicit command in a fresh monitored repository")
+    run.add_argument(
+        "--meter", choices=["codex"], help="record turn.completed usage from Codex JSONL"
+    )
     run.add_argument("--timeout", type=float, default=900)
     run.add_argument("--interval", type=float, default=0.25)
     run.add_argument("--from-next", type=Path)
@@ -105,11 +116,15 @@ def dispatch(args, ledger):
         else:
             tree = read_tree(args.worktree or ws.repo, ws.base)
         emit({"tree": ledger.record(args.run, args.label, tree)})
+    elif action == "ingest":
+        emit(import_trace(ledger, args.run, args.file, instance=args.instance, usd=args.usd))
     elif action == "checkpoint":
         emit(
             {
                 "tree": ledger.record(
-                    os.environ["MOSAIC_RUN"], args.label, read_tree(Path.cwd(), ws.base)
+                    os.environ["MOSAIC_RUN"],
+                    args.label,
+                    read_tree(Path(os.environ["MOSAIC_ROOT"]), ws.base),
                 )
             }
         )
@@ -125,6 +140,7 @@ def dispatch(args, ledger):
             tree=tree,
             task=task,
             usd=args.usd,
+            meter=args.meter,
             inherit=args.inherit,
         )
         emit(outcome)
