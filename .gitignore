@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.mosaic/
+.venv/
+.ruff_cache/
+.pytest_cache/
+.stackplus-review/
+work/
+dist/
+build/
+*.egg-info/
+.coverage*
+.DS_Store
+.env
+.env.*
