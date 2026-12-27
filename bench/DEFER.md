@@ -58,3 +58,16 @@ Rows in the compact dataset are ordered by query index. Both the complete
 reference and the partial procedure use the ordinal as a local mask for
 breaking ties. Real runs use the actual edit masks. Use the index as a
 deterministic surrogate in this replay only.
+
+## Reproduce the live diagnostic
+
+Use revision `0940a5c` with the native environment described in
+[the experiment guide](README.md). Prepare dependencies and the original
+sources and inspect the submitted code. Run `python3 -B -m bench.defer_live`
+in that checkout. Its generated trial directory contains a seal of all
+four decisions, a separate audit for each proposed solution and the
+combined `comparison.json`. The [published copy](results/defer-live.json)
+retains each timed command count and the per-tree known and unknown masks.
+All four runs made zero model calls. Original agent time and cost remain
+unobserved. Timing excludes archive preparation. The independent audit
+adds time after search. A budget miss has no solution to certify.

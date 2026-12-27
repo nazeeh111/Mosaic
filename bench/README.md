@@ -106,6 +106,28 @@ a measured speedup. The live search can ask different questions when its
 early feedback changes. Reproduce the replay with
 `python3 -B -m bench.deferred`.
 
+### What happened in a live search?
+
+On the known Django 14631 case, both adaptive runs found distinct patches
+that passed the 18-example gate twice and the 120-test forms module with
+the extra file-default cases. All 14 individual inputs failed the gate.
+All four searches spent 12 additional candidate queries. Deferral changed
+the order of the search. The two paired searches ran out of budget.
+
+| Method | Check processes | Full observations requested later | Search s | Independent audit s |
+| --- | ---: | ---: | ---: | ---: |
+| Adaptive, eager | 87 | 0 | 1,129 | 652 |
+| Adaptive, deferred | 44 | 0 | 546 | 685 |
+| Paired, eager | 87 | 0 | 1,424 | — |
+| Paired, deferred | 78 | 15 | 1,575 | — |
+
+The adaptive runs needed one and three proposals respectively to find a
+first passing tree. Neither proved a deletion minimum. The paired method
+used fewer processes but took longer with deferral. These are single
+observations under varying local load. They cannot establish a general
+speedup. See the [complete measurements](results/defer-live.json) and
+[reproduction procedure](DEFER.md).
+
 ## Which intermediate edits can we actually recover?
 
 In [a multilingual archive](CROSS_LANGUAGE.md), the first screen missed
