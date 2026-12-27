@@ -71,7 +71,11 @@ Use the matching pinned Git base and scope. The mini-SWE-agent importer
 accepts a terminal submission and successful tool results keyed to a plain
 `git diff` action. An explicit path list must cover the editable set.
 Git history, compound commands, pipes and partial path selectors are
-ignored. No shell command from the archive is executed. Diffs must apply to
+ignored. Some shells print a missing-file warning from a startup script.
+If that exact first line recurs in successful tool outputs and immediately
+precedes a Git diff, the importer removes the warning and reports the
+affected event labels. The file digest still covers the raw archive.
+No shell command from the archive is executed. Diffs must apply to
 the base within the editable paths. Inspect rejection counts. A matching
 prediction must be unique and nonempty. Both line-delimited JSON and
 single arrays are accepted, regardless of filename.

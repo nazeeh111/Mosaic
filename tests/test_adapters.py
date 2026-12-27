@@ -4,7 +4,7 @@ import sys
 
 from test_engine import Project, tree
 
-from mosaic.adapters import codex_usage, import_trace
+from mosaic.adapters import _mini, codex_usage, import_trace
 from mosaic.engine import recover
 from mosaic.execution import capture
 from mosaic.workspace import digest
@@ -81,6 +81,41 @@ class AdapterTests(Project):
         self.assertIsNone(self.log.runs()[0]["usd"])
         with self.assertRaises(ValueError):
             import_trace(self.log, "mini", path)
+
+    def test_only_repeated_startup_warning_on_in_scope_diff(self):
+        header = "/home/user/.bashrc: line 2: /opt/absent: No such file or directory\n"
+        delta = self.ws.patch(tree(1)).decode()
+        rows = []
+        for i, (cmd, output) in enumerate(
+            [
+                ("git diff", header + delta),
+                ("git diff", header + "commit log\n" + delta),
+                ("git diff", "another banner\n" + delta),
+                ("git diff", "another banner\n" + delta),
+                ("git diff other.py", header + delta),
+                ("pwd", header + "/test\n"),
+            ]
+        ):
+            key = str(i)
+            rows.extend(
+                [
+                    {
+                        "role": "assistant",
+                        "extra": {"actions": [{"tool_call_id": key, "command": cmd}]},
+                    },
+                    {
+                        "role": "tool",
+                        "tool_call_id": key,
+                        "extra": {"raw_output": output, "returncode": 0},
+                    },
+                ]
+            )
+        data = {"info": {"submission": header + delta}, "messages": rows}
+        edits, info = _mini(data, self.ws.base)
+        self.assertEqual(edits, [("diff-1", delta), ("terminal", delta)])
+        self.assertEqual(info["shell_diagnostic_removed"], ["diff-1", "terminal"])
+        one, _ = _mini({"info": {}, "messages": rows[:2]}, self.ws.base)
+        self.assertEqual(one, [])
 
     def test_prediction_and_duplicate(self):
         row = {"instance_id": "abc", "model_patch": self.ws.patch(tree(1)).decode()}

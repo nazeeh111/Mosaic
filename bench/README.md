@@ -106,6 +106,19 @@ a measured speedup. The live search can ask different questions when its
 early feedback changes. Reproduce the replay with
 `python3 -B -m bench.deferred`.
 
+## Which intermediate edits can we actually recover?
+
+In [a multilingual archive](CROSS_LANGUAGE.md), the first screen missed
+intermediate diffs because the shell printed a startup warning. Accounting
+for the repeated diagnostic exposed **17 distinct earlier source states**
+on 10 of 56 screened failures. Four other episodes had multiple diff
+strings but only one source state. The 56 selected failures cost a
+reported $47.61 across 3,013 API calls. Including all 63 reported failures,
+even the four without a prediction, gives $62.41 and 3,999 calls.
+[Per-case data](results/multilingual.json) separates trace spans from costs.
+These are measurements of what the importer preserved. Only execution
+can determine which changes are useful.
+
 ## Recovery across agent generations
 
 `python3 -B -m bench.relay` prepares a compact two-file checkout of Django

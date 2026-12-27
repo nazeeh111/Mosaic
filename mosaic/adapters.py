@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shlex
 import time
+from collections import Counter
 from pathlib import Path
 
 from .workspace import canonical, digest
@@ -62,6 +64,30 @@ def _diff_command(raw, paths):
 def _mini(data, paths):
     info = data["info"]
     messages = data["messages"]
+    # In some sandboxes shell startup writes the same diagnostic before
+    # every command. Match the complete first line, require corroboration
+    # elsewhere in this episode, and leave all other leading text alone.
+    warnings = Counter()
+    for msg in messages:
+        report = msg.get("extra") or {}
+        raw = report.get("raw_output")
+        if msg.get("role") == "tool" and report.get("returncode") == 0 and isinstance(raw, str):
+            header, newline, _ = raw[:1024].partition("\n")
+            if newline and re.fullmatch(
+                r"/[^:\r\n]*/\.(?:bashrc|bash_profile|profile): line \d+: [^\r\n]+: No such file or directory",
+                header,
+            ):
+                warnings[header] += 1
+    normalized = []
+
+    def payload(text, label):
+        if isinstance(text, str) and warnings:
+            header, sep, rest = text.partition("\n")
+            if sep and warnings[header] >= 2 and rest.startswith("diff --git "):
+                normalized.append(label)
+                return rest
+        return text
+
     calls = {}
     times = []
     diffs = []
@@ -85,15 +111,13 @@ def _mini(data, paths):
                 if type(v) is int and v >= 0:
                     amounts[key] = amounts.get(key, 0) + v
         elif msg.get("role") == "tool" and calls.pop(msg.get("tool_call_id"), False):
-            raw = extra.get("raw_output")
-            if (
-                extra.get("returncode") == 0
-                and isinstance(raw, str)
-                and (not raw or raw.startswith("diff --git "))
-            ):
-                diffs.append((f"diff-{i}", raw))
+            if extra.get("returncode") == 0:
+                label = f"diff-{i}"
+                raw = payload(extra.get("raw_output"), label)
+                if isinstance(raw, str) and (not raw or raw.startswith("diff --git ")):
+                    diffs.append((label, raw))
     if info.get("submission"):
-        diffs.append(("terminal", info["submission"]))
+        diffs.append(("terminal", payload(info["submission"], "terminal")))
     stats = info.get("model_stats") or {}
     summary = {
         "source": "mini-swe-agent",
@@ -103,6 +127,8 @@ def _mini(data, paths):
         "observed_span": max(times) - min(times) if len(times) >= 2 else None,
         "provider_cost_field": stats.get("instance_cost"),
     }
+    if normalized:
+        summary["shell_diagnostic_removed"] = normalized
     return diffs, summary
 
 

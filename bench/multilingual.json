@@ -1,0 +1,318 @@
+{
+  "archive": "8dcca98587e7f698753903e3b1747eb5dc013cb1",
+  "experiments": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d",
+  "inputs": {
+    "apache__druid-14092": {
+      "sha256": "2f1e76e1c6a6366c03ad42057cdc885cf90939014457689863a8d55615b7fb66",
+      "trajectory": "trajs/apache__druid-14092.traj.json"
+    },
+    "apache__lucene-13704": {
+      "sha256": "4b12b9329bdf3b9be1e077615133798ed5c25d3801b373cb130912c76043c9db",
+      "trajectory": "trajs/apache__lucene-13704.traj.json"
+    },
+    "astral-sh__ruff-15309": {
+      "sha256": "c4c6b203e8c475ff6c4c44f511243b1cd58dd0bd8162e61e0accc41e5139c515",
+      "trajectory": "trajs/astral-sh__ruff-15309.traj.json"
+    },
+    "axios__axios-6539": {
+      "sha256": "4a060d8ac1790863e33f854103fdf6bb57cfce288d70cc7a1e8fb41331dfdc94",
+      "trajectory": "trajs/axios__axios-6539.traj.json"
+    },
+    "babel__babel-15445": {
+      "sha256": "fce668d79cc31f438629fa25fe9197a43b944f98706ffe3e891334d6e9d3e058",
+      "trajectory": "trajs/babel__babel-15445.traj.json"
+    },
+    "babel__babel-15649": {
+      "sha256": "efacf6f898f17c1736b7212933c5a1fcbd87e0a05df94bb5a1ebd3c807b415cd",
+      "trajectory": "trajs/babel__babel-15649.traj.json"
+    },
+    "briannesbitt__carbon-3005": {
+      "base": "640940f4a9303e458fc29341821395460f32b3b5",
+      "config": "ccd86744a79c54fc455565d51ea39571c8e4fec003605779bcd857e986cb6574",
+      "files": {
+        "src/Carbon/CarbonInterval.php": "e631be163a4ab1ef0e515eba8a995673800c50f875e30a0f8333d656c79c1430"
+      },
+      "repo": "briannesbitt/carbon",
+      "sha256": "0d7a09a890a0f8dbafd9ffc907fba8f7c6ea8d969a8f70c96f88eed2614c9a04",
+      "trajectory": "trajs/briannesbitt__carbon-3005.traj.json"
+    },
+    "briannesbitt__carbon-3041": {
+      "base": "b3d0d94a1aab70d5580742659ae45177cec5ebcb",
+      "config": "d9d03806c9f01eb1982c3c7dd03817addc8c4295e8286a099279b9e345360461",
+      "files": {
+        "src/Carbon/CarbonPeriod.php": "5737ad0f9f6a429a74488334d35db02a7f366609c13cd51e6d5c13deef1436e0"
+      },
+      "repo": "briannesbitt/carbon",
+      "sha256": "5fae7fc3617803beb748edf5469497019626d8cf127245862e906e6673ff6bf8",
+      "trajectory": "trajs/briannesbitt__carbon-3041.traj.json"
+    },
+    "caddyserver__caddy-4943": {
+      "base": "7f6a328b4744bbdd5ee07c5eccb3f897390ff982",
+      "config": "b30480fe6c78572626adc20a79c81b25a147dd60f68cbbfa03c23fb62562a3f3",
+      "files": {
+        "modules/logging/filters.go": "61e1e6c19863474e8a6aed0ddbcf5ec398e564ac6eb0e27c0209feb69820aca1"
+      },
+      "repo": "caddyserver/caddy",
+      "sha256": "893eb9bbcfaaa6d0aaac459e7b43c65d2e9ed82644da86dd0fb74c9d687090b6",
+      "trajectory": "trajs/caddyserver__caddy-4943.traj.json"
+    },
+    "caddyserver__caddy-5404": {
+      "sha256": "222cc48253d8588fe3c003b91dbc613d74395ab8562d8607c80a2a02799018d4",
+      "trajectory": "trajs/caddyserver__caddy-5404.traj.json"
+    },
+    "caddyserver__caddy-5761": {
+      "sha256": "63f08ba1fd7824f0c7d51a4dab7a15c7c2d0db4a6af74d99c00bade8cf5e94ad",
+      "trajectory": "trajs/caddyserver__caddy-5761.traj.json"
+    },
+    "caddyserver__caddy-6051": {
+      "sha256": "6857ab0d51dd043e0698d401ac010b2db112d10c09f28523357c67db53bc30ee",
+      "trajectory": "trajs/caddyserver__caddy-6051.traj.json"
+    },
+    "caddyserver__caddy-6115": {
+      "sha256": "354d91c0419229137881ff262dd3068e80f4bea196f7966d416122440a2e4ef7",
+      "trajectory": "trajs/caddyserver__caddy-6115.traj.json"
+    },
+    "caddyserver__caddy-6411": {
+      "sha256": "2b576c97e74a681fb7d41f05fe6496cc3524b2c7a184eab2aceffc1c818efef6",
+      "trajectory": "trajs/caddyserver__caddy-6411.traj.json"
+    },
+    "fastlane__fastlane-19765": {
+      "sha256": "cff8fedda35f4427ac5b468c3525daf5b6da2d06b836e8e478b638b0b938a68f",
+      "trajectory": "trajs/fastlane__fastlane-19765.traj.json"
+    },
+    "fastlane__fastlane-20642": {
+      "sha256": "7f6c330dd0238ab1bb6c24b98ea2375decf1c1f84dc87b363e533414ef0c57c1",
+      "trajectory": "trajs/fastlane__fastlane-20642.traj.json"
+    },
+    "fluent__fluentd-3466": {
+      "sha256": "c7ba5a4296877bc03cf51dd59572360eb182833d052b87f2e29e04ed3e8fe98d",
+      "trajectory": "trajs/fluent__fluentd-3466.traj.json"
+    },
+    "fluent__fluentd-3640": {
+      "sha256": "e1e583b634dc758a047f92d67544d05faeacdc8738e864df8ae3da38790c1ecc",
+      "trajectory": "trajs/fluent__fluentd-3640.traj.json"
+    },
+    "fluent__fluentd-3641": {
+      "base": "296f02180749bee4c22605474cd95194b04012d8",
+      "config": "ca70c9b107c253432c9698a78076b842c203adf9b040abe03ec31f056ea81c7d",
+      "files": {
+        "lib/fluent/rpc.rb": "67c6627c50e02a627e62ff1f03c95075a10baa5d2a7c98c928c5e773682a629f"
+      },
+      "repo": "fluent/fluentd",
+      "sha256": "6378f8e053df073e25327d5d47abb4b48ca6d3521a59983f121accdb1e7b394d",
+      "trajectory": "trajs/fluent__fluentd-3641.traj.json"
+    },
+    "fluent__fluentd-4311": {
+      "sha256": "f962409e5b33c22e39d47992db6a37a9849d5225f33ef681995a02f0e32bde42",
+      "trajectory": "trajs/fluent__fluentd-4311.traj.json"
+    },
+    "fmtlib__fmt-2310": {
+      "sha256": "987b7da797825b439bbd3a731a0f0931b0c202a4ee01c91be1e90b3bcf8ed4af",
+      "trajectory": "trajs/fmtlib__fmt-2310.traj.json"
+    },
+    "fmtlib__fmt-3158": {
+      "sha256": "ce27991bcc99e5c0f81bc0fc4fe583e0c816d4c3a056707001987306479a352a",
+      "trajectory": "trajs/fmtlib__fmt-3158.traj.json"
+    },
+    "fmtlib__fmt-3750": {
+      "sha256": "731ba3d2dcd8776e2d841d2058056c83ac55812119f8891ed294ed77614757c8",
+      "trajectory": "trajs/fmtlib__fmt-3750.traj.json"
+    },
+    "fmtlib__fmt-3863": {
+      "sha256": "985b3c253e78e9ab386558ee85f6c7ac6aee42543e2c5ceb1e494ee7cd19a882",
+      "trajectory": "trajs/fmtlib__fmt-3863.traj.json"
+    },
+    "gin-gonic__gin-2755": {
+      "sha256": "9f032bec07aa4bafe6635903b5d66060cd4311f9fa1761ffac09ba7f85148c42",
+      "trajectory": "trajs/gin-gonic__gin-2755.traj.json"
+    },
+    "gin-gonic__gin-3227": {
+      "base": "51aea73ba0f125f6cacc3b4b695efdf21d9c634f",
+      "config": "74eed6bc3b490e7a1373224c4e83a4617184bd10e322c91feb443186db1b58a9",
+      "files": {
+        "gin.go": "4498e6c7eea2f68e2b2cff8f85ab1248a1f301748557ff6e9ced1abd821ef8af"
+      },
+      "repo": "gin-gonic/gin",
+      "sha256": "5aaf3a688fbfac18c437aa5bf84fd5e54b7963296bd700f4014c76610eead47d",
+      "trajectory": "trajs/gin-gonic__gin-3227.traj.json"
+    },
+    "gin-gonic__gin-3820": {
+      "sha256": "2dc999b0d6a07d78afbd33a0ad004ad10bde91617cedcf611f3dcc5c94e1c993",
+      "trajectory": "trajs/gin-gonic__gin-3820.traj.json"
+    },
+    "google__gson-2311": {
+      "base": "9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5",
+      "config": "2c6b2245550bc702b0b4d1e45861e2261fd4e02b82e675148df87c921a05fc32",
+      "files": {
+        "gson/src/main/java/com/google/gson/JsonPrimitive.java": "1a9930736f4d87c0c5ae48338063e5509f409010836f04c3d8fcfb99183b4e68"
+      },
+      "repo": "google/gson",
+      "sha256": "31e8d097793c4d72e828f958ea5cee216189959f8aca3711846eb280e5cc5c43",
+      "trajectory": "trajs/google__gson-2311.traj.json"
+    },
+    "hashicorp__terraform-34900": {
+      "sha256": "5dcafba0705fdf54e6721590bb5949f0e1ab67060feacf7d23ac55ab53ffaef5",
+      "trajectory": "trajs/hashicorp__terraform-34900.traj.json"
+    },
+    "hashicorp__terraform-35543": {
+      "sha256": "a42936b302e6fa75f493dfda68978c52f32769d34689b8d164882e95a0a02239",
+      "trajectory": "trajs/hashicorp__terraform-35543.traj.json"
+    },
+    "jekyll__jekyll-8761": {
+      "sha256": "d3aa4cc2845655c4cff256659ef85984a0bfdb660ea372a30f387fd78eefac65",
+      "trajectory": "trajs/jekyll__jekyll-8761.traj.json"
+    },
+    "jekyll__jekyll-8771": {
+      "sha256": "2d03897a8846a5e5f3c9096934fe16212f4a7267beed2839b8ac413cc4a13c08",
+      "trajectory": "trajs/jekyll__jekyll-8771.traj.json"
+    },
+    "jekyll__jekyll-9141": {
+      "base": "bb851e235dfbe1f197388aea3e7f0eeb1b50c4e3",
+      "config": "629e6719526bc8ea3e06f707ba1d5636a431c29e6f77b995d00e4be49da8d2c7",
+      "files": {
+        "lib/jekyll/commands/doctor.rb": "ffca819740b374175bf0d1df417cceb6c91b853bd37d3c14e9f9ab328890d545"
+      },
+      "repo": "jekyll/jekyll",
+      "sha256": "8f517600acf50b7a59d1e0e7cad04b5b0df95763d3ccbd221254a50ede2c2645",
+      "trajectory": "trajs/jekyll__jekyll-9141.traj.json"
+    },
+    "jordansissel__fpm-1829": {
+      "sha256": "fd8c038dcfd40716028b6f0424e779317f5b33e034be08a8373e478c442ec327",
+      "trajectory": "trajs/jordansissel__fpm-1829.traj.json"
+    },
+    "jqlang__jq-2728": {
+      "sha256": "1d30c0153511d97f592cc5511173a8b391ea818ae66925eb6ca8d48083772c78",
+      "trajectory": "trajs/jqlang__jq-2728.traj.json"
+    },
+    "mrdoob__three.js-25687": {
+      "sha256": "78631bcbdfab52799e0595eed9102159514925e91072145a44b0968dee39aaf8",
+      "trajectory": "trajs/mrdoob__three.js-25687.js-25687.traj.json"
+    },
+    "php-cs-fixer__php-cs-fixer-7635": {
+      "sha256": "a4e4a0a85e82ba7194fdee996987502bc821aefd2e87a45bc6dab4c969b5efe2",
+      "trajectory": "trajs/php-cs-fixer__php-cs-fixer-7635.traj.json"
+    },
+    "php-cs-fixer__php-cs-fixer-7663": {
+      "base": "c5cde0cf7542234dc061af8a25f77fcdad430e35",
+      "config": "4057f6292501d9e1ac6e9fa0c213bb018f06631f7ab479e2090a6be8c0842d5f",
+      "files": {
+        "src/Fixer/Whitespace/StatementIndentationFixer.php": "aba85e82e9dd86fe0fb5ec3b57f5a950f2928e209d9dc98dcad666e956cd1bd5"
+      },
+      "repo": "php-cs-fixer/php-cs-fixer",
+      "sha256": "5f24518b43b6533e994bf7deec68700429f91a2f1c0672aa678f72cfae63c019",
+      "trajectory": "trajs/php-cs-fixer__php-cs-fixer-7663.traj.json"
+    },
+    "php-cs-fixer__php-cs-fixer-7875": {
+      "base": "18d9e42f276f65ba45da02597191ce555bf23cd0",
+      "config": "9f405dbabf20a350ee8f97c1e329b8408a5ee422f0777f56b8385a7385613b81",
+      "files": {
+        "src/Fixer/Whitespace/StatementIndentationFixer.php": "7e29fd1c95220eac3ae706cb5a27f623b6f79a02f7d53bfb205fcb338a218372"
+      },
+      "repo": "php-cs-fixer/php-cs-fixer",
+      "sha256": "fc360fc7bd7e78e8ca465f33d2a0bf143002aaf9b04731871360ca80ea7c5fc5",
+      "trajectory": "trajs/php-cs-fixer__php-cs-fixer-7875.traj.json"
+    },
+    "php-cs-fixer__php-cs-fixer-7998": {
+      "sha256": "7150d296e86ce8404d013d3f4a2b9797fb2de80d9aec235747f67ec2c4e8be7c",
+      "trajectory": "trajs/php-cs-fixer__php-cs-fixer-7998.traj.json"
+    },
+    "phpoffice__phpspreadsheet-3469": {
+      "sha256": "d4146ca641e564a07efe75a431158f159bbaa5c6886421610d314aa49cc92eee",
+      "trajectory": "trajs/phpoffice__phpspreadsheet-3469.traj.json"
+    },
+    "phpoffice__phpspreadsheet-3570": {
+      "base": "40203ff6cb18c9fff9f605ba78f21ce95fd04d6c",
+      "config": "f22bc9071a012d115483a79095a92faecc633303b139d07717f9867859963b54",
+      "files": {
+        "src/PhpSpreadsheet/Calculation/LookupRef/LookupBase.php": "31c1b873d33f66643d8862095fe0c69b9b4cf21e8c9ae8e4e5f4777fea04b581"
+      },
+      "repo": "phpoffice/phpspreadsheet",
+      "sha256": "c288521aa585024cc1076a8554e8b13584615a595e9b7cb162fdf6a8f99ad51a",
+      "trajectory": "trajs/phpoffice__phpspreadsheet-3570.traj.json"
+    },
+    "phpoffice__phpspreadsheet-3659": {
+      "sha256": "41930ec61db04f5c39917561304973f4c41f537d7bccc28042c5e6d5d00e1729",
+      "trajectory": "trajs/phpoffice__phpspreadsheet-3659.traj.json"
+    },
+    "projectlombok__lombok-3052": {
+      "sha256": "d0de8619060cbd4afde9b6cdecf9fe72e50168a2a9b01fcecdfe085cca5a783f",
+      "trajectory": "trajs/projectlombok__lombok-3052.traj.json"
+    },
+    "projectlombok__lombok-3215": {
+      "sha256": "10bfafbf884abf6b64ec5195ae15b0987488c1156bc02bb5f3790bf8dca9d350",
+      "trajectory": "trajs/projectlombok__lombok-3215.traj.json"
+    },
+    "projectlombok__lombok-3326": {
+      "sha256": "2a8e58092e072d20b0a8f17bb93305d4376075c4ea2ccb4a5c5f0197d581b074",
+      "trajectory": "trajs/projectlombok__lombok-3326.traj.json"
+    },
+    "projectlombok__lombok-3371": {
+      "sha256": "93564b3cd6018c18bee06dc42227720fb57556daa72efcc606809df72fb5e4a4",
+      "trajectory": "trajs/projectlombok__lombok-3371.traj.json"
+    },
+    "projectlombok__lombok-3674": {
+      "sha256": "e70524fcb281f9e29bb6fe4e7e3c8d7be870483e6c20135186b281a725dca1ea",
+      "trajectory": "trajs/projectlombok__lombok-3674.traj.json"
+    },
+    "prometheus__prometheus-10633": {
+      "base": "64fc3e58fec13af55968db89a484b9e0c5425bd6",
+      "config": "b305068519951471386ac1ff0dfbecfbc13a823b4c445646e89bcee351ede4ad",
+      "files": {
+        "discovery/puppetdb/resources.go": "7b860bbfb28071ce23f8623dbfe7cf8245774c814614ccec0109c7ad0ffdf720"
+      },
+      "repo": "prometheus/prometheus",
+      "sha256": "6bc597cc4024d48dc1ed3dd1d2c03799e0c2b23e834d175abe18475fcbd7d7ce",
+      "trajectory": "trajs/prometheus__prometheus-10633.traj.json"
+    },
+    "prometheus__prometheus-11859": {
+      "sha256": "92538957b78b68d804ac21c3bc1037682e80aec92746da6569eb908480973634",
+      "trajectory": "trajs/prometheus__prometheus-11859.traj.json"
+    },
+    "prometheus__prometheus-15142": {
+      "base": "16bba78f1549cfd7909b61ebd7c55c822c86630b",
+      "config": "bd0c2d90f5e36913fab48651dba8312a6d3124e87a8d48629e28f8f95e42af6d",
+      "files": {
+        "tsdb/head_append.go": "dfeeb001cf36c28b3b4eaac3d4690509b91d0b1f738258c3b7044bd00c378baa"
+      },
+      "repo": "prometheus/prometheus",
+      "sha256": "850c723318a31108e3f8e41e93cc3475656a33deb025e243c1b46a75be8774b9",
+      "trajectory": "trajs/prometheus__prometheus-15142.traj.json"
+    },
+    "redis__redis-11279": {
+      "sha256": "e0df92aa572e0e30bd5f29a811e5ef702d93ffa3408dd4b096beb95d5994d80f",
+      "trajectory": "trajs/redis__redis-11279.traj.json"
+    },
+    "redis__redis-11734": {
+      "sha256": "6f5e314a3172da9a5322777766719d1ac1b22062edb1099f46044d8950ca6147",
+      "trajectory": "trajs/redis__redis-11734.traj.json"
+    },
+    "redis__redis-13338": {
+      "base": "94b9072e44af0bae8cfe2de5cfa4af7b8e399759",
+      "config": "f3fda58ea199e94b181c2f2d70eb3eb7ea81653e808fae5aec54be0745b981a0",
+      "files": {
+        "src/t_stream.c": "5257f2d4df89d83febd7f85459e60d2c67caa7927f1be7a38889516506c4153c"
+      },
+      "repo": "redis/redis",
+      "sha256": "b6201868e6c24192df60b88e91861be1e4fa4ba596b1e62da0aa424a277ae57d",
+      "trajectory": "trajs/redis__redis-13338.traj.json"
+    },
+    "rubocop__rubocop-13560": {
+      "base": "fd13dabcae2ad9fdf228029671dee6f1ee96248a",
+      "config": "44cac96172d3b65e6ae8461c7192d3689589495634928207558014c241649e74",
+      "files": {
+        "lib/rubocop/cop/style/file_null.rb": "9f22207a1ec09abfb7cc281362579f45fdbcf11270f3c06d72b5da883a9c8bd6"
+      },
+      "repo": "rubocop/rubocop",
+      "sha256": "c819ffd7360f80bfecf69fe0c9e60cf6747f5eedfac8b10fbafaea1056f3581a",
+      "trajectory": "trajs/rubocop__rubocop-13560.traj.json"
+    },
+    "sharkdp__bat-2650": {
+      "sha256": "eaff67b25c90acbbacf1046cfb7de4f91292c96c170ca71f5f088a8856336fa9",
+      "trajectory": "trajs/sharkdp__bat-2650.traj.json"
+    }
+  },
+  "labels": "9b5386afa009c23742dc99697af43322d6c5d98fbd7294bfd3a4991bd977ef71",
+  "model": "20260902_mini-v2.4.6_gemini-3-5-flash",
+  "predictions": "f59500bc9a1961d2fd0230f81a712f5f420dfbad88c48cbaedb4756207f4df36",
+  "task_repo": "6e08cbcd763c869abd7aae4bcb9e1b3991180777"
+}
