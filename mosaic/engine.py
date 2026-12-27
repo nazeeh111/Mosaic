@@ -12,6 +12,30 @@ from .search import Planner
 from .workspace import canonical, digest
 
 
+def remap(space, previous_edits, previous_trace, limit=256):
+    """Rebase unsuccessful experiments onto a changed collection of donors.
+
+    Bit positions change when even one more donor arrives. Require the
+    same edit coordinates, admissible combination and byte identity.
+    The caller must still supply the actual, cached observation.
+    """
+    index = {e: b for b, e in space.items.items()}
+    translate = {old: index.get(e) for old, e in previous_edits.items()}
+    eligible = []
+    for row in previous_trace:
+        if row["role"] in {"base", "input"} or row["passed"] is None:
+            continue
+        mapped = [translate[b] for b in bits(row["mask"])]
+        if None in mapped:
+            continue
+        mask = sum(mapped)
+        if space.valid(mask) and digest(space.render(mask)) == row["tree"]:
+            eligible.append(mask)
+        if len(eligible) >= limit:
+            break
+    return eligible
+
+
 def solve(
     space,
     names,
@@ -68,6 +92,12 @@ def solve(
         if mask:
             visit(mask, "input", {})
     winner = next((m for m, v in rows.items() if v == target), None)
+    if winner is None:
+        for mask in memory:
+            if mask in seen or not space.valid(mask) or digest(space.render(mask)) in cache:
+                continue
+            if visit(mask, "retained", {}) or rows.get(mask) == target:
+                raise ValueError("retained trial must be a cached unsuccessful experiment")
     status = "selected" if winner else "budget"
     attempts = 0
     while winner is None and attempts < budget:
