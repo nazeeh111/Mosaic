@@ -229,3 +229,33 @@ class ArchiveChecks(unittest.TestCase):
                 ("15809", "expanded", "evolve"),
             },
         )
+
+    def test_order_dependence_and_archived_regressions(self):
+        trials = read("order-check")
+        self.assertEqual(len(trials), 16)
+        for seed in range(8):
+            a = trials[f"upstream-{seed}"]
+            b = trials[f"merge-{seed}"]
+            self.assertTrue(a["passed"])
+            self.assertEqual(a["order"], b["order"])
+            self.assertEqual(b["passed"], b["order"] == ["x", "y"])
+            self.assertEqual(b["passed"], b["printed"] == a["printed"])
+        self.assertEqual(sum(m["passed"] for m in trials.values()), 11)
+        result = read("regression-states")
+        self.assertEqual(len(result["verified"]), 82)
+        self.assertEqual(len(result["multilingual"]), 63)
+        for name, count in (("verified", 4), ("multilingual", 5)):
+            self.assertEqual(sum(r["status"] == "regression" for r in result[name].values()), count)
+            for row in result[name].values():
+                if row["status"] in {"unapplied", "no_report"}:
+                    continue
+                target = row["FAIL_TO_PASS"]
+                preserved = row["PASS_TO_PASS"]
+                self.assertGreater(target["success"] + target["failure"], 0)
+                self.assertEqual(
+                    row["status"] == "regression",
+                    not target["failure"] and preserved["failure"] > 0,
+                )
+                self.assertEqual(
+                    row["status"] == "both", target["failure"] > 0 and preserved["failure"] > 0
+                )

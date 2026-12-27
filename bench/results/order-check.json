@@ -1,0 +1,322 @@
+{
+  "merge-0": {
+    "cpu": 2.2414330000000002,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 0,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "x",
+      "y"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 38.2855018750015
+  },
+  "merge-1": {
+    "cpu": 2.2601699999999987,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 1,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": false,
+    "printed": [
+      "y = Symbol('y')",
+      "x = Symbol('x')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 34.722815583998454
+  },
+  "merge-2": {
+    "cpu": 2.2378860000000036,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 2,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": false,
+    "printed": [
+      "y = Symbol('y')",
+      "x = Symbol('x')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 34.46004470800108
+  },
+  "merge-3": {
+    "cpu": 2.2274130000000003,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 3,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": false,
+    "printed": [
+      "y = Symbol('y')",
+      "x = Symbol('x')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 32.00745099999767
+  },
+  "merge-4": {
+    "cpu": 2.173496000000002,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 4,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": false,
+    "printed": [
+      "y = Symbol('y')",
+      "x = Symbol('x')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 31.951768041999458
+  },
+  "merge-5": {
+    "cpu": 2.1587830000000015,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 5,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "x",
+      "y"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 29.148164458001702
+  },
+  "merge-6": {
+    "cpu": 2.1905830000000046,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 6,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "x",
+      "y"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 28.07513724999808
+  },
+  "merge-7": {
+    "cpu": 2.1906169999999987,
+    "identity": {
+      "role": "merge",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 7,
+      "tree": "1e4e7816a89d2f54cd6392e887c1ac5c155796f23732b389358047ea62a0cf64"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": false,
+    "printed": [
+      "y = Symbol('y')",
+      "x = Symbol('x')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 30.8956500839995
+  },
+  "upstream-0": {
+    "cpu": 2.169008,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 0,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "x",
+      "y"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 33.252498250001736
+  },
+  "upstream-1": {
+    "cpu": 2.237573,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 1,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 27.14910758300175
+  },
+  "upstream-2": {
+    "cpu": 2.2177940000000005,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 2,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 32.322946042000694
+  },
+  "upstream-3": {
+    "cpu": 2.1397379999999995,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 3,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 27.021203750002314
+  },
+  "upstream-4": {
+    "cpu": 2.1250199999999984,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 4,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 34.109475458000816
+  },
+  "upstream-5": {
+    "cpu": 2.294613,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 5,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "x",
+      "y"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 38.49626916700072
+  },
+  "upstream-6": {
+    "cpu": 2.3598480000000026,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 6,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "x",
+      "y"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 43.75514466599998
+  },
+  "upstream-7": {
+    "cpu": 2.2951780000000013,
+    "identity": {
+      "role": "upstream",
+      "script": "e0cab9608323d2871d9cace52ec33b5c945a3616af0fea4208bef2e2efca9c5d",
+      "seed": 7,
+      "tree": "1002e9eeefc2cb1045950f2b3ecd429315647983f6691b3af606079db1008949"
+    },
+    "order": [
+      "y",
+      "x"
+    ],
+    "passed": true,
+    "printed": [
+      "x = Symbol('x')",
+      "y = Symbol('y')",
+      "e = Eq(x, y)"
+    ],
+    "seconds": 36.237593333000405
+  }
+}

@@ -25,3 +25,70 @@ contract as development feedback for a repair experiment. Measure
 a second, withheld set separately. Do not substitute a public test score
 for an independent result or describe an archive replay as a direct
 comparison with the cited study.
+
+## Report audit
+
+[All 145 rows](results/regression-states.json) are reproducible with
+`python3 -B -m bench.regression_states`. The program checks every available
+report against its Git blob ID. These are public terminal predictions,
+not a count of all intermediate states. The archives contain rows for
+441 Verified tasks and 264 Multilingual tasks. A benchmark task with no
+published outcome is outside these denominators.
+
+| Unsuccessful episode | Verified | Multilingual |
+| --- | ---: | ---: |
+| Failure in target tests only | 72 | 44 |
+| Failure in both groups | 5 | 7 |
+| All target tests green with a regression | 4 | 5 |
+| Did not apply | 1 | 1 |
+| Missing report | 0 | 6 |
+| **Failures** | **82** | **63** |
+
+Four Django issues account for all four Verified states. The other five
+are Lucene 13704, Ruff 15309, Caddy 6115, Fluentd 3640 and Terraform 35543.
+Across all failures the labels report 4,405 and 3,999 calls respectively.
+The nine selected states used 218 and 344 of those calls. The Multilingual
+labels report $62.41 in total and $6.54 on these five states. Verified
+has no equivalent price field. These are outcomes for a single model and
+harness in two selected archives. No inference was used to classify them.
+
+## Test a repair hypothesis on all four Python cases
+
+Django 11885, 14170, 16560 and 16950 are the entire Python subset selected
+by the rule above. Keep every assignment and identify unsupported cases.
+At design time their identities, test counts and statuses were known.
+Any earlier archive screens using their patches must be disclosed.
+Use the same submitted terminal version in all arms. Study the effect of
+other submissions or retained revisions only in separate analyses.
+
+1. Check Git application to the pinned base. Require a working environment,
+   an unchanged base and the submitted version with opposing outcomes
+   on the target tests and the regressions. Only ship code changes. Record
+   edits outside the production tree separately. A test edit cannot count
+   as recovery.
+2. Use the failing target tests of the base and failing regression tests
+   of the submission as the public contract. Reserve previously green
+   tests for a second check. Keep upstream fix code out of search and
+   proposal design. Freeze all decisions on the public contract before
+   inspecting any reserved result for a new tree.
+3. Try a different form of composition. Record simple predicates about
+   runtime values at existing and changed code. For tests preferring
+   opposite versions, propose a condition routing between the two local
+   implementations. Rank by separation of the two sets of executions.
+   Avoid test IDs, call stack predicates and literal matching to examples.
+   Compare with ordinary adaptive search, deterministic reduction and
+   crossover with mutation. Use seed 378, 12 new distinct candidates per
+   arm including any reduction. Report all additional profiling costs.
+4. Grade nominated trees with the full available contract including the
+   reserved tests. Apply each accepted patch with Git and test again.
+   Distinguish behavioral preservation from independent evidence of
+   generalization. Keep original reported calls, known costs, search and
+   grading costs, failures, rejected answers and exclusions. No recovery
+   arm may use an agent or inference.
+
+The motivating precedents include [Relifix](https://www.shinhwei.com/relifix.pdf)
+for regression repair across versions and [Nopol](https://arxiv.org/abs/1811.04211)
+for execution-based conditional synthesis. The experiment tests whether
+two observed versions provide useful supervision about where each one
+should still run. Predicates inferred from finitely many tests can
+overfit. Any untested generalization remains a hypothesis.

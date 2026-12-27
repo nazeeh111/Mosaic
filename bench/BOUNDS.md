@@ -123,3 +123,21 @@ python3 -B -m bench.merge_check
 The confirmation amendment applies even if a new run sees matching
 verdicts on the previously unstable tree. The first failed confirmation
 and subsequent observed disagreement remain part of its evidence.
+
+### Why the SymPy merge changed verdicts
+
+The merged printer iterates the expression's set of free symbols.
+The test expects the declaration of `x` before `y`. In a separate
+[matched seed diagnostic](results/order-check.json), the merged printer
+passed for seeds 0, 5 and 6. It failed for 1, 2, 3, 4 and 7. Every pass
+had `x` first in the set iteration and the emitted code. Every failure
+had `y` first in both. The upstream fix printed `x` first and passed on
+all eight seeds. These 16 fresh processes took 531.9 seconds and 35.5
+child CPU seconds. The result remains indeterminate in the original
+comparison. The seed intervention demonstrates a reproducible failure.
+
+Run `python3 -B -m bench.order_check` after preparing the historical inputs.
+It uses the same Python 3.9 interpreter with user and site modules disabled.
+The original isolated mode ignores `PYTHONHASHSEED`, so the diagnostic
+sets the seed explicitly and puts only the test checkout and pinned
+dependencies ahead of the interpreter's standard library.

@@ -1,0 +1,1827 @@
+{
+  "multilingual": {
+    "apache__druid-14092": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "calls": 68,
+      "reported_usd": 1.7482845000000002,
+      "status": "both"
+    },
+    "apache__druid-14136": {
+      "FAIL_TO_PASS": {
+        "failure": 3,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "calls": 131,
+      "reported_usd": 2.3023305,
+      "status": "both"
+    },
+    "apache__lucene-12022": {
+      "calls": 89,
+      "reported_usd": 1.7328135000000005,
+      "status": "no_report"
+    },
+    "apache__lucene-13704": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 38
+      },
+      "calls": 72,
+      "reported_usd": 1.0700459999999998,
+      "status": "regression"
+    },
+    "astral-sh__ruff-15309": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 3
+      },
+      "calls": 79,
+      "reported_usd": 1.5886679999999997,
+      "status": "regression"
+    },
+    "axios__axios-6539": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 55,
+      "reported_usd": 0.47367449999999994,
+      "status": "target"
+    },
+    "babel__babel-15445": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 55
+      },
+      "calls": 38,
+      "reported_usd": 0.436926,
+      "status": "target"
+    },
+    "babel__babel-15649": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 105
+      },
+      "calls": 54,
+      "reported_usd": 1.1226329999999998,
+      "status": "target"
+    },
+    "briannesbitt__carbon-3005": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 34
+      },
+      "calls": 82,
+      "reported_usd": 1.3096635000000005,
+      "status": "target"
+    },
+    "briannesbitt__carbon-3041": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 65
+      },
+      "calls": 67,
+      "reported_usd": 0.6048794999999999,
+      "status": "target"
+    },
+    "caddyserver__caddy-4943": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 3,
+        "success": 2
+      },
+      "calls": 54,
+      "reported_usd": 1.3104704999999999,
+      "status": "both"
+    },
+    "caddyserver__caddy-5404": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 18
+      },
+      "calls": 30,
+      "reported_usd": 0.26283,
+      "status": "target"
+    },
+    "caddyserver__caddy-5761": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 37,
+      "reported_usd": 0.48989700000000014,
+      "status": "target"
+    },
+    "caddyserver__caddy-6051": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 19
+      },
+      "calls": 31,
+      "reported_usd": 0.3934439999999999,
+      "status": "target"
+    },
+    "caddyserver__caddy-6115": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 15
+      },
+      "calls": 42,
+      "reported_usd": 0.5890155000000001,
+      "status": "regression"
+    },
+    "caddyserver__caddy-6411": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "calls": 31,
+      "reported_usd": 0.17406150000000004,
+      "status": "target"
+    },
+    "fastlane__fastlane-19765": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 7
+      },
+      "calls": 30,
+      "reported_usd": 0.21594449999999998,
+      "status": "target"
+    },
+    "fastlane__fastlane-20642": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 12
+      },
+      "calls": 22,
+      "reported_usd": 0.3445035,
+      "status": "target"
+    },
+    "fluent__fluentd-3466": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 55,
+      "reported_usd": 1.0565355,
+      "status": "target"
+    },
+    "fluent__fluentd-3640": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 5,
+        "success": 1
+      },
+      "calls": 44,
+      "reported_usd": 1.2313455000000004,
+      "status": "regression"
+    },
+    "fluent__fluentd-3641": {
+      "FAIL_TO_PASS": {
+        "failure": 5,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 15
+      },
+      "calls": 39,
+      "reported_usd": 0.21206549999999996,
+      "status": "target"
+    },
+    "fluent__fluentd-4311": {
+      "FAIL_TO_PASS": {
+        "failure": 3,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 65,
+      "reported_usd": 0.6487245,
+      "status": "target"
+    },
+    "fmtlib__fmt-2310": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 102
+      },
+      "calls": 83,
+      "reported_usd": 1.5543254999999994,
+      "status": "target"
+    },
+    "fmtlib__fmt-3158": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 24
+      },
+      "calls": 84,
+      "reported_usd": 2.1094139999999992,
+      "status": "target"
+    },
+    "fmtlib__fmt-3750": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 119
+      },
+      "calls": 48,
+      "reported_usd": 0.6342449999999998,
+      "status": "target"
+    },
+    "fmtlib__fmt-3863": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 33
+      },
+      "calls": 79,
+      "reported_usd": 1.5717539999999999,
+      "status": "target"
+    },
+    "gin-gonic__gin-2755": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 13
+      },
+      "calls": 40,
+      "reported_usd": 0.21623549999999997,
+      "status": "target"
+    },
+    "gin-gonic__gin-3227": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 66,
+      "reported_usd": 0.8275305000000002,
+      "status": "target"
+    },
+    "gin-gonic__gin-3820": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 16
+      },
+      "calls": 37,
+      "reported_usd": 0.4056389999999999,
+      "status": "target"
+    },
+    "gohugoio__hugo-12448": {
+      "calls": 207,
+      "reported_usd": 3.0171179999999995,
+      "status": "no_report"
+    },
+    "google__gson-2311": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "calls": 40,
+      "reported_usd": 0.7801905000000002,
+      "status": "both"
+    },
+    "google__gson-2479": {
+      "calls": 250,
+      "reported_usd": 2.9739195,
+      "status": "no_report"
+    },
+    "hashicorp__terraform-34900": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 15
+      },
+      "calls": 72,
+      "reported_usd": 1.3106399999999998,
+      "status": "target"
+    },
+    "hashicorp__terraform-35543": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 6
+      },
+      "PASS_TO_PASS": {
+        "failure": 7,
+        "success": 22
+      },
+      "calls": 107,
+      "reported_usd": 2.0578800000000004,
+      "status": "regression"
+    },
+    "jekyll__jekyll-8761": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "calls": 49,
+      "reported_usd": 0.3224880000000001,
+      "status": "target"
+    },
+    "jekyll__jekyll-8771": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "calls": 86,
+      "reported_usd": 2.141932500000001,
+      "status": "target"
+    },
+    "jekyll__jekyll-9141": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 4
+      },
+      "calls": 64,
+      "reported_usd": 0.7154519999999999,
+      "status": "target"
+    },
+    "jordansissel__fpm-1829": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 4
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 41
+      },
+      "calls": 51,
+      "reported_usd": 0.6105885000000001,
+      "status": "target"
+    },
+    "jqlang__jq-2235": {
+      "calls": 55,
+      "reported_usd": 0.49879799999999996,
+      "status": "unapplied"
+    },
+    "jqlang__jq-2728": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 28
+      },
+      "calls": 37,
+      "reported_usd": 0.18833849999999996,
+      "status": "target"
+    },
+    "mrdoob__three.js-25687": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 2
+      },
+      "calls": 73,
+      "reported_usd": 0.6063,
+      "status": "target"
+    },
+    "php-cs-fixer__php-cs-fixer-7635": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 79
+      },
+      "calls": 68,
+      "reported_usd": 0.9127755000000001,
+      "status": "both"
+    },
+    "php-cs-fixer__php-cs-fixer-7663": {
+      "FAIL_TO_PASS": {
+        "failure": 3,
+        "success": 5
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 68
+      },
+      "calls": 72,
+      "reported_usd": 1.9919745000000009,
+      "status": "target"
+    },
+    "php-cs-fixer__php-cs-fixer-7875": {
+      "FAIL_TO_PASS": {
+        "failure": 14,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 78
+      },
+      "calls": 56,
+      "reported_usd": 0.8147324999999999,
+      "status": "target"
+    },
+    "php-cs-fixer__php-cs-fixer-7998": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 68
+      },
+      "calls": 28,
+      "reported_usd": 0.465801,
+      "status": "target"
+    },
+    "phpoffice__phpspreadsheet-3469": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 7
+      },
+      "calls": 62,
+      "reported_usd": 0.7936695000000001,
+      "status": "target"
+    },
+    "phpoffice__phpspreadsheet-3570": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 18
+      },
+      "calls": 40,
+      "reported_usd": 0.248439,
+      "status": "target"
+    },
+    "phpoffice__phpspreadsheet-3659": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 46,
+      "reported_usd": 0.23487749999999993,
+      "status": "target"
+    },
+    "projectlombok__lombok-3009": {
+      "calls": 84,
+      "reported_usd": 1.2663659999999994,
+      "status": "no_report"
+    },
+    "projectlombok__lombok-3052": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 159,
+        "success": 143
+      },
+      "calls": 70,
+      "reported_usd": 1.2225570000000001,
+      "status": "both"
+    },
+    "projectlombok__lombok-3215": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 311
+      },
+      "calls": 48,
+      "reported_usd": 0.8617740000000002,
+      "status": "target"
+    },
+    "projectlombok__lombok-3326": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 4
+      },
+      "calls": 52,
+      "reported_usd": 1.1770125000000002,
+      "status": "target"
+    },
+    "projectlombok__lombok-3371": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 2
+      },
+      "calls": 62,
+      "reported_usd": 1.1581319999999995,
+      "status": "target"
+    },
+    "projectlombok__lombok-3674": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "calls": 88,
+      "reported_usd": 1.927840500000001,
+      "status": "target"
+    },
+    "prometheus__prometheus-10633": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 20,
+      "reported_usd": 0.19122,
+      "status": "target"
+    },
+    "prometheus__prometheus-11859": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "calls": 49,
+      "reported_usd": 0.6082139999999999,
+      "status": "target"
+    },
+    "prometheus__prometheus-15142": {
+      "FAIL_TO_PASS": {
+        "failure": 3,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 74
+      },
+      "calls": 48,
+      "reported_usd": 0.47769899999999993,
+      "status": "target"
+    },
+    "prometheus__prometheus-9248": {
+      "calls": 170,
+      "reported_usd": 3.0011144999999995,
+      "status": "no_report"
+    },
+    "redis__redis-11279": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 87
+      },
+      "calls": 42,
+      "reported_usd": 0.37874699999999994,
+      "status": "target"
+    },
+    "redis__redis-11734": {
+      "calls": 29,
+      "reported_usd": 0.3212954999999999,
+      "status": "no_report"
+    },
+    "redis__redis-13338": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 67
+      },
+      "calls": 38,
+      "reported_usd": 1.5037349999999998,
+      "status": "target"
+    },
+    "rubocop__rubocop-13560": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 11
+      },
+      "calls": 49,
+      "reported_usd": 0.4213605000000001,
+      "status": "both"
+    },
+    "sharkdp__bat-2650": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "calls": 35,
+      "reported_usd": 0.565767,
+      "status": "target"
+    }
+  },
+  "verified": {
+    "astropy__astropy-13033": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 20
+      },
+      "calls": 30,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "astropy__astropy-13398": {
+      "FAIL_TO_PASS": {
+        "failure": 4,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 5,
+        "success": 63
+      },
+      "calls": 59,
+      "reported_usd": null,
+      "status": "both"
+    },
+    "astropy__astropy-14369": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 2,
+        "success": 730
+      },
+      "calls": 46,
+      "reported_usd": null,
+      "status": "both"
+    },
+    "astropy__astropy-14598": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 175
+      },
+      "calls": 66,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-10554": {
+      "calls": 127,
+      "reported_usd": null,
+      "status": "unapplied"
+    },
+    "django__django-10973": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 4
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 21,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-10999": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 10
+      },
+      "calls": 28,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11087": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 41
+      },
+      "calls": 55,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11400": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 4
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 58
+      },
+      "calls": 55,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11433": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 141
+      },
+      "calls": 65,
+      "reported_usd": null,
+      "status": "both"
+    },
+    "django__django-11477": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 151
+      },
+      "calls": 47,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11734": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 275
+      },
+      "calls": 73,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11790": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 77
+      },
+      "calls": 25,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11815": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 44
+      },
+      "calls": 46,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11820": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 61
+      },
+      "calls": 28,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-11885": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 2,
+        "success": 41
+      },
+      "calls": 63,
+      "reported_usd": null,
+      "status": "regression"
+    },
+    "django__django-12308": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 20
+      },
+      "calls": 46,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-12325": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 201
+      },
+      "calls": 34,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-12406": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 165
+      },
+      "calls": 65,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-13195": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 4
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 382
+      },
+      "calls": 43,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-13212": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 3
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 2
+      },
+      "calls": 47,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-13406": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 32
+      },
+      "calls": 66,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-13512": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 32
+      },
+      "calls": 33,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-13513": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 83
+      },
+      "calls": 47,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-13794": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 24
+      },
+      "calls": 61,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14011": {
+      "FAIL_TO_PASS": {
+        "failure": 17,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 2
+      },
+      "calls": 46,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14034": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 12
+      },
+      "calls": 28,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14140": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 199
+      },
+      "calls": 28,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14155": {
+      "FAIL_TO_PASS": {
+        "failure": 3,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 89
+      },
+      "calls": 37,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14170": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 9,
+        "success": 67
+      },
+      "calls": 33,
+      "reported_usd": null,
+      "status": "regression"
+    },
+    "django__django-14315": {
+      "FAIL_TO_PASS": {
+        "failure": 4,
+        "success": 7
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 0
+      },
+      "calls": 31,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14534": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 118
+      },
+      "calls": 53,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14771": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 60
+      },
+      "calls": 32,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-14792": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 23
+      },
+      "calls": 42,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15022": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 56
+      },
+      "calls": 89,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15098": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 88
+      },
+      "calls": 63,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15252": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 34
+      },
+      "calls": 51,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15563": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 29
+      },
+      "calls": 51,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15629": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 115
+      },
+      "calls": 103,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15695": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 123
+      },
+      "calls": 65,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15957": {
+      "FAIL_TO_PASS": {
+        "failure": 4,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 89
+      },
+      "calls": 34,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-15973": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 157
+      },
+      "calls": 56,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-16263": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 100
+      },
+      "calls": 121,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-16502": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 4
+      },
+      "calls": 38,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-16560": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 8
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 65
+      },
+      "calls": 40,
+      "reported_usd": null,
+      "status": "regression"
+    },
+    "django__django-16631": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 12
+      },
+      "calls": 48,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-16667": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 24
+      },
+      "calls": 34,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "django__django-16950": {
+      "FAIL_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 2
+      },
+      "calls": 82,
+      "reported_usd": null,
+      "status": "regression"
+    },
+    "mwaskom__seaborn-3069": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 94
+      },
+      "calls": 72,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "pylint-dev__pylint-8898": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 17
+      },
+      "calls": 50,
+      "reported_usd": null,
+      "status": "both"
+    },
+    "pytest-dev__pytest-10356": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 79
+      },
+      "calls": 57,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "pytest-dev__pytest-5840": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 51
+      },
+      "calls": 45,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "pytest-dev__pytest-7205": {
+      "FAIL_TO_PASS": {
+        "failure": 9,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 16
+      },
+      "calls": 31,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-10435": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 74
+      },
+      "calls": 44,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-10614": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 5
+      },
+      "calls": 49,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-10673": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 9
+      },
+      "calls": 53,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-11510": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 1
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 7
+      },
+      "calls": 47,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-7590": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 24
+      },
+      "calls": 55,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-7748": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 12
+      },
+      "calls": 44,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-8265": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 22
+      },
+      "calls": 63,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-9229": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 13
+      },
+      "calls": 73,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-9281": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 38
+      },
+      "calls": 48,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-9461": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 59
+      },
+      "calls": 83,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sphinx-doc__sphinx-9658": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 24
+      },
+      "calls": 67,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-12419": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 25
+      },
+      "calls": 97,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-13798": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 102
+      },
+      "calls": 39,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-13852": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 4
+      },
+      "calls": 53,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-14248": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 1,
+        "success": 432
+      },
+      "calls": 109,
+      "reported_usd": null,
+      "status": "both"
+    },
+    "sympy__sympy-15875": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 80
+      },
+      "calls": 68,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-17318": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 10
+      },
+      "calls": 36,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-18199": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 113
+      },
+      "calls": 38,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-18211": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 54
+      },
+      "calls": 58,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-18698": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 147
+      },
+      "calls": 95,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-18763": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 141
+      },
+      "calls": 40,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-19495": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 8
+      },
+      "calls": 42,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-20428": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 154
+      },
+      "calls": 59,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-20438": {
+      "FAIL_TO_PASS": {
+        "failure": 2,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 93
+      },
+      "calls": 61,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-20916": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 1
+      },
+      "calls": 32,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-21596": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 46
+      },
+      "calls": 52,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-21930": {
+      "FAIL_TO_PASS": {
+        "failure": 6,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 45
+      },
+      "calls": 54,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-22080": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 2
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 91
+      },
+      "calls": 66,
+      "reported_usd": null,
+      "status": "target"
+    },
+    "sympy__sympy-23950": {
+      "FAIL_TO_PASS": {
+        "failure": 1,
+        "success": 0
+      },
+      "PASS_TO_PASS": {
+        "failure": 0,
+        "success": 4
+      },
+      "calls": 44,
+      "reported_usd": null,
+      "status": "target"
+    }
+  }
+}
