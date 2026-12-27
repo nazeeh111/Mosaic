@@ -101,3 +101,28 @@ class AdapterTests(Project):
         self.assertEqual(second["attempts"], 1)
         self.assertEqual(len(second["trace"]), len(first["trace"]) + 1)
         self.assertTrue(any(row["cached"] for row in second["trace"] if row["role"] == "search"))
+
+    def test_fast_revert_uses_a_local_hook_without_ledger_access(self):
+        from pathlib import Path
+
+        library = Path(__file__).resolve().parents[1]
+        script = f"""import os,sys,subprocess
+from pathlib import Path
+os.environ.pop('MOSAIC_STATE',None)
+os.environ['PYTHONPATH']={str(library)!r}
+p=Path('code_under_test.py')
+initial=p.read_bytes()
+p.write_text({tree(1, 2)["code_under_test.py"]!r})
+subprocess.run([sys.executable,'-m','mosaic','checkpoint','before-revert'],check=True)
+p.write_bytes(initial)
+raise SystemExit(17)
+"""
+        out = capture(self.log, "short", [sys.executable, "-c", script], interval=300, timeout=120)
+        self.assertEqual(out["exit"], 17)
+        self.assertEqual(out["events"], 1)
+        self.assertEqual(out["samples"], 0)
+        self.assertEqual(out["terminal"], digest(tree()))
+        self.assertEqual(self.log.snapshots()[0]["label"], "event-before-revert")
+        report, _ = recover(self.log, budget=0)
+        self.assertEqual(report["status"], "selected")
+        self.assertFalse(report["new_over_failed_pool"])

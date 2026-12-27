@@ -10,10 +10,11 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from pathlib import Path
 
 from .adapters import codex_usage
-from .workspace import digest, git, read_tree
+from .workspace import canonical, digest, git, read_tree, validate_tree
 
 MAX_OUTPUT = 65536
 
@@ -184,6 +185,25 @@ def _agent_git(root):
     )
 
 
+def checkpoint(label):
+    """Queue immutable bytes locally, even if the parent ledger isn't writable."""
+    if "MOSAIC_ROOT" not in os.environ or "MOSAIC_TASK" not in os.environ:
+        raise ValueError("checkpoint must run inside a Mosaic worker")
+    if not label.strip() or len(label) > 200:
+        raise ValueError("checkpoint label must contain 1-200 characters")
+    root = Path(os.environ["MOSAIC_ROOT"])
+    events = root / ".mosaic" / "events"
+    if events.parent.is_symlink() or events.is_symlink() or not events.is_dir():
+        raise ValueError("missing worker event directory")
+    paths = json.loads(os.environ["MOSAIC_TASK"])["paths"]
+    tree = read_tree(root, paths)
+    event = events / f"{time.time_ns()}-{uuid.uuid4().hex}.part"
+    with event.open("x") as f:
+        f.write(canonical({"label": label, "tree": tree}))
+    event.rename(event.with_suffix(".json"))
+    return {"tree": digest(tree), "label": label}
+
+
 def capture(
     ledger,
     run,
@@ -206,15 +226,44 @@ def capture(
     start = tree if tree is not None else ws.base
     prior = digest(start)
     count = 0
-    skipped = 0
+    skipped = delivered = 0
     ledger.start_run(run, agent or Path(argv[0]).name, usd)
     result = {"status": "interrupted", "exit": None}
     try:
         with ws.checkout(start) as root:
             _agent_git(root)
+            events = root / ".mosaic" / "events"
+            events.mkdir(parents=True)
+            with (root / ".git/info/exclude").open("a") as ignore:
+                ignore.write("\n/.mosaic/\n")
+            processed = set()
+
+            def drain():
+                nonlocal prior, delivered, skipped
+                if events.parent.is_symlink() or events.is_symlink():
+                    raise ValueError("worker replaced its event directory")
+                for path in sorted(events.glob("*.json")):
+                    if path.name in processed:
+                        continue
+                    processed.add(path.name)
+                    if delivered + count >= limit or path.is_symlink() or not path.is_file():
+                        skipped += 1
+                        continue
+                    try:
+                        event = json.loads(path.read_bytes())
+                        value = validate_tree(event["tree"], ws.base)
+                        label = event["label"]
+                        if not isinstance(label, str) or not label.strip() or len(label) > 200:
+                            raise ValueError("bad event label")
+                    except (OSError, ValueError, TypeError, KeyError):
+                        skipped += 1
+                        continue
+                    prior = ledger.record(run, "event-" + label, value)
+                    delivered += 1
 
             def observe():
                 nonlocal prior, count, skipped
+                drain()
                 try:
                     current = read_tree(root, ws.base)
                 except (OSError, ValueError):
@@ -222,7 +271,7 @@ def capture(
                     return
                 if prior == digest(current):
                     return
-                if count >= limit:
+                if count + delivered >= limit:
                     skipped += 1
                     return
                 count += 1
@@ -251,7 +300,14 @@ def capture(
                 for key in ("stderr", "stdout"):
                     result[key + "_tail_digest"] = digest(result.pop(key))
             finally:
-                result.update(samples=count, skipped=skipped)
+                drain()
+                result.update(
+                    samples=count,
+                    events=delivered,
+                    skipped=skipped,
+                    command_digest=digest(argv),
+                    start_tree=digest(start),
+                )
                 result["terminal"] = ledger.record(run, "terminal", read_tree(root, ws.base))
     finally:
         ledger.finish_run(run, result)

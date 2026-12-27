@@ -15,7 +15,7 @@ from .adapters import import_trace
 from .audit import audit
 from .control import certify, drive, history_row, read_json, resume_point
 from .engine import recover, verify
-from .execution import capture, discover
+from .execution import capture, checkpoint, discover
 from .ledger import Ledger
 from .routing import read_history
 from .search import METHODS, fit
@@ -149,16 +149,6 @@ def dispatch(args, ledger):
         emit({"tree": ledger.record(args.run, args.label, tree)})
     elif action == "ingest":
         emit(import_trace(ledger, args.run, args.file, instance=args.instance, usd=args.usd))
-    elif action == "checkpoint":
-        emit(
-            {
-                "tree": ledger.record(
-                    os.environ["MOSAIC_RUN"],
-                    args.label,
-                    read_tree(Path(os.environ["MOSAIC_ROOT"]), ws.base),
-                )
-            }
-        )
     elif action == "run":
         tree, task = resume_point(ledger, args.from_next) if args.from_next else (None, None)
         argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
@@ -259,6 +249,9 @@ def dispatch(args, ledger):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "checkpoint":
+            emit(checkpoint(args.label))
+            return 0
         if args.action == "discover":
             emit(
                 discover(
