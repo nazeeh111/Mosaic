@@ -245,6 +245,40 @@ class Planner:
     def exhausted(self, measured):
         return self.complete and set(self.universe).issubset(measured)
 
+    def _exchange(self, rows, eligible):
+        """Prioritize complementary guard/value donors before blind unions."""
+        s = self.space
+        parents = set(s.originals).intersection(rows)
+        candidates = []
+        for bit, (host, value) in s.swaps.items():
+            for m in parents:
+                if not m & host:
+                    continue
+                candidate = m ^ host ^ bit
+                if not eligible(candidate) or not s.parses(candidate):
+                    continue
+                for p in parents:
+                    if not p & value:
+                        continue
+                    a, b = rows[m], rows[p]
+                    if not a & ~b or not b & ~a:
+                        continue
+                    score = (
+                        -(a | b).bit_count(),
+                        s.exchange_size[bit],
+                        -a.bit_count(),
+                        -b.bit_count(),
+                        len(s.items[bit].text),
+                        candidate,
+                        m,
+                        p,
+                    )
+                    candidates.append(score)
+        if candidates:
+            *_, candidate, m, p = min(candidates)
+            return candidate, {"arm": "exchange", "host": m, "donor": p}
+        return None
+
     def choose(self, rows, seen):
         def eligible(m):
             return m not in seen and self.space.valid(m)
@@ -252,6 +286,10 @@ class Planner:
         if self.initial is None:
             self.initial = rows.copy()
         self.steps += 1
+        if self.method == "adaptive" and self.space.swaps and self.steps % 2:
+            exchange = self._exchange(rows, eligible)
+            if exchange:
+                return exchange
         if self.method == "additive":
             choice = _additive(self.fallback, eligible, _means(rows, self.space))
             if choice is not None:

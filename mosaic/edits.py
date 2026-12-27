@@ -154,6 +154,109 @@ def _inversions(base, originals):
     return recipes
 
 
+def _fragments(text, changes):
+    """Locate complete observed guards and return values inside individual edits."""
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            module = ast.parse(text)
+    except (ValueError, SyntaxError, RecursionError):
+        return
+    parents = {node: outer for outer in ast.walk(module) for node in ast.iter_child_nodes(outer)}
+    # Python counts physical CR, LF and CRLF lines. str.splitlines also
+    # splits on formfeeds and a handful of other Unicode characters.
+    offsets = [0, *(m.end() for m in re.finditer(r"\r\n?|\n", text)), len(text)]
+    spans = []
+    shift = 0
+    for e in sorted(changes, key=Edit.key):
+        if e.text and len(e.text) <= 8192 and not e.file:
+            spans.append((e, e.start + shift))
+        shift += len(e.text or "") - (e.end - e.start)
+    for node, ancestor in parents.items():
+        if isinstance(node, ast.If):
+            value = node.test
+            controls = {n.id for n in ast.walk(value) if isinstance(n, ast.Name)}
+        elif isinstance(node, ast.Return) and node.value is not None:
+            value = node.value
+            controls = set()
+        else:
+            continue
+        owner = []
+        args = None
+        while ancestor in parents:
+            if isinstance(node, ast.Return) and isinstance(ancestor, ast.If) and args is None:
+                controls.update(n.id for n in ast.walk(ancestor.test) if isinstance(n, ast.Name))
+            if isinstance(ancestor, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                owner.append(ancestor.name)
+                if args is None and hasattr(ancestor, "args"):
+                    args = {a.arg for a in ast.walk(ancestor.args) if isinstance(a, ast.arg)}
+            ancestor = parents[ancestor]
+        common = controls & (args or set())
+        if not common:
+            continue
+        line = offsets[value.lineno - 1]
+        pos = line + len(text[line : offsets[value.lineno]].encode()[: value.col_offset].decode())
+        for edit, start in spans:
+            if start <= pos < start + len(edit.text):
+                expr = ast.get_source_segment(text, value)
+                if expr and len(expr) <= 512 and edit.text.startswith(expr, pos - start):
+                    yield edit, (tuple(owner), type(node)), common, expr, pos - start
+                break
+
+
+def _exchange(snapshots, sources, existing):
+    """Pair guards with values witnessed in independent rewrites of one scope."""
+    fragments = defaultdict(list)
+    for tree, changes in zip(snapshots, sources):
+        for path in sorted(
+            {
+                e.path
+                for e in changes
+                if e.path.endswith(".py")
+                and e.text
+                and not e.file
+                and ("return" in e.text or "if " in e.text)
+            }
+        ):
+            active = [e for e in changes if e.path == path]
+            for edit, owner, guard, value, pos in _fragments(tree[path], active):
+                part = (edit, guard, value, pos)
+                if part not in fragments[path, owner]:
+                    fragments[path, owner].append(part)
+    # Keep the closest observed expressions across ALL scopes. A prefix
+    # of permutations biases both the language of edits and the earlier
+    # runs in the input stream. Bound per-host comparisons for large pools.
+    ranked = {}
+    owners = defaultdict(int)
+    for i, src in enumerate(sources):
+        for edit in src:
+            owners[edit] |= 1 << i
+    for group in fragments.values():
+
+        def order(part):
+            edit, guard, expr, pos = part
+            return tuple(sorted(guard)), len(expr), expr, edit.key(), pos
+
+        ordered = sorted(group, key=order)
+        for i, (e, guard, old, pos) in enumerate(ordered):
+            # Adjacent lengths among matching guard signatures are cheap
+            # neighbors even for a function edited by hundreds of runs.
+            neighbors = ordered[max(0, i - 8) : i] + ordered[i + 1 : i + 9]
+            for origin, other, new, _ in neighbors:
+                if old == new or not guard & other or owners[e] & owners[origin]:
+                    continue
+                replacement = e.text[:pos] + new + e.text[pos + len(old) :]
+                swap = Edit(e.path, e.start, e.end, replacement)
+                if swap in existing:
+                    continue
+                size = sum(max(j - i, l - k) for i, j, k, l in _changes(old, new))
+                rank = (len(guard ^ other), size, len(replacement), e.key(), origin.key())
+                if swap not in ranked or rank < ranked[swap][0]:
+                    ranked[swap] = (rank, e, origin, size)
+    keep = sorted(ranked, key=lambda e: (ranked[e][0], e.key()))[:64]
+    return {e: ranked[e][1:] for e in keep}
+
+
 class Space:
     def __init__(
         self,
@@ -174,6 +277,8 @@ class Space:
             raise ValueError("over 1024 edits, scope the task to fewer source paths or snapshots")
         inversions = _inversions(base, unique) if expand else {}
         unique.extend(sorted(inversions, key=Edit.key))
+        swaps = _exchange(snapshots, sources, set(unique)) if expand else {}
+        unique.extend(sorted(swaps, key=Edit.key))
         self.items = {1 << i: e for i, e in enumerate(unique)}
         self.full = (1 << len(unique)) - 1
         index = {e: b for b, e in self.items.items()}
@@ -181,6 +286,8 @@ class Space:
         self.recipes = {
             index[e]: (index[host], index[part]) for e, (host, part) in inversions.items()
         }
+        self.swaps = {index[e]: (index[h], index[d]) for e, (h, d, _) in swaps.items()}
+        self.exchange_size = {index[e]: size for e, (_, _, size) in swaps.items()}
         self.conflicts = {b: 0 for b in self.items}
         self.paths = defaultdict(int)
         for bit, edit in self.items.items():
@@ -209,7 +316,7 @@ class Space:
         wrapper can still be transplanted from another snapshot.
         """
         pairs = {}
-        for mask in set(self.originals):
+        for mask in sorted(set(self.originals)):
             active = list(bits(mask))
             for first, second in itertools.pairwise(active):
                 a, b = self.items[first], self.items[second]
@@ -300,8 +407,9 @@ class Space:
     def inputs(self, mask):
         result = mask
         for b in bits(mask):
-            if b in self.recipes:
-                host, part = self.recipes[b]
+            rule = self.recipes.get(b) or self.swaps.get(b)
+            if rule:
+                host, part = rule
                 result = (result ^ b) | host | part
         return result
 
@@ -340,7 +448,10 @@ class Space:
                 continue
             old = self.base[path] or ""
             pos, pieces = 0, []
-            for bit in bits(selected & mask):
+            # Synthetic alternatives are appended to the bit vocabulary.
+            # Always render in source order, including later independent edits.
+            ordered = sorted(bits(selected & mask), key=lambda b: self.items[b].key())
+            for bit in ordered:
                 edit = self.items[bit]
                 if edit.file:
                     result[path] = edit.text

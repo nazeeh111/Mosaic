@@ -158,18 +158,27 @@ class Ledger:
         content = {
             "version": 1,
             "task": self.ws.key,
+            "base": self.ws.revision,
+            "source": digest(self.ws.base),
             "snapshots": [{k: s[k] for k in ("run", "label", "tree")} for s in snaps],
             "trees": {s["tree"]: self.tree(s["tree"]) for s in snaps},
         }
         return {"digest": digest(content), "content": content}
 
-    def ingest(self, bundle, prefix):
+    def ingest(self, bundle, prefix, *, retest=False):
         # A peer sends data. Never import check commands, success claims,
         # billing records or executable instructions from another ledger.
         body = bundle["content"]
         if (
             bundle["digest"] != digest(body)
-            or body["task"] != self.ws.key
+            or (
+                body["task"] != self.ws.key
+                and not (
+                    retest
+                    and body.get("base") == self.ws.revision
+                    and body.get("source") == digest(self.ws.base)
+                )
+            )
             or body["version"] != 1
             or not prefix.strip()
         ):

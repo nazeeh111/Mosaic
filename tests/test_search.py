@@ -160,3 +160,77 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(why["arm"], "global")
         self.assertEqual(why["context"], "blind+paired")
         self.assertNotIn(candidate, observed)
+
+    def test_derived_edit_applied_before_later_ordinary_donor(self):
+        source = "if flag:\n    val = convert(value)\nz = 0\n"
+        s = Space(
+            {"x": source},
+            [
+                {"x": source.replace("flag:", "flag is set:")},
+                {"x": "val = convert(value) if flag is set else default\nz = 0\n"},
+                {"x": source.replace("z = 0", "z = 1")},
+            ],
+        )
+        chosen = next(iter(s.recipes)) | s.originals[2]
+        self.assertEqual(
+            s.render(chosen)["x"], "val = convert(value) if flag else default\nz = 1\n"
+        )
+
+    def test_independent_guard_and_return_value(self):
+        def fn(guard="", value=""):
+            extra = f"    if {guard}:\n        return {value}\n" if guard else ""
+            return {"p.py": "def f(n):\n" + extra + "    return n\n"}
+
+        s = Space(fn(), [fn("n < 0", "1"), fn("n < 3", "0")])
+        self.assertEqual(len(s.swaps), 2)
+        rows = {0: 2, s.originals[0]: 3, s.originals[1]: 4}
+        mask, why = Planner(s, 7).choose(rows, set(rows))
+        self.assertEqual(why["arm"], "exchange")
+        self.assertIn(s.render(mask), [fn("n < 0", "0"), fn("n < 3", "1")])
+        self.assertEqual(s.inputs(mask), sum(s.originals))
+        self.assertFalse(Space(fn(), [fn("n < 0", "1"), fn("n < 3", "0")], expand=False).swaps)
+
+    def test_guard_exchange_on_executable_inputs(self):
+        from mosaic.engine import solve
+
+        def program(guard="", value=None):
+            body = f"    if {guard}:\n        return {value}\n" if guard else ""
+            return {"clamp.py": "# Ω\r\ndef clamp(n):\n" + body + "    return n\n"}
+
+        def outcomes(tree, _):
+            namespace = {}
+            exec(tree["clamp.py"], namespace)  # noqa: S102 - four fixture expressions
+            values = [namespace["clamp"](v) == max(0, v) for v in (-2, 1, 4)]
+            return {"passed": sum(int(ok) << i for i, ok in enumerate(values))}
+
+        work = [program("n < 0", 1), program("n < 3", 0)]
+        for snapshots in (work, work[::-1]):
+            s = Space(program(), snapshots)
+            result = solve(s, ["negative", "low", "high"], outcomes, budget=3)
+            self.assertEqual(result["status"], "recovered")
+            self.assertEqual(s.render(result["winner"]), program("n < 0", 0))
+            self.assertEqual(result["trace"][-1]["decision"]["arm"], "exchange")
+            self.assertTrue(all(t["passed"] != 7 for t in result["trace"][:-1]))
+
+    def test_bounded_exchange_is_permutation_invariant(self):
+        prefix = "def decide(v):\n"
+        base = {"d.py": prefix + "    return v\n"}
+        cases = [
+            {"d.py": prefix + f"    if v <= {k}:\n        return {k + 2}\n    return v\n"}
+            for k in range(14)
+        ]
+        first = Space(base, cases)
+        last = Space(base, cases[::-1])
+        self.assertEqual(64, len(first.swaps))
+        self.assertEqual(first.items, last.items)
+        self.assertEqual(first.swaps, last.swaps)
+
+    def test_never_exchange_guards_across_functions(self):
+        def fn(a="", b=""):
+            return {"p.py": f"def one(x):\n{a}    return x\ndef two(x):\n{b}    return x\n"}
+
+        s = Space(
+            fn(),
+            [fn(a="    if x < 0:\n        return 1\n"), fn(b="    if x < 3:\n        return 0\n")],
+        )
+        self.assertFalse(s.swaps)

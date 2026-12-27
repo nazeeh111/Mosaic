@@ -252,6 +252,7 @@ def recover(
         snapshots=[{**s, "mask": masks[s["tree"]]} for s in snaps],
         edits={str(b): asdict(e) for b, e in space.items.items()},
         wrappers={str(b): q for b, q in space.wrappers.items()},
+        exchanges={str(b): list(pair) for b, pair in space.swaps.items()},
         inversions={str(b): list(pair) for b, pair in space.recipes.items()},
         conflicts={str(b): c for b, c in space.conflicts.items() if c},
         hints={str(b): c for b, c in space.hints.items()},

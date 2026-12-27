@@ -82,6 +82,11 @@ def parser():
     imp = sub.add_parser("import", help="pool a peer's snapshots without executing them")
     imp.add_argument("bundle", type=Path)
     imp.add_argument("--prefix", required=True)
+    imp.add_argument(
+        "--retest",
+        action="store_true",
+        help="allow a changed contract on the identical Git base and source scope",
+    )
     sub.add_parser("export", help="write a portable, source-only bundle to stdout")
     r = sub.add_parser("recover", help="search and retest without calling any agent")
     r.add_argument("--budget", type=int, default=32, help="extra distinct candidate trees")
@@ -189,7 +194,7 @@ def dispatch(args, ledger):
     elif action == "export":
         emit(ledger.export())
     elif action == "import":
-        emit({"records": ledger.ingest(read_json(args.bundle), args.prefix)})
+        emit({"records": ledger.ingest(read_json(args.bundle), args.prefix, retest=args.retest)})
     elif action == "recover":
         result, folder = recover(
             ledger,

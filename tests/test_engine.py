@@ -208,3 +208,16 @@ raise SystemExit(3)
             self.assertEqual(ws.apply(ws.patch(t)), t)
         t = {"code_under_test.py": "no newline", "a space.txt": None}
         self.assertEqual(ws.apply(ws.patch(t)), t)
+
+    def test_retest_changed_contract_requires_same_commit_and_scope(self):
+        self.log.record("a", "first", tree(1))
+        revised = self.create(
+            self.root / "newchecks", {**SPEC, "goal": "More precise acceptance", "epoch": "b"}
+        )
+        with self.assertRaises(ValueError):
+            revised.ingest(self.log.export(), "v1")
+        revised.ingest(self.log.export(), "v1", retest=True)
+        self.assertEqual(revised.snapshots()[0]["tree"], digest(tree(1)))
+        other = self.create(self.root / "scope", {**SPEC, "paths": [*SPEC["paths"], "another.py"]})
+        with self.assertRaises(ValueError):
+            other.ingest(self.log.export(), "v1", retest=True)
