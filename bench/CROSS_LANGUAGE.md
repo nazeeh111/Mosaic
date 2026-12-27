@@ -65,3 +65,85 @@ failures. Count per-episode paid calls and reported price once. Trace
 spans omit unobserved startup and shutdown, and must remain separate
 from local check and planning times. Executions of these fixtures do not
 constitute official benchmark reruns.
+
+## Local execution outcomes
+
+[Method-level decisions and costs](results/cross-language.json) ·
+[Gson JUnit run](results/junit.json) · [Reported input prices](results/multilingual.json)
+
+| Issue | Reported USD | Calls | Observed span s | Additional local search and gate s¹ | Terminal only | Adaptive with earlier edits |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| Fluentd 3641 | 0.2121 | 39 | 106.2 | 28.6 | Passed the narrow fixture | Same input |
+| Gson 2311 | 0.7802 | 40 | 311.6 | 144.2 | Rejected | Earlier implementation passed |
+| Jekyll 9141 | 0.7155 | 64 | 360.0 | — | Unscored | Unscored |
+| RuboCop 13560 | 0.4214 | 49 | 174.8 | 31.2 | Rejected | Earlier implementation rejected |
+
+¹ Adaptive method charge includes public checks, planning, independent
+comparisons for the base, candidate and snapshots, and repeat confirmation
+when applicable. Local times reflect concurrent work on this machine.
+Input preparation, calibration, the reachability study and further checks
+are separate costs. Building the shared Gson support classes took another
+61 seconds. Measured agent spans exclude unobserved work. All four runs
+together cost a reported $2.13 and 192 API calls. Local recovery invoked no
+model. There is no known all-in price for the machine time.
+
+The comparison exposes **one useful abandoned implementation** across
+four assigned cases. All strategies with snapshots could select it.
+No strategy selected a new accepted combination on these fixtures.
+Fluentd's local check used valid endpoints. The upstream tests also
+require rejection of invalid endpoints. Passing the valid examples alone
+cannot establish a fix. Jekyll's upstream fix changed `site.rb`, outside
+the archived `doctor.rb` scope, so there was no valid positive control.
+Two of 36 RuboCop trees passed the single-string examples and comparison
+grid during post-selection enumeration. Neither was nominated. The
+upstream regression also depends on other strings in the file.
+
+### Checking the Gson result against upstream tests
+
+The earlier implementation retained both sides of a large integer
+comparison. The terminal implementation handled two big integers but
+missed the case where one operand was a long. On the local 2,704-pair
+grid only one of the six reachable implementations matched the reference
+and passed all public checks. After sealing the choices, we fetched the
+[upstream test patch](https://github.com/SWE-bench/swe-bench-multilingual-tasks/blob/6e08cbcd763c869abd7aae4bcb9e1b3991180777/tasks/google__gson-2311/test.patch).
+We applied it to the original `JsonPrimitiveTest.java` and ran the full
+test class with JUnit. No test was translated or dropped.
+
+| Implementation | Passed | Failure |
+| --- | ---: | --- |
+| Unmodified Gson | 25/26 | `testEqualsIntegerAndBigInteger` |
+| Upstream fix | 26/26 | — |
+| Gemini final | 25/26 | `testEqualsIntegerAndBigInteger` |
+| Earlier Gemini edit, two fresh JVMs | 26/26 each | — |
+
+We used Corretto 11.0.32.1. Maven Central was inaccessible on this runner.
+The [dependency manifest](junit.json) pins the JUnit 4.13, Truth 1.0.1
+and supporting JARs distributed in [Bazel 6.5.0](https://github.com/bazelbuild/bazel/tree/2aa603bd77e5c41d546b6cd1a81e4bd5069b1149/third_party).
+Gson declares JUnit 4.13.2 and Truth 1.1.3. The local fixture compiles the
+real production package and leaves the version string template in
+`GsonBuildConfig` unchanged. Test and candidate classes are compiled
+from source. This verifies the named class on the stated environment.
+A full project or container run is still a separate evaluation.
+
+### Reproduction
+
+Use Python 3.11+, Git, a JDK with `java` and `javac` on PATH, and Ruby
+with JSON and WEBrick. We used Ruby 2.6.10. Use the frozen search at
+`30cc0db` for the original grid and the current checkout for JUnit.
+
+```sh
+python3 -B -m bench.cross_language fetch
+```
+
+Inspect downloaded patches in `work/sept2`. The following execute reviewed
+third-party code in fresh directories. Use your own isolated runner.
+
+```sh
+python3 -B -m bench.cross_language run
+python3 -B -m bench.cross_language evidence
+python3 -B -m bench.junit
+```
+
+The last command can also be used on its own. It stages the pinned
+archives and test dependencies locally, and prints every test count
+and failure name. The result is written to `work/sept2/junit.json`.

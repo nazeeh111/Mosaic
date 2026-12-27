@@ -138,8 +138,10 @@ strings but only one source state. The 56 selected failures cost a
 reported $47.61 across 3,013 API calls. Including all 63 reported failures,
 even the four without a prediction, gives $62.41 and 3,999 calls.
 [Per-case data](results/multilingual.json) separates trace spans from costs.
-These are measurements of what the importer preserved. Only execution
-can determine which changes are useful.
+On four selected episodes the earlier Gson edit was the one useful
+recovery. It [passed the upstream JUnit class twice](CROSS_LANGUAGE.md).
+Keeping snapshots alone was enough. None of the newly combined proposals
+was selected and independently accepted.
 
 ## Recovery across agent generations
 

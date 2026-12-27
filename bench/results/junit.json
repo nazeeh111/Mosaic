@@ -1,0 +1,55 @@
+{
+  "calls": 40,
+  "instance": "google__gson-2311",
+  "javac": "javac 11.0.32.1",
+  "observed_span_s": 311.6242997646332,
+  "recovery_model_calls": 0,
+  "reported_usd": 0.7801905000000002,
+  "test_ids": {
+    "FAIL_TO_PASS": [
+      "com.google.gson.JsonPrimitiveTest#testEqualsIntegerAndBigInteger"
+    ],
+    "PASS_TO_PASS": [
+      "com.google.gson.JsonPrimitiveTest#testLongEqualsBigInteger",
+      "com.google.gson.JsonPrimitiveTest#testEqualsAcrossTypes"
+    ]
+  },
+  "tests_source": "be6e01bfe53c3db698c12e63efa4626120d949a8eb6d6bd2e53faf597647ef7e",
+  "versions": {
+    "base": {
+      "command_s": 27.75169512500179,
+      "failed": [
+        "testEqualsIntegerAndBigInteger"
+      ],
+      "tests": 26,
+      "tree": "0b4e5418c55d85497886ef8868a2b75fb800cea02fd92a2e4e3c2a6757569b3a"
+    },
+    "earlier": {
+      "command_s": 21.257921458000055,
+      "failed": [],
+      "tests": 26,
+      "tree": "6be464d824bbcc6ff8f93e594833293cde5a738b777953d491310b2814887318"
+    },
+    "earlier_repeat": {
+      "command_s": 23.56623720800053,
+      "failed": [],
+      "tests": 26,
+      "tree": "6be464d824bbcc6ff8f93e594833293cde5a738b777953d491310b2814887318"
+    },
+    "terminal": {
+      "command_s": 30.121903332999864,
+      "failed": [
+        "testEqualsIntegerAndBigInteger"
+      ],
+      "tests": 26,
+      "tree": "3508147c1799f6e909d27f385ee5dbe38c2ced1ba96018e3b9b1634bd979bb5b"
+    },
+    "upstream": {
+      "command_s": 31.925964583000678,
+      "failed": [],
+      "tests": 26,
+      "tree": "62eaf180324bf671201c1d84394f6dad4ee2190f354c18c0598bb505638fe920"
+    }
+  },
+  "wall_s": 243.36511829200026
+}

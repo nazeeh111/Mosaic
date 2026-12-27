@@ -46,6 +46,19 @@ the output on 396 input combinations twice. This is a selected, known
 case. See [the replay record](bench/results/relay.json) and
 [execution boundaries](SECURITY.md).
 
+## A real edit that an agent threw away
+
+A Gemini 3.5 Flash session changed how Gson compares integers, then
+replaced the working edit. Mosaic retained the earlier version. In two
+fresh JVMs it passed all 26 tests in the upstream `JsonPrimitiveTest`
+class with the regression patch applied. The final submission and the
+unchanged base each failed the same test.
+
+Read [the reproduction steps and the other three cases](bench/CROSS_LANGUAGE.md).
+With a JDK on PATH and an isolated environment for reviewed code, run
+`python3 -B -m bench.junit` to repeat all five executions locally. The original
+run cost a reported $0.78. Recovery made no model calls.
+
 ## What has worked so far
 
 On ten selected real issues, seven pools had no individual patch that
@@ -54,8 +67,7 @@ both on development issues. It recovered no new solution on the other
 eight. All methods also missed four further issues. A later Django
 follow-up passed 120 upstream tests twice after a missing file-upload
 case was added to the contract. In a separate controlled experiment,
-keeping intermediate edits
-raised recoveries from 21 to 65 out of 116 failed pools.
+keeping intermediate edits raised recoveries from 21 to 65 out of 116 failed pools.
 
 See [the measurements and misses](bench/README.md) for budgets, competing
 strategies, later counterexamples and a replay of priced agent decisions
