@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import itertools
 import time
 from dataclasses import asdict
 
+from .analogy import propose as assignment_proposals
 from .diagnosis import refine
 from .edits import Edit, Space, bits
 from .execution import evaluate, profile
@@ -175,7 +177,10 @@ def solve(
                         profiles[m] = hits
             stream = proposals(space, rows, profiles)
         else:
-            stream = on_demand(space, rows, candidates, observe)
+            stream = itertools.chain(
+                on_demand(space, rows, candidates, observe),
+                assignment_proposals(space, rows, unknown, target, observe),
+            )
         for mask, why in stream:
             if attempts >= budget or (seconds is not None and time.monotonic() - start >= seconds):
                 break
@@ -368,7 +373,9 @@ def recover(
     fingerprint = ws.fingerprint()
     snaps = ledger.snapshots()
     unique = list(dict.fromkeys(s["tree"] for s in snaps))
-    space = Space(ws.base, [ledger.tree(oid) for oid in unique], ws.spec.get("requires"))
+    space = Space(
+        ws.base, [ledger.tree(oid) for oid in unique], ws.spec.get("requires"), assignments=coverage
+    )
     observations = []
     partial = {}
     parent = ledger.latest() if reuse else None
@@ -528,7 +535,8 @@ def recover(
                 )
     result["cost"] = _account(ledger, snaps, observations)
     if coverage:
-        result["profile_plan"] = "on-demand-v1"
+        result["profile_plan"] = "on-demand-v2"
+        result["assignments"] = {str(bit): list(data) for bit, data in space.assignments.items()}
         result["profiles"] = profiles
         result["cost"]["profiles"] = len(profiles)
         result["cost"]["profile_errors"] = sum(r["error"] is not None for r in profiles.values())

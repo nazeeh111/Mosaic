@@ -36,7 +36,17 @@ def audit(ledger, path):
         )
         originals.append(snap["tree"])
     pool = list(dict.fromkeys(originals))
-    space = Space(ws.base, [ledger.tree(oid) for oid in pool], ws.spec.get("requires"))
+    extended = report.get("profile_plan") == "on-demand-v2"
+    space = Space(
+        ws.base, [ledger.tree(oid) for oid in pool], ws.spec.get("requires"), assignments=extended
+    )
+    if extended:
+        _require(
+            "profiles" in report
+            and report["assignments"]
+            == {str(bit): list(data) for bit, data in space.assignments.items()},
+            "assignment origins",
+        )
     masks = dict(zip(pool, space.originals))
     _require(all(masks[s["tree"]] == s["mask"] for s in report["snapshots"]), "donor masks")
     _require(report["edits"] == {str(b): vars(e) for b, e in space.items.items()}, "coordinates")
@@ -89,7 +99,10 @@ def audit(ledger, path):
         _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
     profiles = {}
     if "profiles" in report:
-        _require(report.get("profile_plan", "eager") in ("eager", "on-demand-v1"), "profile plan")
+        _require(
+            report.get("profile_plan", "eager") in ("eager", "on-demand-v1", "on-demand-v2"),
+            "profile plan",
+        )
         eligible = {
             r["tree"]: r["passed"]
             for r in trace

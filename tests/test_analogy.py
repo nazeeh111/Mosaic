@@ -51,3 +51,38 @@ class AnalogyTests(unittest.TestCase):
             self.assertFalse(attempts("pass\n", f"m.x = {source}\nm.x = None\n"))
         self.assertFalse(attempts("pass\n", "a.x = first\nb.x = second\n"))
         self.assertFalse(attempts("pass\n", "m.x = first\nm.x = first\n"))
+
+    def test_only_complete_observed_expressions_supply_edit_bits(self):
+        from mosaic.edits import Space
+
+        before = {"p.py": "class T:\r\n    def run(self):\r\n        pass\r\n"}
+        text = "class T:\r\n    def run(self):\r\n        self.café = False\r\n        self.café = True\r\n"
+        after = {"p.py": text}
+        space = Space(before, [after], assignments=True)
+        self.assertEqual(len(space.assignments), 2)
+        for bit, (host, source, parent, a, b) in space.assignments.items():
+            self.assertEqual(host, source)
+            self.assertEqual(parent, space.originals[0])
+            self.assertEqual(space.inputs(bit), parent)
+            changed = space.render(bit)["p.py"]
+            self.assertEqual(
+                changed, text.replace("True", "False") if a < b else text.replace("False", "True")
+            )
+        self.assertFalse(Space(before, [after]).assignments)
+
+    def test_projection_and_serialization_controls(self):
+        from bench.check_projection import DEFAULT, check, read
+
+        data = read(DEFAULT)
+        results = check(data)
+        self.assertEqual(results["recovered"], results["repeat"])
+        self.assertEqual(results["recovered"]["wrong_projection"], 0)
+        self.assertEqual(results["recovered"]["changed_controls"], 0)
+        self.assertEqual(results["recovered"]["different_from_reference"], 15)
+        self.assertEqual(results["recovered"]["exceptions"], 20)
+        self.assertEqual(results["terminal"]["wrong_projection"], 50)
+        self.assertEqual(results["base"]["wrong_projection"], 95)
+        self.assertEqual(results["reference"]["wrong_projection"], 15)
+        data["runs"]["terminal"]["indices"][0] += 1
+        with self.assertRaisesRegex(ValueError, "observation"):
+            check(data)

@@ -28,18 +28,27 @@ CLI, preserves the first failure, tests a combined repair and applies it in a
 temporary Git repository. A separate check exercises 224 input pairs. Add
 `--keep trial` to inspect the SQLite ledger, residual task, report and patch.
 
-## Recover an agent's fix without keeping its regression
+## When every attempt misses the same behavior
 
-On Django 16560, a failed Gemini 3.5 Flash run fixed eight behaviors and
-broke one. Mosaic used per-test line coverage to isolate the regression.
-The first proposal passed all 74 mapped tests and matched 600 further
-comparisons in two fresh runs. This is a development case. The archive
-did not supply a reliable price. The full local replay took 27 minutes.
+On Django 13406, none of seven distinct submitted patches passed all
+the tests. Inside one failed Gemini run, two methods wrote to the same
+attribute. One handled its case correctly. Mosaic used the tests to
+identify which expression to copy into the other method.
 
-[Reproduce it on the original Git commit](bench/EXPOSURE.md#reproduce-a-recovery-from-a-real-git-commit).
-For your own unittest or pytest project, use `mosaic recover --coverage` after
-discovery and snapshot capture. Profiles cost extra test runs and remain
-separate from the ordinary checks that decide whether to accept a patch.
+The first proposal passed all 35 mapped Django tests twice. A separate
+Python checker matched all 150 restored queries. The historical fix raised
+an exception on 15 of them. That checker was written after seeing the
+differences. This is a development case. The full local CLI run took about
+20 minutes and the original model price is unknown.
+
+[Reproduce the patch from the archived run](bench/ANALOGY.md#repeat-the-cli-recovery)
+or [check the extra observations offline](bench/check_projection.py).
+
+On [Django 16560](bench/EXPOSURE.md#reproduce-a-recovery-from-a-real-git-commit)
+Mosaic retained eight fixes while undoing a regression. The first
+proposal passed all 74 mapped tests and matched 600 further comparisons
+twice. Both examples use `mosaic recover --coverage`. Coverage is optional
+and costs extra test processes. Uninstrumented checks decide acceptance.
 
 ## Combine work from three agents
 

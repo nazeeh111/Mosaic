@@ -268,3 +268,32 @@ This proves an ordering property for this particular generator under
 stable measurements. Coverage remains a heuristic for whether an edit
 will work. The planner may learn that the transfer rule has nothing
 to propose without ruling out other ways of solving the task.
+
+## Learning from parallel assignments
+
+A test can stay red on every input. A different test that just turned
+green can still demonstrate the missing behavior inside the same
+implementation. With `--coverage`, Mosaic also looks at pairs of edited
+Python assignments with identical target syntax in the same file and
+enclosing class. Both right-hand sides must come entirely from observed
+edit spans. Only names, attribute paths, `True`, `False` and `None` are
+eligible. No call or string literal is copied by this rule.
+
+The search considers the most successful fully observed donor. Ties
+favor the most gains over the base and then the earlier submission.
+A newly passing check must execute the source assignment without a
+failing hit there. A check still uncovered by the base and all fully
+observed inputs must execute the destination without a passing hit
+there. The rule copies the source expression over the destination,
+keeping all other edits in place. A name shared by two methods may
+refer to different objects. Every proposal needs normal testing.
+
+The [implementation](../mosaic/analogy.py) considers at most 32 matching
+writes per target in an input and retains up to 64 new edit alternatives,
+favoring nearby writes. These alternatives also enter the ordinary finite
+search when coverage is enabled. They can change which combinations
+fit within a search budget. The report links each new edit to both
+original edits, its parent and its two line numbers. Older reports
+retain their own search space during offline audit. See the
+[Django comparison](../bench/ANALOGY.md) for a useful example and the
+limits of the evidence.

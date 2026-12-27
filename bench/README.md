@@ -13,6 +13,10 @@ official benchmark scores or a ranking of current agent products.
 The standalone verifier checks exact patch bytes and can rerun input,
 control, withdrawal and confirmation tests.
 
+[Assignment transfer](ANALOGY.md) investigates a missing behavior that
+no original attempt handled. Check the recorded output of 450 SQLite
+examples on a real Django issue with `python3 -B bench/check_projection.py`.
+
 [Coverage-guided recovery](EXPOSURE.md) follows a real failed agent
 submission through Git, search, audit and confirmation. On three known
 Django issues, more earlier submissions increased testing cost without

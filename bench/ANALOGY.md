@@ -64,3 +64,159 @@ is whether **a failed implementation can provide both sides of its own
 example** and whether the execution split is useful beyond the static
 match. Reusing expressions and learning from examples have long histories.
 No claim of priority or general superiority follows from this trial.
+
+## One patch for a behavior no donor covered
+
+On [Django 13406](https://github.com/django/django/pull/13406),
+serializing a query could lose the shape of its results. The
+[September submission](https://github.com/SWE-bench/20260901_mini-v2.4.2_gemini-3-5-flash/tree/2f6637a2557da1f7b5f2b583ab7090a077bbeed2/logs/django__django-13406)
+fixed one way of requesting dictionaries. A neighboring operation,
+`values_list()`, still failed after restoring the query.
+
+The successful check visited a write to the stored iterator choice
+on line 840 of the submitted `django/db/models/query.py`. The failing
+one visited another write to the same attribute on line 873. Mosaic
+copied the first expression to the second location. This changes the
+stored choice, leaving ordinary list queries alone. The resulting
+program differed from all seven distinct inputs.
+
+All seven distinct inputs failed the full 35-test contract. The first
+profiled proposal passed all three search checks, then all 35 in two
+fresh processes. These 35 include the original three. The four nearest
+structural transfers all missed at least one search check. The seven
+strategies in the original trial also missed. This is a known development
+case. Its role in designing the rule precludes treating it as a new
+blind win.
+
+| Method on 13406 | New programs | Full acceptance | Test processes | Test wall seconds | Child CPU seconds |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Adaptive | 8 | No | 24 | 1,678.52 | 65.21 |
+| Paired | 8 | No | 24 | 1,646.11 | 64.91 |
+| Additive | 8 | No | 24 | 1,588.55 | 64.77 |
+| Crossover and mutation | 8 | No | 24 | 1,619.33 | 66.00 |
+| Random | 8 | No | 24 | 1,514.32 | 63.55 |
+| Consensus | 0 | No | 16 | 1,042.05 | 42.83 |
+| Transfer between versions | 0 | No | 24 | 1,631.73 | 65.21 |
+| Assignment, structure only | 4 | No | 20 | 1,278.32 | 50.74 |
+| Assignment, profiled | 1 | Yes | 20 | 1,295.53 | 51.90 |
+
+Test charges include originals, profiling, failed proposals, grades and
+repeated validation, counting shared runs for every arm that used them.
+The first seven rows use the previous eight-proposal limit. The last
+two have four. The assignment comparison used 99.8 additional seconds
+to prepare both sets of candidates together. The previous planners
+used 46.8 to 67.9 seconds apiece. Wall times varied under host load.
+Generation of the September submission used 66 reported calls over
+217.9 observed seconds. The old submissions' generation time and total
+dollar cost are unknown. Recovery made zero model calls.
+
+### What was different from the historical fix?
+
+The [additional exercise](query_grid.py) creates four rows including
+a duplicate, an empty string and non-ASCII text. It combines ten
+result shapes, five operations, three filters and three ways to
+retrieve results. Only data created in that invocation is deserialized.
+The first reference attempt stopped on an unhandled pickling error.
+The completed runs report that error separately. Their six measured
+processes cost 238.7 wall seconds and 8.52 CPU seconds. Timing of the
+initial failed setup was unavailable.
+
+The recovered program and the historical fix differed in **15 of 450**
+observations, all on a projected alias with no ordinary selected column.
+The reference raised `TypeError`. The candidate returned dictionaries
+with the requested alias, as did direct evaluation.
+
+After seeing this discrepancy we wrote a [standalone Python checker](check_projection.py)
+for the 150 query round trips. It computes rows from the four original
+values, preserving filtering, order, column names and the requested
+annotation. A restored list query returns dictionaries, as described in
+[the later Django documentation](https://docs.djangoproject.com/en/4.2/ref/models/querysets/#pickling-querysets).
+This is a post hoc interpretation, independent of the framework's
+implementation. It covers the observed fields and operations only.
+
+| Implementation | Restored queries matching the checker / 150 | Changes on 300 controls | Differences from historical fix / 450 |
+| --- | ---: | ---: | ---: |
+| Original base | 55 | 0 | 80 |
+| Submitted | 100 | 0 | 65 |
+| Historical fix, twice | 135 | 0 | 0 |
+| Recovered, twice | 150 | 0 | 15 |
+
+The 300 controls comprise direct reads and serialization of whole
+querysets. Twenty of the latter raised the same named-row pickling error
+in every version. Unchanged exceptions count as preserved behavior,
+not successful serialization. An empty result also provides weak
+evidence about row types. The tests do not establish general equivalence
+or superiority to the human implementation.
+
+Run `python3 -B bench/check_projection.py` to verify the [observations](results/query-projection.json)
+offline. The file stores each unique output once. For each implementation
+the integer at a position selects the output for the key at that same
+position, starting from zero. The checker expands and hashes each map
+before scoring it.
+
+### Reproduce the full experiment
+
+Use the inputs and native Python setup in [the original study](PARTIAL.md).
+Keep `MOSAIC_BENCH_DATA` set to the same absolute directory. In the
+[frozen experiment](https://github.com/nazeeh111/Mosaic/tree/c1c9a5f)
+run `python3 -B -m bench.analogy_study prepare 13406`. Review the patch
+files under `analogy/13406`. In a trusted disposable environment run
+`python3 -B -m bench.analogy_study run 13406`. The command writes both
+decisions before executing the wider suite. In the current checkout
+run `python3 -B -m bench.verify_query` for the additional comparisons.
+Use `python3 -B bench/check_projection.py --pack PATH --file OUTPUT` with
+the resulting `analogy/13406/extra` directory to verify the new data.
+
+
+## Repeat the CLI recovery
+
+A second [end-to-end replay](results/query-cli.json) started with
+[Django commit 84609b3](https://github.com/django/django/tree/84609b3205905097d7d3038d32e6101f012c0619)
+and the September trajectory alone. The CLI implementation restricts
+both copied expressions to complete spans in recorded edits. The search
+saw three tests and one failing input. The patch matched the earlier
+experimental patch byte for byte. The offline audit replayed the decision.
+
+The CLI made six test invocations in recovery, including one profile
+and two ordinary confirmations. Separate certification reran the base,
+the submission and the candidate twice. The two last runs passed 35
+Django tests and two aggregate checks covering the 150 restored queries
+and 300 controls. The original and submitted versions both failed the
+restored-query check. Certification used the post hoc rule described
+above. It cannot turn the original experiment into a blind trial.
+
+| CLI step | Wall seconds |
+| --- | ---: |
+| Initialize | 16.58 |
+| Import trajectory | 17.35 |
+| Recover | 611.86 |
+| Audit | 44.21 |
+| Certify | 517.73 |
+| Total | 1,207.73 |
+
+These local measurements exclude provisioning and the original model
+run. They include time waiting for a heavily loaded host.
+
+Use a disposable environment with Python 3.11, Git and no credentials.
+At the Mosaic repository root, download the pinned inputs.
+
+```sh
+export MOSAIC_BENCH_PYTHON="$(command -v python3.11)"
+python3 -B -m bench.deps
+python3 -B -m bench.query_recovery fetch
+```
+
+Inspect the printed source patch, archive, test patch, dependencies and
+[checker](query_contract.py). The next step executes the submitted
+Python code and generated candidates.
+
+```sh
+python3 -B -m bench.query_recovery run
+```
+
+The [driver](query_recovery.py) prints the solution patch path and
+`work/query-recovery/summary.json`. It reuses a completed decision and
+checks its identity before resuming. Use a new `--root` on both commands
+for an independent run. Both commands also accept `--repo` pointing
+to a repository with the pinned Git commit. This trial used a shallow
+fetch of that commit.

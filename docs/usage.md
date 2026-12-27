@@ -155,6 +155,13 @@ calls count toward test time and process totals. They do not use a
 proposal or call a model. The plan option `"coverage": true` enables this
 step during `drive`.
 
+For Python, the same option lets Mosaic copy a simple expression
+between two edited assignments to the same target. This can help when
+an input fixes one behavior and every input misses a related one. The
+[assignment example](../bench/ANALOGY.md) shows the measured costs.
+Check `assignments` for the originating edits and `trace` for which
+test evidence prompted the move.
+
 Profiling is opt-in. The built-in adapter observes line events during each
 test on the current thread. Import-time code and other processes can be
 invisible. A profile error or a change in verdict discards that hint.

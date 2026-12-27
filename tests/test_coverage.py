@@ -103,7 +103,7 @@ class Behaviors(unittest.TestCase):
     def test_single_region_cannot_generate_a_new_transfer(self):
         self.log.record("agent", "terminal", tree(1, 0, 8))
         report, out = recover(self.log, budget=1, coverage=True)
-        self.assertEqual(report["profile_plan"], "on-demand-v1")
+        self.assertEqual(report["profile_plan"], "on-demand-v2")
         self.assertEqual(report["profiles"], {})
         self.assertEqual(report["attempts"], 1)
         self.assertTrue(audit(self.log, out / "report.json")["decision_replay"])
@@ -139,3 +139,53 @@ print(json.dumps({'checks':dict(first=True,last=True),'hits':{}} if 'MOSAIC_COVE
                 {"version": 1, "checks": {"check": ["false"]}, "goal": "x", "paths": SPEC["paths"]},
             )
             recover(log, coverage=True)
+
+    def test_transfer_to_an_uncovered_assignment_with_audited_origin(self):
+        source = self.repo / "code_under_test.py"
+        base = "def read():\n    return None\n\n\ndef write():\n    return None\n"
+        source.write_text(base)
+        tests = self.repo / "tests"
+        tests.mkdir()
+        (tests / "test_settings.py").write_text("""import unittest
+from code_under_test import read,write
+class Tests(unittest.TestCase):
+    def test_read(self): self.assertIs(read(),True)
+    def test_write(self): self.assertIs(write(),True)
+""")
+        git(self.repo, "add", "tests", source.name)
+        git(
+            self.repo,
+            "-c",
+            "user.name=Local",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "-qm",
+            "paired settings",
+        )
+        spec = discover(
+            self.repo, "HEAD", SPEC["paths"], "enable read and write", "tests", None, 120
+        )
+        log = self.create(self.root / "settings", spec)
+        partial = base.replace("return None", "enabled = True\n    return enabled", 1).replace(
+            "return None", "enabled = False\n    return enabled"
+        )
+        log.record("one", "partial", {source.name: partial})
+        report, out = recover(log, budget=1, coverage=True)
+        self.assertEqual(report["status"], "recovered")
+        self.assertTrue(report["new_over_failed_pool"])
+        self.assertFalse(report["cross_run_required"])
+        self.assertEqual(report["cost"]["profiles"], 1)
+        self.assertEqual(report["cost"]["test_processes"], 6)
+        self.assertEqual(len(report["confirmations"]), 2)
+        reason = report["trace"][-1]["decision"]
+        self.assertEqual(reason["arm"], "assignment")
+        self.assertEqual((reason["source"], reason["destination"]), (2, 7))
+        self.assertEqual((reason["support"], reason["missing"]), (1, 2))
+        self.assertIn(str(reason["edit"]), report["assignments"])
+        self.assertEqual(set(map(tuple, report["donors"].values())), {("one",)})
+        self.assertEqual(
+            log.ws.apply((out / "solution.patch").read_bytes())[source.name],
+            partial.replace("False", "True"),
+        )
+        self.assertTrue(audit(log, out / "report.json")["decision_replay"])

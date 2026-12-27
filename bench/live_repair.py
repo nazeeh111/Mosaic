@@ -101,7 +101,9 @@ def prepare(folder, repo):
     return specs
 
 
-def run(folder, repo, specs):
+def run(folder, repo, specs, *, task, trace, known, arm):
+    revision = task["base"]
+    trace_id = task.get("trajectory") or task["trace"]
     state = folder / "state"
 
     def cli(stage, *argv):
@@ -114,23 +116,22 @@ def run(folder, repo, specs):
         return json.loads(proc.stdout)
 
     if not (state / "mosaic.sqlite3").exists():
-        cli("init", folder / "public.json", "--repo", repo, "--base", REV)
+        cli("init", folder / "public.json", "--repo", repo, "--base", revision)
     with Ledger(state) as log:
-        if log.ws.spec != specs["public"] or log.ws.revision != REV or log.ws.repo != repo:
+        if log.ws.spec != specs["public"] or log.ws.revision != revision or log.ws.repo != repo:
             raise ValueError("existing task differs")
         prior = log.runs()
         files = len(log.ws.files)
         original = digest(log.ws.base)
     if not prior:
-        cli("ingest", "gemini", ROOT / "16560.trajectory")
+        cli("ingest", "gemini", trace)
     with Ledger(state) as log:
         (event,) = log.runs()
         attempt = event["outcome"]
         entered = log.snapshots()
-        known = earlier(CASE)
         if (
             event["run"] != "gemini"
-            or attempt["input_digest"] != TASK["trajectory"]
+            or attempt["input_digest"] != trace_id
             or original != known["base"]
             or {s["tree"] for s in entered} != {known["submitted"]}
         ):
@@ -148,7 +149,7 @@ def run(folder, repo, specs):
         and audit["decision_replay"]
         and decision["new_over_failed_pool"]
         and decision["attempts"] == 1
-        and decision["trace"][-1]["decision"]["arm"] == "transfer"
+        and decision["trace"][-1]["decision"]["arm"] == arm
         and decision["fingerprint"] == log.ws.fingerprint()
     ):
         raise ValueError("failed to replicate transfer")
@@ -174,10 +175,10 @@ def run(folder, repo, specs):
         }
 
     summary = {
-        "base_commit": REV,
-        "case": TASK["id"],
+        "base_commit": revision,
+        "case": task["id"],
         "files": files,
-        "trace": TASK["trajectory"],
+        "trace": trace_id,
         "attempt": {
             "calls": attempt["api_calls"],
             "observed_span": attempt["observed_span"],
@@ -224,7 +225,15 @@ def main():
         print("Review the terminal patch, upstream tests and pinned trace before execution.")
         print(folder / "agent.patch", ROOT / "16560.trajectory", folder / "tests.patch", sep="\n")
     else:
-        run(folder, repo, specs)
+        run(
+            folder,
+            repo,
+            specs,
+            task=TASK,
+            trace=ROOT / "16560.trajectory",
+            known=earlier(CASE),
+            arm="transfer",
+        )
 
 
 if __name__ == "__main__":

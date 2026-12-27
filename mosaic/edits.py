@@ -15,6 +15,8 @@ from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 
+from .analogy import variants
+
 Tree = dict[str, str | None]  # Explicit None for an absent path.
 
 
@@ -274,6 +276,7 @@ class Space:
         requires: dict[str, list[str]] | None = None,
         *,
         expand=True,
+        assignments=False,
     ):
         self.base = base
         self.required = requires or {}
@@ -289,10 +292,16 @@ class Space:
         unique.extend(sorted(inversions, key=Edit.key))
         swaps = _exchange(snapshots, sources, set(unique)) if expand else {}
         unique.extend(sorted(swaps, key=Edit.key))
+        transfers = variants(snapshots, sources, set(unique)) if assignments and expand else {}
+        unique.extend(sorted(transfers, key=Edit.key))
         self.items = {1 << i: e for i, e in enumerate(unique)}
         self.full = (1 << len(unique)) - 1
         index = {e: b for b, e in self.items.items()}
         self.originals = [sum(index[e] for e in src) for src in sources]
+        self.assignments = {
+            index[e]: (index[host], index[source], self.originals[owner], src, dst)
+            for e, (host, source, owner, src, dst) in transfers.items()
+        }
         self.recipes = {
             index[e]: (index[host], index[part]) for e, (host, part) in inversions.items()
         }
@@ -417,7 +426,7 @@ class Space:
     def inputs(self, mask):
         result = mask
         for b in bits(mask):
-            rule = self.recipes.get(b) or self.swaps.get(b)
+            rule = self.recipes.get(b) or self.swaps.get(b) or self.assignments.get(b, ())[:2]
             if rule:
                 host, part = rule
                 result = (result ^ b) | host | part
