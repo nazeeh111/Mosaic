@@ -6,6 +6,7 @@ for the historic repositories. A named obligation includes importing its API.
 
 import json
 import sys
+from contextlib import redirect_stdout
 from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -71,7 +72,8 @@ def checks(case):
         def precision():
             class Form(forms.Form):
                 at = forms.DateTimeField(
-                    disabled=True, initial=datetime(2024, 1, 3, 12, 0, 9, 4782)  # noqa: DTZ001 - USE_TZ=False
+                    disabled=True,
+                    initial=datetime(2024, 1, 3, 12, 0, 9, 4782),  # noqa: DTZ001 - USE_TZ=False
                 )
 
             form = Form({})
@@ -347,7 +349,8 @@ def main():
     errors = {}
     passed = {}
     try:
-        tests = checks(case)
+        with redirect_stdout(sys.stderr):
+            tests = checks(case)
     except Exception as exc:  # noqa: BLE001 - a failing API is a measured outcome
         print(
             json.dumps(
@@ -361,7 +364,8 @@ def main():
     assert len(tests) == len(NAMES[case])
     for name, test in zip(NAMES[case], tests):
         try:
-            passed[name] = bool(test())
+            with redirect_stdout(sys.stderr):
+                passed[name] = bool(test())
         except Exception as exc:  # noqa: BLE001 - a failing API is a measured outcome
             passed[name] = False
             errors[name] = type(exc).__name__ + ": " + str(exc)[:150]

@@ -56,3 +56,14 @@ supplied the problem text. The statement digest covers the text following
 the PR description header up to the closing tag. The probe was checked
 against the base only. In table order above, the base passed 2/6, 3/5,
 2/7 and 3/6 named behaviors. The search will use only these probes.
+
+## Output handling amendment
+
+One OpenHands submission for 14631 printed field comparisons to stdout.
+The original JSON transport failed at that input, before finishing the
+first search. The recovery engine, public checks, upstream tests and
+verdicts remain frozen. The runner redirects output from loading and
+exercising candidate code to stderr and reserves stdout for the structured
+result. Rerun 14631 from a clean measurement directory, compare the
+initial observations and report the aborted attempt separately. A change
+in check behavior would invalidate the comparison.

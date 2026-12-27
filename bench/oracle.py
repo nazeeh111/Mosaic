@@ -6,6 +6,7 @@ import io
 import json
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 SYMPY = {
@@ -173,9 +174,10 @@ def main():
                 )
             )
             return
-    suite = suite_for(case, root)
     stream = io.StringIO()
-    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    with redirect_stdout(sys.stderr):
+        suite = suite_for(case, root)
+        result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
     count = result.testsRun - len(result.skipped)
     print(
         json.dumps(
