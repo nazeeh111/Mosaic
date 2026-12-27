@@ -215,12 +215,18 @@ def audit(ledger, path):
         else:
             card = json.loads((folder / "next.json").read_bytes())
             _require(card == handoff(ledger, report), "handoff")
-        for b in bits(space.inputs(chosen)):
-            _require(
-                report["donors"][str(b)]
-                == sorted({s["run"] for s in report["snapshots"] if s["mask"] & b}),
-                "provenance",
-            )
+        # Check exact attribution, including the absence of donors for base-only
+        # simplifications. Compute necessity independently via the donor sets.
+        sources = {
+            str(b): sorted({s["run"] for s in report["snapshots"] if s["mask"] & b})
+            for b in bits(space.inputs(chosen))
+        }
+        _require(report.get("donors") == sources, "provenance")
+        if report["winner"] is not None:
+            common = {s["run"] for s in report["snapshots"]}
+            for runs in sources.values():
+                common.intersection_update(runs)
+            _require(report.get("cross_run_required") is (not common), "cross-run attribution")
     return {
         "id": folder.name,
         "status": report["status"],
