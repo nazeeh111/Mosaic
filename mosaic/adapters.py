@@ -115,11 +115,16 @@ def import_trace(ledger, run, path, *, instance=None, usd=None):
         raise ValueError("input exceeds 128 MB")
     raw = path.read_bytes()
     if instance:
+        # Some published all_preds.jsonl archives hold a single JSON array.
+        rows = (
+            json.loads(raw)
+            if raw.lstrip().startswith(b"[")
+            else (json.loads(line) for line in raw.split(b"\n") if line.strip())
+        )
         matches = []
-        for line in raw.split(b"\n"):
-            if not line.strip():
-                continue
-            row = json.loads(line)
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get("instance_id"), str):
+                raise TypeError("invalid prediction record")
             if row["instance_id"] == instance:
                 matches.append(row)
         if len(matches) != 1 or not matches[0].get("model_patch"):

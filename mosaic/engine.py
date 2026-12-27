@@ -264,12 +264,23 @@ def _account(ledger, snaps, measurements):
     known = {r["run"]: r["usd"] for r in runs if r["usd"] is not None}
     sources = {r["run"] for r in runs} | {s["run"] for s in snaps}
     unknown = sorted(sources - set(known))
+    durations = {
+        r["run"]: r["outcome"]["elapsed"]
+        for r in runs
+        if (r["outcome"] or {}).get("elapsed") is not None
+    }
+    untimed = sorted(sources - durations.keys())
+    spans = [
+        r["outcome"]["observed_span"]
+        for r in runs
+        if (r["outcome"] or {}).get("observed_span") is not None
+    ]
     return {
         "runs": len(sources),
-        "agent_elapsed_seconds": sum((r["outcome"] or {}).get("elapsed", 0) for r in runs),
-        "observed_trace_span_seconds": sum(
-            (r["outcome"] or {}).get("observed_span") or 0 for r in runs
-        ),
+        "agent_elapsed_seconds": None if untimed else sum(durations.values()),
+        "recorded_agent_seconds": sum(durations.values()),
+        "untimed_runs": untimed,
+        "observed_trace_span_seconds": sum(spans) if spans else None,
         "usage": {
             r["run"]: r["outcome"].get("usage") or r["outcome"].get("reported")
             for r in runs

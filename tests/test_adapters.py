@@ -93,6 +93,30 @@ class AdapterTests(Project):
         import_trace(self.log, "a", p, instance="abc")
         self.assertEqual(self.log.snapshots()[0]["tree"], digest(tree(1)))
 
+    def test_array_predictions_and_unknown_latency(self):
+        row = {"instance_id": "abc", "model_patch": self.ws.patch(tree(1, 2)).decode()}
+        archive = self.root / "all_preds.jsonl"
+        for invalid, error in (
+            ([row, row], ValueError),
+            ([None, row], TypeError),
+            ([{}], TypeError),
+        ):
+            archive.write_text(json.dumps(invalid, indent=2))
+            with self.assertRaises(error):
+                import_trace(self.log, "archive", archive, instance="abc")
+        self.assertFalse(self.log.runs())
+        archive.write_text(json.dumps([{"instance_id": "other"}, row], indent=2))
+        import_trace(self.log, "archive", archive, instance="abc", usd=0.1)
+        run = capture(self.log, "known", [sys.executable, "-c", "pass"], usd=0.2)
+        result, _ = recover(self.log, budget=0)
+        self.assertEqual(result["status"], "selected")
+        cost = result["cost"]
+        self.assertAlmostEqual(cost["total_agent_usd"], 0.3)
+        self.assertEqual(cost["recorded_agent_seconds"], run["elapsed"])
+        self.assertEqual(cost["untimed_runs"], ["archive"])
+        self.assertIsNone(cost["agent_elapsed_seconds"])
+        self.assertIsNone(cost["observed_trace_span_seconds"])
+
     def test_reuse_adds_a_fresh_candidate_per_call(self):
         self.log.record("a", "first", tree(6, 9, 8))
         first, _ = recover(self.log, budget=1, reuse=True)

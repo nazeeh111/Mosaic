@@ -73,9 +73,16 @@ accepts a terminal submission and successful tool results keyed to a plain
 Git history, compound commands, pipes and partial path selectors are
 ignored. No shell command from the archive is executed. Diffs must apply to
 the base within the editable paths. Inspect rejection counts. A matching
-JSONL prediction must be unique and nonempty. Trace timestamps measure the
-observed span, which can omit setup and completion time. A zero in a
-provider's historical cost field does not establish free usage.
+prediction must be unique and nonempty. Both line-delimited JSON and
+single arrays are accepted, regardless of filename.
+
+The report records the sum of directly measured worker durations under
+`recorded_agent_seconds`. The complete sum `agent_elapsed_seconds` stays
+null if any run is untimed. These totals may count overlapping work.
+`observed_trace_span_seconds` adds only the spans visible in archived
+timestamps. They can omit setup and completion. A zero in a provider's
+historical cost field does not establish free usage. The total stays
+unknown until every source has a price.
 
 ## Drive a bounded team
 
