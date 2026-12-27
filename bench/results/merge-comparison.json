@@ -1,0 +1,115 @@
+{
+  "controls": {
+    "cpu": 3.3020329999999998,
+    "seconds": 75.70940716699988
+  },
+  "instance": "sympy__sympy-19783",
+  "observations": 266,
+  "reference": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+  "results": {
+    "0de70acab544943aaa5a0b69fa9502b7702e6e3847a0a02a5e4bc551ada8708e": {
+      "cpu": 3.2761059999999986,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 69.71180691600057
+    },
+    "1645a5db39e6d02eb820235adb91c7e0eda7b0d233e4f65216fd08610c349900": {
+      "cpu": 3.0450049999999997,
+      "digest": "81de45b9430b921a87159205ba4cde8b6c7840401ebca41775e8fd23a46c95a1",
+      "mismatches": {
+        "adjoint": 2,
+        "chain": 2,
+        "generic": 20,
+        "left": 2,
+        "render": 1,
+        "right": 2,
+        "sandwich": 2
+      },
+      "seconds": 63.22773425000014
+    },
+    "2836c24a43b1b9409f21eb2ff7d401eb32ac667f75ad01bc032efdb7eb03f070": {
+      "cpu": 3.1447640000000003,
+      "digest": "81de45b9430b921a87159205ba4cde8b6c7840401ebca41775e8fd23a46c95a1",
+      "mismatches": {
+        "adjoint": 2,
+        "chain": 2,
+        "generic": 20,
+        "left": 2,
+        "render": 1,
+        "right": 2,
+        "sandwich": 2
+      },
+      "seconds": 60.04034766699988
+    },
+    "4dda487a8b9f80437800af02b9a3e898da024ab7321f76c907b4a14289f6e09f": {
+      "cpu": 3.195922999999997,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 66.03072429200074
+    },
+    "588265147cf3b8a734be9981d322ddf0bb9f5ad29e5429e7e1845fc0b3fc336f": {
+      "cpu": 3.119303999999996,
+      "digest": "81de45b9430b921a87159205ba4cde8b6c7840401ebca41775e8fd23a46c95a1",
+      "mismatches": {
+        "adjoint": 2,
+        "chain": 2,
+        "generic": 20,
+        "left": 2,
+        "render": 1,
+        "right": 2,
+        "sandwich": 2
+      },
+      "seconds": 62.3205993749998
+    },
+    "67bf6a57917aec85d61ad61a0431f920c0d91d9b19ad69814608a7142b01d142": {
+      "cpu": 3.327130999999998,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 74.10731470800056
+    },
+    "6ff08f6f57c476de775e82be4e1c8da279176107544ff8f520bd0a201a9fee2b": {
+      "cpu": 3.1617409999999992,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 61.07199587499963
+    },
+    "c4db190f71769c5b2db0de61d0dd5c137d5f65dc3454b9aa9e8f9e8e21edac25": {
+      "cpu": 3.107362000000002,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 61.08466150000095
+    },
+    "c6d407ff486a69b53e18b3127e2b5f471922ecdf318f4c341fe60b1c5635a54a": {
+      "cpu": 3.1560340000000053,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 59.210495917001026
+    },
+    "ca4ee815c41b42db4562717c1d0c6b6ec2897a332a9d6c5f83a3224861f64da6": {
+      "cpu": 3.1465080000000043,
+      "digest": "81de45b9430b921a87159205ba4cde8b6c7840401ebca41775e8fd23a46c95a1",
+      "mismatches": {
+        "adjoint": 2,
+        "chain": 2,
+        "generic": 20,
+        "left": 2,
+        "render": 1,
+        "right": 2,
+        "sandwich": 2
+      },
+      "seconds": 57.68647024999882
+    },
+    "d85caa700c93fc5ced0da34368e8294bfd46d8127203675dacebcd0e57428c91": {
+      "cpu": 3.161363999999999,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 59.25330212500012
+    },
+    "e309f1519f7b200da42b69ca6215e284412760e5420add61068cf9232a2c2bb8": {
+      "cpu": 3.21823899999999,
+      "digest": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+      "mismatches": {},
+      "seconds": 59.904707042000155
+    }
+  }
+}

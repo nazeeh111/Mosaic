@@ -96,3 +96,59 @@ class ArchiveChecks(unittest.TestCase):
             witness = table[masks[result["drop_witnesses"][name]]]
             self.assertFalse(witness[name])
             self.assertTrue(all(witness[n] for n in core if n != name))
+
+    def test_static_composition_counts_and_comparisons(self):
+        def lines(name):
+            return list(map(json.loads, (RESULTS / (name + ".jsonl")).read_bytes().splitlines()))
+
+        totals = {"git": 0, "recurring": 0, "passes": 0, "uncertain": 0}
+        comparisons = read("merge-comparison")
+        issues = set()
+        for row, data in zip(lines("production"), lines("bounds"), strict=True):
+            self.assertEqual(row["instance"], data["instance"])
+            issues.add(row["instance"])
+            inputs = {v["tree"] for v in row["pool"].values() if "tree" in v}
+            self.assertEqual(data["distinct"], len(inputs))
+            self.assertFalse(data["base"]["passed"])
+            self.assertTrue(data["positive"]["passed"])
+            self.assertEqual(
+                data["all_inputs_failed"], all(not row["gates"][k]["passed"] for k in inputs)
+            )
+            plans = data["methods"]
+            git = plans["git"]
+            self.assertEqual(
+                git.get("clean", 0) + git.get("conflicting", 0), len(inputs) * (len(inputs) - 1)
+            )
+            union = set(plans["tokens"]["proposals"]) | set(plans["lines"]["proposals"])
+            candidates = set(git["proposals"])
+            self.assertEqual(set(data["extra"]), union | candidates)
+            self.assertFalse((inputs | {row["base"]}) & (union | candidates))
+            accepted = set()
+            uncertain = set()
+            for key, record in data["extra"].items():
+                if record["passed"] or "interruption" in data:
+                    self.assertIn("repeat", record)
+                if record["passed"] != record.get("repeat", record)["passed"]:
+                    uncertain.add(key)
+                elif record["passed"]:
+                    accepted.add(key)
+            self.assertFalse(accepted & union)
+            self.assertEqual(uncertain, set(data["disagreements"]))
+            if "interruption" in data:
+                self.assertEqual(uncertain, {data["interruption"]["failed_confirmation"]})
+            totals["git"] += len(candidates)
+            totals["recurring"] += len(union)
+            totals["passes"] += len(accepted)
+            totals["uncertain"] += len(uncertain)
+            if row["instance"] == comparisons["instance"]:
+                self.assertEqual(accepted, set(comparisons["results"]))
+                self.assertEqual(len(accepted), 12)
+            elif data["all_inputs_failed"]:
+                self.assertFalse(accepted)
+        self.assertEqual(len(issues), 10)
+        self.assertEqual(totals, {"git": 108, "recurring": 22, "passes": 20, "uncertain": 1})
+        self.assertEqual(comparisons["observations"], 266)
+        counts = [sum(r["mismatches"].values()) for r in comparisons["results"].values()]
+        self.assertEqual(sorted(counts), [0] * 8 + [31] * 4)
+        for row in comparisons["results"].values():
+            self.assertEqual(row["digest"] == comparisons["reference"], not row["mismatches"])

@@ -127,8 +127,8 @@ def confirm(case, base, tree):
         if read_tree(root, case) != tree:
             raise ValueError("Git replay failed")
         result = run(case, root, "oracle")
-        if not result.get("passed") or read_tree(root, case) != tree:
-            raise ValueError("unstable acceptance")
+        if read_tree(root, case) != tree:
+            raise ValueError("source edited by repeat check")
         return result
 
 
@@ -186,8 +186,14 @@ def assess(case, pool, row, root):
             (checkout_dir / filename).write_bytes(text.encode())
         for key, tree in sorted(trees.items()):
             record = measures.observe(checkout_dir, tree, "oracle")
-            if record["passed"]:
-                record["repeat"] = confirm(case, base, tree)
+            if case == "14531" or record["passed"]:
+                path = folder / f"repeat-{key}.json"
+                if not path.exists():
+                    atomic(path, confirm(case, base, tree))
+                repeat = read(path)
+                if "error" in repeat:
+                    raise ValueError(f"unscored confirmation {key}")
+                record["repeat"] = repeat
             if record["tree"] != key:
                 raise ValueError("graded tree differs from proposal")
     original = {digest(tree) for tree in inputs.values()}
@@ -205,20 +211,36 @@ def assess(case, pool, row, root):
         "positive": gate(positive),
         "extra": {k: gate(measures.tests[k]) for k in sorted(trees)},
     }
+    verdicts = result["extra"]
+    result["disagreements"] = [
+        k for k, row in verdicts.items() if row["passed"] != row.get("repeat", row)["passed"]
+    ]
     atomic(folder / "results.json", result)
-    print(case, "passed", sum(g["passed"] for g in result["extra"].values()), flush=True)
+    print(
+        case,
+        "confirmed",
+        sum(g["passed"] and g["repeat"]["passed"] for g in verdicts.values()),
+        "disagreements",
+        len(result["disagreements"]),
+        flush=True,
+    )
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=DATA / "bounds")
+    parser.add_argument("cases", nargs="*")
     args = parser.parse_args()
+    cases = args.cases or HISTORICAL
+    if len(cases) != len(set(cases)) or not set(cases) <= set(HISTORICAL):
+        parser.error("expected unique historical case numbers")
     studies = (HERE / "results" / "production.jsonl").read_bytes().splitlines()
     rows = {r["instance"].split("-")[-1]: r for r in map(json.loads, studies)}
-    pools = candidates(manifest(), HISTORICAL)
-    results = [assess(c, pools[c], rows[c], args.root) for c in HISTORICAL]
-    save(args.root / "bounds.jsonl", results, lines=True)
+    pools = candidates(manifest(), cases)
+    results = [assess(c, pools[c], rows[c], args.root) for c in cases]
+    if set(cases) == set(HISTORICAL):
+        save(args.root / "bounds.jsonl", results, lines=True)
 
 
 if __name__ == "__main__":

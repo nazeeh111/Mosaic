@@ -52,6 +52,11 @@ and far larger than process CPU. Provisioning and original agent cost
 are outside the table. The support baseline tests one mechanism and is
 not a reimplementation of PatchFusion.
 
+A [separate exhaustive test](BOUNDS.md) gave ordinary Git merges an
+oracle selector. Of 108 new clean merge results, 20 passed twice. Twelve
+came from SymPy 19783 and eight came from pools with passing inputs.
+No clean merge recovered Django 14315. One SymPy result varied between runs.
+
 ### What independent checks changed
 
 * **Django 14315.** The original search needed eight proposals. A later
