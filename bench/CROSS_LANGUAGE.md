@@ -147,3 +147,46 @@ python3 -B -m bench.junit
 The last command can also be used on its own. It stages the pinned
 archives and test dependencies locally, and prints every test count
 and failure name. The result is written to `work/sept2/junit.json`.
+
+## Turning two false positives into a next task
+
+The upstream tests exposed a gap in each Ruby fixture.
+[Fluentd](https://github.com/SWE-bench/swe-bench-multilingual-tasks/blob/6e08cbcd763c869abd7aae4bcb9e1b3991180777/tasks/fluent__fluentd-3641/test.patch)
+also checks invalid endpoints. The terminal patch passed the local
+valid-input check, then failed both extra invalid-input checks. The
+reference rejected both as expected. The fixture intercepts construction
+of the HTTP server and opens no socket.
+
+[RuboCop](https://github.com/SWE-bench/swe-bench-multilingual-tasks/blob/6e08cbcd763c869abd7aae4bcb9e1b3991180777/tasks/rubocop__rubocop-13560/test.patch)
+needs two different answers for the literal `NUL`. Ignore it in isolation
+and flag it when the file also contains `/dev/null`. The new fixture
+models both syntax trees and invokes the investigation hook if present.
+The reference passed the strengthened contract.
+
+1. Replay the three recorded states. An input passes the original six
+   checks but fails the independent context examples.
+2. Use `mosaic extend` to move those two examples into a separate task.
+   The new state inherits one earlier rejection. It cannot inherit a pass.
+3. Exhaust all 36 reachable implementations. The best satisfies seven
+   of eight checks. No one check alone is impossible. The two context
+   checks are jointly impossible in this vocabulary. The handoff starts
+   from a version that correctly ignores an isolated `NUL`. Its one missing
+   behavior is recognizing the same literal in the presence of `/dev/null`.
+4. Replay the witness before allowing another worker. Separately run
+   all 288 outcomes with no cache. They agree with all 285 observed
+   outcomes, establish the same minimum and rule out a hidden solution.
+
+The [per-tree evidence](results/ruby-loop.json) includes the full table,
+the partial observations and a trace with edit masks. When the search and
+resolution use the same tree, use its last row. The smallest conflict
+is a property of this finite set and these checks. A worker can introduce
+new code. These are focused Ruby tests with small substitutes for the
+surrounding application. They do not run RSpec or the complete projects.
+
+Reproduce with `python3 -B -m bench.ruby_loop` after reviewing the archive.
+The printed directory contains `revised/results/<id>/next.json`,
+`witness.patch` and `report.json`. A first local trial committed its child
+database before cleanup of a staging directory failed. After validating
+the published database we completed the checks, changed the staging code
+and repeated the entire experiment. The witness, queries, measured
+outcomes and conflict agreed.

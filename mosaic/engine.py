@@ -363,6 +363,7 @@ def recover(
             "error": "contradictory measurements" if conflict else rec["error"],
             "checks": rec["checks"],
             "duration": 0 if cached else rec["elapsed"],
+            **({"inherited": rec["inherited"]} if "inherited" in rec else {}),
         }
 
     if policy and method != "adaptive":
@@ -451,6 +452,7 @@ def recover(
         r.get("unknown", 0).bit_count() for r in result["trace"] if not r["cached"]
     )
     result["cost"]["resolutions"] = sum(r["role"] == "resolve" for r in result["trace"])
+    result["cost"]["inherited_rejections"] = sum("inherited" in row for row in result["trace"])
     result["cost"]["cache_hits"] = sum(row["cached"] for row in result["trace"])
     retained = sum(row["role"] == "retained" for row in result["trace"])
     result["cost"]["retained_trials"] = retained

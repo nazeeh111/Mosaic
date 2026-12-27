@@ -174,7 +174,46 @@ confirmations without launching code. A time-limited search can check
 static evidence only. Keep the original folder name. Local records detect
 unintentional drift and assume a trusted machine.
 
-## 4. Handle an unsuccessful search
+## 4. Add a counterexample without losing earlier work
+
+Suppose the proposed patch passes the issue checks and then fails an
+extra regression. Put a reviewed command for that behavior in
+`counterexample.json`. Use a name that is new to the task.
+
+```json
+{
+  "file default called once": ["{python}", "-B", "checks/file_default.py"]
+}
+```
+
+The script must be present in the pinned commit or supplied as an
+absolute argument. Create a new state and run the strengthened contract.
+
+```sh
+mosaic extend "$R/report.json" --checks counterexample.json --to .mosaic/revised
+mosaic --state .mosaic/revised recover --reuse --budget 24
+```
+
+The parent report must be current, stable and auditable. The new state
+keeps the original Git base, checks, snapshots, worker identities and
+available cost records. It adds individual commands, marked for deferred
+execution. The original state remains usable. Use a new directory each
+time. Treat both states as private.
+
+Only an observed failure can cross the change of contract. An old failure
+still fails the larger contract. New behaviors are unknown, and the
+solver can run them to resolve a possible witness or conflict. The child
+stores the parent report and checks the source of every inherited verdict.
+`cost.inherited_rejections` counts the imported failures used by this
+search. With no `--reuse`, the child measures its own rows from scratch.
+
+An old pass must earn a fresh verdict. The base and the final exported
+patch still run in full. Once used in search, the additional command can
+no longer serve as an independent certification gate. Reserve other
+checks for final review. The [RuboCop example](../bench/CROSS_LANGUAGE.md)
+shows why a new check can change a solution into a small executable task.
+
+## 5. Handle an unsuccessful search
 
 `next.json` gives the witness tree, behaviors to fix, behaviors to preserve,
 a set that was never jointly satisfied, and runnable commands. Its scope

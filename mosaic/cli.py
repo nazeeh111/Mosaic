@@ -16,6 +16,7 @@ from .audit import audit
 from .control import certify, drive, history_row, read_json, resume_point
 from .engine import recover, verify
 from .execution import capture, checkpoint, discover
+from .extension import extend
 from .ledger import Ledger
 from .routing import read_history
 from .search import METHODS, fit
@@ -87,6 +88,10 @@ def parser():
         action="store_true",
         help="allow a changed contract on the identical Git base and source scope",
     )
+    extension = sub.add_parser("extend", help="add checks in a new task using prior rejections")
+    extension.add_argument("report", type=Path)
+    extension.add_argument("--checks", required=True, type=Path)
+    extension.add_argument("--to", required=True, type=Path)
     sub.add_parser("export", help="write a portable, source-only bundle to stdout")
     r = sub.add_parser("recover", help="search and retest without calling any agent")
     r.add_argument("--budget", type=int, default=32, help="extra distinct candidate trees")
@@ -196,6 +201,8 @@ def dispatch(args, ledger):
                     "runs": ledger.runs(),
                 }
             )
+    elif action == "extend":
+        emit(extend(ledger, args.report, read_json(args.checks), args.to))
     elif action == "export":
         emit(ledger.export())
     elif action == "import":

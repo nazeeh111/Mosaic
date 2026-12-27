@@ -67,3 +67,32 @@ class ArchiveChecks(unittest.TestCase):
         self.assertEqual(results["upstream"]["failed"], [])
         for key in ("base", "terminal"):
             self.assertEqual(results[key]["failed"], ["testEqualsIntegerAndBigInteger"])
+
+    def test_ruby_conflict_and_minimum_on_uncached_table(self):
+        receipt = read("ruby-loop")
+        table, partial = receipt["complete_table"], receipt["observations"]
+        self.assertEqual(len(table), receipt["universe"])
+        self.assertEqual(receipt["status"], "exhausted")
+        self.assertEqual(table.keys(), partial.keys())
+        self.assertEqual(sum(map(len, partial.values())), 285)
+        self.assertEqual(sum(map(len, table.values())), 288)
+        masks = {mask: tree for mask, tree, role in receipt["trace"]}
+        self.assertEqual(set(masks.values()), set(table))
+        result = receipt["residual"]
+        checks = table[receipt["answer"]]
+        self.assertEqual(receipt["answer"], masks[result["witness"]])
+        self.assertEqual(sorted(result["missing"]), sorted(k for k, v in checks.items() if not v))
+        self.assertEqual(sum(checks.values()), max(sum(v.values()) for v in table.values()))
+        self.assertEqual(len(result["missing"]), 1)
+        core = result["incompatible"]
+        self.assertEqual(len(core), 2)
+        for name in checks:
+            self.assertTrue(any(row[name] for row in table.values()))
+        for key, row in table.items():
+            self.assertEqual(row.keys(), checks.keys())
+            self.assertTrue(partial[key].items() <= row.items())
+            self.assertFalse(all(row[n] for n in core))
+        for name in core:
+            witness = table[masks[result["drop_witnesses"][name]]]
+            self.assertFalse(witness[name])
+            self.assertTrue(all(witness[n] for n in core if n != name))

@@ -63,6 +63,7 @@ def audit(ledger, path):
     def check(obs, key):
         raw = evidence(obs, key)
         _require(raw.get("unknown", 0) == obs.get("unknown", 0), "deferred checks")
+        _require(raw.get("inherited") == obs.get("inherited"), "prior rejection")
         if obs.get("contradiction"):
             prior = evidence(obs["contradiction"], key)
             _require(

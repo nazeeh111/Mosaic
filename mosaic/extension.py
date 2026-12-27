@@ -1,0 +1,156 @@
+"""Strengthen a local contract without discarding the old negative evidence."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+from .audit import audit
+from .ledger import Ledger
+from .workspace import canonical, digest, expand, validate_spec
+
+
+def stronger(spec, extra):
+    """Only add independent individual commands. Old names retain their meaning."""
+    if not isinstance(extra, dict) or not extra or set(extra) & set(validate_spec(spec)):
+        raise ValueError("expected new check names mapped to command arrays")
+    combined = {
+        **spec,
+        "checks": {**spec.get("checks", {}), **extra},
+        "defer": sorted([*spec.get("defer", []), *extra]),
+    }
+    validate_spec(combined)
+    commands = [*spec.get("checks", {}).values()]
+    if "probe" in spec:
+        commands.append(spec["probe"]["argv"])
+    seen = {tuple(expand(argv)) for argv in commands}
+    for argv in extra.values():
+        key = tuple(expand(argv))
+        if key in seen:
+            raise ValueError("a new check repeats an existing command")
+        seen.add(key)
+    return combined
+
+
+def rejection(names, event, parent, position):
+    checks = event["checks"]
+    if event["passed"] is None or False not in checks.values() or not checks.keys() <= set(names):
+        raise ValueError("only measured failures can cross a contract change")
+    return {
+        "checks": checks,
+        "passed": sum(1 << i for i, n in enumerate(names) if checks.get(n)),
+        "unknown": sum(1 << i for i, n in enumerate(names) if n not in checks),
+        "error": None,
+        "commands": [],
+        "elapsed": 0,
+        "inherited": {"report": parent, "position": position},
+    }
+
+
+def validate_inherited(ledger, oid, record):
+    """Recompute the projection from the sealed report, including reordered bits."""
+    origin = record["inherited"]
+    basis = ledger.db.execute("SELECT value FROM meta WHERE key='basis'").fetchone()
+    if not basis:
+        raise ValueError("missing source report")
+    data = json.loads(basis[0])
+    report = data["report"]
+    position = origin["position"]
+    ws = ledger.ws
+    if (
+        digest(report) != origin["report"]
+        or report["base"] != ws.revision
+        or report["task"] != digest([ws.revision, data["spec"]])
+        or stronger(data["spec"], data["added"]) != ws.spec
+        or not 0 <= position < len(report["trace"])
+    ):
+        raise ValueError("inherited evidence has a different source or contract")
+    event = report["trace"][position]
+    if event["tree"] != oid or rejection(ws.names, event, origin["report"], position) != record:
+        raise ValueError("inherited evidence differs from its source")
+
+
+def extend(ledger, report_path, extra, destination):
+    """Create a separate task. The caller still has to opt in to --reuse."""
+    path = Path(report_path)
+    dest = Path(destination).absolute()
+    if dest.exists() or dest.is_symlink():
+        raise ValueError("extension needs a new state directory")
+    spec = stronger(ledger.ws.spec, extra)
+    report = json.loads(path.read_bytes())
+    parent = digest(report)
+    checked = audit(ledger, path)
+    if parent[:20] != checked["id"] or report["status"] in {
+        "unstable",
+        "broken_base",
+        "inconclusive",
+    }:
+        raise ValueError("expected a stable source report")
+    snapshots = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
+
+    def current():
+        if (
+            not ledger.current(parent[:20], snapshots)
+            or report["fingerprint"] != ledger.ws.fingerprint()
+        ):
+            raise ValueError("source report superseded or environment changed")
+        if any(
+            not r["outcome"] or r["outcome"].get("status") == "interrupted" for r in ledger.runs()
+        ):
+            raise ValueError("unresolved worker in parent task")
+
+    current()
+    ws = ledger.ws
+    rows = {row["tree"]: i for i, row in enumerate(report["trace"])}
+    exported = 0
+    with tempfile.TemporaryDirectory(prefix="mosaic-stage-") as tmp:
+        staging = Path(tmp)
+        with Ledger(staging, ws.repo, spec, ws.revision) as child:
+            fingerprint = child.ws.fingerprint()
+            with child.db:
+                child.db.execute(
+                    "INSERT INTO meta VALUES ('basis',?)",
+                    (canonical({"report": report, "spec": ws.spec, "added": extra}),),
+                )
+                child.db.executemany(
+                    "INSERT INTO runs VALUES (?,?,?,?,?,?)", ledger.db.execute("SELECT * FROM runs")
+                )
+                for s in snapshots:
+                    child._put(ledger.tree(s["tree"]))
+                    child.db.execute(
+                        "INSERT INTO snapshots VALUES (?,?,?,?,?)",
+                        (s["seq"], s["run"], s["label"], s["tree"], s["at"]),
+                    )
+                for oid, i in rows.items():
+                    event = report["trace"][i]
+                    if event["role"] == "base" or event["passed"] is None:
+                        continue
+                    if ledger.contradiction(
+                        oid, report["fingerprint"], event["passed"], event.get("unknown", 0)
+                    ):
+                        raise ValueError("contradictory source measurements")
+                    if False not in event["checks"].values():
+                        continue
+                    raw = rejection(child.ws.names, event, parent, i)
+                    child._put(ledger.tree(oid))
+                    (observed,) = ledger.db.execute(
+                        "SELECT at FROM evidence WHERE seq=?", (event["evidence"],)
+                    ).fetchone()
+                    child.db.execute(
+                        "INSERT INTO evidence(tree,fingerprint,at,record) VALUES(?,?,?,?)",
+                        (oid, fingerprint, observed, canonical(raw)),
+                    )
+                    exported += 1
+            key = child.ws.key
+        current()
+        dest.mkdir(mode=0o700)
+        (dest / ".gitignore").write_text("*\n")
+        # The database is visible to the CLI only after the private copy
+        # has completed, even when the destination is on another volume.
+        pending = dest / ".pending"
+        pending.touch(mode=0o600, exist_ok=False)
+        shutil.copyfile(staging / "mosaic.sqlite3", pending)
+        pending.rename(dest / "mosaic.sqlite3")
+    return {"state": str(dest), "task": key, "source": parent, "inherited_rejections": exported}

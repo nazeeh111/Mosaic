@@ -180,3 +180,22 @@ charging work even when it fails. Training on a biased task or agent sample
 can mislead both mechanisms. The [agent guide](agents.md) describes how
 to inspect, apply and replace these policies. The [research notes](research.md)
 identify prior work and outstanding questions.
+
+## Extending a contract
+
+Adding more conjuncts cannot turn a measured failure into a pass. The
+extension command uses that implication only for an unchanged base,
+environment and inherited check definitions. It copies no positive
+conclusion. A recorded failure on the old contract becomes a partial
+observation in the new state, with known checks mapped by name and missing
+ones left unknown. Copying bit positions would be wrong when inserting
+a name changes the order of the checks. The same witness and conflict
+bounds apply to these observations. A fresh base and fresh final
+confirmations still check the whole contract.
+
+The branch contains the sealed prior report. An inherited observation
+points to its exact trace position and report digest. The verifier
+rebuilds the enlarged contract, checks source identity and recomputes the
+verdict from named checks. Raw test output stays in the parent ledger.
+Tests must be deterministic under the declared dependencies. A separate
+acceptance decision requires another independent set of commands.

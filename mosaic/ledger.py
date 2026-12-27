@@ -155,7 +155,12 @@ class Ledger:
             "SELECT seq,record FROM evidence WHERE tree=? AND fingerprint=? ORDER BY seq DESC LIMIT 1",
             (oid, fingerprint),
         ).fetchone()
-        return (row[0], json.loads(row[1])) if row else None
+        if not row:
+            return None
+        record = json.loads(row[1])
+        if "inherited" in record or "extends" in record:
+            self.evidence(oid, fingerprint, {"evidence": row[0], "record_digest": digest(record)})
+        return row[0], record
 
     def contradiction(self, oid, fingerprint, passed, unknown=0):
         """Return one contrary completed measurement in the same environment."""
@@ -202,6 +207,10 @@ class Ledger:
         record = json.loads(row[0])
         if digest(record) != event["record_digest"]:
             raise ValueError("evidence mismatch: record bytes")
+        if "inherited" in record:
+            from .extension import validate_inherited
+
+            validate_inherited(self, oid, record)
         if "extends" in record:
             origin = record["extends"]
             if origin["evidence"] >= event["evidence"] or not origin["evidence"] > 0:

@@ -1,0 +1,1094 @@
+{
+  "answer": "1cfa28a5993a7e315f9abb0e2ff9bbdbb1faa40b11ab84f6bbc60d80cb2e1bda",
+  "complete_table": {
+    "08892e4afd11a7bafc72f2e020be8b964df0bbe7e078bfa83a8377682e040b7d": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": true,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "0a4efc0b648d47a6e82881990bfd8618ab510bd81ba728ae06bac9c9586d73c3": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "178588e155645ffb4b9b501aa3cd7a1f7646d51b2cde8ff79b325aff5de99962": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": true,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "1cfa28a5993a7e315f9abb0e2ff9bbdbb1faa40b11ab84f6bbc60d80cb2e1bda": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": true,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "1d012dbac1fbf9925daa19ba8cbc6488db689a9ef75ba454355d716288662e3b": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "275b8b9d97ca907e8f87ac4a9d10a9e995eb930db55ad614c6cde05fcb75dd04": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "2e6d70dcba0618c204933f6465df7f3fa4167428bd9ea5afb613c6e8a3fbfebb": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": true,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "31eeafea8ccbd0bae573537592771375d6ef0e1bc64efd7afc7bf2fdee41d6b9": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "361636226d3cab8a5bca306ca30c06a4345e7762950a255af9bf6032bba864e3": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "3d12df4a2dec7f0e293268431ca64d2745c5d9c8ca9ecf28c909fc6a887ee492": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "4882270c2f47b0136d0ba56bb2028eb76ab1ddf7ba0fc551e16e6fba5b700974": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "4da870372b9ab38c2a2051fc3e2fd891ac30aeaa94c529e6fdf1c5a0266393c6": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "51044436e6730a58eb077020f4821492ae923e006c42471b1eef44b0aa3fea98": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "563bc39fcb44e1dddc856163d9af69cec49b1c6c7ce893bcc151aa1bd89205af": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "5a83fbad92cb3d277b6077a0154ca2fca8fb1526639db42db46c6cdc472efee3": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "6309e91f359e1ce162c370db436186cd3a433efa026d5b3e5c4393fb1a359e7a": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "679cab9ecaaf09e5898b9a8a176fbfec5226191ed31682d57df60e0178acb1bb": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "679fdf3488c619b408af4ae353653a69fbe21f22330a126748e9662c324fe64c": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "84b66d2f3ae3d22a3f72685d3b3082d98802d108e51c1d8fc94de9955349cb4c": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "9169388f3abe08a74b1ffa7afb5e74ad59d558eacb1b092a7fe872be31dbc9f1": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "9e0a903af6aa6a1e337052220d7858ad97e0a0c8cdaca640b10f6fafc9e1582e": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "c18119cafac7e3d348b484d510f20aa3f71ee0ec1e7ed144ac0e4c52a8d4e790": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "c8837ce37d9011367de264d56ff538d92ea8b9448c6da6bb4c83d9ffd62eb789": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "d3efa729330c0b6621b2daebac6660417aa6b262894818cb7dfa090820608d8c": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "d948fb2cc283ecfd9cf82bf11fbd5c147c90c39ceb4264c02fa1163e60fbbd50": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "dfe045ce2d7d6360c0b20f2777117fe6d9d98db47e7f6cf3a3e34d5ba3a33442": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "e0728017f76b1a8adb5c933d7e3628a825ef87d96e9aaff0c99190cd2e39a5ae": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "e14c030a6e13634d76fe41463ed233a3876a43c31943858530e18653ad5155ef": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "e60ca0efca26618760c3b8280b3abf47b095de1d0779344f9c33a381ecc06738": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "ec726ff817dcb2aab17f7a03464cdbe6e1e91edc93ded89794776e244d7d9087": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "ed770dba775d9dfca0cdd227999d2e3fc02895d10382ed7dd4298ee7e56c4a7c": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "f00be60024e244823bbfc5da0e7f9f8ea19ea2ee9f9abb2ba7e6c39141fe3c6e": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "f12739c5d6818f720e7f55d1ed70eafabd7312b5454741dbe7fcb9703dfa1acf": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "fac243b3e60ec5b176d1cbee285b6d70edd941b221202b7eae742e7785255823": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "fdd99d39fc202a7a4d5a040f82b6e231b8e78c0e20a16952bd7d492cb8112fab": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "fe1ca54fb91d6027624aaa0cb441ae9f19aa30950d8818e690265fc2b33703c1": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    }
+  },
+  "cost": {
+    "agent_elapsed_seconds": null,
+    "cache_hits": 1,
+    "deferred_commands": 44,
+    "inherited_rejections": 1,
+    "observed_trace_span_seconds": 174.81383156776428,
+    "recorded_agent_seconds": 0,
+    "recorded_agent_usd": 0.4213605000000001,
+    "recovery_model_calls": 0,
+    "resolutions": 22,
+    "retained_trials": 0,
+    "runs": 1,
+    "test_processes": 110,
+    "test_wall_seconds": 61.19853062499715,
+    "total_agent_usd": 0.4213605000000001,
+    "unpriced_runs": [],
+    "untimed_runs": [
+      "gemini"
+    ],
+    "usage": {
+      "gemini": {
+        "completion_tokens": 4633,
+        "prompt_tokens": 766969,
+        "total_tokens": 787505
+      }
+    }
+  },
+  "input": "rubocop__rubocop-13560",
+  "input_snapshots": [
+    "31eeafea8ccbd0bae573537592771375d6ef0e1bc64efd7afc7bf2fdee41d6b9",
+    "ec726ff817dcb2aab17f7a03464cdbe6e1e91edc93ded89794776e244d7d9087",
+    "f12739c5d6818f720e7f55d1ed70eafabd7312b5454741dbe7fcb9703dfa1acf"
+  ],
+  "invalid_endpoints": {
+    "base": [
+      false,
+      false
+    ],
+    "reference": [
+      true,
+      true
+    ],
+    "terminal": [
+      false,
+      false
+    ]
+  },
+  "observations": {
+    "08892e4afd11a7bafc72f2e020be8b964df0bbe7e078bfa83a8377682e040b7d": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "0a4efc0b648d47a6e82881990bfd8618ab510bd81ba728ae06bac9c9586d73c3": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "178588e155645ffb4b9b501aa3cd7a1f7646d51b2cde8ff79b325aff5de99962": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "1cfa28a5993a7e315f9abb0e2ff9bbdbb1faa40b11ab84f6bbc60d80cb2e1bda": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": true,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "1d012dbac1fbf9925daa19ba8cbc6488db689a9ef75ba454355d716288662e3b": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "275b8b9d97ca907e8f87ac4a9d10a9e995eb930db55ad614c6cde05fcb75dd04": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "2e6d70dcba0618c204933f6465df7f3fa4167428bd9ea5afb613c6e8a3fbfebb": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "31eeafea8ccbd0bae573537592771375d6ef0e1bc64efd7afc7bf2fdee41d6b9": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "361636226d3cab8a5bca306ca30c06a4345e7762950a255af9bf6032bba864e3": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "3d12df4a2dec7f0e293268431ca64d2745c5d9c8ca9ecf28c909fc6a887ee492": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "4882270c2f47b0136d0ba56bb2028eb76ab1ddf7ba0fc551e16e6fba5b700974": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "4da870372b9ab38c2a2051fc3e2fd891ac30aeaa94c529e6fdf1c5a0266393c6": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "51044436e6730a58eb077020f4821492ae923e006c42471b1eef44b0aa3fea98": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "563bc39fcb44e1dddc856163d9af69cec49b1c6c7ce893bcc151aa1bd89205af": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "5a83fbad92cb3d277b6077a0154ca2fca8fb1526639db42db46c6cdc472efee3": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "6309e91f359e1ce162c370db436186cd3a433efa026d5b3e5c4393fb1a359e7a": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "679cab9ecaaf09e5898b9a8a176fbfec5226191ed31682d57df60e0178acb1bb": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "679fdf3488c619b408af4ae353653a69fbe21f22330a126748e9662c324fe64c": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "84b66d2f3ae3d22a3f72685d3b3082d98802d108e51c1d8fc94de9955349cb4c": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "9169388f3abe08a74b1ffa7afb5e74ad59d558eacb1b092a7fe872be31dbc9f1": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "9e0a903af6aa6a1e337052220d7858ad97e0a0c8cdaca640b10f6fafc9e1582e": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "c18119cafac7e3d348b484d510f20aa3f71ee0ec1e7ed144ac0e4c52a8d4e790": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "c8837ce37d9011367de264d56ff538d92ea8b9448c6da6bb4c83d9ffd62eb789": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "d3efa729330c0b6621b2daebac6660417aa6b262894818cb7dfa090820608d8c": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "d948fb2cc283ecfd9cf82bf11fbd5c147c90c39ceb4264c02fa1163e60fbbd50": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "dfe045ce2d7d6360c0b20f2777117fe6d9d98db47e7f6cf3a3e34d5ba3a33442": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "e0728017f76b1a8adb5c933d7e3628a825ef87d96e9aaff0c99190cd2e39a5ae": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "e14c030a6e13634d76fe41463ed233a3876a43c31943858530e18653ad5155ef": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "e60ca0efca26618760c3b8280b3abf47b095de1d0779344f9c33a381ecc06738": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "ec726ff817dcb2aab17f7a03464cdbe6e1e91edc93ded89794776e244d7d9087": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "ed770dba775d9dfca0cdd227999d2e3fc02895d10382ed7dd4298ee7e56c4a7c": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "f00be60024e244823bbfc5da0e7f9f8ea19ea2ee9f9abb2ba7e6c39141fe3c6e": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "f12739c5d6818f720e7f55d1ed70eafabd7312b5454741dbe7fcb9703dfa1acf": {
+      "argument": true,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": true,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "fac243b3e60ec5b176d1cbee285b6d70edd941b221202b7eae742e7785255823": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    },
+    "fdd99d39fc202a7a4d5a040f82b6e231b8e78c0e20a16952bd7d492cb8112fab": {
+      "argument": false,
+      "array": true,
+      "flag NUL with a Unix device": true,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": true,
+      "unix": true,
+      "unrelated": true
+    },
+    "fe1ca54fb91d6027624aaa0cb441ae9f19aa30950d8818e690265fc2b33703c1": {
+      "argument": false,
+      "array": false,
+      "flag NUL with a Unix device": false,
+      "ignore NUL alone": false,
+      "literal": false,
+      "pair": false,
+      "unix": false,
+      "unrelated": false
+    }
+  },
+  "original": "f12739c5d6818f720e7f55d1ed70eafabd7312b5454741dbe7fcb9703dfa1acf",
+  "reference": "c640728683745aebcf96dc8c990f4709bc3471065e136f98636a05c15dd33d01",
+  "report": "cf10b400c0d19501af591a5aacec123125803abbae9848fa097e4c82c64f199c",
+  "residual": {
+    "core_minimum_cardinality": true,
+    "drop_witnesses": {
+      "flag NUL with a Unix device": 4,
+      "ignore NUL alone": 0
+    },
+    "incompatible": [
+      "flag NUL with a Unix device",
+      "ignore NUL alone"
+    ],
+    "missing": [
+      "flag NUL with a Unix device"
+    ],
+    "preserve": [
+      "argument",
+      "literal",
+      "unix",
+      "unrelated",
+      "array",
+      "pair",
+      "ignore NUL alone"
+    ],
+    "scope": "enumerated",
+    "witness": 4
+  },
+  "source_report": "99082b3ec2218146559b5b2def152a2165735d7da2ed43e859be5e1d050e6554",
+  "status": "exhausted",
+  "trace": [
+    [
+      0,
+      "51044436e6730a58eb077020f4821492ae923e006c42471b1eef44b0aa3fea98",
+      "base"
+    ],
+    [
+      32,
+      "31eeafea8ccbd0bae573537592771375d6ef0e1bc64efd7afc7bf2fdee41d6b9",
+      "input"
+    ],
+    [
+      37,
+      "f12739c5d6818f720e7f55d1ed70eafabd7312b5454741dbe7fcb9703dfa1acf",
+      "input"
+    ],
+    [
+      26,
+      "ec726ff817dcb2aab17f7a03464cdbe6e1e91edc93ded89794776e244d7d9087",
+      "input"
+    ],
+    [
+      33,
+      "9e0a903af6aa6a1e337052220d7858ad97e0a0c8cdaca640b10f6fafc9e1582e",
+      "search"
+    ],
+    [
+      34,
+      "e14c030a6e13634d76fe41463ed233a3876a43c31943858530e18653ad5155ef",
+      "search"
+    ],
+    [
+      2,
+      "dfe045ce2d7d6360c0b20f2777117fe6d9d98db47e7f6cf3a3e34d5ba3a33442",
+      "search"
+    ],
+    [
+      6,
+      "1d012dbac1fbf9925daa19ba8cbc6488db689a9ef75ba454355d716288662e3b",
+      "search"
+    ],
+    [
+      4,
+      "1cfa28a5993a7e315f9abb0e2ff9bbdbb1faa40b11ab84f6bbc60d80cb2e1bda",
+      "search"
+    ],
+    [
+      5,
+      "2e6d70dcba0618c204933f6465df7f3fa4167428bd9ea5afb613c6e8a3fbfebb",
+      "search"
+    ],
+    [
+      1,
+      "d948fb2cc283ecfd9cf82bf11fbd5c147c90c39ceb4264c02fa1163e60fbbd50",
+      "search"
+    ],
+    [
+      9,
+      "679fdf3488c619b408af4ae353653a69fbe21f22330a126748e9662c324fe64c",
+      "search"
+    ],
+    [
+      8,
+      "e0728017f76b1a8adb5c933d7e3628a825ef87d96e9aaff0c99190cd2e39a5ae",
+      "search"
+    ],
+    [
+      10,
+      "fdd99d39fc202a7a4d5a040f82b6e231b8e78c0e20a16952bd7d492cb8112fab",
+      "search"
+    ],
+    [
+      17,
+      "679cab9ecaaf09e5898b9a8a176fbfec5226191ed31682d57df60e0178acb1bb",
+      "search"
+    ],
+    [
+      18,
+      "f00be60024e244823bbfc5da0e7f9f8ea19ea2ee9f9abb2ba7e6c39141fe3c6e",
+      "search"
+    ],
+    [
+      20,
+      "08892e4afd11a7bafc72f2e020be8b964df0bbe7e078bfa83a8377682e040b7d",
+      "search"
+    ],
+    [
+      16,
+      "c18119cafac7e3d348b484d510f20aa3f71ee0ec1e7ed144ac0e4c52a8d4e790",
+      "search"
+    ],
+    [
+      24,
+      "c8837ce37d9011367de264d56ff538d92ea8b9448c6da6bb4c83d9ffd62eb789",
+      "search"
+    ],
+    [
+      36,
+      "275b8b9d97ca907e8f87ac4a9d10a9e995eb930db55ad614c6cde05fcb75dd04",
+      "search"
+    ],
+    [
+      48,
+      "6309e91f359e1ce162c370db436186cd3a433efa026d5b3e5c4393fb1a359e7a",
+      "search"
+    ],
+    [
+      21,
+      "178588e155645ffb4b9b501aa3cd7a1f7646d51b2cde8ff79b325aff5de99962",
+      "search"
+    ],
+    [
+      22,
+      "fac243b3e60ec5b176d1cbee285b6d70edd941b221202b7eae742e7785255823",
+      "search"
+    ],
+    [
+      25,
+      "361636226d3cab8a5bca306ca30c06a4345e7762950a255af9bf6032bba864e3",
+      "search"
+    ],
+    [
+      40,
+      "fe1ca54fb91d6027624aaa0cb441ae9f19aa30950d8818e690265fc2b33703c1",
+      "search"
+    ],
+    [
+      38,
+      "84b66d2f3ae3d22a3f72685d3b3082d98802d108e51c1d8fc94de9955349cb4c",
+      "search"
+    ],
+    [
+      50,
+      "9169388f3abe08a74b1ffa7afb5e74ad59d558eacb1b092a7fe872be31dbc9f1",
+      "search"
+    ],
+    [
+      52,
+      "563bc39fcb44e1dddc856163d9af69cec49b1c6c7ce893bcc151aa1bd89205af",
+      "search"
+    ],
+    [
+      56,
+      "d3efa729330c0b6621b2daebac6660417aa6b262894818cb7dfa090820608d8c",
+      "search"
+    ],
+    [
+      54,
+      "0a4efc0b648d47a6e82881990bfd8618ab510bd81ba728ae06bac9c9586d73c3",
+      "search"
+    ],
+    [
+      58,
+      "4da870372b9ab38c2a2051fc3e2fd891ac30aeaa94c529e6fdf1c5a0266393c6",
+      "search"
+    ],
+    [
+      41,
+      "e60ca0efca26618760c3b8280b3abf47b095de1d0779344f9c33a381ecc06738",
+      "search"
+    ],
+    [
+      42,
+      "ed770dba775d9dfca0cdd227999d2e3fc02895d10382ed7dd4298ee7e56c4a7c",
+      "search"
+    ],
+    [
+      49,
+      "5a83fbad92cb3d277b6077a0154ca2fca8fb1526639db42db46c6cdc472efee3",
+      "search"
+    ],
+    [
+      53,
+      "4882270c2f47b0136d0ba56bb2028eb76ab1ddf7ba0fc551e16e6fba5b700974",
+      "search"
+    ],
+    [
+      57,
+      "3d12df4a2dec7f0e293268431ca64d2745c5d9c8ca9ecf28c909fc6a887ee492",
+      "search"
+    ],
+    [
+      4,
+      "1cfa28a5993a7e315f9abb0e2ff9bbdbb1faa40b11ab84f6bbc60d80cb2e1bda",
+      "resolve"
+    ],
+    [
+      1,
+      "d948fb2cc283ecfd9cf82bf11fbd5c147c90c39ceb4264c02fa1163e60fbbd50",
+      "resolve"
+    ],
+    [
+      32,
+      "31eeafea8ccbd0bae573537592771375d6ef0e1bc64efd7afc7bf2fdee41d6b9",
+      "resolve"
+    ],
+    [
+      10,
+      "fdd99d39fc202a7a4d5a040f82b6e231b8e78c0e20a16952bd7d492cb8112fab",
+      "resolve"
+    ],
+    [
+      33,
+      "9e0a903af6aa6a1e337052220d7858ad97e0a0c8cdaca640b10f6fafc9e1582e",
+      "resolve"
+    ],
+    [
+      42,
+      "ed770dba775d9dfca0cdd227999d2e3fc02895d10382ed7dd4298ee7e56c4a7c",
+      "resolve"
+    ],
+    [
+      2,
+      "dfe045ce2d7d6360c0b20f2777117fe6d9d98db47e7f6cf3a3e34d5ba3a33442",
+      "resolve"
+    ],
+    [
+      8,
+      "e0728017f76b1a8adb5c933d7e3628a825ef87d96e9aaff0c99190cd2e39a5ae",
+      "resolve"
+    ],
+    [
+      6,
+      "1d012dbac1fbf9925daa19ba8cbc6488db689a9ef75ba454355d716288662e3b",
+      "resolve"
+    ],
+    [
+      9,
+      "679fdf3488c619b408af4ae353653a69fbe21f22330a126748e9662c324fe64c",
+      "resolve"
+    ],
+    [
+      18,
+      "f00be60024e244823bbfc5da0e7f9f8ea19ea2ee9f9abb2ba7e6c39141fe3c6e",
+      "resolve"
+    ],
+    [
+      24,
+      "c8837ce37d9011367de264d56ff538d92ea8b9448c6da6bb4c83d9ffd62eb789",
+      "resolve"
+    ],
+    [
+      34,
+      "e14c030a6e13634d76fe41463ed233a3876a43c31943858530e18653ad5155ef",
+      "resolve"
+    ],
+    [
+      40,
+      "fe1ca54fb91d6027624aaa0cb441ae9f19aa30950d8818e690265fc2b33703c1",
+      "resolve"
+    ],
+    [
+      22,
+      "fac243b3e60ec5b176d1cbee285b6d70edd941b221202b7eae742e7785255823",
+      "resolve"
+    ],
+    [
+      25,
+      "361636226d3cab8a5bca306ca30c06a4345e7762950a255af9bf6032bba864e3",
+      "resolve"
+    ],
+    [
+      38,
+      "84b66d2f3ae3d22a3f72685d3b3082d98802d108e51c1d8fc94de9955349cb4c",
+      "resolve"
+    ],
+    [
+      41,
+      "e60ca0efca26618760c3b8280b3abf47b095de1d0779344f9c33a381ecc06738",
+      "resolve"
+    ],
+    [
+      50,
+      "9169388f3abe08a74b1ffa7afb5e74ad59d558eacb1b092a7fe872be31dbc9f1",
+      "resolve"
+    ],
+    [
+      56,
+      "d3efa729330c0b6621b2daebac6660417aa6b262894818cb7dfa090820608d8c",
+      "resolve"
+    ],
+    [
+      54,
+      "0a4efc0b648d47a6e82881990bfd8618ab510bd81ba728ae06bac9c9586d73c3",
+      "resolve"
+    ],
+    [
+      57,
+      "3d12df4a2dec7f0e293268431ca64d2745c5d9c8ca9ecf28c909fc6a887ee492",
+      "resolve"
+    ]
+  ],
+  "universe": 36
+}
