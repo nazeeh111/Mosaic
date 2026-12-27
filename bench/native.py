@@ -17,7 +17,7 @@ from pathlib import Path
 from mosaic.workspace import digest, git
 
 from .probes import NAMES
-from .sources import CASES, DATA, HISTORICAL, manifest, prepare, unpack
+from .sources import CASES, DATA, HISTORICAL, TRANSFER, manifest, prepare, unpack
 
 HERE = Path(__file__).resolve().parent
 
@@ -90,7 +90,14 @@ def upstream_diff(case, tests):
     for item in rows:
         name = item["filename"]
         is_test = Path(name).name.startswith("test_") and name.endswith(".py")
-        if is_test if tests else name in CASES[case]:
+        if case in TRANSFER:
+            # Apply all upstream test fixtures. The positive control may
+            # need source files that were not editable by the agents.
+            is_test = "tests" in Path(name).parts
+            wanted = name.endswith(".py") and is_test == tests
+        else:
+            wanted = is_test if tests else name in CASES[case]
+        if wanted:
             payload.append(f"--- a/{name}\n+++ b/{name}\n" + item["patch"] + "\n")
     if not payload:
         raise ValueError(f"no matching patch for {case}, tests={tests}")

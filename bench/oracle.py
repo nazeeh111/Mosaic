@@ -9,6 +9,22 @@ import unittest
 from pathlib import Path
 
 SYMPY = {
+    "14248": {
+        "printing.pretty.tests.test_pretty": [
+            "test_MatrixSymbol_printing",
+            "test_MatrixElement_printing",
+        ],
+        "printing.tests.test_latex": ["test_MatrixSymbol_printing", "test_MatrixElement_printing"],
+        "printing.tests.test_str": ["test_MatrixSymbol_printing", "test_MatrixElement_printing"],
+        **{
+            f"printing.tests.test_{k}": ["test_MatrixElement_printing"]
+            for k in ("ccode", "fcode", "jscode", "julia", "octave", "rcode")
+        },
+    },
+    "16597": {
+        "core.tests.test_assumptions": ["test_infinity", "test_neg_infinity", "test_other_symbol"],
+        "functions.elementary.tests.test_miscellaneous": ["test_minmax_assumptions"],
+    },
     "13798": {"printing.tests.test_latex": ["test_latex_basic"]},
     "15875": {"core.tests.test_arit": ["test_Add_is_zero"]},
     "18211": {"core.tests.test_relational": ["test_issue_18188"]},
@@ -31,6 +47,8 @@ SYMPY = {
     "17655": {"geometry.tests.test_point": ["test_point", "test_point3D"]},
 }
 DJANGO = {
+    "14631": ["forms_tests.tests.test_forms"],
+    "12406": ["model_forms.test_modelchoicefield", "model_forms.tests"],
     "14315": ["backends.base.test_client", "dbshell.test_postgresql"],
     "10999": ["utils_tests.test_dateparse"],
     "11206": ["utils_tests.test_numberformat"],
@@ -85,6 +103,7 @@ def suite_for(case, root):
         import django
         from django.conf import settings
 
+        sys.path.insert(0, str(root / "tests"))
         settings.configure(
             DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}},
             USE_TZ=False,
@@ -92,10 +111,31 @@ def suite_for(case, root):
             SECRET_KEY="fixture",
             LANGUAGE_CODE="en-us",
             TIME_ZONE="UTC",
-            INSTALLED_APPS=[],
+            INSTALLED_APPS=["model_forms"] if case == "12406" else [],
+            TEMPLATES=[
+                {"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True}
+            ],
         )
         django.setup()
-        sys.path.insert(0, str(root / "tests"))
+        if case == "12406":
+            from django.core.management import call_command
+
+            call_command("migrate", run_syncdb=True, verbosity=0, interactive=False)
+            from model_forms.test_modelchoicefield import ModelChoiceFieldTests
+            from model_forms.tests import ModelFormBaseTest
+
+            tests.addTest(ModelChoiceFieldTests("test_choices_radio_blank"))
+            tests.addTest(ModelChoiceFieldTests("test_choices_bool_empty_label"))
+            tests.addTest(ModelFormBaseTest("test_blank_foreign_key_with_radio"))
+            tests.addTest(ModelFormBaseTest("test_non_blank_foreign_key_with_radio"))
+            return tests
+        if case == "14631":
+            from forms_tests.tests.test_forms import FormsTestCase
+
+            for name in unittest.defaultTestLoader.getTestCaseNames(FormsTestCase):
+                if "initial" in name or "changed_data" in name or "disabled" in name:
+                    tests.addTest(FormsTestCase(name))
+            return tests
         for module in DJANGO[case]:
             tests.addTests(
                 unittest.defaultTestLoader.loadTestsFromModule(importlib.import_module(module))
