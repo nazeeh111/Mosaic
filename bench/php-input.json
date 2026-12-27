@@ -1,0 +1,55 @@
+{
+  "dependencies": {
+    "php-fig/clock": {
+      "ref": "1.0.0",
+      "sha256": "7b893bcf6edcd4865d5fbf6cead69fbf512bef08d861c2849a0c24c58095e93a"
+    },
+    "php-fig/container": {
+      "ref": "2.0.2",
+      "sha256": "81749336c0e3679a325c21d30749283481bd730da16de3dea669044a795b70ee"
+    },
+    "symfony/clock": {
+      "ref": "v7.1.1",
+      "sha256": "12aca16cdd8f7093d05e4dda467350b73cb725826d600c1234dbb1bbdb6241df"
+    },
+    "symfony/deprecation-contracts": {
+      "ref": "v3.5.0",
+      "sha256": "577b8fb35618288caaa5d56ca6ff000f0e7949df08d5c3151eecf7dc8596f69e"
+    },
+    "symfony/service-contracts": {
+      "ref": "v3.5.0",
+      "sha256": "5c1390d12ad2c84ffdabf288b29a2f86ecf5928574c492355b2e4645356b5985"
+    },
+    "symfony/translation": {
+      "ref": "v7.1.1",
+      "sha256": "25ae6ec295be3e29fbf5547e0342d9a31342314894a4151d683db949e7e749db"
+    },
+    "symfony/translation-contracts": {
+      "ref": "v3.5.0",
+      "sha256": "91bf75028d49113df1f34d1c3cd2d14f75c40d413073d3ed92fd7327e121a0af"
+    }
+  },
+  "runner": {
+    "file": "frankenphp-mac-arm64",
+    "release": "v1.14.3",
+    "sha256": "eeda79048c9b2987fbde074250ca2b8d95f1887ad3214bccc539fedcfdbc4326",
+    "version": "PHP 8.6.1"
+  },
+  "tasks": {
+    "briannesbitt__carbon-3005": {
+      "base": "424088ae0e00b95f714229faa3e91fd88cdf58761ba7c1cdda545f1d535743bd"
+    },
+    "php-cs-fixer__php-cs-fixer-7663": {
+      "base": "675d3b86b1a40258f2bb4ac91927b2a4c1fa7c2355bc9f770b68335753d16f59",
+      "file": "fixer46.phar",
+      "phar": "c79357af875009afaf5ddd038f891a305d274b13bd742fd9fb786bd2e0c7803b",
+      "release": "v3.46.0"
+    },
+    "php-cs-fixer__php-cs-fixer-7875": {
+      "base": "af6b2477d43bec5a5543c169b6aa054f14a6b7f35c664196e5202695bbcdd757",
+      "file": "fixer51.phar",
+      "phar": "2df2eedffcab6cf4f9d38968509e2c68692fc887940c7daa1d6a489c2e88be0c",
+      "release": "v3.51.0"
+    }
+  }
+}
