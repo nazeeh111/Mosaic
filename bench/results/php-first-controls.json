@@ -1,0 +1,142 @@
+{
+  "briannesbitt__carbon-3005": {
+    "calibrated": false,
+    "case": "briannesbitt__carbon-3005",
+    "controls": [
+      {
+        "count": 2,
+        "cpu": 0.39298,
+        "extra_stdout": 0,
+        "failed": [
+          "english round trip Exception",
+          "japanese round trip Exception"
+        ],
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "preserved": null,
+        "role": "base",
+        "seconds": 8.909199874997284,
+        "status": "measured",
+        "target": false,
+        "tree": "f29ac12e9fd931fddf38c3d06b203debacb41ccde3a39b8d5d8bdbbb8f936930"
+      },
+      {
+        "count": 4,
+        "cpu": 0.318967,
+        "extra_stdout": 437,
+        "failed": [
+          "english phrases TypeError",
+          "japanese phrases TypeError"
+        ],
+        "patch": "e4e052d8d1c81cc057b3adb238385f030f481e681e39a926e68f16f67f3a01d5",
+        "preserved": null,
+        "role": "reference",
+        "seconds": 9.291518958001689,
+        "status": "measured",
+        "target": false,
+        "tree": "46fc39c955e5888979c0df0e8e480bc5edd14da56d1bd386f555f4005f7577f0"
+      }
+    ],
+    "pin": "d8e37e71cd9716df10a57f9f1a7bd6d17b35f64fa7f17ffcea54ba32aa72695a",
+    "terminal": "13fb93b22bbdf60bd6f4d39b9cb3a8135a91bfe3d4429b7d7dfdb1fe9135c85f"
+  },
+  "php-cs-fixer__php-cs-fixer-7663": {
+    "calibrated": true,
+    "case": "php-cs-fixer__php-cs-fixer-7663",
+    "controls": [
+      {
+        "count": 69,
+        "cpu": 0.5302999999999998,
+        "extra_stdout": 0,
+        "failed": [
+          "Statement Indentation Fixer > Fix with data set \"if-elseif-else without braces\"",
+          "Statement Indentation Fixer > Fix with data set \"for without braces\"",
+          "Statement Indentation Fixer > Fix with data set \"foreach without braces\"",
+          "Statement Indentation Fixer > Fix with data set \"while without braces\"",
+          "Statement Indentation Fixer > Fix with data set \"do-while without braces\"",
+          "Statement Indentation Fixer > Fix with data set \"nested control structures without braces\"",
+          "Statement Indentation Fixer > Fix with data set \"mixex if-else with and without braces\"",
+          "Statement Indentation Fixer > Fix with data set \"empty if and else without braces\""
+        ],
+        "history": 61,
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "preserved": true,
+        "role": "base",
+        "seconds": 15.341201834002277,
+        "status": "measured",
+        "target": false,
+        "targets": 8,
+        "tree": "ab97a94a9934a156d967691cf5a5b1ce51aaecb478a403aa1c76f84331b9794a"
+      },
+      {
+        "count": 69,
+        "cpu": 0.5112870000000002,
+        "extra_stdout": 0,
+        "failed": [],
+        "history": 61,
+        "patch": "3715cf958253bf036972328595255d3103cdf25a94598c42aa0aca876c50ae02",
+        "preserved": true,
+        "role": "reference",
+        "seconds": 16.105492374997993,
+        "status": "measured",
+        "target": true,
+        "targets": 8,
+        "tree": "eb0ba170070d22e43b08dab9e87c2d329455e2c59f01315049bf4d51c9b720e7"
+      }
+    ],
+    "pin": "06c4947422e3ead18963188f5395da300078ec4ec805fc0cceeb39b2e373641f",
+    "terminal": "2970ddd781d8f5dd1ec3014a9f69b5d3babe02a10ca091be1ad61b242cbaabc6"
+  },
+  "php-cs-fixer__php-cs-fixer-7875": {
+    "calibrated": true,
+    "case": "php-cs-fixer__php-cs-fixer-7875",
+    "controls": [
+      {
+        "count": 85,
+        "cpu": 0.6198579999999998,
+        "extra_stdout": 0,
+        "failed": [
+          "Statement Indentation Fixer > Fix with data set \"multiline class constant\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class constant with visibility\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline comma-separated class constants\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class constant with array value\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class constant with semicolon on next line\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class property\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class property with default value\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class typed property\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class static property\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline comma-separated class properties\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class property with array value\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class property with semicolon on next line\"",
+          "Statement Indentation Fixer > Fix with data set \"multiline class property with var\"",
+          "Statement Indentation Fixer > Fix php 81 with data set \"multiline class readonly property\""
+        ],
+        "history": 71,
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "preserved": true,
+        "role": "base",
+        "seconds": 18.006318042000203,
+        "status": "measured",
+        "target": false,
+        "targets": 14,
+        "tree": "201697b9e6152e18f55897f707e38dad11c30c90d6e1204dec943ef167ca0eb3"
+      },
+      {
+        "count": 85,
+        "cpu": 0.4829300000000003,
+        "extra_stdout": 0,
+        "failed": [],
+        "history": 71,
+        "patch": "7b27127988524cc10027c24a18c94ffc6b0d52878a03322227cdcd0da4f55941",
+        "preserved": true,
+        "role": "reference",
+        "seconds": 14.983437375001813,
+        "status": "measured",
+        "target": true,
+        "targets": 14,
+        "tree": "bc34972e428332b7e9e738c496cb785765321e821caf6664e6fd3157dbf7a741"
+      }
+    ],
+    "pin": "8836365036a5a3588937b20197dcde67c5dfb7b28332d55626c87ca1327ecba5",
+    "terminal": "a2c2f12023f9f22dff467dfee4d29afcf688c44960fb44f09b6cdc54c150bb9a"
+  }
+}

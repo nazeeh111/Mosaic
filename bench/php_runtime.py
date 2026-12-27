@@ -56,7 +56,7 @@ def unpack(archive, folder, project=False):
             rel = Path(*Path(part.name).parts[1:])
             if not part.isfile() or ".." in rel.parts or rel.is_absolute():
                 continue
-            if str(rel) != "composer.json" and (
+            if str(rel) not in {"composer.json", "Resources/data/parents.json"} and (
                 rel.suffix != ".php" or (project and rel.parts[0] not in {"src", "lazy"})
             ):
                 continue
