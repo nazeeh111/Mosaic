@@ -47,11 +47,32 @@ TRANSFER = {
     ],
 }
 CASES.update(TRANSFER)
+EXPANSION = {
+    "12262": ["django/template/library.py", "django/template/base.py"],
+    "14534": ["django/forms/boundfield.py", "django/forms/widgets.py"],
+    "15103": ["django/utils/html.py", "django/template/defaultfilters.py"],
+    "16429": ["django/utils/timesince.py", "django/utils/timezone.py"],
+    "16667": ["django/forms/widgets.py", "django/forms/fields.py"],
+    "13091": ["sympy/core/basic.py", "sympy/core/expr.py", "sympy/core/numbers.py"],
+    "15809": ["sympy/functions/elementary/miscellaneous.py", "sympy/core/operations.py"],
+    "20438": [
+        "sympy/sets/sets.py",
+        "sympy/sets/handlers/issubset.py",
+        "sympy/sets/handlers/comparison.py",
+        "sympy/core/relational.py",
+    ],
+}
+CASES.update(EXPANSION)
 
 
-def manifest():
+def manifest(*, expanded=False):
     lock = json.loads(LOCK.read_text())
     lock["tasks"].update(lock["transfer"])
+    if expanded:
+        extra = json.loads(LOCK.with_name("expansion.json").read_text())
+        lock["tasks"].update(extra["tasks"])
+        lock["submissions"].update(extra["submissions"])
+        lock["revisions"] = dict.fromkeys(extra["submissions"], extra["revision"])
     return lock
 
 
@@ -72,7 +93,8 @@ def source(url, sha, path):
 
 def read_predictions(lock, download=False):
     for name, hashes in sorted(lock["submissions"].items()):
-        folder = f"{PUBLIC}/{name}"
+        revision = lock.get("revisions", {}).get(name, REVISION)
+        folder = f"{PUBLIC.replace(REVISION, revision)}/{name}"
         preds = DATA / "pred" / (name + ".jsonl")
         labels = DATA / "result" / (name + ".json")
         if not download and not (preds.exists() and labels.exists()):
@@ -217,6 +239,6 @@ if __name__ == "__main__":
     lock = manifest()
     for name, *_ in read_predictions(lock, download=True):
         print(f"Verified {name}", flush=True)
-    for case in CASES:
+    for case in lock["tasks"]:
         prepare(lock, case)
         print(f"Verified {case}", flush=True)

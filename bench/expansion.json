@@ -1,0 +1,115 @@
+{
+  "revision": "36fefa92203cf01b62b8d2e1e4c596686c9ae7a5",
+  "tasks": {
+    "12262": {
+      "id": "django__django-12262",
+      "base": "69331bb851c34f05bc77e9fc24020fe6908b9cd5",
+      "repo": "django/django",
+      "archive": "79f2589ae5d67a519887f1e11f8d5a0758c607ae7a75bc8ff4c30c2d4a36163f",
+      "statement": "ee020c7dc555242bf5e4ec8ee7adb278a20d4258c6bc38b46143e2293d32f3ff"
+    },
+    "14534": {
+      "id": "django__django-14534",
+      "base": "910ecd1b8df7678f45c3d507dde6bcb1faafa243",
+      "repo": "django/django",
+      "archive": "f906c9bbb47fd9f384e50bb76292046395704f329acccb61d87b9a66216c88e4",
+      "statement": "f360ded57f2b2660efdb33281f5beae5c4ee43e042e7f016b447d3048bcb58ad"
+    },
+    "15103": {
+      "id": "django__django-15103",
+      "base": "dd528cb2cefc0db8b91a7ff0a2bc87305b976597",
+      "repo": "django/django",
+      "archive": "4bd2953d5cfee489eb12cd663a9e062a5e535e08d03475f33eb9a7201d17d729",
+      "statement": "ec25aadc7c204d6af0c588f8cf9c385bc9608e2186b3d2e97681203aaf986b49"
+    },
+    "16429": {
+      "id": "django__django-16429",
+      "base": "6c86495bcee22eac19d7fb040b2988b830707cbd",
+      "repo": "django/django",
+      "archive": "0a7dab65cdd1077cc4960a67d44cf712a3239f2334c54adf17f2336404767f93",
+      "statement": "2b9a72c22ae8bddaeecb00f95de80daff3ef573c882dedcfb6c74f6a231a6489"
+    },
+    "16667": {
+      "id": "django__django-16667",
+      "base": "02c356f2f3945b8075735d485c3cf48cad991011",
+      "repo": "django/django",
+      "archive": "a5ba4a3e3c6cac642cd78a8d4bb674ef5f8a197c425edd9b48bb22274c70c895",
+      "statement": "d82450b261af21cbe6b6b8813fb04e7280c5f593120ff088b0f53a7fa1a09dab"
+    },
+    "13091": {
+      "id": "sympy__sympy-13091",
+      "base": "d1320814eda6549996190618a21eaf212cfd4d1e",
+      "repo": "sympy/sympy",
+      "archive": "139407c6d6c49af30dcfb7e4b1b2581beaefbe290057571ac7335815a51e79e4",
+      "statement": "b86b9d9f7c43bbc4c5fdc6f147f349c147aaae25572cf9da2bb32c867b338e8f"
+    },
+    "15809": {
+      "id": "sympy__sympy-15809",
+      "base": "28d913d3cead6c5646307ffa6540b21d65059dfd",
+      "repo": "sympy/sympy",
+      "archive": "e394d57a809505cfbb030f744ee161c49e373ddd8961701310c45d768e5408ed",
+      "statement": "8b80cb5937c35ae4c66c68a0c6f20a8efc462dabdbcbc98ab15ebe99883a5035"
+    },
+    "20438": {
+      "id": "sympy__sympy-20438",
+      "base": "33b47e4bd60e2302e42616141e76285038b724d6",
+      "repo": "sympy/sympy",
+      "archive": "5533d3dde82031dacac903e749e177bd76debb655866c729ad715e5515f8909d",
+      "statement": "f12f26bbc25f238af50f82a3550f7161d71e125cdd6a7158e6b9f75250a79605"
+    }
+  },
+  "submissions": {
+    "20250110_blackboxai_agent_v1.1": {
+      "pred": "35c6725d0270103d5fdd6494a9a640263bc88a50d5c6609ec5a23a6fbe59ad8e",
+      "result": "d5a86ed6bca42d0ce0bcbed8b81bf7af54cb97b2157d6ae14003a5f69a7b3282"
+    },
+    "20250110_learn_by_interact_claude3.5": {
+      "pred": "4bbb5122d0707324e8f54a04407eaa56dee650d715515b8d5378650e12ee28e5",
+      "result": "9b980027f8badcb56c8ffadc801bac25f81e0dfc948f529f733878f722c09773"
+    },
+    "20250112_ugaiforge": {
+      "pred": "9ac86b1a5ae3c018f59b26876c997242c300dbb7b5941f09c3b08513a5df6277",
+      "result": "cc1e38ed3037272d610d4c5ee996965eb99b014a0da978ed8c1d67f2a5614fb8"
+    },
+    "20250117_wandb_programmer_o1_crosscheck5": {
+      "pred": "735d1b9aa222de7df897c82888728f9c826b717ca1b5c69f6e679cc84b089a05",
+      "result": "76d1b83460b9e57d7eb0b81cc2e931d367f1efa721197b4ebc574d69dded6c5c"
+    },
+    "20250118_codeshellagent_gemini_2.0_flash_experimental": {
+      "pred": "ac274248ae72483d01f983c0312ef589fde6fb9564d20da57307934db7a84809",
+      "result": "a248ea6d4aebeda01483729244b7db738e757e8b44269d7139adad4bf44688ce"
+    },
+    "20250120_Bracket": {
+      "pred": "77024198f3cacee1f8d3019252aef33ead407069425a1a8742d5f7b5109543fa",
+      "result": "748b71aacf69b84e1e85a0db6ead6dcbc8941869c7a43e12dfa2aa44cb0d7606"
+    },
+    "20250122_autocoderover-v2.1-claude-3-5-sonnet-20241022": {
+      "pred": "38771240b151ffa98713adf199797946521d5fe2ba6991ec8f131a080f0a147c",
+      "result": "ca9d98bd0a85da2a46e27f4e2fbd5494f567343076dfdb26108b35f7b34263b2"
+    },
+    "20250203_openhands_4x_scaled": {
+      "pred": "f4ba4b2cac3a8f5e1318c6b8f799033290faad03d0b0fd3a5e7ae2074431b670",
+      "result": "71e907434179ae2e949717fbd099106121de9f16299884f6a2bb2d2c8cc66a02"
+    },
+    "20250206_agentscope": {
+      "pred": "6b17c8149e0092b592512cdae219164321edadec1219e2e2db0ab56ee9bdd302",
+      "result": "59cd0e9e8a074964a160680c6cb6029d0abe2db034a443068e952f04fb71b6e9"
+    },
+    "20250214_agentless_lite_o3_mini": {
+      "pred": "035a3e23c536079069c0776e187c2eb7daae63abd22d040422868668bc811956",
+      "result": "31c9f1261ae108fe05311c09990214e835a19174530a02dee825b5b04949107d"
+    },
+    "20250224_tools_claude-3-7-sonnet": {
+      "pred": "ca8145f7d05492e892929ab4d98fda4f80814c42be7a4b38b5c9abe1dc2535ee",
+      "result": "bfe3f1d5014bf319babe5569a0ff013c0064e2846ba000da0ecdea654abf1714"
+    },
+    "20250228_epam-ai-run-claude-3-5-sonnet": {
+      "pred": "7674c3fae734a35cf6734649524630752f682cdaefc07ffd8d94569df5424c8f",
+      "result": "a01e8abff7e9fcf0c85ebaf123ff8dae121bb3ddf32d307e4d0e1ccf5d9bdaa0"
+    },
+    "20250316_augment_agent_v0": {
+      "pred": "21482986fe4afe4e1c5df356d846b9f06621cbec3825cd95b7ab7bddcc0ec6ab",
+      "result": "4bfbec643334e1d8fd7ea850acd34ab0efff92772e9ddc6058eaed98872a1021"
+    }
+  }
+}

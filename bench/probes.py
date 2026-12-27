@@ -13,7 +13,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+if __package__:
+    from . import expansion_checks
+else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import expansion_checks
+
 NAMES = {
+    **expansion_checks.NAMES,
     "14631": ["disabled", "precision", "clean", "change", "ordinary", "required"],
     "12406": ["required", "radio-class", "blank", "select", "optional-select"],
     "14248": ["str", "str-product", "pretty", "pretty-product", "latex", "latex-product", "sum"],
@@ -34,13 +41,13 @@ NAMES = {
 }
 
 
-def django_setup():
+def django_setup(use_tz=False):
     import django
     from django.conf import settings
 
     settings.configure(
         DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}},
-        USE_TZ=False,
+        USE_TZ=use_tz,
         USE_L10N=False,
         SECRET_KEY="fixture",
         LANGUAGE_CODE="en-us",
@@ -51,6 +58,10 @@ def django_setup():
 
 
 def checks(case):
+    if case in expansion_checks.FACTORIES:
+        if case in {"12262", "14534", "15103", "16429", "16667"}:
+            django_setup(case == "16429")
+        return expansion_checks.FACTORIES[case]()
     if case in {"14315", "10999", "11206", "14631", "12406"}:
         django_setup()
     if case == "14631":

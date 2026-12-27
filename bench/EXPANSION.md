@@ -54,3 +54,21 @@ reviewed to design this experiment.
 Small denominators and purposive selection limit all comparisons. These
 are local native tests under pinned Python dependencies. They do not
 measure an official leaderboard score.
+
+## Issue checks frozen before inspecting the submissions
+
+The first user message in the [September archive](https://github.com/SWE-bench/20260901_mini-v2.4.2_gemini-3-5-flash/tree/2f6637a2557da1f7b5f2b583ab7090a077bbeed2/trajs)
+supplied each description. The statement digest covers the trimmed text
+inside the PR description tags including its one-line introduction.
+The eight base checkouts failed the following [public contracts](expansion_checks.py).
+
+| Case | Base checks passed |
+| --- | --- |
+| 12262 | 3/7 |
+| 14534 | 2/6 |
+| 15103 | 2/6 |
+| 16429 | 3/7 |
+| 16667 | 3/8 |
+| 13091 | 3/6 |
+| 15809 | 3/6 |
+| 20438 | 2/6 |

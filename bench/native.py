@@ -17,7 +17,7 @@ from pathlib import Path
 from mosaic.workspace import digest, git
 
 from .probes import NAMES
-from .sources import CASES, DATA, HISTORICAL, TRANSFER, manifest, prepare, unpack
+from .sources import CASES, DATA, EXPANSION, HISTORICAL, TRANSFER, manifest, prepare, unpack
 
 HERE = Path(__file__).resolve().parent
 
@@ -34,6 +34,9 @@ def python(case):
         "18211",
         "14248",
         "16597",
+        "13091",
+        "15809",
+        "20438",
     )
     return os.environ.get(
         "MOSAIC_LEGACY_PYTHON" if legacy else "MOSAIC_BENCH_PYTHON", sys.executable
@@ -90,7 +93,7 @@ def upstream_diff(case, tests):
     for item in rows:
         name = item["filename"]
         is_test = Path(name).name.startswith("test_") and name.endswith(".py")
-        if case in TRANSFER:
+        if case in TRANSFER or case in EXPANSION:
             # Apply all upstream test fixtures. The positive control may
             # need source files that were not editable by the agents.
             is_test = "tests" in Path(name).parts
@@ -123,7 +126,7 @@ def checkout(case, *, tests):
 
 
 def calibrate(case):
-    lock = manifest()
+    lock = manifest(expanded=case in EXPANSION)
     prepare(lock, case)
     info = {}
     for tests, stage in [(False, "probe"), (True, "oracle")]:
