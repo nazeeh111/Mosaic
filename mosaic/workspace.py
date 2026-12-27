@@ -156,23 +156,23 @@ def validate_spec(spec):
     for name, deps in spec.get("requires", {}).items():
         if name not in paths or not isinstance(deps, list) or any(d not in paths for d in deps):
             raise ValueError("unknown dependency path")
-    if ("probe" in spec) == ("checks" in spec):
-        raise ValueError("provide either checks or probe")
+    names = []
     if "probe" in spec:
         probe = spec["probe"]
         if not isinstance(probe, dict) or set(probe) != {"names", "argv"}:
             raise ValueError("probe needs names and argv")
-        names = probe["names"]
+        if not isinstance(probe["names"], list) or not probe["names"]:
+            raise ValueError("probe requires a list of names")
+        names.extend(probe["names"])
         _check_command(probe["argv"])
-    else:
-        if not isinstance(spec["checks"], dict):
+    if "checks" in spec:
+        if not isinstance(spec["checks"], dict) or not spec["checks"]:
             raise ValueError("checks must map names to argv arrays")
-        names = sorted(spec["checks"])
+        names.extend(sorted(spec["checks"]))
         for argv in spec["checks"].values():
             _check_command(argv)
     if (
-        not isinstance(names, list)
-        or not names
+        not names
         or not all(isinstance(n, str) and n.strip() for n in names)
         or len(set(names)) != len(names)
     ):
@@ -261,7 +261,8 @@ class Workspace:
 
     def commands(self):
         source = self.spec
-        return [source["probe"]["argv"]] if "probe" in source else list(source["checks"].values())
+        batch = [source["probe"]["argv"]] if "probe" in source else []
+        return batch + list(source.get("checks", {}).values())
 
     def fingerprint(self):
         extra = {}

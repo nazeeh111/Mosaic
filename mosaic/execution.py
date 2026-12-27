@@ -110,14 +110,15 @@ def _unique(pairs):
 
 def evaluate(ws, tree, *, patch=None):
     """Execute the contract. Absence of evidence never counts as a failure bit."""
-    checks = ws.spec.get("checks")
+    checks = ws.spec.get("checks", {})
     results = {}
     evidence = []
     start = time.monotonic()
     error = None
     if patch is not None and ws.apply(patch) != tree:
         raise ValueError("exported patch changes a different tree")
-    commands = [(n, checks[n]) for n in ws.names] if checks else [(None, ws.spec["probe"]["argv"])]
+    commands = [(None, ws.spec["probe"]["argv"])] if "probe" in ws.spec else []
+    commands.extend((n, checks[n]) for n in sorted(checks))
     for name, cmd in commands:
         with ws.checkout(tree) as root:
             info = execute(root, cmd, ws.spec.get("timeout", 30))
@@ -133,7 +134,7 @@ def evaluate(ws, tree, *, patch=None):
                     result = json.loads(info["stdout"], object_pairs_hook=_unique)
                     if (
                         not isinstance(result, dict)
-                        or set(result) != set(ws.names)
+                        or set(result) != set(ws.spec["probe"]["names"])
                         or any(type(v) is not bool for v in result.values())
                     ):
                         raise ValueError("expected exactly one boolean per obligation")

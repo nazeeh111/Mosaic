@@ -286,6 +286,20 @@ class Planner:
         if self.initial is None:
             self.initial = rows.copy()
         self.steps += 1
+        if self.method == "adaptive" and self.space.hints and self.steps % 2:
+            # A single missing binding can invalidate a rare branch. Keep a
+            # nearly complete implementation intact and try its provider.
+            for parent in _best(rows)[:16]:
+                if (self.target ^ rows[parent]).bit_count() != 1:
+                    continue
+                linked = self.space.close(parent)
+                new = linked & ~parent
+                if not 1 <= new.bit_count() <= 2:
+                    continue
+                if not any(self.space.hints.get(b, 0) & new for b in bits(parent)):
+                    continue
+                if eligible(linked) and self.space.parses(linked):
+                    return linked, {"arm": "link", "anchor": parent, "providers": new}
         if self.method == "adaptive" and self.space.swaps and self.steps % 2:
             exchange = self._exchange(rows, eligible)
             if exchange:

@@ -168,3 +168,39 @@ class IntegrityTests(Project):
             )
         with self.assertRaisesRegex(ValueError, "evidence"):
             audit(log, folder / "report.json")
+
+    def test_regression_alongside_batch_and_name_collision(self):
+        gate = ["{python}", "-c", "from code_under_test import f; assert f()[0]!=1"]
+        log = self.create(self.root / "joint", {**SPEC, "checks": {"regression": gate}})
+        log.record("public-only", "terminal", tree(1, 2))
+        result, _ = recover(log, budget=0)
+        self.assertIsNone(result["winner"])
+        row = result["trace"][1]
+        self.assertEqual(row["checks"], {"x": True, "y": True, "z": True, "regression": False})
+        self.assertEqual(result["residual"]["missing"], ["regression"])
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            self.create(self.root / "collision", {**SPEC, "checks": {"x": gate}})
+
+    def test_provider_repairs_last_failed_branch(self):
+        base = "def ceil_count(x):\n    return int(x)\n"
+        field = {"counts.py": base}
+        docs = {"counts.py": "from math import ceil\n" + base}
+        fix = {"counts.py": base.replace("int(x)", "ceil(x)")}
+        space = Space(field, [docs, fix])
+
+        def check(t, role):
+            values = {}
+            exec(t["counts.py"], values)  # noqa: S102 - fixture
+            try:
+                passed = values["ceil_count"](1.3) == 2
+            except NameError:
+                passed = False
+            return {"passed": int(passed) | 2}
+
+        result = solve(space, ["ceil", "parse"], check, budget=1)
+        self.assertEqual(result["status"], "recovered")
+        self.assertEqual(result["trace"][-1]["decision"]["arm"], "link")
+        self.assertEqual(
+            space.render(result["winner"])["counts.py"],
+            "from math import ceil\n" + fix["counts.py"],
+        )
