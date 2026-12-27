@@ -437,3 +437,17 @@ class ArchiveChecks(unittest.TestCase):
                 for run in lint["runs"]:
                     self.assertEqual(unknown, {k for k, v in run["passed"].items() if not v})
                     self.assertTrue(run["passed"]["base"] and run["passed"]["reference"])
+
+    def test_pytest_workflow(self):
+        record = read("pytest-workflow")
+        self.assertEqual(record["files"]["boltons/iterutils.py"], record["reconstructed"])
+        self.assertEqual(record["checks"], 58)
+        self.assertEqual(record["cost"]["test_processes"], 8)
+        self.assertEqual(record["cost"]["profiles"], 2)
+        self.assertEqual(record["cost"]["recovery_model_calls"], 0)
+        self.assertEqual(record["choice"]["arm"], "transfer")
+        rows = record["observations"]
+        self.assertEqual([len(r["failed"]) for r in rows], [2, 1, 1, 0, 0, 0])
+        self.assertEqual(set(rows[0]["failed"]), set(rows[1]["failed"] + rows[2]["failed"]))
+        self.assertEqual(len({r["tree"] for r in rows[:4]}), 4)
+        self.assertEqual(len({r["tree"] for r in rows[3:]}), 1)

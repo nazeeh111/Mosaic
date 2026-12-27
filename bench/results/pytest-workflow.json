@@ -1,0 +1,83 @@
+{
+  "checks": 58,
+  "choice": {
+    "arm": "transfer",
+    "checks": 140737488355328,
+    "from": 1,
+    "replace": 1,
+    "to": 14
+  },
+  "cost": {
+    "agent_elapsed_seconds": null,
+    "cache_hits": 0,
+    "deferred_commands": 0,
+    "inherited_rejections": 0,
+    "observed_trace_span_seconds": null,
+    "profile_errors": 0,
+    "profiles": 2,
+    "recorded_agent_seconds": 0,
+    "recorded_agent_usd": 0,
+    "recovery_model_calls": 0,
+    "resolutions": 0,
+    "retained_trials": 0,
+    "runs": 2,
+    "test_processes": 8,
+    "test_wall_seconds": 317.47962787300094,
+    "total_agent_usd": null,
+    "unpriced_runs": [
+      "one",
+      "two"
+    ],
+    "untimed_runs": [
+      "one",
+      "two"
+    ],
+    "usage": {}
+  },
+  "files": {
+    "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+    "boltons/dictutils.py": "94215cdfbe640a32660d69d96f69afca71ea0d1d57ff8b9e93d535c80c4c2552",
+    "boltons/iterutils.py": "8f62bb690159f7d88eb3bbf38caa15df7d0495b4022ba175fc716629c1495241",
+    "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+    "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+    "tests/test_iterutils.py": "148b34a1d3fd18214f2f7b2219a126a70a4b0f9dcb92e05169b1ab072b878343"
+  },
+  "fixed": "6270b5e35ed902859df6188970eec5bee5ab73d1",
+  "observations": [
+    {
+      "failed": [
+        "tests/test_iterutils.py::test_redundant_falsey_key",
+        "tests/test_iterutils.py::test_untyped_sorted_key_called_once_per_item"
+      ],
+      "tree": "7b86f361e1e9c4b30be07fd67051f55358b648a9ff3527bf4f9a48ca8ec2ba84"
+    },
+    {
+      "failed": [
+        "tests/test_iterutils.py::test_redundant_falsey_key"
+      ],
+      "tree": "5e39b5ebf019cb0af021f4b0c2817ff3db6bfc292aff8a7b5f5fc80994d39c71"
+    },
+    {
+      "failed": [
+        "tests/test_iterutils.py::test_untyped_sorted_key_called_once_per_item"
+      ],
+      "tree": "099f3bedc2dfb289bdcb32f48f922df260aa5598e0330444475701ab195343c0"
+    },
+    {
+      "failed": [],
+      "tree": "567f00ed9fa5f1c4f8986bbd76d47248bc81f6ea909194ce8cee1a5d3380d5df"
+    },
+    {
+      "failed": [],
+      "tree": "567f00ed9fa5f1c4f8986bbd76d47248bc81f6ea909194ce8cee1a5d3380d5df"
+    },
+    {
+      "failed": [],
+      "tree": "567f00ed9fa5f1c4f8986bbd76d47248bc81f6ea909194ce8cee1a5d3380d5df"
+    }
+  ],
+  "parent": "37ba6b2a3adde5795dee9195b255a4cb1d342a7b",
+  "pytest": "9.1.1",
+  "reconstructed": "8f62bb690159f7d88eb3bbf38caa15df7d0495b4022ba175fc716629c1495241",
+  "seconds": 324.78254837500026
+}

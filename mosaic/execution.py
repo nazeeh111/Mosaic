@@ -394,13 +394,19 @@ def capture(
     return result
 
 
-def discover(repo, base, paths, goal, start, pattern, timeout, *, support=None):
+def discover(repo, base, paths, goal, start, pattern, timeout, *, support=None, runner="unittest"):
     """Run discovery against the exact base and freeze its observed test IDs."""
     from .workspace import Workspace, path_ok
 
-    if (start != "." and not path_ok(start)) or "/" in pattern or not pattern:
+    if (start != "." and not path_ok(start)) or (
+        pattern is not None and (not pattern or "/" in pattern)
+    ):
         raise ValueError("expected a relative test directory and file pattern")
-    argv = ["{python}", "-I", "-B", "{unittest}", start, pattern]
+    if runner not in ("unittest", "pytest"):
+        raise ValueError("unknown test runner")
+    argv = ["{python}", "-I", "-B", "{" + runner + "}", start]
+    if runner == "unittest" or pattern is not None:
+        argv.append(pattern or "test*.py")
     spec = {
         "version": 1,
         "goal": goal,

@@ -13,6 +13,9 @@ license-files = ["LICENSE"]
 authors = [{name = "Mosaic contributors"}]
 dependencies = []
 
+[project.optional-dependencies]
+pytest = ["pytest>=8,<10"]
+
 [project.urls]
 Repository = "https://github.com/nazeeh111/Mosaic"
 Issues = "https://github.com/nazeeh111/Mosaic/issues"

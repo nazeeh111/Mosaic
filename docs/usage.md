@@ -26,6 +26,30 @@ duplicate ID, skip or unexpected exception prevents a complete observation.
 Use assertions to express expected failures. An expected failure declared
 to unittest retains its usual meaning.
 
+### Pytest projects
+
+Install `python3 -m pip install '.[pytest]'` from the Mosaic source root
+in your project's virtual environment. Return to the target repository
+and run
+
+```sh
+mosaic discover --runner pytest --start tests --path pages.py \
+  --goal 'Clamp negative page arguments' > task.json
+mosaic init task.json
+```
+
+`--start` can name one test file or a directory. Pytest uses the committed
+collection settings unless you override `--pattern`. Parameterized cases
+have separate node IDs. Assertion failures and `pytest.fail` in the test
+body count as red. Skips, xfail reports, setup or teardown failures,
+unexpected exceptions and incomplete sessions leave the result unknown.
+The adapter disables third-party plugin auto-loading and pytest's cache.
+Local `conftest.py` files still run. Use a custom probe if the suite
+requires external plugins, intentionally skips tests or needs a different
+verdict convention. [Repeat the Boltons integration check](../bench/PYTEST.md).
+
+### Custom commands
+
 For other runners, write a contract directly. This example assumes the
 repository has two Node.js check scripts.
 

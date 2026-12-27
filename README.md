@@ -37,7 +37,7 @@ comparisons in two fresh runs. This is a development case. The archive
 did not supply a reliable price. The full local replay took 27 minutes.
 
 [Reproduce it on the original Git commit](bench/EXPOSURE.md#reproduce-a-recovery-from-a-real-git-commit).
-For your own unittest project, use `mosaic recover --coverage` after
+For your own unittest or pytest project, use `mosaic recover --coverage` after
 discovery and snapshot capture. Profiles cost extra test runs and remain
 separate from the ordinary checks that decide whether to accept a patch.
 
@@ -100,6 +100,10 @@ mosaic snapshot first --patch ../first.patch
 mosaic snapshot second --worktree ../other-checkout
 mosaic recover --budget 24
 ```
+
+For pytest, install `python3 -m pip install '.[pytest]'` from the Mosaic
+source directory and add `--runner pytest` to discovery. See the
+[Boltons example](bench/PYTEST.md) for a reproducible two-fix exercise.
 
 The final command prints the result directory. Inspect the patch and test it
 before applying it. Use a [custom contract](docs/usage.md) for another language

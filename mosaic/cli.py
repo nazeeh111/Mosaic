@@ -36,7 +36,7 @@ def parser():
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="action", required=True)
     scan = sub.add_parser(
-        "discover", help="run reviewed unittest tests on a pinned copy and print a JSON task"
+        "discover", help="run reviewed tests on a pinned copy and print a JSON task"
     )
     scan.add_argument("--repo", type=Path, default=Path.cwd())
     scan.add_argument("--base", default="HEAD")
@@ -49,7 +49,8 @@ def parser():
     )
     scan.add_argument("--goal", required=True)
     scan.add_argument("--start", default="tests")
-    scan.add_argument("--pattern", default="test*.py")
+    scan.add_argument("--runner", choices=("unittest", "pytest"), default="unittest")
+    scan.add_argument("--pattern", help="file pattern (default: runner convention)")
     scan.add_argument("--timeout", type=float, default=30)
     init = sub.add_parser("init", help="pin a Git commit and a reviewed JSON task")
     init.add_argument("task", type=Path)
@@ -299,6 +300,7 @@ def main(argv=None):
                     args.pattern,
                     args.timeout,
                     support=args.support,
+                    runner=args.runner,
                 )
             )
             return 0

@@ -116,6 +116,7 @@ def expand(argv):
     tokens = {
         "{python}": sys.executable,
         "{unittest}": str(Path(__file__).with_name("unittest_probe.py")),
+        "{pytest}": str(Path(__file__).with_name("pytest_probe.py")),
     }
     return [tokens.get(a, a) for a in argv]
 
@@ -319,8 +320,18 @@ class Workspace:
         extra = {}
         for cmd in self.commands():
             for arg in cmd:
-                if arg == "{unittest}":
-                    extra[arg] = digest(Path(__file__).with_name("unittest_probe.py").read_bytes())
+                if arg in ("{unittest}", "{pytest}"):
+                    extra["{unittest}"] = digest(
+                        Path(__file__).with_name("unittest_probe.py").read_bytes()
+                    )
+                if arg == "{pytest}":
+                    from importlib import metadata
+
+                    extra[arg] = digest(Path(expand([arg])[0]).read_bytes())
+                    try:
+                        extra["pytest_version"] = metadata.version("pytest")
+                    except metadata.PackageNotFoundError:
+                        extra["pytest_version"] = None
                 if os.path.isabs(arg) and len(arg) < 1024 and Path(arg).is_file():
                     path = Path(arg)
                     if path.name.endswith(".env") or path.name.startswith(".env."):
