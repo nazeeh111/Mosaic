@@ -92,3 +92,29 @@ for execution-based conditional synthesis. The experiment tests whether
 two observed versions provide useful supervision about where each one
 should still run. Predicates inferred from finitely many tests can
 overfit. Any untested generalization remains a hypothesis.
+
+### Frozen routing proposal
+
+[The experiment](partition.py) aligns statements inside top-level
+functions and methods with identical signatures. For each differing
+region, observe a bounded sample of up to 128 line events per test and
+version. Keep which outcomes of a small predicate vocabulary occurred,
+including when both occur. The vocabulary includes identity with None,
+simple scalar properties and types, and the names of classes already
+declared in both modules. No input strings or test names can become
+constants in a condition.
+
+For each predicate and orientation, keep it only when every observed
+test preferring the earlier implementation encountered its route there,
+and every observed test preferring the new implementation encountered
+the opposite route there. At least one test on each side must reach the
+site. Prefer more tests with unambiguous routing, then fewer with mixed
+evidence and shorter proposed changes. A test that never reached the
+region provides no routing signal. An unobserved execution can still
+fail. Run each candidate without the profiler. No inference is involved.
+
+This rule was frozen after knowing paths, sizes, issue identities, the
+reported pass/fail test names and part of the upstream test metadata,
+before inspecting the proposed implementation bodies in this experiment.
+Use the two public sides for profiling only. A separate profiling run
+must reproduce its public verdicts. Charge it to the routing method.

@@ -1,0 +1,52 @@
+{
+  "11885": {
+    "archive": "e962b5b8d476891ed903b1976d28adf6d9ee4830f5822d59ba30f66fa85c9a5e",
+    "base": "04ac9b45a34440fa447feb6ae934687aacbfc5f4",
+    "diff": "ac77bf23aa6d3ac449b54f3d1ee4865f72deeaf8f168223ff8ce41f333c87116",
+    "id": "django__django-11885",
+    "patch": "f9ce142bfb94f1630b898f32590ca84176ba1000e45480377226fbac0b4fbc6a",
+    "paths": [
+      "django/db/models/deletion.py"
+    ],
+    "repo": "django/django",
+    "trajectory": "4ab09d1041ce51744a9fd797b062104233a94a31c530c09be56f583c186976dd"
+  },
+  "14170": {
+    "archive": "4b5f05eb6aa89378151773718796a971e0bd8472bc60fbb5819194ace5ff75e0",
+    "base": "6efc35b4fe3009666e56a60af0675d7d532bf4ff",
+    "diff": "0c71edf6253ac73a089cc15c89870f99d6953978b723feb59cf7ca7c7e18db22",
+    "id": "django__django-14170",
+    "patch": "bef3073afc9ce4c20166647681868aaa4cd7835cc67a0717351fcbbc867acf36",
+    "paths": [
+      "django/db/models/functions/datetime.py"
+    ],
+    "repo": "django/django",
+    "trajectory": "981dc0157aae26ea6428731ebd2ab9e8ef6fc2f90bc48a0aed7365856f6e25a0"
+  },
+  "16560": {
+    "archive": "eaf42aec956e5244d8bc82dad062af6415fe536ab16b70a25f380fadf31c3269",
+    "base": "51c9bb7cd16081133af4f0ab6d06572660309730",
+    "diff": "49d7065d56ff72e9c5fbf4311ad93226901a11c9bfbfc8f7da362161a8293a2f",
+    "id": "django__django-16560",
+    "patch": "1ecd21da298e9fd864853d35e1e2d15642f873b73ce39e40323f9b77b7915bed",
+    "paths": [
+      "django/contrib/postgres/constraints.py",
+      "django/db/models/base.py",
+      "django/db/models/constraints.py"
+    ],
+    "repo": "django/django",
+    "trajectory": "d5f5fcea16d6c22be153084050933a69f5ab69db2c9b021120b4d7369b320b5c"
+  },
+  "16950": {
+    "archive": "77dd25f5b8ef235650684688bcf93f89dbd437b66ad74522eb12e8df0ae93a25",
+    "base": "f64fd47a7627ed6ffe2df2a32ded6ee528a784eb",
+    "diff": "28954c15c2727be2aeee60ac75f866ebc4ab4533788a9860a484dbca2225e7ea",
+    "id": "django__django-16950",
+    "patch": "b5c34f8f3de755c33cc1d938b4943c62744a885aaf5a8e2fa9f4e0cc45bf8151",
+    "paths": [
+      "django/forms/models.py"
+    ],
+    "repo": "django/django",
+    "trajectory": "a4df6d9d99b10cf6696942ac4bfe64d80cf3714b7af0bfeb2203710f75aac2f1"
+  }
+}
