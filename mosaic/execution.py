@@ -33,7 +33,17 @@ def _stop(proc):
     proc.wait()
 
 
-def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25, meter=None):
+def execute(
+    root,
+    argv,
+    timeout,
+    *,
+    env=None,
+    observe=None,
+    interval=0.25,
+    meter=None,
+    output_limit=MAX_OUTPUT,
+):
     """Keep subprocess output out of memory, even for very noisy compilers."""
     start = time.monotonic()
     home = root.parent
@@ -88,7 +98,7 @@ def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25, meter
             if proc.poll() is None:
                 _stop(proc)
         usage = codex_usage(out) if meter == "codex" else None
-        stdout, t1 = _tail(out)
+        stdout, t1 = _tail(out, output_limit)
         stderr, t2 = _tail(err, 4096)
     return {
         "status": status,
@@ -106,6 +116,66 @@ def _unique(pairs):
     if len(obj) != len(pairs):
         raise ValueError("duplicate check name")
     return obj
+
+
+def profile(ws, tree):
+    """Collect an optional hint. Ordinary measurements remain authoritative."""
+    probe = ws.spec["probe"]
+    request = canonical({"names": probe["names"], "paths": ws.spec["paths"]})
+    if len(request.encode()) > 64_000:
+        raise ValueError("coverage request exceeds 64 KB")
+    start = time.monotonic()
+    error = None
+    checks = {}
+    hits = {}
+    with ws.checkout(tree) as root:
+        command = execute(
+            root,
+            probe["argv"],
+            ws.spec.get("timeout", 30),
+            env={"MOSAIC_COVERAGE": request},
+            output_limit=4_000_000,
+        )
+        try:
+            if command["status"] != "exit" or command["exit"] or command["truncated"]:
+                raise ValueError("profile unavailable or truncated")
+            if read_tree(root, ws.base) != tree:
+                raise ValueError("profiler modified an editable source")
+            reply = json.loads(command["stdout"], object_pairs_hook=_unique)
+            if not isinstance(reply, dict) or set(reply) != {"checks", "hits"}:
+                raise ValueError("expected a coverage response with checks and hits")
+            values = reply["checks"]
+            if (
+                not isinstance(values, dict)
+                or set(values) != set(probe["names"])
+                or any(type(v) is not bool for v in values.values())
+            ):
+                raise ValueError("wrong profiled checks")
+            if not isinstance(reply["hits"], dict) or reply["hits"].keys() - tree.keys():
+                raise ValueError("unexpected coverage paths")
+            for path, lines in reply["hits"].items():
+                length = len((tree[path] or "").splitlines())
+                if not isinstance(lines, dict) or any(
+                    not n.isascii()
+                    or not n.isdecimal()
+                    or not 1 <= int(n) <= length
+                    or str(int(n)) != n
+                    or type(mask) is not int
+                    or not 0 < mask < 1 << len(values)
+                    for n, mask in lines.items()
+                ):
+                    raise ValueError("invalid line or coverage mask")
+            checks, hits = values, reply["hits"]
+        except (ValueError, OSError, RecursionError) as exc:
+            error = str(exc)
+    command["stdout"] = digest(command["stdout"])
+    return {
+        "checks": checks,
+        "hits": hits,
+        "error": error,
+        "commands": [command],
+        "elapsed": time.monotonic() - start,
+    }
 
 
 def evaluate(ws, tree, *, patch=None, lazy=False, observed=None):

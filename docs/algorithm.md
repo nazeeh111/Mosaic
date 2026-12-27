@@ -76,6 +76,34 @@ edits. A successful deletion restarts reduction. A single-deletion minimum
 is local to the permitted removals and wrapper pairs. A smaller distant
 solution may exist.
 
+## Transferring edits with per-test coverage
+
+With `--coverage`, a separate pass can use the same base and failed
+snapshots as the normal search. Profiles are eligible only when the
+instrumented batch has exactly the same outcomes as the ordinary one.
+A separate cache key keeps line evidence out of normal verdict reuse.
+Only fully observed rows compete for the first 32 slots, ordered by
+passing check count and mask. The profiler skips candidates with no
+complementary partner. It also skips profiling entirely when selection
+or a retained success already solves the task.
+
+For versions A and B, let L be the checks only A passes and R the checks
+only B passes. Cluster their symmetric difference by file and split at
+gaps of more than two newline characters. Map each cluster to the
+corresponding lines in both versions, including prior insertions and
+deletions. Union the two sets of visitors.
+
+If only L intersects the visitors, try transferring A's complete choice
+for the cluster into B. Use the reverse direction if only R intersects.
+Where the sets overlap or neither has evidence, abstain on that cluster.
+Try grouped transfers with common supporting tests and unions of these
+changes. Rank by predicted coverage, then fewer unmet checks and
+smaller changes. The ordinary conflict and dependency checks still
+apply. The [implementation](../mosaic/influence.py) emits a source
+mask, destination mask, changed bits and supporting checks, so an offline
+audit can reproduce the choice. Coverage cannot prove lack of a
+dependency. No candidate is removed from ordinary fallback on this basis.
+
 ## What a result establishes
 
 | Evidence | Interpretation |

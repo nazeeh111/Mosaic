@@ -3,9 +3,41 @@
 import contextlib
 import io
 import json
+import os
 import sys
 import unittest
+from collections import defaultdict
 from pathlib import Path
+
+
+class Coverage:
+    def __init__(self, root, paths):
+        self.lookup = {str(Path(root, path).resolve()): path for path in paths}
+        self.data = defaultdict(lambda: defaultdict(int))
+
+    @contextlib.contextmanager
+    def test(self, index):
+        bit = 1 << index
+
+        def trace(frame, event, arg):
+            path = self.lookup.get(frame.f_code.co_filename)
+            if not path:
+                return None
+            lines = self.data[path]
+
+            def local(current, kind, arg):
+                if kind == "line":
+                    lines[current.f_lineno] |= bit
+                return local
+
+            return local
+
+        prior = sys.gettrace()
+        sys.settrace(trace)
+        try:
+            yield
+        finally:
+            sys.settrace(prior)
 
 
 class Results(unittest.TestResult):
@@ -13,13 +45,25 @@ class Results(unittest.TestResult):
         super().__init__()
         self.checks = {}
         self.incomplete = []
+        request = json.loads(os.environ.get("MOSAIC_COVERAGE", "null"))
+        self.profile = Coverage(Path.cwd(), request["paths"]) if request else None
+        if request:
+            self.indices = {n: i for i, n in enumerate(request["names"])}
 
     def startTest(self, test):
         name = test.id()
         if name in self.checks:
             self.incomplete.append(f"duplicate test {name}")
         self.checks[name] = False
+        if self.profile:
+            self.active = self.profile.test(self.indices[name])
+            self.active.__enter__()
         super().startTest(test)
+
+    def stopTest(self, test):
+        if self.profile:
+            self.active.__exit__(None, None, None)
+        super().stopTest(test)
 
     def addSuccess(self, test):
         self.checks[test.id()] = True
@@ -49,7 +93,10 @@ def main():
     if result.incomplete or not result.checks:
         print("\n".join(result.incomplete) or "no tests discovered", file=sys.stderr)
         return 2
-    print(json.dumps(result.checks, sort_keys=True))
+    reply = result.checks
+    if result.profile:
+        reply = {"checks": result.checks, "hits": result.profile.data}
+    print(json.dumps(reply, sort_keys=True))
     return 0
 
 

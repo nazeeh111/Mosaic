@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from .edits import Space, bits
-from .engine import handoff, recall, solve
+from .engine import checked_profile, handoff, recall, solve
 from .workspace import digest
 
 
@@ -87,6 +87,19 @@ def audit(ledger, path):
             )
         check(row, row["tree"])
         _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
+    profiles = {}
+    if "profiles" in report:
+        eligible = {
+            r["tree"]: r["passed"]
+            for r in trace
+            if r["role"] in ("base", "input") and r["passed"] is not None and not r.get("unknown")
+        }
+        for key, entry in report["profiles"].items():
+            _require(key in eligible, "profile source")
+            profiles[key] = checked_profile(
+                ledger, report["fingerprint"], key, eligible[key], entry
+            )
+            _require((entry["error"] is None) == (profiles[key] is not None), "profile verdict")
     # A time boundary depends on live scheduling. Replay pure decisions for
     # count-bounded runs, including cache hits and any reduction attempts.
     replayed = report.get("seconds") is None
@@ -102,6 +115,14 @@ def audit(ledger, path):
                 "unknown": item.get("unknown", 0),
             }
 
+        used = set()
+
+        def recorded_coverage(tree, value):
+            key = digest(tree)
+            _require(key in profiles, "missing profile")
+            used.add(key)
+            return profiles[key]
+
         replay = solve(
             space,
             ws.names,
@@ -112,7 +133,9 @@ def audit(ledger, path):
             policy=report["policy_order"],
             reduce=report["reduce"],
             memory=memory,
+            coverage=recorded_coverage if "profiles" in report else None,
         )
+        _require(used == profiles.keys(), "unused profile")
         _require(next(stream, None) is None, "unused observations")
         for a, b in zip(trace, replay["trace"], strict=True):
             _require((a["mask"], a["decision"]) == (b["mask"], b["decision"]), "decision")

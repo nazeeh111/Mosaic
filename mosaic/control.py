@@ -276,7 +276,11 @@ def drive(ledger, plan, *, policy=None, router=None):
     history = []
     while True:
         result, out = recover(
-            ledger, budget=plan.get("search_budget", 24), reuse=True, policy=policy
+            ledger,
+            budget=plan.get("search_budget", 24),
+            reuse=True,
+            policy=policy,
+            coverage=plan.get("coverage", False),
         )
         step = {"result": str(out), "status": result["status"]}
         history.append(step)

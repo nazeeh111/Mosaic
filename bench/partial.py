@@ -89,9 +89,7 @@ def version(case):
                     "partial_driver",
                     "partition_driver",
                     "partition_study",
-                    "line_profile",
                     "exposure",
-                    "influence",
                 ]
             },
         }

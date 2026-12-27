@@ -7,7 +7,8 @@ from dataclasses import asdict
 
 from .diagnosis import refine
 from .edits import Edit, Space, bits
-from .execution import evaluate
+from .execution import evaluate, profile
+from .influence import proposals
 from .search import Planner
 from .workspace import canonical, digest
 
@@ -82,6 +83,7 @@ def solve(
     seconds=None,
     reduce=False,
     memory=(),
+    coverage=None,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -149,6 +151,31 @@ def solve(
                 status = "recovered"
                 break
     attempts = 0
+    if coverage and winner is None and budget:
+        # Profile only original observations participating in a complementary
+        # pair. Never treat optimistic deferred bits as execution evidence.
+        candidates = sorted(
+            (set(space.originals) | {0}) & rows.keys() - unknown.keys(),
+            key=lambda m: (-rows[m].bit_count(), m),
+        )[:32]
+        profiles = {}
+        for m in candidates:
+            if seconds is not None and time.monotonic() - start >= seconds:
+                break
+            if any(rows[m] & ~rows[n] and rows[n] & ~rows[m] for n in candidates):
+                hits = coverage(space.render(m), rows[m])
+                if hits is not None:
+                    profiles[m] = hits
+        for mask, why in proposals(space, rows, profiles):
+            if attempts >= budget or (seconds is not None and time.monotonic() - start >= seconds):
+                break
+            if mask in seen or digest(space.render(mask)) in cache:
+                continue
+            attempts += int(visit(mask, "search", why))
+            if rows.get(mask) == target:
+                winner = mask
+                status = "recovered"
+                break
     while winner is None and attempts < budget:
         if seconds is not None and time.monotonic() - start >= seconds:
             status = "time_limit"
@@ -295,6 +322,19 @@ def _account(ledger, snaps, measurements):
     }
 
 
+def profile_identity(fingerprint):
+    return digest(["mosaic-line-coverage-v1", fingerprint])
+
+
+def checked_profile(ledger, fingerprint, key, passed, event):
+    raw = ledger.evidence(key, profile_identity(fingerprint), event)
+    names = ledger.ws.spec["probe"]["names"]
+    expected = {n: bool(passed & (1 << i)) for i, n in enumerate(names)}
+    if raw["error"] or raw["checks"] != expected:
+        return None
+    return raw["hits"]
+
+
 def recover(
     ledger,
     *,
@@ -306,6 +346,7 @@ def recover(
     repeat=2,
     policy=None,
     seconds=None,
+    coverage=False,
 ):
     if repeat < 1:
         raise ValueError("at least one fresh confirmation required")
@@ -366,6 +407,30 @@ def recover(
             **({"inherited": rec["inherited"]} if "inherited" in rec else {}),
         }
 
+    if type(coverage) is not bool or (coverage and "probe" not in ws.spec):
+        raise ValueError("coverage requires a compatible batch probe")
+    profiles = {}
+
+    def collect(tree, value):
+        key = digest(tree)
+        if key in profiles:
+            return checked_profile(ledger, fingerprint, key, value, profiles[key])
+        identity = profile_identity(fingerprint)
+        prior = ledger.previous(key, identity) if reuse else None
+        if prior and prior[1]["error"] is None:
+            seq, rec = prior
+            cached = True
+        else:
+            rec = profile(ws, tree)
+            observations.append(rec)
+            seq = ledger.measure(tree, identity, rec)
+            cached = False
+        item = {"evidence": seq, "record_digest": digest(rec), "cached": cached}
+        profiles[key] = item
+        usable = checked_profile(ledger, fingerprint, key, value, item)
+        item["error"] = None if usable is not None else rec["error"] or "profile changed an outcome"
+        return usable
+
     if policy and method != "adaptive":
         raise ValueError("policies apply only to adaptive recovery")
     if policy and (policy["version"] != 1 or ws.key in policy["tasks"]):
@@ -381,6 +446,7 @@ def recover(
         policy=policy["order"] if policy else None,
         seconds=seconds,
         memory=recalled,
+        coverage=collect if coverage else None,
     )
     winner = result["winner"]
     residual = result["residual"]
@@ -448,6 +514,10 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if coverage:
+        result["profiles"] = profiles
+        result["cost"]["profiles"] = len(profiles)
+        result["cost"]["profile_errors"] = sum(r["error"] is not None for r in profiles.values())
     result["cost"]["deferred_commands"] = sum(
         r.get("unknown", 0).bit_count() for r in result["trace"] if not r["cached"]
     )

@@ -1,9 +1,9 @@
 import unittest
 from pathlib import Path
 
-from bench.influence import proposals
-from bench.line_profile import Coverage
 from mosaic.edits import Space
+from mosaic.influence import proposals
+from mosaic.unittest_probe import Coverage
 
 
 class InfluenceTest(unittest.TestCase):

@@ -10,8 +10,8 @@ from pathlib import Path
 from zoneinfo import available_timezones
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bench.line_profile import Coverage
 from bench.partition_driver import run_suite
+from mosaic.unittest_probe import Coverage
 
 sys.path.pop(0)
 

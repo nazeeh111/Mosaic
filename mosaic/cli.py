@@ -103,6 +103,11 @@ def parser():
     r.add_argument("--budget", type=int, default=32, help="extra distinct candidate trees")
     r.add_argument("--seconds", type=float, help="soft wall cap checked between proposals")
     r.add_argument("--method", choices=METHODS, default="adaptive")
+    r.add_argument(
+        "--coverage",
+        action="store_true",
+        help="try transfers using extra per-test line profiles from a compatible batch probe",
+    )
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--repeat", type=int, default=2)
     r.add_argument(
@@ -217,6 +222,7 @@ def dispatch(args, ledger):
         result, folder = recover(
             ledger,
             method=args.method,
+            coverage=args.coverage,
             reduce=not args.no_reduce,
             budget=args.budget,
             seed=args.seed,

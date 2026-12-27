@@ -9,11 +9,11 @@ from pathlib import Path
 
 from mosaic.edits import Space
 from mosaic.engine import solve
+from mosaic.influence import proposals
 from mosaic.workspace import digest
 
 from .challenge import execute
 from .evidence import read, save
-from .influence import proposals
 from .native import apply_bytes
 from .partition_challenge import SCRIPT
 from .partition_study import (
@@ -83,8 +83,6 @@ def product(case, pool, out, *, prepared=None):
                 p.name: digest(p.read_bytes())
                 for p in [
                     Path(__file__),
-                    HERE / "influence.py",
-                    HERE / "line_profile.py",
                     HERE / "partition_driver.py",
                     HERE / "partition_study.py",
                     SCRIPT,

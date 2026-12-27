@@ -111,6 +111,46 @@ load additional test fixtures from the same commit. Snapshot imports
 capture only the declared editable paths. A reduced checkout limits file
 copying. It does not restrict what a process can read elsewhere.
 
+### Use test coverage to choose edits
+
+When an attempt fixes some behaviors and breaks others, try
+
+```sh
+mosaic recover --coverage --budget 8
+```
+
+Tasks generated with `discover` already support this option. Mosaic first
+runs ordinary checks. If two versions each pass something the other
+fails, Mosaic can run an extra instrumented batch probe for each. It
+uses these observations to try moving groups of edits between versions.
+It spends any remaining proposal budget on the usual search. The profile
+calls count toward test time and process totals. They do not use a
+proposal or call a model. The plan option `"coverage": true` enables this
+step during `drive`.
+
+Profiling is opt-in. The built-in adapter observes line events during each
+test on the current thread. Import-time code and other processes can be
+invisible. A profile error or a change in verdict discards that hint.
+Inspect `profiles` in the report for the reason and observation ID. Normal
+checks still decide every answer. The [Django example](../bench/EXPOSURE.md)
+includes failures and the cost of collecting coverage.
+
+A custom batch probe can opt in by reading `MOSAIC_COVERAGE`. This variable
+is present only on the extra execution and contains JSON with `names` in
+bit order and the editable `paths`. For example, with names `["parse",
+"format"]`, a probe can print
+
+```json
+{"checks":{"parse":true,"format":false},"hits":{"src/text.py":{"12":1,"17":2,"20":3}}}
+```
+
+Line numbers are one-based strings. A positive integer mask records the
+tests that visited each line. Here both tests reached line 20. Include
+only files in `paths`. Outside this extra execution, print just the
+usual check map. A profile can contain up to 4 MB. No variable values
+or test input strings are needed. Commands in `checks` still run
+normally. Only `probe` contributes line evidence.
+
 ## 2. Record the attempts
 
 ```sh

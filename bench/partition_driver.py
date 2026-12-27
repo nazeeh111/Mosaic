@@ -39,7 +39,7 @@ def main():
     profile = None
     if "coverage" in request:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from bench.line_profile import Coverage
+        from mosaic.unittest_probe import Coverage
 
         sys.path.pop(0)
         profile = Coverage(root, request["coverage"])
