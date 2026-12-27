@@ -153,3 +153,74 @@ The checker recognized one syntax error, one missing name and two
 attribute errors. Two others raised ValueError during unique-constraint
 construction. Their retest verdicts remain unknown under the classifier.
 These are separate from the confirmed single-submission result.
+
+## Measured cost of adding earlier submissions
+
+The [complete public records](results/exposure.jsonl) contain all three
+calibrated Django cases. Every original search and every enlarged search
+used the same issue-specific public tests as the earlier experiment.
+The [standalone checker](verify_transfer.py) recomputes the first pass,
+charges and grades from the per-tree observations.
+
+| Issue | Eligible older patches / 30 | Distinct inputs with September | Failing / ungraded full inputs | Transfer, September only | Transfer, enlarged |
+| --- | ---: | ---: | ---: | --- | --- |
+| 16560 | 17 | 18 | 12 / 6 | Passed on 1 | Same patch on 5 |
+| 16950 | 8 | 8 | 8 / 0 | Abstained | Abstained |
+| 11885 | 16 | 17 | 17 / 0 | Abstained | Abstained |
+
+The single-submission search produced **one new passing tree in three
+assignments**. Enlarging the pool added no passing tree. On 16560 the
+answer passed the mapped tests, a second Git application and the 600
+comparisons. With six ungraded inputs the larger pool earns **zero**
+confirmed recoveries from exclusively failed inputs. The other five
+methods returned no public pass. These are development results. The
+[separate twelve-issue trial](PARTIAL.md) uses different assignments.
+
+| Arm | New trees | Public probes | Unavailable probes | Profiles | Full runs | Wall seconds | Child CPU seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Transfer, September only | 1 | 7 | 0 | 6 | 8 | 912.9 | 36.6 |
+| Adaptive, enlarged | 36 | 82 | 17 | 0 | 46 | 6,951.1 | 257.1 |
+| Additive, enlarged | 36 | 82 | 18 | 0 | 46 | 7,077.6 | 253.1 |
+| Consensus, enlarged | 15 | 61 | 12 | 0 | 46 | 5,927.8 | 216.6 |
+| Crossover and mutation, enlarged | 36 | 82 | 12 | 0 | 46 | 7,125.4 | 260.2 |
+| Paired, enlarged | 36 | 82 | 10 | 0 | 46 | 7,023.0 | 258.8 |
+| Transfer, enlarged | 5 | 51 | 7 | 46 | 48 | 7,825.5 | 292.0 |
+
+Each arm pays for the base, original inputs, failed searches, profiles
+and independent grades, including shared and inherited measurements.
+Wall totals include planner time and exclude provisioning and fixture
+extraction. Host contention varied. Each accepted transfer also incurred
+a supplemental 71.0 wall seconds and 2.0 CPU seconds for the grid, shared
+between the identical answers. The three September attempts used 185
+model calls over 1,608.6 summed observed seconds. Earlier generation
+times and all-in dollar costs are unknown. Recovery used no inference.
+
+**Collecting all profiles cost more than testing the extra proposals.**
+Abstention doesn't refund an instrumented run. This is a reason to keep
+profiling optional and to test ways of skipping unnecessary profiles.
+
+### Verify or rerun
+
+Check the receipts from the repository root with no dependencies.
+
+```sh
+python3 -B bench/verify_transfer.py
+```
+
+For new executions use the [native setup](README.md#reproduce),
+[archived report audit](REGRESSION_STATES.md#reproduce) and
+[expanded prediction cache](EXPANSION.md#calibration-and-replay).
+Set the same absolute `MOSAIC_BENCH_DATA` across revisions. Use the
+[frozen runner](https://github.com/nazeeh111/Mosaic/tree/8e7eee9)
+for all three steps below. The runner imports previously measured base
+and September controls from `bench/results/partition.jsonl`. Inspect
+the fetched patches before running in a disposable environment.
+
+```sh
+python3 -B -m bench.exposure fetch
+python3 -B -m bench.exposure run
+python3 -B -m bench.exposure evidence
+```
+
+The last step writes `influence/summary.jsonl` under the data directory.
+Timings can differ even on the same host.

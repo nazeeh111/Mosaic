@@ -13,6 +13,12 @@ official benchmark scores or a ranking of current agent products.
 The standalone verifier checks exact patch bytes and can rerun input,
 control, withdrawal and confirmation tests.
 
+[Coverage-guided recovery](EXPOSURE.md) follows a real failed agent
+submission through Git, search, audit and confirmation. On three known
+Django issues, more earlier submissions increased testing cost without
+adding an answer. [Pytest integration](PYTEST.md) is a controlled replay
+of two Boltons fixes.
+
 ## Historic agent submissions
 
 [Protocol](PROTOCOL.md) · [Eligibility and deviations](COHORT.md) ·

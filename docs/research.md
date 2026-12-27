@@ -50,6 +50,15 @@ hypothesis. A literature search cannot establish priority.
 | [Adaptive test selection and refinement](https://arxiv.org/abs/2612.37932) | Expose insufficient checks. Preserve the original decision and start a new search contract after a rejection. Label reused feedback as development. |
 | [FrugalGPT](https://arxiv.org/abs/2305.05176) and [CodeRescue](https://arxiv.org/abs/2607.19338) | Account for joint outcomes after failures. Compare with a learned fixed sequence and allow stopping. Our expected-cost router has no conformal spending guarantee. |
 
+[Patch-Conditioned Regression Recovery](https://arxiv.org/abs/2612.41320)
+studies agents asked to retain an already successful fix while repairing
+a regression. It distinguishes recovery from a particular intermediate
+state from success on the original issue. The [Mosaic audit](../bench/REGRESSION_STATES.md)
+uses a different archive and a deterministic [edit transfer](../bench/EXPOSURE.md)
+on calibrated states. It pays for two-sided execution data and has no
+new source text available when neither version contains the missing
+behavior. The paper's recovery rates do not serve as a baseline here.
+
 ## Borrowing tools from other fields
 
 * **Diagnostic reasoning.** [Minimal hitting set enumeration](https://arxiv.org/abs/1601.02939)

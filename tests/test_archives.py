@@ -451,3 +451,15 @@ class ArchiveChecks(unittest.TestCase):
         self.assertEqual(set(rows[0]["failed"]), set(rows[1]["failed"] + rows[2]["failed"]))
         self.assertEqual(len({r["tree"] for r in rows[:4]}), 4)
         self.assertEqual(len({r["tree"] for r in rows[3:]}), 1)
+
+    def test_coverage_expansion_is_recomputed_from_observations(self):
+        from bench.verify_transfer import verify
+
+        costs = verify(RESULTS / "exposure.jsonl")
+        self.assertEqual(len(costs), 7)
+        self.assertEqual(costs["one/transfer"]["novel"], 1)
+        self.assertEqual(costs["pool/transfer"]["accepted"], 1)
+        self.assertEqual(costs["pool/transfer"]["profiling"], 46)
+        self.assertEqual(costs["pool/transfer"]["extra"], 5)
+        self.assertEqual(sum(v["novel"] for v in costs.values()), 1)
+        self.assertEqual(sum(v["answers"] for v in costs.values()), 2)
