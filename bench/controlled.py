@@ -12,7 +12,7 @@ from mosaic.engine import solve
 from mosaic.search import METHODS, feedback, fit
 from mosaic.workspace import digest
 
-from .kernels import DEVELOPMENT, TRANSFER, Kernel, walk
+from .kernels import DEVELOPMENT, FRESH, TRANSFER, Kernel, walk
 from .sources import DATA
 
 
@@ -115,13 +115,13 @@ def run(phase, folder, episodes=24):
     started = timer()
     folder.mkdir(exist_ok=True, parents=True)
     policy_file = folder / "policy.json"
-    policy = json.loads(policy_file.read_text()) if phase == "test" else None
+    policy = json.loads(policy_file.read_text()) if phase in ("test", "fresh") else None
     rows = []
-    for name in DEVELOPMENT if phase == "train" else TRANSFER:
+    for name in {"train": DEVELOPMENT, "test": TRANSFER, "fresh": FRESH}[phase]:
         kernel = Kernel(name)
         print(name, "sites", len(kernel.sites), flush=True)
         for i in range(episodes):
-            row = trial(kernel, 7100 + i, phase, policy)
+            row = trial(kernel, (9900 if phase == "fresh" else 7100) + i, phase, policy)
             if policy and row["task"] in policy["tasks"]:
                 raise ValueError("transfer leakage")
             rows.append(row)
@@ -151,7 +151,7 @@ def run(phase, folder, episodes=24):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("phase", choices=["train", "test"])
+    parser.add_argument("phase", choices=["train", "test", "fresh"])
     parser.add_argument("--out", type=Path, default=DATA / "controlled")
     args = parser.parse_args()
     run(args.phase, args.out)

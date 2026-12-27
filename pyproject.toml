@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.11,<0.15"]
+build-backend = "uv_build"
 
 [project]
 name = "mosaic-recovery"
@@ -8,15 +8,19 @@ version = "0.1.0"
 description = "Recover working Git patches from failed agent runs with executable evidence"
 requires-python = ">=3.11"
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Mosaic contributors"}]
 dependencies = []
 
 [project.scripts]
 mosaic = "mosaic.cli:main"
 
-[tool.setuptools]
-packages = ["mosaic"]
+[tool.uv.build-backend]
+module-name = "mosaic"
+module-root = ""
+source-include = ["bench/**", "docs/**", "tests/**", "examples/**", "CONTRIBUTING.md", "SECURITY.md"]
+source-exclude = ["**/__pycache__/**", "**/*.pyc"]
 
 [tool.ruff]
 line-length = 100

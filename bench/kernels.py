@@ -17,6 +17,7 @@ from .sources import DATA, source
 MANIFEST = Path(__file__).with_name("kernels.json")
 DEVELOPMENT = ("calendar", "help", "ranges")
 TRANSFER = ("size", "windows", "batches")
+FRESH = ("easter", "range_valid", "truncate", "rgb", "hsv", "yiq")
 PAIRS = [
     ("<", ">="),
     (">", "<="),
@@ -34,7 +35,20 @@ TOGGLE = {a: b for pair in PAIRS for a, b in [pair, pair[::-1]]}
 
 
 def samples(name, rng):
-    if name == "calendar":
+    if name == "easter":
+        yield rng.randint(1700, 2300), rng.randint(1, 3)
+    elif name == "range_valid":
+        yield tuple(rng.choice([None, 0, -1, *range(12)]) for _ in range(3))
+    elif name == "truncate":
+        sep = rng.choice([" ", "-"])
+        text = sep.join(
+            rng.choice(["unit", "output", "ii", "µ", "task", "1234"])
+            for _ in range(rng.randint(1, 9))
+        )
+        yield text, rng.randint(0, 30), bool(rng.getrandbits(1)), sep, bool(rng.getrandbits(1))
+    elif name in {"rgb", "hsv", "yiq"}:
+        yield tuple(rng.randint(0, 20) / 20 for _ in range(3))
+    elif name == "calendar":
         yield (
             rng.randint(1950, 2090),
             rng.choice([0, 1, 2, 13, 52, 53, 54]),
@@ -137,6 +151,8 @@ class Kernel:
             "islice": itertools.islice,
             "chain": itertools.chain,
         }
+        if name == "easter":
+            self.env["EASTER_WESTERN"] = 3
         if name == "size":
             value = next(
                 n.value

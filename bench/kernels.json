@@ -34,5 +34,41 @@
     "function": "chunked_even",
     "url": "https://raw.githubusercontent.com/more-itertools/more-itertools/v10.6.0/more_itertools/more.py",
     "sha256": "1569ad80189810a23f1bc849ffb52565e89df586d2c7aa6b167a3ee0fac447e6"
+  },
+  "easter": {
+    "file": "easter.py",
+    "function": "easter",
+    "url": "https://raw.githubusercontent.com/dateutil/dateutil/2.9.0.post0/src/dateutil/easter.py",
+    "sha256": "772062fa52af8a61f5bbf93aa7b6742492bbd9086a56d541b2a072be910f2af7"
+  },
+  "range_valid": {
+    "file": "werkzeug.py",
+    "function": "is_byte_range_valid",
+    "url": "https://raw.githubusercontent.com/pallets/werkzeug/3.1.3/src/werkzeug/http.py",
+    "sha256": "3d1a6322b6ef2088803259b1c15228f4c33168d5fcbd23929f9f2bc004e11163"
+  },
+  "truncate": {
+    "file": "slug.py",
+    "function": "smart_truncate",
+    "url": "https://raw.githubusercontent.com/un33k/python-slugify/v8.0.4/slugify/slugify.py",
+    "sha256": "3103ecc34bb68362d4fbc0414fb2b40ce946b40848c68287403e1f5a5b4a9656"
+  },
+  "rgb": {
+    "file": "colors.py",
+    "function": "rgb_to_hsv",
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.12.8/Lib/colorsys.py",
+    "sha256": "65e3dfbf7bad61d4d7d7731a69dd7e75a347fd350d91327a51010a94e6fd2f1d"
+  },
+  "hsv": {
+    "file": "colors.py",
+    "function": "hsv_to_rgb",
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.12.8/Lib/colorsys.py",
+    "sha256": "65e3dfbf7bad61d4d7d7731a69dd7e75a347fd350d91327a51010a94e6fd2f1d"
+  },
+  "yiq": {
+    "file": "colors.py",
+    "function": "yiq_to_rgb",
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.12.8/Lib/colorsys.py",
+    "sha256": "65e3dfbf7bad61d4d7d7731a69dd7e75a347fd350d91327a51010a94e6fd2f1d"
   }
 }

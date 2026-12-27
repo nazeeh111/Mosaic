@@ -37,3 +37,28 @@ Use paired per-episode outcomes. Count every generation attempt and measure
 full per-strategy CPU and wall time including pool construction, checking and
 failed searches. Training overhead belongs in policy comparisons. The only
 billable inference cost in this experiment is zero. CPU is a resource.
+
+## Second experiment
+
+The original transfer set was opened after training. Both global additive
+effects and greedy neighbors beat the first adaptive planner there. That
+set is now diagnostic. The revision prioritizes counterfactual changes
+observed between two trees that differ at one site. A site earns credit
+for improvements still needed by the current candidate and loses credit
+for breaking a check that already passes. Try this when at least half the
+sites have such observations and there are no structural collisions.
+First try a signed composition if every check has already passed somewhere.
+For nested edits prioritize small, parseable inversions. Keep the first
+study's outcomes and publish any regression.
+
+Fit again on the original three development functions. The next evaluation
+uses 24 episodes per function, seeds 9900 through 9923, on six other
+functions from dateutil, Werkzeug, python-slugify and CPython. Only site
+counts and the unmodified positive controls were inspected on these functions
+before the freeze. Three functions share a color-conversion module. They
+cannot be treated as three independent repositories. Include the pure
+matched-neighbor strategy, the original style of signed search and the fixed
+main-effects ranking. Count trials and distinct fault sets. Keep all
+outcomes, including cases with no room for improvement and cases with
+a correct intermediate. Analyze the effect of learning separately from
+the effect of the updated search.

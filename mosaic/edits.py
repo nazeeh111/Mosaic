@@ -10,6 +10,7 @@ import ast
 import difflib
 import itertools
 import re
+import warnings
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -85,7 +86,9 @@ def edits(path: str, old: str | None, new: str | None) -> Iterator[Edit]:
 def _bindings(source):
     """Names introduced in Python. Hints cannot exclude a candidate."""
     try:
-        root = ast.parse(source or "")
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            root = ast.parse(source or "")
     except (SyntaxError, ValueError, RecursionError):
         return set()
     names = set()
@@ -190,17 +193,59 @@ class Space:
         self.needs = [
             (self.paths[p], self.paths[q]) for p, qs in (requires or {}).items() for q in qs
         ]
+        self.wrappers = self._wrappers()
+        self.needs.extend(self.wrappers.items())
         self.hints = self._dependencies(snapshots)
+        self._parses = {}
         for mask, tree in zip(self.originals, snapshots):
             if self.render(mask) != tree:
                 raise ValueError("edit decomposition did not round trip")
 
+    def _wrappers(self):
+        """Pair fragments of a single-line wrap or unwrap.
+
+        Require the same donors, a closing delimiter on its own and one
+        unmatched opening delimiter. An independent change *inside* the
+        wrapper can still be transplanted from another snapshot.
+        """
+        pairs = {}
+        for mask in set(self.originals):
+            active = list(bits(mask))
+            for first, second in itertools.pairwise(active):
+                a, b = self.items[first], self.items[second]
+                if a.file or b.file or a.path != b.path or first in pairs or second in pairs:
+                    continue
+                base = self.base[a.path]
+                if "\n" in base[a.start : b.end]:
+                    continue
+                if a.start == a.end and b.start == b.end:
+                    left, right = a.text, b.text
+                elif not a.text and not b.text:
+                    left, right = base[a.start : a.end], base[b.start : b.end]
+                else:
+                    continue
+                opening = {")": "(", "]": "[", "}": "{"}.get(right.strip())
+                if (
+                    opening
+                    and "\n" not in left + right
+                    and left.count(opening) == 1
+                    and right.strip() not in left
+                    and all(bool(m & first) == bool(m & second) for m in self.originals)
+                ):
+                    pairs[first] = second
+                    pairs[second] = first
+        return pairs
+
+    def drop(self, mask, bit):
+        return mask & ~(bit | self.wrappers.get(bit, 0))
+
     def _dependencies(self, snapshots):
         providers = defaultdict(int)
+        existing = {}
         for path, old in self.base.items():
             if not path.endswith(".py"):
                 continue
-            known = _bindings(old)
+            known = existing[path] = _bindings(old)
             for snap, mask in zip(snapshots, self.originals):
                 if old == snap[path]:
                     continue
@@ -219,14 +264,38 @@ class Space:
                             providers[name] |= bit
         hints = {}
         for b, e in self.items.items():
+            if e.path not in existing:
+                continue
             deps = 0
             for name in re.findall(r"\w+", e.text or ""):
+                if name in existing[e.path]:
+                    continue
                 target = providers.get(name, 0)
                 if target.bit_count() == 1 and target != b:
                     deps |= target
             if deps:
                 hints[b] = deps
         return hints
+
+    def parses(self, mask):
+        """A cheap ranking signal. The target runtime still decides correctness."""
+        for path, locations in self.paths.items():
+            group = locations & mask
+            if not path.endswith(".py") or not group:
+                continue
+            if group not in self._parses:
+                source = self.render(group)[path]
+                try:
+                    with warnings.catch_warnings():
+                        warnings.simplefilter("ignore", SyntaxWarning)
+                        ast.parse(source or "")
+                except (ValueError, SyntaxError, RecursionError):
+                    self._parses[group] = False
+                else:
+                    self._parses[group] = True
+            if not self._parses[group]:
+                return False
+        return True
 
     def inputs(self, mask):
         result = mask

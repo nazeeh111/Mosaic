@@ -11,6 +11,8 @@ from .edits import Space, bits
 
 METHODS = (
     "adaptive",
+    "contrast",
+    "paired",
     "frozen",
     "whole",
     "consensus",
@@ -21,6 +23,98 @@ METHODS = (
     "additive",
 )
 ARMS = ("explain", "merge", "subtract", "explore")
+LOCAL = ("matched", "global", "neighbor")
+
+
+def _defaults(context):
+    if context.endswith("+paired"):
+        return LOCAL
+    if context.startswith("blind"):
+        return ("merge", "explore", "explain", "subtract")
+    return ARMS
+
+
+def _means(rows, space):
+    """Unadjusted per-edit effects on the number of passing obligations."""
+    values = {}
+    for bit in space.items:
+        positive = [r.bit_count() for m, r in rows.items() if m & bit]
+        negative = [r.bit_count() for m, r in rows.items() if not m & bit]
+        values[bit] = (
+            sum(positive) / len(positive) - sum(negative) / len(negative)
+            if positive and negative
+            else 0
+        )
+    return values
+
+
+def _additive(pool, eligible, values):
+    def rank(m):
+        return -sum(values[b] for b in bits(m)), *_rank(m)
+
+    return min((m for m in pool if eligible(m)), key=rank, default=None)
+
+
+def _paired(rows, space, eligible, pool, target, policy, force):
+    """Translate one-bit interventions to the best measured anchor.
+
+    Estimate gain only on its failing checks and loss only on its passing
+    checks. If no identical-context pair exists, fall back to a main effect.
+    """
+    if not rows or not space.items or (not force and any(space.conflicts.values())):
+        return None
+    pairs = {
+        b: [(v, rows[m | b]) for m, v in rows.items() if not m & b and m | b in rows]
+        for b in space.items
+    }
+    covered = sum(bool(changes) for changes in pairs.values())
+    if not force and 2 * covered < len(space.items):
+        return None
+    values = _means(rows, space)
+    observed = 0
+    for passed in rows.values():
+        observed |= passed
+    context = ("blind" if observed != target else "separable") + "+paired"
+    for anchor in _best(rows)[:16]:
+        passed = rows[anchor]
+        proposed = {}
+        for b, changes in pairs.items():
+            m = anchor ^ b
+            if not eligible(m):
+                continue
+            removing = bool(b & anchor)
+            score = values[b] * (-1 if removing else 1)
+            if changes:
+                total = 0
+                for before, after in changes:
+                    if removing:
+                        before, after = after, before
+                    total += (after & ~before & ~passed).bit_count() - (
+                        before & ~after & passed
+                    ).bit_count()
+                score = total / len(changes)
+            proposed[m] = score
+        if proposed:
+            chosen = min(proposed, key=lambda m: (-proposed[m], m))
+            if force:
+                return chosen, {"arm": "matched"}
+            choices = {"matched": chosen, "neighbor": next(iter(proposed))}
+            effect = _additive(pool, eligible, values)
+            if effect is not None:
+                choices["global"] = effect
+            order = policy.get(context, LOCAL)
+            if sorted(order) != sorted(LOCAL):
+                raise ValueError("invalid local policy order")
+            arm = next(a for a in order if a in choices)
+            return choices[arm], {
+                "arm": arm,
+                "nominations": choices,
+                "context": context,
+                "matched_sites": covered,
+                "anchor": anchor,
+                "predicted_delta": proposed.get(choices[arm]),
+            }
+    return None
 
 
 def _rank(mask):
@@ -159,28 +253,32 @@ class Planner:
             self.initial = rows.copy()
         self.steps += 1
         if self.method == "additive":
-            # Main effects are a strong baseline on independent faults.
-            values = {}
-            for bit in self.space.items:
-                positive = [r.bit_count() for m, r in rows.items() if m & bit]
-                negative = [r.bit_count() for m, r in rows.items() if not m & bit]
-                values[bit] = (
-                    sum(positive) / len(positive) - sum(negative) / len(negative)
-                    if positive and negative
-                    else 0
-                )
-
-            def rank(m):
-                return -sum(values[b] for b in bits(m)), *_rank(m)
-
-            choice = min((m for m in self.fallback if eligible(m)), key=rank, default=None)
+            choice = _additive(self.fallback, eligible, _means(rows, self.space))
             if choice is not None:
                 return choice, {"arm": "additive"}
+        # Try a direct signed composition first when every check has a witness.
+        witnessed = 0
+        for r in rows.values():
+            witnessed |= r
+        if self.method == "paired" or (
+            self.method == "adaptive" and (self.steps > 1 or witnessed != self.target)
+        ):
+            choice = _paired(
+                rows,
+                self.space,
+                eligible,
+                self.fallback,
+                self.target,
+                self.policy,
+                self.method == "paired",
+            )
+            if choice is not None:
+                return choice
         if self.method in ("greedy", "evolve"):
             for m in _neighbors(self.space, _best(rows), self.rng, self.method):
                 if eligible(m):
                     return m, {"arm": self.method}
-        if self.method in ("adaptive", "frozen"):
+        if self.method in ("adaptive", "contrast", "frozen"):
             data = self.initial if self.method == "frozen" else rows
             proposal = self._plan(data, eligible)
             if proposal is not None:
@@ -230,7 +328,7 @@ class Planner:
         for p in parents:
             offer(s.close(p), "merge")
             for bit in itertools.islice(bits(p), 64):
-                offer(p ^ bit, "subtract")
+                offer(s.drop(p, bit), "subtract")
         for m in itertools.islice(_consensus(s.originals), 64):
             offer(m, "subtract")
         for m in itertools.islice(s.items, 128):
@@ -271,16 +369,35 @@ class Planner:
         for m in sorted(pool, key=score, reverse=True):
             for arm in sorted(pool[m]):
                 choices.setdefault(arm, m)
-        defaults = ("merge", "explore", "explain", "subtract") if unknown else ARMS
+        # A common failed sub-edit can survive majority voting. Prefer
+        # compact inversions consistent with measured behavior before broad
+        # interactions. This order is a proposal, never a proof.
+        if unknown and s.recipes and self.method == "adaptive":
+
+            def inverse_key(m):
+                changed = sum(
+                    max(1, s.items[b].end - s.items[b].start) + len(s.items[b].text or "")
+                    for b in bits(m)
+                )
+                return not s.parses(m), -score(m)[0], changed, _rank(m)
+
+            pick = min(
+                (m for m, arms in pool.items() if "subtract" in arms and m & sum(s.recipes)),
+                key=inverse_key,
+                default=None,
+            )
+            if pick is not None:
+                choices["subtract"] = pick
+        defaults = _defaults(context)
         order = self.policy.get(context, defaults)
         if sorted(order) != sorted(ARMS):
             raise ValueError("invalid search policy")
         # Prevent starvation of exploration and the finite fallback.
         if unknown and s.recipes and self.steps % 3 == 1 and not self.policy.get(context):
             order = ["subtract", *order]
-        if self.method == "adaptive" and self.steps % 7 == 0:
+        if self.method in ("adaptive", "contrast") and self.steps % 7 == 0:
             return None
-        if self.method == "adaptive" and self.steps % 4 == 0:
+        if self.method in ("adaptive", "contrast") and self.steps % 4 == 0:
             order = ["explore", *order]
         arm = next(a for a in order if a in choices)
         m = choices[arm]
@@ -306,19 +423,19 @@ def fit(records):
             raise ValueError("training task repeated")
         sources.add(rec["task"])
         for context, arms in rec["votes"].items():
-            counts = support.setdefault(context, {a: [0, 0] for a in ARMS})
+            counts = support.setdefault(context, {a: [0, 0] for a in _defaults(context)})
             for arm, hit in arms.items():
                 counts[arm][0] += int(hit)
                 counts[arm][1] += 1
     order = {}
     for ctx, counts in support.items():
-        default = ("merge", "explore", "explain", "subtract") if ctx.startswith("blind") else ARMS
+        default = _defaults(ctx)
 
         def utility(arm, counts=counts, default=default):
             yes, total = counts[arm]
             return ((yes + 1) / (total + 2), -default.index(arm))
 
-        order[ctx] = sorted(ARMS, key=utility, reverse=True)
+        order[ctx] = sorted(default, key=utility, reverse=True)
     return {"version": 1, "order": order, "support": support, "tasks": sorted(sources)}
 
 

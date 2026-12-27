@@ -97,7 +97,7 @@ def solve(
                 return edit.end - edit.start + len(edit.text or "")
 
             for bit in sorted(bits(winner), key=weight, reverse=True):
-                smaller = winner ^ bit
+                smaller = space.drop(winner, bit)
                 if not space.valid(smaller):
                     continue
                 if smaller not in seen:
@@ -113,7 +113,8 @@ def solve(
             if not changed:
                 break
         minimal = all(
-            not space.valid(winner ^ bit) or (winner ^ bit in rows and rows[winner ^ bit] != target)
+            not space.valid(space.drop(winner, bit))
+            or (space.drop(winner, bit) in rows and rows[space.drop(winner, bit)] != target)
             for bit in bits(winner)
         )
     exhaustive = planner.exhausted(rows)
@@ -248,6 +249,7 @@ def recover(
         policy=digest(policy) if policy else None,
         snapshots=[{**s, "mask": masks[s["tree"]]} for s in snaps],
         edits={str(b): asdict(e) for b, e in space.items.items()},
+        wrappers={str(b): q for b, q in space.wrappers.items()},
         inversions={str(b): list(pair) for b, pair in space.recipes.items()},
         conflicts={str(b): c for b, c in space.conflicts.items() if c},
         hints={str(b): c for b, c in space.hints.items()},

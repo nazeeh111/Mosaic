@@ -1,0 +1,65 @@
+# Mosaic
+
+**Recover a working Git patch from failed coding agents.**
+
+Mosaic records edits as agents work, including revisions they later abandon.
+It runs your checks against the base and each distinct snapshot, then tests
+new combinations of edits. Recovery makes no model calls. If the search
+stalls, the next agent gets a runnable example of what still fails and a
+patch that preserves the most observed behavior.
+
+Mosaic is an experimental, local harness for trusted projects. It writes
+patches and evidence to a private task directory. Your checkout stays as it
+was. Run untrusted code inside your own isolated environment.
+
+## Try it offline
+
+From a source checkout with Git and Python 3.11 or later, run
+
+```sh
+python3 examples/quickstart.py
+```
+
+Two scripted workers try to fix negative offsets and counts in a pagination
+function. Both accidentally change the return type. The demo uses the real
+CLI, preserves the first failure, tests a combined repair and applies it in a
+temporary Git repository. A separate check exercises 224 input pairs. Add
+`--keep trial` to inspect the SQLite ledger, residual task, report and patch.
+
+## Use your repository
+
+Install from source with `python3 -m pip install .` in a virtual environment.
+The CLI has no runtime dependencies outside the standard library and Git.
+From your target repository, start with a committed base and a failing
+`unittest` suite.
+
+```sh
+mosaic discover --path src/pages.py --goal 'Handle negative page arguments' > task.json
+mosaic init task.json
+mosaic snapshot first --patch ../first.patch
+mosaic snapshot second --worktree ../other-checkout
+mosaic recover --budget 24
+```
+
+The final command prints the result directory. Inspect the patch and test it
+before applying it. Use a [custom contract](docs/usage.md) for another language
+or test runner. Use [agent integrations](docs/agents.md) to capture edits
+during a run, import archived traces or give a budget to a team of agents.
+
+| Result | What to open |
+| --- | --- |
+| A passing input or a reconstructed candidate | `solution.patch` and `report.json` |
+| No passing candidate observed | `witness.patch` and `next.json` |
+| An unstable result or broken base | The report and `mosaic inspect --evidence ID` |
+
+## How the search works
+
+An edit can help one check and break another. Mosaic compares successful
+and unsuccessful trees for each check, including evidence that an edit
+needs to be **absent**. It can reverse a smaller change inside a competing
+rewrite, test its prediction, and revise the explanation after a failure.
+An agreement between tests on separate trees never counts as a solution.
+
+[Algorithm and guarantees](docs/algorithm.md) · [Research notes](docs/research.md) ·
+[Experiments](bench/README.md) · [Execution boundaries](SECURITY.md) ·
+[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

@@ -115,3 +115,48 @@ class SearchTests(unittest.TestCase):
         self.assertFalse(Space(base, inputs, expand=False).recipes)
         inputs[1] = {"x": "val = convert(value) if other is set else default\n"}
         self.assertFalse(Space(base, inputs).recipes)
+
+    def test_pair_delimiters_but_allow_inner_edit(self):
+        s = Space(
+            {"file.py": "start = x\n"},
+            [{"file.py": "start = max(0, x)\n"}, {"file.py": "start = y\n"}],
+        )
+        self.assertEqual(len(s.wrappers), 2)
+        self.assertEqual(s.render(s.full)["file.py"], "start = max(0, y)\n")
+        self.assertEqual(len(s.universe()[0]), 4)
+        for bit in s.wrappers:
+            self.assertFalse(s.valid(bit))
+            self.assertEqual(s.close(bit), s.originals[0])
+            self.assertEqual(s.drop(s.full, bit), s.originals[1])
+
+    def test_existing_binding_prevents_cross_module_dependency(self):
+        base = {"a.py": "import os\nx=1\n", "b.py": ""}
+        s = Space(
+            base, [{**base, "a.py": "import os\nx=os.name\n"}, {**base, "b.py": "import os\n"}]
+        )
+        self.assertFalse(s.hints)
+
+    def test_syntax_orders_but_does_not_drop_candidates(self):
+        s = Space({"one.py": "x=1\n"}, [{"one.py": "x=)\n"}, {"one.py": "x=2\n"}])
+        a, b = s.originals
+        self.assertFalse(s.parses(a))
+        self.assertTrue(s.parses(b))
+        self.assertTrue(s.valid(a))
+
+    def test_new_policy_uses_only_arms_available_in_context(self):
+        receipt = {
+            "task": "a",
+            "votes": {
+                "blind+paired": {"matched": False, "global": True},
+                "separable": {"merge": True, "subtract": False},
+            },
+        }
+        policy = fit([receipt])
+        self.assertEqual(policy["order"]["blind+paired"], ["global", "neighbor", "matched"])
+        self.assertEqual(policy["order"]["separable"][0], "merge")
+        s = Space({"x": "a b c"}, [{"x": "A b c"}, {"x": "a B c"}, {"x": "a b C"}])
+        observed = {0: 0, 1: 1, 2: 1, 4: 0}
+        candidate, why = Planner(s, 3, policy=policy["order"]).choose(observed, set(observed))
+        self.assertEqual(why["arm"], "global")
+        self.assertEqual(why["context"], "blind+paired")
+        self.assertNotIn(candidate, observed)
