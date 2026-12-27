@@ -169,6 +169,15 @@ A [three-issue PHP follow-up](PHP.md) found no new recovery. The
 reference failed calibration on one issue. Carbon passed local checks
 even in the unsuccessful submitted version, exposing a gap in the tests.
 
+## When a fix introduces a regression
+
+Among 145 recent failures, [nine test reports](REGRESSION_STATES.md)
+showed a target fix with at least one regression. On all four Python
+assignments a frozen conditional synthesis experiment produced two
+answers that passed their upstream suites twice. Both failed larger
+behavioral comparisons. One further answer failed reserved tests and
+one task did not reproduce every archived regression.
+
 ## Recovery across agent generations
 
 `python3 -B -m bench.relay` prepares a compact two-file checkout of Django

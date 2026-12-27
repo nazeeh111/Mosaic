@@ -329,3 +329,47 @@ class ArchiveChecks(unittest.TestCase):
                 sum(r["public"] == 31 and r["gate"] is True for r in case["universe"].values()),
                 12 if name.endswith("-3005") else 0,
             )
+
+    def test_partition_separates_upstream_passes_from_additional_failures(self):
+        rows = list(map(json.loads, (RESULTS / "partition.jsonl").read_bytes().splitlines()))
+        self.assertEqual({r["case"] for r in rows}, {"11885", "14170", "16560", "16950"})
+        self.assertEqual(sum(r["calls"] for r in rows), 218)
+        extra = read("partition-challenge")
+        self.assertEqual(set(extra), {"16560", "16950"})
+        for row in rows:
+            self.assertIsNone(row["price_usd"])
+            self.assertEqual(row["recovery_model_calls"], 0)
+            if row["case"] == "14170":
+                self.assertEqual(row["status"], "control_mismatch")
+                self.assertEqual(len(row["controls"]), 4)
+                self.assertNotIn("methods", row)
+                continue
+            records = row["evidence"]
+            for who in ("base", "submitted"):
+                self.assertFalse(all(records["gate-" + row[who]]["passed"].values()))
+            for name, m in row["methods"].items():
+                answer = m["answer"]
+                self.assertLessEqual(len(m["trace"]), 12)
+                self.assertEqual(m["public_cost"]["calls"], 2 + len(m["trace"]))
+                self.assertEqual(m["profile_cost"]["calls"], 2 if name == "partition" else 0)
+                self.assertEqual(answer is not None, name == "partition")
+                self.assertEqual(m["accepted"], name == "partition" and row["case"] in extra)
+                if answer:
+                    self.assertNotIn(answer, [row["base"], row["submitted"]])
+                    self.assertTrue(all(records["probe-" + answer]["passed"].values()))
+                    self.assertEqual(
+                        all(records["gate-" + answer]["passed"].values()), m["accepted"]
+                    )
+                if m["accepted"]:
+                    self.assertTrue(all(records["repeat-" + answer]["passed"].values()))
+                    grid = extra[row["case"]]
+                    recovered = grid["rows"]["recovered"]
+                    self.assertEqual(recovered["identity"]["tree"], answer)
+                    self.assertNotEqual(recovered["observations"], grid["reference"])
+                    self.assertEqual(
+                        grid["rows"]["repeat"]["observations"], recovered["observations"]
+                    )
+                    self.assertEqual(
+                        (sum(recovered["mismatches"].values()), grid["count"]),
+                        (36, 600) if row["case"] == "16560" else (24, 180),
+                    )
