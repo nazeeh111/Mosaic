@@ -208,12 +208,16 @@ def recover(
             observations.append(rec)
             seq = ledger.measure(tree, fingerprint, rec)
             cached = False
+        oid = digest(tree)
+        conflict = ledger.contradiction(oid, fingerprint, rec["passed"])
         return {
-            "passed": rec["passed"],
+            "tree": oid,
+            "passed": None if conflict else rec["passed"],
+            "contradiction": conflict,
             "evidence": seq,
             "record_digest": digest(rec),
             "cached": cached,
-            "error": rec["error"],
+            "error": "contradictory measurements" if conflict else rec["error"],
             "checks": rec["checks"],
             "duration": 0 if cached else rec["elapsed"],
         }
@@ -306,6 +310,7 @@ def recover(
             task = handoff(ledger, result)
             _write(out / "next.json", (canonical(task) + "\n").encode())
     _write(out / "report.json", (canonical(result) + "\n").encode())
+    ledger.publish(out.name)
     return result, out
 
 
@@ -346,6 +351,7 @@ def verify(ledger, tree, repeat=1, *, patch=None):
         results.append(record)
     return {
         "tree": digest(tree),
-        "passed": all(r["passed"] == ws.target for r in results),
+        "passed": ws.admissible(tree) and all(r["passed"] == ws.target for r in results),
+        "admissible": ws.admissible(tree),
         "runs": results,
     }

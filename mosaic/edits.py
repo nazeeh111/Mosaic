@@ -18,6 +18,13 @@ from dataclasses import dataclass
 Tree = dict[str, str | None]  # Explicit None for an absent path.
 
 
+def satisfies(base, tree, requires):
+    """A dependency means actual changes to the materialized bytes."""
+    return all(
+        tree[p] == base[p] or all(tree[q] != base[q] for q in deps) for p, deps in requires.items()
+    )
+
+
 def bits(mask: int) -> Iterator[int]:
     while mask:
         low = mask & -mask
@@ -267,6 +274,7 @@ class Space:
         expand=True,
     ):
         self.base = base
+        self.required = requires or {}
         sources = []
         for tree in snapshots:
             if tree.keys() != base.keys():
@@ -418,6 +426,7 @@ class Space:
             not mask & ~self.full
             and not any(self.conflicts[b] & mask for b in bits(mask))
             and all(not (mask & p) or mask & q for p, q in self.needs)
+            and (not self.required or satisfies(self.base, self.render(mask), self.required))
         )
 
     def close(self, mask: int) -> int:
@@ -475,6 +484,8 @@ class Space:
             if any(mask & p and not (mask | rest) & q for p, q in self.needs):
                 continue
             if not rest:
+                if self.required and not self.valid(mask):
+                    continue
                 if count >= limit:
                     return False
                 yield mask

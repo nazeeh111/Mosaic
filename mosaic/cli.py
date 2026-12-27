@@ -236,6 +236,8 @@ def dispatch(args, ledger):
     elif action == "certify":
         result = certify(ledger, args.report, read_json(args.gate), args.repeat)
         emit(result)
+        if result["status"] == "inconclusive":
+            return 2
         return 0 if result["passed"] else 1
     elif action == "history":
         print(json.dumps(history_row(ledger, read_json(args.gate), args.family), allow_nan=False))

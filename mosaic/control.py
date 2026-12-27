@@ -11,7 +11,7 @@ from .engine import recover, verify
 from .execution import capture, evaluate
 from .routing import money
 from .search import feedback
-from .workspace import Workspace, _check_command, digest
+from .workspace import Workspace, _check_command, digest, expand
 
 
 def read_json(path):
@@ -20,7 +20,21 @@ def read_json(path):
 
 def resume_point(ledger, card):
     """Require a fresh reproduction before an external command is started."""
-    audit(ledger, Path(card).with_name("report.json"))
+    path = Path(card).with_name("report.json")
+    audit(ledger, path)
+    report = read_json(path)
+    origins = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
+
+    def fresh():
+        if (
+            not ledger.current(path.parent.name, origins)
+            or report["fingerprint"] != ledger.ws.fingerprint()
+        ):
+            raise ValueError(
+                "handoff superseded by changed inputs or another search, recover again"
+            )
+
+    fresh()
     if Path(card).name != "next.json":
         raise ValueError("expected the recorded next.json")
     task = read_json(card)
@@ -39,6 +53,7 @@ def resume_point(ledger, card):
         or sorted(task["preserve"]) != sorted(k for k, v in current.items() if v)
     ):
         raise ValueError("handoff no longer reproduces, recover again")
+    fresh()
     return tree, task
 
 
@@ -46,9 +61,8 @@ def _gate(ws, spec):
     gate = Workspace(ws.repo, ws.state, ws.revision, spec)
     if gate.base != ws.base or gate.spec.get("requires", {}) != ws.spec.get("requires", {}):
         raise ValueError("gate must use the same editable paths and requirements")
-    if gate.spec.get("checks") == ws.spec.get("checks") and gate.spec.get("probe") == ws.spec.get(
-        "probe"
-    ):
+    public = {tuple(expand(c)) for c in ws.commands()}
+    if any(tuple(expand(c)) in public for c in gate.commands()):
         raise ValueError("provide a separate gate command")
     return gate
 
@@ -60,16 +74,29 @@ def history_row(ledger, spec, family):
     negative = evaluate(gate, gate.base)
     if negative["error"] or negative["passed"] == gate.target:
         raise ValueError("gate must reject the base without errors")
-    terminals = {s["run"]: s["tree"] for s in ledger.snapshots() if s["label"] == "terminal"}
+    terminals = {}
+    for s in ledger.snapshots():
+        if s["label"] == "terminal" and terminals.setdefault(s["run"], s["tree"]) != s["tree"]:
+            raise ValueError("ambiguous terminal snapshot")
     results = {}
     for row in ledger.runs():
         agent = row["agent"]
         if agent in results or row["usd"] is None or row["run"] not in terminals:
             continue
-        result = evaluate(gate, ledger.tree(terminals[row["run"]]))
+        outcome = row["outcome"]
+        if not outcome or outcome.get("status") == "interrupted":
+            raise ValueError("unresolved worker, cannot grade terminal")
+        oid = terminals[row["run"]]
+        if outcome.get("terminal", oid) != oid:
+            raise ValueError("terminal does not match worker outcome")
+        tree = ledger.tree(oid)
+        result = evaluate(gate, tree)
         if result["error"]:
             raise ValueError("gate error on terminal snapshot, refusing to mislabel outcome")
-        results[agent] = {"passed": result["passed"] == gate.target, "usd": row["usd"]}
+        results[agent] = {
+            "passed": gate.admissible(tree) and result["passed"] == gate.target,
+            "usd": row["usd"],
+        }
     if not results:
         raise ValueError("need priced terminal attempts to write a history row")
     return {"task": ws.key, "family": family, "gate": gate.fingerprint(), "outcomes": results}
@@ -83,9 +110,14 @@ def certify(ledger, report_path, spec, repeat=2):
     if report["task"] != ws.key or report["winner"] is None or repeat < 1:
         raise ValueError("expected a solution report for this task and a positive repeat count")
     gate = _gate(ws, spec)
+    fingerprint = gate.fingerprint()
     patch = Path(report_path).with_name("solution.patch").read_bytes()
     tree = gate.apply(patch)
-    if digest(patch) != report["patch_sha256"] or digest(tree) != report["tree"]:
+    if (
+        not gate.admissible(tree)
+        or digest(patch) != report["patch_sha256"]
+        or digest(tree) != report["tree"]
+    ):
         raise ValueError("solution bytes differ from the report")
     originals = sorted({s["tree"] for s in report["snapshots"]})
     if set(originals) != {s["tree"] for s in ledger.snapshots()}:
@@ -104,7 +136,13 @@ def certify(ledger, report_path, spec, repeat=2):
     negative = test(gate.base)
     controls = [test(ledger.tree(oid)) for oid in originals]
     outcomes = [test(tree) for _ in range(repeat)]
-    passed = negative["passed"] is False and all(r["passed"] for r in outcomes)
+    complete = (
+        all(r["passed"] is not None for r in [negative, *controls, *outcomes])
+        and gate.fingerprint() == fingerprint
+        and ws.fingerprint() == report["fingerprint"]
+        and set(originals) == {s["tree"] for s in ledger.snapshots()}
+    )
+    passed = complete and negative["passed"] is False and all(r["passed"] for r in outcomes)
     new = bool(
         passed
         and report["new_over_failed_pool"]
@@ -117,7 +155,8 @@ def certify(ledger, report_path, spec, repeat=2):
         "version": 1,
         "task": ws.key,
         "report": digest(report),
-        "gate": gate.fingerprint(),
+        "gate": fingerprint,
+        "status": "inconclusive" if not complete else "passed" if passed else "rejected",
         "base": negative,
         "inputs": controls,
         "confirmations": outcomes,
@@ -188,7 +227,11 @@ def drive(ledger, plan, *, policy=None, router=None):
     prior = {}
     for r in ledger.runs():
         if r["run"].startswith(prefix):
-            if r["outcome"] is None or r["outcome"]["status"] == "interrupted":
+            if (
+                not r["outcome"]
+                or r["outcome"].get("status") == "interrupted"
+                or not r["outcome"].get("terminal")
+            ):
                 raise ValueError(
                     "interrupted external run, inspect effects before editing the plan"
                 )

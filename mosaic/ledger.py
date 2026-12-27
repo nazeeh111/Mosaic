@@ -87,6 +87,10 @@ class Ledger:
             raise ValueError("nonempty run and label required")
         with self.db:
             oid = self._put(tree)
+            if self.db.execute(
+                "SELECT 1 FROM runs WHERE name=? AND finish IS NOT NULL", (run,)
+            ).fetchone():
+                raise ValueError("completed run is closed to further snapshots")
             self.db.execute(
                 "INSERT OR IGNORE INTO snapshots(run,label,tree,at) VALUES (?,?,?,?)",
                 (run, label, oid, time.time()),
@@ -153,6 +157,27 @@ class Ledger:
         ).fetchone()
         return (row[0], json.loads(row[1])) if row else None
 
+    def contradiction(self, oid, fingerprint, passed):
+        """Return one contrary completed measurement in the same environment."""
+        if passed is None:
+            return None
+        for seq, data in self.db.execute(
+            "SELECT seq,record FROM evidence WHERE tree=? AND fingerprint=? ORDER BY seq",
+            (oid, fingerprint),
+        ):
+            other = json.loads(data)
+            if other["passed"] is not None and other["passed"] != passed:
+                return {"evidence": seq, "record_digest": digest(other)}
+        return None
+
+    def publish(self, report_id):
+        with self.db:
+            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('latest',?)", (report_id,))
+
+    def current(self, report_id, snapshots):
+        row = self.db.execute("SELECT value FROM meta WHERE key='latest'").fetchone()
+        return row == (report_id,) and snapshots == self.snapshots()
+
     def export(self):
         snaps = self.snapshots()
         content = {
@@ -193,6 +218,8 @@ class Ledger:
             records.append((prefix + "/" + s["run"], s["label"], tree))
         with self.db:
             for run, label, tree in records:
+                if self.db.execute("SELECT 1 FROM runs WHERE name=?", (run,)).fetchone():
+                    raise ValueError("bundle would modify a worker run")
                 self.db.execute(
                     "INSERT OR IGNORE INTO snapshots(run,label,tree,at) VALUES (?,?,?,?)",
                     (run, label, self._put(tree), time.time()),

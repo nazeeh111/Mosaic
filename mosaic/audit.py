@@ -41,7 +41,7 @@ def audit(ledger, path):
     _require(all(masks[s["tree"]] == s["mask"] for s in report["snapshots"]), "donor masks")
     _require(report["edits"] == {str(b): vars(e) for b, e in space.items.items()}, "coordinates")
 
-    def check(obs, key):
+    def evidence(obs, key):
         result = ledger.db.execute(
             "SELECT tree,fingerprint,record FROM evidence WHERE seq=?", (obs["evidence"],)
         ).fetchone()
@@ -50,11 +50,23 @@ def audit(ledger, path):
         )
         raw = json.loads(result[2])
         _require(digest(raw) == obs["record_digest"], "record bytes")
-        _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
         if raw["passed"] is not None:
             _require(set(raw["checks"]) == set(ws.names), "check coverage")
             passed = sum(1 << i for i, n in enumerate(ws.names) if raw["checks"][n])
             _require(passed == raw["passed"], "verdict bits")
+
+        return raw
+
+    def check(obs, key):
+        raw = evidence(obs, key)
+        if obs.get("contradiction"):
+            prior = evidence(obs["contradiction"], key)
+            _require(
+                None not in (prior["passed"], raw["passed"]) and prior["passed"] != raw["passed"],
+                "contradiction",
+            )
+            raw = {**raw, "passed": None, "error": "contradictory measurements"}
+        _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
 
     trace = report["trace"]
     for row in trace:
@@ -98,10 +110,12 @@ def audit(ledger, path):
     if chosen is None and report["residual"]:
         chosen = report["residual"]["witness"]
     for row in report["confirmations"]:
-        expected = report.get("tree")
-        if expected:
-            check(row, expected)
+        expected = report.get("tree") or row.get("tree")
+        _require(expected and any(t["tree"] == expected for t in trace), "confirmation tree")
+        _require(row.get("tree", expected) == expected, "target drift")
+        check(row, expected)
     if chosen is not None:
+        _require(space.valid(chosen), "inadmissible result")
         tree = space.render(chosen)
         _require(digest(tree) == report["tree"], "selected tree")
         name = "solution.patch" if report["winner"] is not None else "witness.patch"

@@ -7,14 +7,13 @@ import json
 import os
 import signal
 import subprocess
-import sys
 import tempfile
 import time
 import uuid
 from pathlib import Path
 
 from .adapters import codex_usage
-from .workspace import canonical, digest, git, read_tree, validate_tree
+from .workspace import canonical, digest, expand, git, read_tree, validate_tree
 
 MAX_OUTPUT = 65536
 
@@ -50,14 +49,7 @@ def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25, meter
         "HOME": str(root),
     }
     proc_env.update(env or {})
-    argv = [
-        sys.executable
-        if a == "{python}"
-        else str(Path(__file__).with_name("unittest_probe.py"))
-        if a == "{unittest}"
-        else a
-        for a in argv
-    ]
+    argv = expand(argv)
     status = "exit"
     with tempfile.TemporaryFile(dir=home) as out, tempfile.TemporaryFile(dir=home) as err:
         try:
@@ -310,6 +302,9 @@ def capture(
                 )
                 result["terminal"] = ledger.record(run, "terminal", read_tree(root, ws.base))
     finally:
+        if not result.get("terminal"):
+            # Process exit alone does not establish the final workspace.
+            result["status"] = "interrupted"
         ledger.finish_run(run, result)
     return result
 

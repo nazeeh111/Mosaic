@@ -13,7 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .edits import Tree
+from .edits import Tree, satisfies
 
 MAX_FILE = 2_000_000
 MAX_TOTAL = 256_000_000
@@ -110,6 +110,14 @@ def read_tree(root, paths):
         else:
             tree[name] = None
     return validate_tree(tree, paths)
+
+
+def expand(argv):
+    tokens = {
+        "{python}": sys.executable,
+        "{unittest}": str(Path(__file__).with_name("unittest_probe.py")),
+    }
+    return [tokens.get(a, a) for a in argv]
 
 
 def _check_command(cmd):
@@ -248,12 +256,16 @@ class Workspace:
         self.target = (1 << len(self.names)) - 1
         self.state.mkdir(parents=True, exist_ok=True)
 
+    def admissible(self, tree):
+        return satisfies(self.base, tree, self.spec.get("requires", {}))
+
+    def commands(self):
+        source = self.spec
+        return [source["probe"]["argv"]] if "probe" in source else list(source["checks"].values())
+
     def fingerprint(self):
-        commands = (
-            [self.spec["probe"]["argv"]] if "probe" in self.spec else self.spec["checks"].values()
-        )
         extra = {}
-        for cmd in commands:
+        for cmd in self.commands():
             for arg in cmd:
                 if arg == "{unittest}":
                     extra[arg] = digest(Path(__file__).with_name("unittest_probe.py").read_bytes())
