@@ -101,7 +101,7 @@ def prepare(folder, repo):
     return specs
 
 
-def run(folder, repo, specs, *, task, trace, known, arm):
+def run(folder, repo, specs, *, task, trace, known, arm, older=()):
     revision = task["base"]
     trace_id = task.get("trajectory") or task["trace"]
     state = folder / "state"
@@ -125,6 +125,15 @@ def run(folder, repo, specs, *, task, trace, known, arm):
         original = digest(log.ws.base)
     if not prior:
         cli("ingest", "gemini", trace)
+    if older:
+        with Ledger(state) as log:
+            previous = {s["run"]: s["tree"] for s in log.snapshots()}
+        for name, filename, tree_id in older:
+            key = previous.get(name)
+            if key is None:
+                key = cli("snapshot", name, "--patch", filename)["tree"]
+            if key != tree_id:
+                raise ValueError("input identity changed")
     with Ledger(state) as log:
         (event,) = log.runs()
         attempt = event["outcome"]
@@ -133,7 +142,10 @@ def run(folder, repo, specs, *, task, trace, known, arm):
             event["run"] != "gemini"
             or attempt["input_digest"] != trace_id
             or original != known["base"]
-            or {s["tree"] for s in entered} != {known["submitted"]}
+            or {s["tree"] for s in entered if s["run"] == "gemini"} != {known["submitted"]}
+            or {s["run"] for s in entered} != {"gemini", *(r[0] for r in older)}
+            or list(dict.fromkeys(s["tree"] for s in entered))
+            != known.get("inputs", [known["submitted"]])
         ):
             raise ValueError("unexpected input pool")
         latest = log.latest()
@@ -144,13 +156,14 @@ def run(folder, repo, specs, *, task, trace, known, arm):
     report = out / "report.json"
     audit = cli("audit", report)
     decision = read(report)
+    if decision["fingerprint"] != log.ws.fingerprint():
+        raise ValueError("test environment changed, use a fresh --root for both fetch and run")
     if not (
         audit["consistent"]
         and audit["decision_replay"]
         and decision["new_over_failed_pool"]
         and decision["attempts"] == 1
         and decision["trace"][-1]["decision"]["arm"] == arm
-        and decision["fingerprint"] == log.ws.fingerprint()
     ):
         raise ValueError("failed to replicate transfer")
     gate = folder / "certification.json"
@@ -205,6 +218,11 @@ def run(folder, repo, specs, *, task, trace, known, arm):
         "audited": audit["decision_replay"],
         "decision": decision["trace"][-1]["decision"],
     }
+    if older:
+        summary["archive_count"] = len(older) + 1
+        summary["support"] = decision["branches"][str(summary["decision"]["edit"])]
+        summary["donors"] = decision["donors"]
+        summary["cross_run_required"] = decision["cross_run_required"]
     atomic(folder / "summary.json", summary)
     print(out / "solution.patch", flush=True)
     print(folder / "summary.json", flush=True)
