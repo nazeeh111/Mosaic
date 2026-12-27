@@ -127,6 +127,11 @@ def parser():
     )
     rate.add_argument("--gate", required=True, type=Path)
     rate.add_argument("--family", required=True)
+    rate.add_argument(
+        "--repeats",
+        action="store_true",
+        help="include all priced fresh-base attempts and their durations",
+    )
     route = sub.add_parser(
         "route", help="estimate a sequence from local history without invoking any agents"
     )
@@ -240,7 +245,12 @@ def dispatch(args, ledger):
             return 2
         return 0 if result["passed"] else 1
     elif action == "history":
-        print(json.dumps(history_row(ledger, read_json(args.gate), args.family), allow_nan=False))
+        print(
+            json.dumps(
+                history_row(ledger, read_json(args.gate), args.family, repeats=args.repeats),
+                allow_nan=False,
+            )
+        )
     elif action == "drive":
         result = drive(
             ledger,
@@ -273,7 +283,9 @@ def main(argv=None):
             )
             return 0
         if args.action == "route":
-            emit(read_history(args.history).advise(**read_json(args.request)))
+            router = read_history(args.history)
+            request = read_json(args.request)
+            emit((router.pair if "strategy" in request else router.advise)(**request))
             return 0
         if args.action == "learn":
             records = [read_json(p) for p in args.receipts]

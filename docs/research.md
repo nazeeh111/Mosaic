@@ -75,6 +75,20 @@ hypothesis. A literature search cannot establish priority.
   failure was a reasonable hypothesis. The [replay](../bench/ROUTING.md)
   found it more expensive at the main setting with no additional solves.
 
+## Pricing another attempt
+
+The [December release of g-harness-evals](https://github.com/garrytan/g-harness-evals/releases/tag/all-runs-v1)
+exposes repeated, matched trials together with cost, duration and corrections.
+[The Retry Tax](https://arxiv.org/abs/2611.29133) analyzes how the tasks
+remaining after failure are systematically harder. [Reset and Discard](https://arxiv.org/abs/2601.21522)
+and [variable-length cascading bandits](https://proceedings.mlr.press/v151/santara22a.html)
+motivate treating the stopping point as a decision. Here the question
+is whether to pay for a fresh attempt from the same agent, switch agents,
+or stop. Within a given issue, if the first draw from a configuration
+failed, remove that actual draw before pricing the next one. This uses
+all other measured attempts, with one vote per task. The comparison is
+an offline expectation over observed records, not a production guarantee.
+
 ## Limits on interpretation
 
 Public benchmarks are exposed. OpenAI's [analysis of SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)

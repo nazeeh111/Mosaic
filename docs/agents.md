@@ -151,3 +151,45 @@ The loss parameter states the value assigned to an unresolved issue.
 Forecasts assume recorded outcomes transfer to new tasks. An agent
 starting from someone else's partial patch can behave differently. See
 the [routing replay](../bench/ROUTING.md) for evaluation limits.
+
+## Decide between retry, switch and stop
+
+For fully independent attempts, save the measured duration of each
+priced run on the pinned base. The gate must reject the base and have
+different commands from the search. Repeated agents need stable names.
+Use one line per completed task.
+
+```sh
+mosaic history --repeats --gate acceptance.json --family parser >> repetitions.jsonl
+```
+
+This mode excludes warm starts and unpriced attempts. Preview a policy
+with `mosaic route request.json --history repetitions.jsonl` and a request
+such as
+
+```json
+{
+  "strategy":"fixed", "agents":["reader","writer"],
+  "loss_usd":10, "second_usd":0.002,
+  "limits":{"reader":2,"writer":1},
+  "reserves":{"reader":0.25,"writer":0.75}, "remaining":1
+}
+```
+
+To apply it, add `"routing":{"strategy":"fixed","loss_usd":10,"second_usd":0.002}`
+to a bounded drive plan like the one above. Supply `--history repetitions.jsonl`
+and set each allowed repeat's `limit` to 2. Each worker starts from the
+original commit. The recovery engine can reuse all workers' contributions
+between attempts. A first success stops the plan.
+
+The policy enumerates one or two attempts, including switching agents and
+stopping without spending. To price a repeat, each common training task
+must have at least two observations of that agent. An attempt is removed
+from its own retry pool. `second_usd` expresses how much a second of waiting
+costs you. Setting it to zero optimizes for price and unresolved tasks alone.
+
+The optional `duration` strategy can change the second choice depending
+on the elapsed first attempt. Its costs and benefits varied in
+[the December data](../bench/PORTFOLIO.md). Time and loss preferences
+do not change authorization limits. Keep inference access and provider
+budget enforcement outside Mosaic.

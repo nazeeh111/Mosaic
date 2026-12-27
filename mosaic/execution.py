@@ -300,6 +300,7 @@ def capture(
                     skipped=skipped,
                     command_digest=digest(argv),
                     start_tree=digest(start),
+                    independent=task is None and start == ws.base,
                 )
                 result["terminal"] = ledger.record(run, "terminal", read_tree(root, ws.base))
     finally:

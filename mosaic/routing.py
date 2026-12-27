@@ -9,14 +9,11 @@ from __future__ import annotations
 
 import json
 import math
+from dataclasses import asdict
 from functools import cache
 from pathlib import Path
 
-
-def money(value):
-    if type(value) not in (float, int) or not math.isfinite(value) or value < 0:
-        raise ValueError("expected finite nonnegative USD amount")
-    return value
+from .portfolio import Trial, money, plan
 
 
 def read_history(path):
@@ -29,19 +26,63 @@ class Router:
     def __init__(self, episodes):
         self.history = []
         self.tasks = set()
+        self.independent = []
         for row in episodes:
             key = row["task"]
             if not isinstance(key, str) or not key or key in self.tasks:
                 raise ValueError("missing or duplicate history task")
             self.tasks.add(key)
             results = {}
+            panel = {}
             for name, entry in row["outcomes"].items():
                 if not name or type(entry["passed"]) is not bool:
                     raise ValueError("expected a named agent and boolean verdict")
                 results[name] = (entry["passed"], money(entry["usd"]))
+                if "trials" in entry:
+                    trials = [Trial(t["passed"], t["usd"], t["seconds"]) for t in entry["trials"]]
+                    if not trials or (trials[0].passed, trials[0].usd) != results[name]:
+                        raise ValueError("inconsistent first attempt")
+                    panel[name] = trials
             self.history.append((row.get("family"), results))
+            if panel:
+                self.independent.append(panel)
         if not self.history:
             raise ValueError("empty routing history")
+
+    def pair(
+        self,
+        agents,
+        *,
+        strategy,
+        loss_usd=2.0,
+        second_usd=0.0,
+        limits=None,
+        reserves=None,
+        remaining=None,
+        task=None,
+    ):
+        """Fresh-base attempts only. Pick at most one follow-up, including a retry."""
+        if strategy not in {"fixed", "duration"}:
+            raise ValueError("unknown two-attempt policy")
+        if task in self.tasks:
+            raise ValueError("routing history contains this task")
+        names = set(agents)
+        panel = [row for row in self.independent if names <= row.keys()]
+        choice = plan(
+            panel,
+            names,
+            loss_usd=loss_usd,
+            second_usd=second_usd,
+            limits=limits,
+            reserve=reserves,
+            remaining=remaining,
+        )[strategy]
+        return {
+            "strategy": strategy,
+            "support": len(panel),
+            "next": choice.first,
+            "policy": asdict(choice),
+        }
 
     def advise(
         self,

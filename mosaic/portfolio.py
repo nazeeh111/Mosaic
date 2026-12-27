@@ -9,10 +9,15 @@ Average per task first so a heavily sampled task cannot dominate.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from statistics import median
 
-from .routing import money
+
+def money(value):
+    if type(value) not in (float, int) or not math.isfinite(value) or value < 0:
+        raise ValueError("expected finite nonnegative cost")
+    return value
 
 
 @dataclass(frozen=True)
@@ -53,8 +58,12 @@ def plan(history, agents, *, loss_usd, second_usd=0.0, limits=None, reserve=None
     names = sorted(set(agents))
     if not names or len(names) > 64 or not all(isinstance(k, str) and k.strip() for k in names):
         raise ValueError("expected 1-64 named agents")
+    if limits is not None and any(type(limits[n]) is not int or limits[n] < 1 for n in names):
+        raise ValueError("all agents need positive attempt limits")
+    if remaining is not None and reserve is None:
+        raise ValueError("a spending limit requires an explicit reservation per agent")
     cap = float("inf") if remaining is None else money(remaining)
-    price = {a: money(reserve[a]) if reserve else 0.0 for a in names}
+    price = {a: money(reserve[a]) if reserve is not None else 0.0 for a in names}
     rows = [r for r in history if all(r.get(a) for a in names)]
     if not rows:
         raise ValueError("no complete history shared by these agents")

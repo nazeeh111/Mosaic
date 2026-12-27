@@ -178,3 +178,79 @@ raise SystemExit(7)
         )
         with self.assertRaises(ValueError):
             drive(self.log, plan, router=Router([emitted]))
+
+    def test_evidence_priced_retries_start_from_base_and_share_repairs(self):
+        from mosaic.control import history_row
+        from mosaic.routing import Router
+
+        agent = "fresh"
+        results = {
+            "passed": False,
+            "usd": 0.2,
+            "trials": [
+                {"passed": False, "usd": 0.2, "seconds": 1.2},
+                {"passed": True, "usd": 0.2, "seconds": 1.5},
+            ],
+        }
+        rows = [{"task": "training", "outcomes": {agent: results}}]
+        router = Router(rows)
+        script = f"""from pathlib import Path
+import json,os
+p=Path("code_under_test.py")
+assert p.read_text()=={tree()["code_under_test.py"]!r}
+assert json.loads(os.environ["MOSAIC_TASK"])["resume"] is None
+x={tree(1, 0, 7)["code_under_test.py"]!r}
+y={tree(0, 2, 7)["code_under_test.py"]!r}
+p.write_text(x if os.environ["MOSAIC_RUN"].endswith("/1") else y)
+raise SystemExit(13)
+"""
+        plan = {
+            "reserve_usd": 0.4,
+            "routing": {"strategy": "fixed", "loss_usd": 1, "second_usd": 0},
+            "agents": [
+                {
+                    "name": agent,
+                    "limit": 2,
+                    "reserve_usd": 0.2,
+                    "usd": 0.2,
+                    "argv": [sys.executable, "-c", script],
+                    "timeout": 60,
+                }
+            ],
+        }
+        request = self.root / "r.json"
+        request.write_text(json.dumps({**plan["routing"], "agents": [agent]}))
+        path = self.root / "trials.jsonl"
+        path.write_text(json.dumps(rows[0]) + "\n")
+        with patch("mosaic.cli.emit") as output:
+            code = main(["route", str(request), "--history", str(path)])
+        self.assertEqual(code, 0)
+        self.assertEqual(output.call_args.args[0]["policy"]["second"], agent)
+        result = drive(self.log, plan, router=router)
+        self.assertTrue(result["solved"])
+        self.assertEqual(result["history"][-1]["status"], "recovered")
+        self.assertEqual([x["exit"] for x in result["history"][:-1]], [13, 13])
+        self.assertEqual(result["calls"], {agent: 2})
+        self.assertAlmostEqual(result["reserved_usd"], 0.4)
+        self.assertTrue(drive(self.log, plan, router=router)["solved"])
+        self.assertEqual(len(self.log.runs()), 2)
+        row = history_row(self.log, GATE, "local", repeats=True)
+        trials = row["outcomes"][agent]["trials"]
+        self.assertEqual([r["passed"] for r in trials], [False, False])
+        self.assertTrue(all(r["seconds"] > 0 for r in trials))
+        # The measured failures should make another identical wager unattractive.
+        self.assertIsNone(Router([row]).pair([agent], strategy="duration", loss_usd=1)["next"])
+
+    def test_sparse_or_incompatible_history_cannot_authorize_retry(self):
+        from mosaic.routing import Router
+
+        r = Router([{"task": "old", "outcomes": {"a": {"passed": True, "usd": 0.1}}}])
+        with self.assertRaisesRegex(ValueError, "complete history"):
+            r.pair(["a"], strategy="fixed")
+        with self.assertRaisesRegex(ValueError, "unsupported options"):
+            drive(
+                self.log,
+                {"agents": [], "reserve_usd": 0, "routing": {"strategy": "fixed", "attempts": 1}},
+                router=r,
+            )
+        self.assertFalse(self.log.runs())

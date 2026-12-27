@@ -9,7 +9,7 @@ from pathlib import Path
 from .audit import audit
 from .engine import recover, verify
 from .execution import capture, evaluate
-from .routing import money
+from .portfolio import Plan, money
 from .search import feedback
 from .workspace import Workspace, _check_command, digest, expand
 
@@ -68,8 +68,8 @@ def _gate(ws, spec):
     return gate
 
 
-def history_row(ledger, spec, family):
-    """Grade each agent's first completed, priced attempt independently."""
+def history_row(ledger, spec, family, *, repeats=False):
+    """Grade the first priced attempt or all independent base attempts."""
     ws = ledger.ws
     gate = _gate(ws, spec)
     negative = evaluate(gate, gate.base)
@@ -82,11 +82,17 @@ def history_row(ledger, spec, family):
     results = {}
     for row in ledger.runs():
         agent = row["agent"]
-        if agent in results or row["usd"] is None or row["run"] not in terminals:
+        if (agent in results and not repeats) or row["usd"] is None or row["run"] not in terminals:
             continue
         outcome = row["outcome"]
         if not outcome or outcome.get("status") == "interrupted":
             raise ValueError("unresolved worker, cannot grade terminal")
+        if repeats and (
+            not outcome.get("independent")
+            or outcome.get("status") == "error"
+            or outcome.get("start_tree") != digest(ws.base)
+        ):
+            continue
         oid = terminals[row["run"]]
         if outcome.get("terminal", oid) != oid:
             raise ValueError("terminal does not match worker outcome")
@@ -94,10 +100,13 @@ def history_row(ledger, spec, family):
         result = evaluate(gate, tree)
         if result["error"]:
             raise ValueError("gate error on terminal snapshot, refusing to mislabel outcome")
-        results[agent] = {
+        attempt = {
             "passed": gate.admissible(tree) and result["passed"] == gate.target,
             "usd": row["usd"],
         }
+        entry = results.setdefault(agent, attempt.copy())
+        if repeats:
+            entry.setdefault("trials", []).append({**attempt, "seconds": money(outcome["elapsed"])})
     if not results:
         raise ValueError("need priced terminal attempts to write a history row")
     return {"task": ws.key, "family": family, "gate": gate.fingerprint(), "outcomes": results}
@@ -194,13 +203,21 @@ def drive(ledger, plan, *, policy=None, router=None):
     """
     agents = plan["agents"]
     options = plan.get("routing", {})
+    paired = "strategy" in options
+    keys = (
+        {"strategy", "loss_usd", "second_usd"}
+        if paired
+        else {"first", "loss_usd", "attempts", "family", "adapt_spend"}
+    )
+    if set(options) - keys:
+        raise ValueError("unsupported options for the selected routing policy")
     if options and router is None:
         raise ValueError("a routing plan needs --history")
     if router and ledger.ws.key in router.tasks:
         raise ValueError("routing history contains this task")
     if router and options.get("first") and options["first"] not in {a["name"] for a in agents}:
         raise ValueError("starting agent must be in the approved plan")
-    if router:
+    if router and not paired:
         horizon = options.get("attempts", 3)
         if type(horizon) is not int or not 1 <= horizon <= 3:
             raise ValueError("history-based plans support one to three attempts")
@@ -229,7 +246,15 @@ def drive(ledger, plan, *, policy=None, router=None):
     prefix = "drive-" + digest(plan)[:16] + "/"
     used = {a["name"]: 0 for a in agents}
     costs = {a["name"]: a["reserve_usd"] for a in agents}
+    limits = {a["name"]: a["limit"] for a in agents}
+    choice = None
+    if paired:
+        recommendation = router.pair(
+            used, limits=limits, reserves=costs, remaining=budget, task=ledger.ws.key, **options
+        )
+        choice = Plan(**recommendation["policy"])
     reserved = 0.0
+    first_seconds = None
     prior = {}
     for r in ledger.runs():
         if r["run"].startswith(prefix):
@@ -241,6 +266,10 @@ def drive(ledger, plan, *, policy=None, router=None):
                 raise ValueError(
                     "interrupted external run, inspect effects before editing the plan"
                 )
+            if choice and not prior:
+                if r["agent"] != choice.first or not r["outcome"].get("independent"):
+                    raise ValueError("the proposed first attempt differs from the recorded plan")
+                first_seconds = r["outcome"]["elapsed"]
             prior[r["agent"]] = r["usd"]
             used[r["agent"]] += 1
             reserved += costs[r["agent"]]
@@ -255,6 +284,12 @@ def drive(ledger, plan, *, policy=None, router=None):
             break
         if router is None:
             agent = _select(agents, used, result["residual"]["missing"], budget - reserved)
+        elif choice:
+            if sum(used.values()) >= 2:
+                break
+            selected = choice.after_failure(first_seconds) if prior else choice.first
+            step["routing"] = {**recommendation, "next": selected}
+            agent = next((a for a in agents if a["name"] == selected), None)
         else:
             left = horizon - sum(used.values())
             if left <= 0:
@@ -278,8 +313,13 @@ def drive(ledger, plan, *, policy=None, router=None):
             agent = next((a for a in agents if a["name"] == selected), None)
         if not agent:
             break
-        tree, task = resume_point(ledger, out / "next.json")
         name = agent["name"]
+        if used[name] >= limits[name] or reserved + costs[name] > budget + 1e-9:
+            raise ValueError("agent action exceeds the authorized plan")
+        tree, task = resume_point(ledger, out / "next.json")
+        if choice:
+            # The repeat estimator assumes a clean start for each draw.
+            tree, task = None, None
         run = f"{prefix}{sum(used.values()) + 1}"
         reserved += agent["reserve_usd"]
         used[name] += 1
@@ -299,6 +339,8 @@ def drive(ledger, plan, *, policy=None, router=None):
             meter=agent.get("meter"),
         )
         step["exit"] = outcome["exit"]
+        if choice and sum(used.values()) == 1:
+            first_seconds = outcome["elapsed"]
     return {
         "history": history,
         "reserved_usd": reserved,
