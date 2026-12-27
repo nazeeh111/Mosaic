@@ -9,6 +9,9 @@ import unittest
 from pathlib import Path
 
 SYMPY = {
+    "13798": {"printing.tests.test_latex": ["test_latex_basic"]},
+    "15875": {"core.tests.test_arit": ["test_Add_is_zero"]},
+    "18211": {"core.tests.test_relational": ["test_issue_18188"]},
     "19783": {
         "physics.quantum.tests.test_dagger": ["test_scalars", "test_matrix", "test_dagger_mul"],
         "physics.quantum.tests.test_operator": [

@@ -13,6 +13,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 NAMES = {
+    "13798": ["custom", "thin-space", "times", "plain"],
+    "15875": ["unknown", "nonzero", "cancellation", "real"],
+    "18211": ["fallback", "linear", "finite"],
     "14315": ["inherit-empty", "inherit-none", "override", "omit-pg", "pg-options"],
     "19783": ["left-unit", "right-unit", "plain-product", "adjoint-square"],
     "10999": ["mm:ss", "h:mm:ss", "positive", "mixed-sign"],
@@ -72,6 +75,36 @@ def checks(case):
                 pg({"PASSWORD": "p", "OPTIONS": {"sslmode": "require"}})[1]
                 == {"PGPASSWORD": "p", "PGSSLMODE": "require"}
             ),
+        ]
+    if case == "13798":
+        from sympy import latex, symbols
+
+        a, b = symbols("a b")
+        return [
+            lambda: latex(a * b, mul_symbol="::") == "a::b",
+            lambda: latex(a * b, mul_symbol=r"\,") == r"a\,b",
+            lambda: latex(a * b, mul_symbol="times") == r"a \times b",
+            lambda: latex(a * b) == "a b",
+        ]
+    if case == "15875":
+        from sympy import I, Integer, Symbol
+
+        x = Symbol("x", real=True)
+        return [
+            lambda: ((1 + I) ** 2 - 2 * I).is_zero is not False,
+            lambda: (Integer(3) + I).is_zero is False,
+            lambda: (I + x - I - x).is_zero is True,
+            lambda: (x + 2).is_zero is None,
+        ]
+    if case == "18211":
+        from sympy import Eq, FiniteSet, Symbol, cos, sin
+        from sympy.sets.conditionset import ConditionSet
+
+        t = Symbol("t")
+        return [
+            lambda: isinstance(Eq(t * cos(t), 5 * sin(t)).as_set(), ConditionSet),
+            lambda: Eq(t * 2, 4).as_set() == FiniteSet(2),
+            lambda: Eq(t**2, 9).as_set() == FiniteSet(-3, 3),
         ]
     if case == "19783":
         from sympy import Mul

@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def python(case):
-    legacy = case in ("1142", "1921", "14531", "17139", "17655")
+    legacy = case in ("1142", "1921", "14531", "17139", "17655", "13798", "15875", "18211")
     return os.environ.get(
         "MOSAIC_LEGACY_PYTHON" if legacy else "MOSAIC_BENCH_PYTHON", sys.executable
     )

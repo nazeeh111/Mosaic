@@ -1,0 +1,121 @@
+{
+  "outcomes": {
+    "url": "https://raw.githubusercontent.com/SWE-bench/experiments/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260901_mini-v2.4.2_gemini-3-5-flash/per_instance_details.json",
+    "sha256": "2217bde53ceffe19cfdb937fabe9c30018b631c973d6af42bcc77049d4ef12ed"
+  },
+  "traces": {
+    "django__django-10973": {
+      "trace": "e74760148abe27d27dea63823d9da25e6285553c25a32d5eada644c1a092dae5"
+    },
+    "django__django-10999": {
+      "trace": "442a7c774937fd6f09b8308b7e16137790587d73d7aaae84fdc8a221109cb446"
+    },
+    "django__django-13794": {
+      "trace": "599ed9c9684b13065d3a75feb4f96076d7c89e2b3101abe9cfda0b5b13dddf59"
+    },
+    "django__django-14011": {
+      "trace": "37c9f4d067325012cb53498d921c5378d19f7e033e8bc3c189d7649050448747"
+    },
+    "django__django-14315": {
+      "trace": "b82f8fcd440744be580812641138f0c983f2d29ef8121b6d38e3fe5405b9dd8a"
+    },
+    "django__django-14771": {
+      "trace": "7dfc79d8356e38732bf3d225a516a7b209976b3c7c55b1efcb06820a2f89897a"
+    },
+    "django__django-14792": {
+      "trace": "331325e8bb683de5fa2b35b2ede193ac9f7e24fe985361c4861fa5da77f6a800"
+    },
+    "django__django-15098": {
+      "trace": "a4291d2359c08f107b98c1dfc6211750301731d024369e6ae724aa9b206bdcd9"
+    },
+    "django__django-15973": {
+      "trace": "50a24b4d71e047dbd60d51281f248e16736b61e6a1ee7470efb3411c97e4140b"
+    },
+    "django__django-16502": {
+      "trace": "f233e4ec2636354b842dedfd6c1a9a3523d74e2a27afa9cd18d7f5cff985724f"
+    },
+    "pytest-dev__pytest-10356": {
+      "trace": "838217b70196497085908e4c8eeca6c81d2c9df1d49ae8f958c186fff2c69467"
+    },
+    "pytest-dev__pytest-5840": {
+      "trace": "dc755ebc3475908b696ea0db10600b96bbe5de1af80f818b1562c46d98cd99b9"
+    },
+    "pytest-dev__pytest-7205": {
+      "trace": "35e377e4472d68c012af443a7cb50c8cf52a12b71246f27e2b115523ca4757a4"
+    },
+    "sympy__sympy-13798": {
+      "trace": "d227f832b93459fad5f9f9ace7333b010879f22122b6cf02d967715902a8898f"
+    },
+    "sympy__sympy-15875": {
+      "trace": "930f5a5dd33b8ad6f2d3e5bd7f39d0746b21ae9ae11c06886bcc9bf7da94078a"
+    },
+    "sympy__sympy-18211": {
+      "trace": "07bf6af4313466924c5b61862a32e61a0385b4f8dc11fbe436e7a897264e4f68"
+    },
+    "sympy__sympy-18763": {
+      "trace": "574985846997b9da825565c83994e381b8777b6d976e5a3094f3368bbbb8e947"
+    },
+    "sympy__sympy-19495": {
+      "trace": "fb448369a7e93f7a39af5d04cd1a3d01feb2413eb9c74a0f3653634d25805f83"
+    },
+    "sympy__sympy-20916": {
+      "trace": "259c35ea9737b95e6a17fc8edbcbad3fa03ffc2c27e726d17e4521f8bc210765"
+    },
+    "sympy__sympy-21596": {
+      "trace": "6fbc53c03f1c8fde849a9cf09d035e045949bde960667bf42574d74d60ba11ce"
+    },
+    "sympy__sympy-21930": {
+      "trace": "38047f9196254c29ef36484b16e063b73d86d66b421ef66ab35ccebaa4b9e92f"
+    },
+    "sympy__sympy-22080": {
+      "trace": "74c27d931f7c67222f4a6506ec6b2e72dc7a680dc4c8687c072bc2e902dc6a0a"
+    },
+    "sympy__sympy-23950": {
+      "trace": "820289588d7d6bbe188a3979a4f7f47aa4fd4c4d9f7c892eaccb84bc74d3bece"
+    }
+  },
+  "revisions": {
+    "16502": {
+      "base": "246eb4836a6fb967880f838aa0d22ecfdca8b6f1",
+      "repo": "django/django",
+      "archive": "99012a4b7b640f897c46f1ee0cce298049dc81d425954cbe3358f9c42865ff14",
+      "diff": "d49a054c05941cb062c8949ec6a6e221f46dbee39c1cb33099a1c91423f8d3d8",
+      "id": "django__django-16502"
+    },
+    "10356": {
+      "base": "3c1534944cbd34e8a41bc9e76818018fadefc9a1",
+      "repo": "pytest-dev/pytest",
+      "archive": "120e1af522d5ebd2bf720d65cd953767c32139e59517b8f1bbdc3bd9d0aa45c4",
+      "diff": "f7f62badafa44c80240890ac60f3d7dafaf2b7fc93dca86edf1c1b0f6e9e2642",
+      "id": "pytest-dev__pytest-10356"
+    },
+    "5840": {
+      "base": "73c5b7f4b11a81e971f7d1bb18072e06a87060f4",
+      "repo": "pytest-dev/pytest",
+      "archive": "668a7049bee81e6c151564dcc891a03632e92cacdba2ef5d6f87673e35581bfa",
+      "diff": "f5f50ac62e9f2032c38ee8bd20e84deae34fc5eeef41fd6f0b360ac252642cac",
+      "id": "pytest-dev__pytest-5840"
+    },
+    "13798": {
+      "base": "7121bdf1facdd90d05b6994b4c2e5b2865a4638a",
+      "repo": "sympy/sympy",
+      "archive": "882db8997383c6bf7734116db642ccb15890bcb70acf40a8a991e27b17986f1d",
+      "diff": "029969ddab9e882b2a1e944753ea707549b5c9a66efedb3fd47c4ce2bf13ae56",
+      "id": "sympy__sympy-13798"
+    },
+    "15875": {
+      "base": "b506169ad727ee39cb3d60c8b3ff5e315d443d8e",
+      "repo": "sympy/sympy",
+      "archive": "f6e55368dd83f7115b1055e6ed0e58ba59c609fb0359cacb10800a7f1585efb8",
+      "diff": "bac61ca0838c325f8d30a8de8c57ff823849353c65fa157233fead8e6fe2e1c9",
+      "id": "sympy__sympy-15875"
+    },
+    "18211": {
+      "base": "b4f1aa3540fe68d078d76e78ba59d022dd6df39f",
+      "repo": "sympy/sympy",
+      "archive": "8943a11c84cfa6289ce979f5230df09b14d192856ef9a58a4c5bbe594073bf4a",
+      "diff": "8f732c217debaea5bfbbbca7bccd82786c04501e57a5309579537f397678b68c",
+      "id": "sympy__sympy-18211"
+    }
+  }
+}
