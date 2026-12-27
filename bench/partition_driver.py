@@ -37,6 +37,12 @@ def main():
     request = json.load(sys.stdin)
     root = Path.cwd()
     profile = None
+    if "coverage" in request:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from bench.line_profile import Coverage
+
+        sys.path.pop(0)
+        profile = Coverage(root, request["coverage"])
     if "sites" in request:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from bench.partition import Profile, Region
@@ -105,7 +111,9 @@ def main():
     class Results(unittest.TextTestResult):
         def startTest(self, test):
             if profile is not None:
-                self.active = profile.test(test.id())
+                self.active = profile.test(
+                    sorted(found).index(test.id()) if "coverage" in request else test.id()
+                )
                 self.active.__enter__()
             super().startTest(test)
 
