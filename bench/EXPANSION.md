@@ -187,3 +187,43 @@ before calibration. Setting `--jobs 1` runs one issue at a time. Published
 records use the original seven directories plus the amended 20438
 directory. The [evidence reader](evidence.py) checks the submitted trees,
 pre-grading decisions, budget, gate receipts and exact accepted bytes.
+
+### Follow-up on edit necessity and test coverage
+
+[The larger checks](expanded_edges.py) were designed after the two
+successes. These use no agent calls, and none of their results enter
+the original search. [The intervention record](results/expanded-challenge.json)
+gives every edit mask, patch digest, disagreement count, gate and timing.
+
+* **Django 12262.** The accepted patch matched the upstream implementation
+  on 2,496 combinations of positional, named and repeated arguments.
+  The original checkout differed on 606. The rejected early proposal
+  also agreed on every combination. The grid always supplied a mapping
+  of keyword defaults. The original tests exercised an omitted mapping
+  and raised four errors in that proposal. A large grid can miss a
+  single important state.
+* **SymPy 15809.** Removing both docstring edits kept both upstream tests
+  green. Restoring the individual branch from either of the two code
+  donors failed at least one test. With just documentation, both empty
+  inputs and their compositions still failed. Two different coding
+  agents contributed to the surviving program change. The third source
+  supplied only documentation. These interventions establish local
+  necessity within this construction. A different patch could solve
+  the issue with fewer sources.
+* **Changing outcomes.** Across 996 observations, the two initial
+  reference runs agreed, but the accepted SymPy version disagreed on
+  six nonempty pairs. The same code without its docstrings disagreed
+  on zero. The [seed diagnostic](results/seed-check.json) reran both
+  the upstream and recovered versions under six matched interpreter
+  hash seeds. Every matched pair of executions agreed on all 996
+  observations. Comparing each upstream run to upstream seed zero
+  produced 0, 8, 6, 6, 4 and 6 differences. Some differences concern
+  actual returned values in subclasses. The first discrepancy remains
+  in the record. This check found no additional discrepancy attributable
+  to the patch under matched seeds. It took 770.5 seconds and 36.8 CPU
+  seconds across twelve processes.
+
+After the original expanded trials, run `python3 -B -m bench.expanded_challenge`.
+The six-seed diagnostic, `python3 -B -m bench.seed_check`, reads that run's
+checked identity, the sealed answer and the original archive. It disables
+site modules and permits the explicit seed as in the [merge test](BOUNDS.md).

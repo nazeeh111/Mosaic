@@ -1,0 +1,270 @@
+{
+  "12262": {
+    "cases": {
+      "base": {
+        "cpu": 1.0199559999999996,
+        "edits": [],
+        "mismatches": {
+          "context": 170,
+          "regular": 170,
+          "repeated": 266
+        },
+        "observations": "25d84c5f3625d0ac054c9aa12ef6b2508164e9f865b0176b2ae724dde6f6dda0",
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "seconds": 16.043347750000976,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 1.1998379999999995,
+          "errors": 2,
+          "executed": 22,
+          "failures": 2,
+          "log_digest": "d02ef55743a8731aa4357298573097142cbc3a9d33f24a48f70feab4eec31b11",
+          "passed": false,
+          "seconds": 16.7896404589992,
+          "skipped": 0
+        }
+      },
+      "recovered": {
+        "cpu": 0.9934349999999998,
+        "edits": [
+          8192
+        ],
+        "mismatches": {},
+        "observations": "4b08929c2057af3dd529a48e708ff688a875e9ce0858081291f07b2b29cb8fed",
+        "patch": "004022182e3b35aa4d29eaac2f300440747b3997d21b856d2cdc0183bd167733",
+        "seconds": 13.39583616699747,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 1.2137430000000007,
+          "errors": 0,
+          "executed": 22,
+          "failures": 0,
+          "log_digest": "011f4ae60c5328c8a67fb5af8e39e86cb4a972916a14a36bcfb4343e66443767",
+          "passed": true,
+          "seconds": 15.62679391599886,
+          "skipped": 0
+        }
+      },
+      "rejected": {
+        "cpu": 0.9976779999999987,
+        "edits": [
+          2048
+        ],
+        "mismatches": {},
+        "observations": "4b08929c2057af3dd529a48e708ff688a875e9ce0858081291f07b2b29cb8fed",
+        "patch": "fa3b5d4d45427da094ffafad626cbd7a9a6144cc4763d0c366804a16b3b9a63e",
+        "seconds": 15.61471320900091,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 1.2046749999999993,
+          "errors": 4,
+          "executed": 22,
+          "failures": 0,
+          "log_digest": "74e8dccd3bdc95bb35256b7b8b0d0ce2ce0a4dbd3816c4fd2bfaf00e63f279bb",
+          "passed": false,
+          "seconds": 17.996357416999672,
+          "skipped": 0
+        }
+      }
+    },
+    "fixture": "99bb5981801518e459393120d7625c545fee6c8f6d5925f47aac38b82706de94",
+    "groups": {
+      "context": 688,
+      "regular": 688,
+      "repeated": 1120
+    },
+    "ids": {
+      "base": "c6bcd78ccd28e0810babe425c7848e8e4a64f5576f052e78cadaf2a57f49567f",
+      "recovered": "229b852db9823e9becb40d449803009d69ccf77b9ced46793813c84bab4bee48",
+      "rejected": "8dd5d1c05cd566b492fee81c56ab21794c5b850c183d63a10f06b43d41cffd3f"
+    },
+    "reference": "4b08929c2057af3dd529a48e708ff688a875e9ce0858081291f07b2b29cb8fed",
+    "reference_costs": [
+      {
+        "cpu": 1.047463,
+        "seconds": 19.455911291999655
+      },
+      {
+        "cpu": 1.0384449999999996,
+        "seconds": 20.12517900000239
+      }
+    ],
+    "task": "847f848ab7bae47746bdf023b3f687f34e117bfaa316fe660bb62dd8e1db98bf"
+  },
+  "15809": {
+    "cases": {
+      "base": {
+        "cpu": 2.678853,
+        "edits": [],
+        "mismatches": {
+          "empty": 12,
+          "nested": 96
+        },
+        "observations": "32dd828529641fa5c13d2e09c59a0988401ec5733b6f432d71f01ae9b39e164a",
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "seconds": 40.80926254199949,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 2.5231350000000026,
+          "errors": 2,
+          "executed": 2,
+          "failures": 0,
+          "log_digest": "a2b599df379af1596b346ccb462577917d13a2f8c46314c2b8463230880ad223",
+          "passed": false,
+          "seconds": 43.907598959001916,
+          "skipped": 0
+        }
+      },
+      "documentation": {
+        "cpu": 2.810148999999999,
+        "edits": [
+          4194304,
+          16777216
+        ],
+        "mismatches": {
+          "empty": 12,
+          "nested": 96
+        },
+        "observations": "32dd828529641fa5c13d2e09c59a0988401ec5733b6f432d71f01ae9b39e164a",
+        "patch": "1c5cacd3be2bc952107da5ab26df11d94ce12d0f7b1f87e615ee97f2a13ce23c",
+        "seconds": 46.60897345799822,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 2.7886520000000026,
+          "errors": 2,
+          "executed": 2,
+          "failures": 0,
+          "log_digest": "17f0c36418f4f068a0adb3c196d696cc1cc3537cbbb17d702168f7fe91b31c4a",
+          "passed": false,
+          "seconds": 62.49575533300231,
+          "skipped": 0
+        }
+      },
+      "exchange_only": {
+        "cpu": 3.152006,
+        "edits": [
+          137438953472
+        ],
+        "mismatches": {},
+        "observations": "c34d8a78fbc47f0aa2dd776aca44aa110aca9815e6d93d5d9c5058e36ae41632",
+        "patch": "ec8ca4bf2db899f4e475e540bca51451ca5ae14c3f35a884b225869716a682c9",
+        "seconds": 62.90108537500055,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 3.134825999999995,
+          "errors": 0,
+          "executed": 2,
+          "failures": 0,
+          "log_digest": "31434f1bd538bcd00e9fe90bc6c9da7f238a01e70f130919d5ba11d6d6f9b277",
+          "passed": true,
+          "seconds": 67.64631974999793,
+          "skipped": 0
+        }
+      },
+      "recovered": {
+        "cpu": 3.0755610000000004,
+        "edits": [
+          4194304,
+          16777216,
+          137438953472
+        ],
+        "mismatches": {
+          "pair": 6
+        },
+        "observations": "e79d40f8eefcb7f10b17018e77bfed1295b9d6b97e625cca3b9cbdfef67af546",
+        "patch": "00a81edfe8a32974fb5c7debfd40883b77f31a3024084e4206d6a9627b4a02d4",
+        "seconds": 65.48448645900135,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 2.9230859999999996,
+          "errors": 0,
+          "executed": 2,
+          "failures": 0,
+          "log_digest": "9b5b9e586a71f7f490fc15b7230ab2c6bbe66c8f9cf43563bd3d082567127372",
+          "passed": true,
+          "seconds": 53.841222707997076,
+          "skipped": 0
+        }
+      },
+      "restore_donor": {
+        "cpu": 2.936957999999997,
+        "edits": [
+          32
+        ],
+        "mismatches": {
+          "empty": 6,
+          "nested": 42,
+          "pair": 4
+        },
+        "observations": "3747c73356e94cd52f7c0a99722febf9c4e4b4f632a45cfebbcd3494810fa2c9",
+        "patch": "3bd7dd4b2bf964b9146efab68f4570819e01582f9a6b911d42e9abb46a298280",
+        "seconds": 59.13930441699995,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 2.8115699999999944,
+          "errors": 0,
+          "executed": 2,
+          "failures": 2,
+          "log_digest": "c3b0792a8d3a336e242adcac902ede0b4635f1a472831546899289aa499a79ea",
+          "passed": false,
+          "seconds": 54.058449667001696,
+          "skipped": 0
+        }
+      },
+      "restore_host": {
+        "cpu": 3.0483110000000053,
+        "edits": [
+          16
+        ],
+        "mismatches": {
+          "empty": 6,
+          "nested": 42,
+          "pair": 8
+        },
+        "observations": "a8737c57c72c895b67f03b4e03d624eb1177719957ee4a1231ae7f6110d5547e",
+        "patch": "c3a72d7b261691f63aa11270d166a883ffff4f8208113028173cc807f99bb975",
+        "seconds": 73.00807570799952,
+        "upstream": {
+          "build_failure": false,
+          "cpu": 2.661595999999996,
+          "errors": 0,
+          "executed": 2,
+          "failures": 2,
+          "log_digest": "86eb8996f37dc503c81b06de6f004924bfb51c8d5d2de5f75d435ef9ecd1bfd3",
+          "passed": false,
+          "seconds": 50.07749649999823,
+          "skipped": 0
+        }
+      }
+    },
+    "fixture": "99bb5981801518e459393120d7625c545fee6c8f6d5925f47aac38b82706de94",
+    "groups": {
+      "empty": 12,
+      "imaginary": 12,
+      "mixed": 12,
+      "nested": 96,
+      "one": 96,
+      "pair": 768
+    },
+    "ids": {
+      "base": "9597c02d25cd853c9aefafcff9803b9701a0d1569b7d0fac51aa81542fe3f973",
+      "documentation": "d29f96152c0f198018213b4fd6f153f1c177af1ef2f87fcd090abcbd00f9dbce",
+      "exchange_only": "f06545879c0c12864648bc2c76822ef06c9e45e8cf8133b6a0d4620bee9b27c8",
+      "recovered": "beef48d47ceb5d945ec8e347deb3d5f57f7fd11a5184a27fdf901fcd291ee0c9",
+      "restore_donor": "692706f32e9d9d4f7264697dc4d4f4e284eb915971c375ec07b221088a9cf939",
+      "restore_host": "9598ea033f89d2ac7c573482e5d8c76615f56d68b3b71d75814fa6bca0f5fba6"
+    },
+    "reference": "c34d8a78fbc47f0aa2dd776aca44aa110aca9815e6d93d5d9c5058e36ae41632",
+    "reference_costs": [
+      {
+        "cpu": 2.8228329999999993,
+        "seconds": 49.52499012500266
+      },
+      {
+        "cpu": 2.865928000000002,
+        "seconds": 47.095248208002886
+      }
+    ],
+    "task": "f23ea9e7a870566ffcf9450058337040b8ae16e0bfb174e7e26d22c8dcfde3f4"
+  }
+}

@@ -259,3 +259,37 @@ class ArchiveChecks(unittest.TestCase):
                 self.assertEqual(
                     row["status"] == "both", target["failure"] > 0 and preserved["failure"] > 0
                 )
+
+    def test_expansion_edits_and_seed_pairs(self):
+        follow = read("expanded-challenge")
+        original = {
+            r["case"]: r
+            for r in map(json.loads, (RESULTS / "expansion.jsonl").read_bytes().splitlines())
+        }
+        for c, study in follow.items():
+            run = original[c]["expanded"]
+            key = study["ids"]["recovered"]
+            self.assertEqual(study["cases"]["recovered"]["patch"], run["gates"][key]["patch"])
+            self.assertTrue(study["cases"]["recovered"]["upstream"]["passed"])
+        self.assertEqual(sum(follow["12262"]["groups"].values()), 2496)
+        django = follow["12262"]["cases"]
+        self.assertEqual(django["recovered"]["mismatches"], {})
+        self.assertEqual(django["rejected"]["mismatches"], {})
+        self.assertFalse(django["rejected"]["upstream"]["passed"])
+        sympy = follow["15809"]["cases"]
+        self.assertEqual(sympy["recovered"]["mismatches"], {"pair": 6})
+        for variant in ("documentation", "restore_host", "restore_donor", "base"):
+            self.assertFalse(sympy[variant]["upstream"]["passed"])
+        self.assertTrue(sympy["exchange_only"]["upstream"]["passed"])
+        self.assertEqual(len(sympy["exchange_only"]["edits"]), 1)
+        compared = read("seed-check")
+        self.assertEqual(len(compared), 12)
+        for r in compared:
+            self.assertEqual(r["matched"], {})
+            self.assertEqual(r["count"], 996)
+            self.assertEqual(r["fixture"], follow["15809"]["fixture"])
+            if r["name"] == "recovered":
+                self.assertEqual(r["tree"], follow["15809"]["ids"]["recovered"])
+        self.assertGreater(len({r["observations"] for r in compared}), 1)
+        for seed in range(6):
+            self.assertEqual(len({r["observations"] for r in compared if r["seed"] == seed}), 1)
