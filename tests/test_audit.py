@@ -84,3 +84,57 @@ class AuditTests(Project):
         self.assertEqual(new["cost"]["retained_trials"], 0)
         self.assertEqual(new["cost"]["cache_hits"], 0)
         self.assertTrue(audit(self.log, path / "report.json")["consistent"])
+
+    def test_passing_recovery_survives_new_failed_input(self):
+        self.log.record("x", "end", tree(1, 0, 8))
+        self.log.record("y", "end", tree(0, 2, 8))
+        prior, path = recover(self.log, budget=12)
+        self.assertEqual(prior["status"], "recovered")
+        self.log.record("late", "terminal", tree(5, 4, 3))
+        current, folder = recover(self.log, budget=0, reuse=True)
+        self.assertEqual(current["status"], "recovered")
+        self.assertEqual(current["tree"], prior["tree"])
+        self.assertTrue(current["new_over_failed_pool"])
+        self.assertTrue(current["cross_run_required"])
+        self.assertEqual(current["carried_from"], path.name)
+        self.assertEqual(current["attempts"], 0)
+        self.assertEqual(current["cost"]["retained_trials"], 1)
+        self.assertEqual(len([r for r in current["trace"] if r["role"] == "input"]), 3)
+        self.assertEqual(len(current["confirmations"]), 2)
+        self.assertTrue(all(not c["cached"] for c in current["confirmations"]))
+        self.assertTrue(audit(self.log, folder / "report.json")["decision_replay"])
+        with self.log.db:
+            self.log.db.execute(
+                "DELETE FROM evidence WHERE seq=?", (prior["confirmations"][-1]["evidence"],)
+            )
+        with self.assertRaisesRegex(ValueError, "missing evidence"):
+            audit(self.log, folder / "report.json")
+
+    def test_passing_input_precedes_reused_recovery(self):
+        self.log.record("x", "end", tree(1))
+        self.log.record("y", "end", tree(0, 2))
+        prior, _ = recover(self.log, budget=1)
+        self.assertEqual(prior["status"], "recovered")
+        self.log.record("late", "terminal", tree(1, 2))
+        current, folder = recover(self.log, budget=0, reuse=True)
+        self.assertEqual(current["status"], "selected")
+        self.assertFalse(current["new_over_failed_pool"])
+        self.assertNotIn("carried_from", current)
+        self.assertTrue(audit(self.log, folder / "report.json")["consistent"])
+
+    def test_measured_contradiction_blocks_old_solution(self):
+        self.log.record("x", "end", tree(1))
+        self.log.record("y", "end", tree(0, 2))
+        prior, _ = recover(self.log, budget=1)
+        self.assertEqual(prior["status"], "recovered")
+        rec = self.log.evidence(prior["tree"], prior["fingerprint"], prior["confirmations"][-1])
+        rec["passed"] ^= 1
+        rec["checks"]["x"] = False
+        self.log.measure(tree(1, 2), prior["fingerprint"], rec)
+        self.log.record("late", "end", tree(0, 3))
+        result, path = recover(self.log, budget=0, reuse=True)
+        self.assertEqual(result["status"], "inconclusive")
+        self.assertIn(prior["tree"], result["invalid_observations"])
+        self.assertIsNone(result["winner"])
+        self.assertFalse((path / "solution.patch").exists())
+        self.assertTrue(audit(self.log, path / "report.json")["consistent"])

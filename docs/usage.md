@@ -138,8 +138,15 @@ When another worker has contributed snapshots, Mosaic also reindexes up
 to 256 unsuccessful experiments from the preceding search. It matches
 edits by source location and content, rerenders the combined tree and
 requires the recorded bytes and test fingerprint. These observations can
-guide a new search before it asks another question. See
-`cost.retained_trials` and the `carried_from` report ID.
+guide a new search before it asks another question.
+
+A solution recovered by the last search can also survive a larger pool.
+If its edits still produce the same bytes, Mosaic can nominate it
+again at zero additional proposals, even with `--budget 0`. A passing input
+always takes precedence. The harness rechecks the final patch in fresh
+workspaces. A changed environment, contradictory observation or missing
+edit can prevent reuse. See `cost.retained_trials` and the
+`carried_from` report ID.
 
 Mosaic reruns the base and the final output. The cache key includes the
 commit and contract, interpreter, platform, PATH, and absolute file

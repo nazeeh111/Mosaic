@@ -13,7 +13,7 @@ from .workspace import canonical, digest
 
 
 def remap(space, previous_edits, previous_trace, limit=256):
-    """Rebase unsuccessful experiments onto a changed collection of donors.
+    """Rebase previous experiments onto a changed collection of donors.
 
     Bit positions change when even one more donor arrives. Require the
     same edit coordinates, admissible combination and byte identity.
@@ -37,11 +37,12 @@ def remap(space, previous_edits, previous_trace, limit=256):
 
 
 def recall(ledger, parent, space, fingerprint, snapshots):
-    """Carry unsuccessful proposals into a larger pool without changing attribution."""
+    """Carry measured proposals across a growing pool without changing attribution."""
     if not parent:
         return {}
     prior = ledger.report(parent)
     if prior["fingerprint"] != fingerprint or prior["status"] not in {
+        "recovered",
         "budget",
         "exhausted",
         "no_proposal",
@@ -51,11 +52,19 @@ def recall(ledger, parent, space, fingerprint, snapshots):
     origins = [{k: v for k, v in s.items() if k != "mask"} for s in prior["snapshots"]]
     if origins != snapshots[: len(origins)]:
         raise ValueError("prior snapshot history changed")
+    items = {int(b): Edit(**e) for b, e in prior["edits"].items()}
+    if prior["status"] == "recovered":
+        # The previous solution can fall outside a new planner's short list.
+        # Reuse a confirmed observation only if its derivation still renders.
+        confirmation = prior["confirmations"][-1]
+        if confirmation["tree"] != prior["tree"] or confirmation["passed"] != ledger.ws.target:
+            raise ValueError("prior confirmation changed")
+        row = {**confirmation, "role": "retained", "mask": prior["winner"]}
+        return {m: row for m in remap(space, items, [row])}
     # With unchanged inputs, normal cache replay already supplies the old
     # proposals in order. Preserve a carried frontier on further retries.
     if len(origins) == len(snapshots) and not prior.get("carried_from"):
         return {}
-    items = {int(b): Edit(**e) for b, e in prior["edits"].items()}
     proposals = remap(space, items, prior["trace"])
     records = {row["tree"]: row for row in prior["trace"]}
     return {m: records[digest(space.render(m))] for m in proposals}
@@ -128,13 +137,17 @@ def solve(
         if mask:
             visit(mask, "input", {})
     winner = next((m for m, v in rows.items() if v == target), None)
+    status = "selected" if winner else "budget"
     if winner is None:
         for mask in memory:
             if mask in seen or not space.valid(mask) or digest(space.render(mask)) in cache:
                 continue
-            if visit(mask, "retained", {}) or rows.get(mask) == target:
-                raise ValueError("retained trial must be a cached unsuccessful experiment")
-    status = "selected" if winner else "budget"
+            if visit(mask, "retained", {}):
+                raise ValueError("retained trial must be a cached experiment")
+            if rows.get(mask) == target:
+                winner = mask
+                status = "recovered"
+                break
     attempts = 0
     while winner is None and attempts < budget:
         if seconds is not None and time.monotonic() - start >= seconds:
@@ -303,8 +316,8 @@ def recover(
         if role == "retained":
             source = saved[oid]
             record = ledger.evidence(oid, fingerprint, source)
-            if record["passed"] != source["passed"] or record["passed"] in (None, ws.target):
-                raise ValueError("expected a measured negative in the prior search")
+            if record["passed"] != source["passed"] or record["passed"] is None:
+                raise ValueError("prior search lacks a matching measurement")
             prior = source["evidence"], record
         elif reuse and role in ("search", "input", "reduce"):
             prior = ledger.previous(oid, fingerprint)
