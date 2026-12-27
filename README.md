@@ -28,7 +28,20 @@ CLI, preserves the first failure, tests a combined repair and applies it in a
 temporary Git repository. A separate check exercises 224 input pairs. Add
 `--keep trial` to inspect the SQLite ledger, residual task, report and patch.
 
-## Recover a real Django patch
+## Recover an agent's fix without keeping its regression
+
+On Django 16560, a failed Gemini 3.5 Flash run fixed eight behaviors and
+broke one. Mosaic used per-test line coverage to isolate the regression.
+The first proposal passed all 74 mapped tests and matched 600 further
+comparisons in two fresh runs. This is a development case. The archive
+did not supply a reliable price. The full local replay took 27 minutes.
+
+[Reproduce it on the original Git commit](bench/EXPOSURE.md#reproduce-a-recovery-from-a-real-git-commit).
+For your own unittest project, use `mosaic recover --coverage` after
+discovery and snapshot capture. Profiles cost extra test runs and remain
+separate from the ordinary checks that decide whether to accept a patch.
+
+## Combine work from three agents
 
 Three failed archives from Gemini 3.5 Flash in mini-SWE-agent, Agentless
 and MarsCode contribute to the same fix. The demonstration downloads

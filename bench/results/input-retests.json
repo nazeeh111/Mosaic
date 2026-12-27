@@ -1,0 +1,132 @@
+{
+  "answer": "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4",
+  "retests": {
+    "16ee9af30318627e4fe33f68522047d36bad80cfb08ce0b322c62583ffbdd33a": [
+      {
+        "cpu": 1.7574259999999997,
+        "executed": 0,
+        "patch": "df45f198a46c23e2765d7975397b9d4e6be9eb15adf03a5555f96dc28b5e1509",
+        "raw": "561e10fe5a10310571865461d24b30f114d160a0c35103a3cefbd280f622a95c",
+        "seconds": 59.82588733400007,
+        "verdict": "AttributeError"
+      },
+      {
+        "cpu": 1.6623319999999993,
+        "executed": 0,
+        "patch": "df45f198a46c23e2765d7975397b9d4e6be9eb15adf03a5555f96dc28b5e1509",
+        "raw": "483fb833661f47f37307fde5e9e17a28367adafd5be465366ec2cacf6d667b0f",
+        "seconds": 46.620808542000304,
+        "verdict": "AttributeError"
+      }
+    ],
+    "5967a8912624c8948a8a16f5736c75ad0f74c0a1170b007a550f210759982f42": [
+      {
+        "cpu": 0.8873709999999999,
+        "executed": 0,
+        "patch": "e4e8320d812d4d9f4da09dd3e4803b7c654512e20c33d8d37baec0315ace4578",
+        "raw": "3b7b49ea03fe0d0934194edc014daa5d25a85340d1e4f063687c7d713acc0d8c",
+        "seconds": 27.81774199999927,
+        "verdict": "SyntaxError"
+      },
+      {
+        "cpu": 0.8338759999999992,
+        "executed": 0,
+        "patch": "e4e8320d812d4d9f4da09dd3e4803b7c654512e20c33d8d37baec0315ace4578",
+        "raw": "98d2068e01ec3b2f40501150f2c3a41392dcc495729c0647555f38408503f3d1",
+        "seconds": 21.079034917000172,
+        "verdict": "SyntaxError"
+      }
+    ],
+    "6d22cf7a917f85a7210817adb802d136f255c8c2198389c9920dc279c0aaee83": [
+      {
+        "cpu": 1.4661000000000008,
+        "executed": 0,
+        "patch": "74b02c7d9cd0e72e2674063ea46a6e1213f0975c1e0428d5d1a82aec914bfed9",
+        "raw": "d4e730219e71e9365bdf77dc3bfccffae6f6501bdcf7bde9cc27e85e3f04e293",
+        "seconds": 49.80871679200027,
+        "verdict": "unknown"
+      },
+      {
+        "cpu": 1.4067860000000003,
+        "executed": 0,
+        "patch": "74b02c7d9cd0e72e2674063ea46a6e1213f0975c1e0428d5d1a82aec914bfed9",
+        "raw": "cc634319c581731fe2413f430fa44c8e9f15294aa8f80fc87b559760209e33da",
+        "seconds": 43.46471608399952,
+        "verdict": "unknown"
+      }
+    ],
+    "848e5b739f8eaae915021abd45b61acb719b954eabd9c3f0471a0739e00118ee": [
+      {
+        "cpu": 1.230246000000001,
+        "executed": 0,
+        "patch": "4a0e35329c3eed0e60ceab3727b328dfdf2818902a0984048296ef730bf2c400",
+        "raw": "2ec3ae9d91317b85bc5261012dfdb3732fba140e9102404f563fecc80f974a6c",
+        "seconds": 34.356768999999986,
+        "verdict": "NameError"
+      },
+      {
+        "cpu": 1.238862000000002,
+        "executed": 0,
+        "patch": "4a0e35329c3eed0e60ceab3727b328dfdf2818902a0984048296ef730bf2c400",
+        "raw": "a70fce50a3f85d737c405981ab4b1d9425cc11fa68ec96beb9937d69fb21a9f4",
+        "seconds": 31.627450957999827,
+        "verdict": "NameError"
+      }
+    ],
+    "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4": [
+      {
+        "cpu": 2.057975,
+        "executed": 74,
+        "patch": "0207ec76a666d249ad1c70082542afd468e09d4f6a70745a75f7feab062bf8e1",
+        "raw": "cc42d4a7d531fb53b73e9ecbc3433f872a45daff14437f56c00cb8ebf95c616a",
+        "seconds": 82.40194175000033,
+        "verdict": "passed"
+      },
+      {
+        "cpu": 1.930489000000002,
+        "executed": 74,
+        "patch": "0207ec76a666d249ad1c70082542afd468e09d4f6a70745a75f7feab062bf8e1",
+        "raw": "789282672f80f441fe592b9c38e6bdf3f148cd02002cdf995b37f1a3dc21b2ed",
+        "seconds": 58.73305754100147,
+        "verdict": "passed"
+      }
+    ],
+    "eccac859624c26715a71758ca1b6a7eedb4787d7efd453138572039c171310ea": [
+      {
+        "cpu": 1.413036,
+        "executed": 0,
+        "patch": "1fefbc0eb25e4706f7888925878782107ad93e676cd8f71424c02ba6e4476eb2",
+        "raw": "46123de54cd83ce05cf7b223ea5504406e292bfdfb799ebfa2be9dc56f0d3791",
+        "seconds": 40.33047237500068,
+        "verdict": "unknown"
+      },
+      {
+        "cpu": 1.3375020000000015,
+        "executed": 0,
+        "patch": "1fefbc0eb25e4706f7888925878782107ad93e676cd8f71424c02ba6e4476eb2",
+        "raw": "dc85414c0c3b6c4483d7e3630ed0f6362cb90d7f92263ccded7de8bf811a0ff4",
+        "seconds": 30.49382529200011,
+        "verdict": "unknown"
+      }
+    ],
+    "edc3c2c1d44dee683c6e5027d5f62a51cf9c440b423de91c3b8ed369905c31b4": [
+      {
+        "cpu": 1.213897999999999,
+        "executed": 0,
+        "patch": "c6a5b5e34310e57eb1974a33f629550f6bfdc463d4eddc69296b8be77f94a271",
+        "raw": "7b4a249a9d7dcee76994b4f733c8071e6fc2f0e0fbaa69876dad3b5fcbd37e04",
+        "seconds": 36.598322541000016,
+        "verdict": "AttributeError"
+      },
+      {
+        "cpu": 1.1900450000000005,
+        "executed": 0,
+        "patch": "c6a5b5e34310e57eb1974a33f629550f6bfdc463d4eddc69296b8be77f94a271",
+        "raw": "bb73aa91e25132fa2d487d721ad6bfdbf8e7f33022a5303b4fcbfe4284d94274",
+        "seconds": 31.62575641699914,
+        "verdict": "AttributeError"
+      }
+    ]
+  },
+  "trial": "23ddb43c92f3060a461d0a152daadb68534e57b3815d0e5ab9dd4f302c4f2d3c"
+}

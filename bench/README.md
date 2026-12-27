@@ -178,6 +178,10 @@ answers that passed their upstream suites twice. Both failed larger
 behavioral comparisons. One further answer failed reserved tests and
 one task did not reproduce every archived regression.
 
+A [coverage-based follow-up](EXPOSURE.md) recovered one of those tasks
+from a single failed implementation. A full Git replay verified the
+result against both the original tests and the extra comparisons.
+
 ## Recovery across agent generations
 
 `python3 -B -m bench.relay` prepares a compact two-file checkout of Django

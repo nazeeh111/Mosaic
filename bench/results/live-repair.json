@@ -1,0 +1,90 @@
+{
+  "answer": "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4",
+  "attempt": {
+    "calls": 40,
+    "distinct": 1,
+    "events": 2,
+    "observed_span": 175.61146330833435,
+    "usd": null
+  },
+  "audited": true,
+  "base_commit": "51c9bb7cd16081133af4f0ab6d06572660309730",
+  "case": "django__django-16560",
+  "cost": {
+    "profile_errors": 0,
+    "profiles": 2,
+    "recovery_model_calls": 0,
+    "test_processes": 7,
+    "test_wall_seconds": 690.9735982089969
+  },
+  "decision": {
+    "arm": "transfer",
+    "checks": 128,
+    "from": 0,
+    "replace": 1040187392,
+    "to": 2147483647
+  },
+  "files": 3576,
+  "gate": [
+    {
+      "count": 75,
+      "passed": 66,
+      "seconds": 192.41975054200157,
+      "tree": "012974023c1b309ceb0f2197c1cf5e1ae600466df3a84a8802648e5466f1833f"
+    },
+    {
+      "count": 75,
+      "passed": 74,
+      "seconds": 181.901611917001,
+      "tree": "355acb1313cff662ecda1f4c444601784700cc8900794fe91308d081d64c8302"
+    },
+    {
+      "count": 75,
+      "passed": 75,
+      "seconds": 176.14932404200044,
+      "tree": "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4"
+    },
+    {
+      "count": 75,
+      "passed": 75,
+      "seconds": 167.04745575000015,
+      "tree": "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4"
+    }
+  ],
+  "novel": true,
+  "patch": "0207ec76a666d249ad1c70082542afd468e09d4f6a70745a75f7feab062bf8e1",
+  "recovery_s": 712.203107917001,
+  "tests": [
+    {
+      "count": 9,
+      "passed": 1,
+      "seconds": 103.09365762499874,
+      "tree": "012974023c1b309ceb0f2197c1cf5e1ae600466df3a84a8802648e5466f1833f"
+    },
+    {
+      "count": 9,
+      "passed": 8,
+      "seconds": 98.06593258300018,
+      "tree": "355acb1313cff662ecda1f4c444601784700cc8900794fe91308d081d64c8302"
+    },
+    {
+      "count": 9,
+      "passed": 9,
+      "seconds": 107.22233174999928,
+      "tree": "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4"
+    },
+    {
+      "count": 9,
+      "passed": 9,
+      "seconds": 96.60052041699964,
+      "tree": "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4"
+    },
+    {
+      "count": 9,
+      "passed": 9,
+      "seconds": 102.43414591700093,
+      "tree": "918ff3ec376e50d1622e401a262c7e5242e6fed4c3bd09d8f16adcc5f91159f4"
+    }
+  ],
+  "trace": "d5f5fcea16d6c22be153084050933a69f5ab69db2c9b021120b4d7369b320b5c"
+}

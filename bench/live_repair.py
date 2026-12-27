@@ -16,6 +16,7 @@ from .evidence import read
 from .exposure import earlier
 from .native import python
 from .partition_study import HERE, ROOT, TASKS, fetch
+from .regression_states import inspect
 from .sources import DATA
 from .study import atomic
 
@@ -40,6 +41,9 @@ def prepare(folder, repo):
         git(repo, "fetch", "--depth=1", "--no-tags", "https://github.com/django/django.git", REV)
     if resolve(repo, REV) != REV:
         raise ValueError("different Django source")
+    archive = read(HERE / "regression-states.json")["archives"]["verified"]
+    ROOT.mkdir(parents=True, exist_ok=True)
+    inspect(ROOT, archive, TASK["id"], {})
     submitted, _, report = fetch(CASE)
     pin(folder / "agent.patch", submitted)
     controls = earlier(CASE)

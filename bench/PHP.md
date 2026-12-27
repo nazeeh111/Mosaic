@@ -152,3 +152,44 @@ interpreter limit to 120 seconds in a new directory, keeping the
 parent timeout and all formatting requirements. Require every
 applicable data provider record to pass the transformation and
 idempotence check. Unmeasured outcomes stay unknown.
+
+### Results on upstream inputs
+
+The [per-tree archive](results/php-vectors.jsonl) keeps all nominal
+outcomes and timings, including the 128 inconclusive exits on 7663.
+[Independent PHP syntax checks](results/php-lint.json) then rejected
+all 128 of those exact programs in both file orders. The unchanged and
+reference programs compiled both times. This stage added 38.4 seconds.
+The runtime rejected 288 other compositions at load time.
+
+| Issue | Added programs | Built and tested | Additional target passes | All measured calls | Wall s | Child CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Carbon 3005 | 12 | 12 | 9 | 26 | 247.2 | 9.6 |
+| PHP CS Fixer 7663 | 571 | 155 | 0 | 577 | 8,296.0 | 263.7 |
+| PHP CS Fixer 7875 | 3 | 3 | 0 | 7 | 119.1 | 3.6 |
+
+Calls include controls, input replays and applicable confirmations,
+excluding the separate lint checks and earlier calibration failures.
+All three Carbon inputs also passed the eleven localized checks.
+The archive's failing outcome could not be explained by those
+assertions alone. Both equality observations remain separate.
+The nine alternative passes cannot count as recoveries.
+
+The fixer checks use the actual test class data providers and check both
+the transformation and idempotence. They cover eight target and 61
+existing vectors on 7663, fourteen target and 71 existing vectors on
+7875. The checks omit PHPUnit's generic inherited fixer assertions.
+The terminal lost three and fourteen target vectors respectively,
+matching the original reports. No new fix was reachable within either
+of these two finite spaces under the tested contracts.
+
+After the original setup and inspection of the test patches, use the same
+PHP runtime and run the [provider harness](php_reference.py). Multi-file
+lint requires a PHP version with this feature. The following commands
+assume a fresh output directory.
+
+```sh
+python3 -B -m bench.php_reference enumerate --root work/sept2/php-vectors2
+python3 -B -m bench.php_reference evidence --root work/sept2/php-vectors2
+python3 -B -m bench.php_lint
+```

@@ -373,3 +373,67 @@ class ArchiveChecks(unittest.TestCase):
                         (sum(recovered["mismatches"].values()), grid["count"]),
                         (36, 600) if row["case"] == "16560" else (24, 180),
                     )
+
+    def test_real_commit_coverage_and_retest(self):
+        result = read("live-repair")
+        self.assertTrue(result["audited"] and result["novel"])
+        self.assertEqual(result["decision"]["arm"], "transfer")
+        self.assertEqual(result["cost"]["test_processes"], 7)
+        self.assertEqual(result["cost"]["profiles"], 2)
+        self.assertEqual(result["cost"]["profile_errors"], 0)
+        self.assertEqual(result["cost"]["recovery_model_calls"], 0)
+        self.assertEqual(result["attempt"]["distinct"], 1)
+        self.assertIsNone(result["attempt"]["usd"])
+        self.assertEqual([v["passed"] for v in result["tests"]], [1, 8, 9, 9, 9])
+        self.assertEqual([v["passed"] for v in result["gate"]], [66, 74, 75, 75])
+        self.assertEqual(len({v["tree"] for v in result["gate"]}), 3)
+        receipt = read("input-retests")
+        self.assertEqual(result["answer"], receipt["answer"])
+        self.assertEqual(len(receipt["retests"]), 7)
+        for key, rows in receipt["retests"].items():
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]["verdict"], rows[1]["verdict"])
+            self.assertEqual(rows[0]["patch"], rows[1]["patch"])
+            if key == receipt["answer"]:
+                self.assertEqual(rows[0]["executed"], 74)
+                self.assertEqual(rows[0]["patch"], result["patch"])
+                self.assertEqual(rows[0]["verdict"], "passed")
+            else:
+                self.assertNotEqual(rows[0]["verdict"], "passed")
+
+    def test_php_providers_and_independent_lint(self):
+        import hashlib
+
+        rows = list(map(json.loads, (RESULTS / "php-vectors.jsonl").read_bytes().splitlines()))
+        self.assertEqual(len(rows), 3)
+        originals = {r["case"]: r for r in read("php")}
+        for r in rows:
+            self.assertTrue(r["calibrated"])
+            self.assertEqual(set(r["inputs"]), set(originals[r["case"]]["states"]))
+            self.assertFalse(r["controls"][0]["target"])
+            self.assertTrue(r["controls"][1]["target"])
+            self.assertTrue(set(r["inputs"]).isdisjoint(r["extra"]))
+            count = int(r["case"].split("-")[-1])
+            self.assertEqual(len(r["extra"]), {3005: 12, 7663: 571, 7875: 3}[count])
+            accepted = [m for m in r["extra"].values() if m.get("target") and not m["failed"]]
+            if count == 3005:
+                self.assertEqual(len(accepted), 9)
+                self.assertTrue(all(m["repeat"]["target"] for m in accepted))
+                self.assertTrue(all(m["target"] for m in r["inputs"].values()))
+            else:
+                self.assertFalse(accepted)
+                self.assertEqual(
+                    len(r["inputs"][r["terminal"]]["failed"]), 3 if count == 7663 else 14
+                )
+            if count == 7663:
+                unknown = {k for k, v in r["extra"].items() if v["status"] == "unknown"}
+                lint = read("php-lint")
+                data = json.dumps(
+                    r, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+                ).encode()
+                self.assertEqual(lint["history"], hashlib.sha256(data).hexdigest())
+                self.assertEqual(len(unknown), 128)
+                self.assertEqual(len(lint["runs"]), 2)
+                for run in lint["runs"]:
+                    self.assertEqual(unknown, {k for k, v in run["passed"].items() if not v})
+                    self.assertTrue(run["passed"]["base"] and run["passed"]["reference"])
