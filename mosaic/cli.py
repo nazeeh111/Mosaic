@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__
+from . import __version__, experience
 from .adapters import import_trace
 from .audit import audit
 from .control import certify, drive, history_row, read_json, resume_point
@@ -116,6 +116,8 @@ def parser():
     )
     r.add_argument("--no-reduce", action="store_true", help="stop after the first passing proposal")
     r.add_argument("--policy", type=Path)
+    distill = sub.add_parser("distill", help="emit one code-free JSONL record from a failed search")
+    distill.add_argument("report", type=Path)
     v = sub.add_parser("verify", help="execute a contract against a patch or a worktree")
     v.add_argument("--repeat", type=int, default=1)
     opt = v.add_mutually_exclusive_group(required=True)
@@ -136,6 +138,12 @@ def parser():
     d = sub.add_parser("drive", help="run an explicit bounded agent plan, recovering between calls")
     d.add_argument("plan", type=Path)
     d.add_argument("--policy", type=Path)
+    for command in (r, d):
+        command.add_argument(
+            "--experience",
+            type=Path,
+            help="rank local edits using distill JSONL from earlier failures",
+        )
     d.add_argument(
         "--history", type=Path, help="choose among the declared agents using previous attempts"
     )
@@ -219,10 +227,13 @@ def dispatch(args, ledger):
         emit(ledger.export())
     elif action == "import":
         emit({"records": ledger.ingest(read_json(args.bundle), args.prefix, retest=args.retest)})
+    elif action == "distill":
+        print(json.dumps(experience.distill(ledger, args.report), sort_keys=True, allow_nan=False))
     elif action == "recover":
         result, folder = recover(
             ledger,
             method=args.method,
+            experience=experience.read(args.experience) if args.experience else None,
             coverage=args.coverage,
             reduce=not args.no_reduce,
             budget=args.budget,
@@ -277,6 +288,7 @@ def dispatch(args, ledger):
             read_json(args.plan),
             policy=read_json(args.policy) if args.policy else None,
             router=read_history(args.history) if args.history else None,
+            experience=experience.read(args.experience) if args.experience else None,
         )
         emit(result)
         return 0 if result["solved"] else 1

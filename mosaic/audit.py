@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from . import experience
 from .edits import Space, bits
 from .engine import checked_profile, handoff, recall, solve
 from .workspace import digest
@@ -96,6 +97,13 @@ def audit(ledger, path):
         _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
 
     trace = report["trace"]
+    advice = None
+    if "experience" in report:
+        advice = experience.preferences(space, report["experience"], ws.key)
+        _require(report["cost"]["experience_matches"] == len(advice), "experience matches")
+        _require(
+            report["cost"]["experience_queries"] == experience.queries(trace), "experience queries"
+        )
     origins = [recorded[s["seq"]] for s in report["snapshots"]]
     memory = recall(ledger, report.get("carried_from"), space, report["fingerprint"], origins)
     for row in trace:
@@ -158,6 +166,7 @@ def audit(ledger, path):
             policy=report["policy_order"],
             reduce=report["reduce"],
             memory=memory,
+            preferences=advice,
             coverage=recorded_coverage if "profiles" in report else None,
             eager_profiles=report.get("profile_plan", "eager") == "eager",
         )

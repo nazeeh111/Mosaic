@@ -6,6 +6,7 @@ import itertools
 import time
 from dataclasses import asdict
 
+from . import experience as lessons
 from .analogy import propose as assignment_proposals
 from .branches import propose as branch_proposals
 from .diagnosis import refine
@@ -88,6 +89,7 @@ def solve(
     memory=(),
     coverage=None,
     eager_profiles=False,
+    preferences=None,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -155,7 +157,23 @@ def solve(
                 status = "recovered"
                 break
     attempts = 0
-    if coverage and winner is None and budget:
+    if preferences and winner is None:
+        # Reserve at least half of a multi-query budget (rounded down)
+        # for the regular planner. Prior votes never contribute pass bits.
+        for _ in range(min(8, (budget + 1) // 2)):
+            if seconds is not None and time.monotonic() - start >= seconds:
+                break
+            complete = {m: v for m, v in rows.items() if m not in unknown}
+            step = lessons.propose(planner, complete, seen, preferences)
+            if step is None:
+                break
+            mask, why = step
+            attempts += int(visit(mask, "search", why))
+            if rows.get(mask) == target:
+                winner = mask
+                status = "recovered"
+                break
+    if coverage and winner is None and attempts < budget:
         # Never treat optimistic deferred bits as execution evidence.
         candidates = sorted(
             (set(space.originals) | {0}) & rows.keys() - unknown.keys(),
@@ -366,6 +384,7 @@ def recover(
     policy=None,
     seconds=None,
     coverage=False,
+    experience=None,
 ):
     if repeat < 1:
         raise ValueError("at least one fresh confirmation required")
@@ -464,6 +483,9 @@ def recover(
         raise ValueError("policies apply only to adaptive recovery")
     if policy and (policy["version"] != 1 or ws.key in policy["tasks"]):
         raise ValueError("bad policy version or training task reused for evaluation")
+    if experience is not None and method != "adaptive":
+        raise ValueError("experience applies only to adaptive recovery")
+    advice = lessons.preferences(space, experience, ws.key) if experience is not None else None
     result = solve(
         space,
         ws.names,
@@ -476,6 +498,7 @@ def recover(
         seconds=seconds,
         memory=recalled,
         coverage=collect if coverage else None,
+        preferences=advice,
     )
     winner = result["winner"]
     residual = result["residual"]
@@ -543,6 +566,10 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if experience is not None:
+        result["experience"] = experience
+        result["cost"]["experience_matches"] = len(advice)
+        result["cost"]["experience_queries"] = lessons.queries(result["trace"])
     if coverage:
         result["profile_plan"] = "on-demand-v3"
         result["branches"] = {str(bit): site for bit, site in space.branches.items()}

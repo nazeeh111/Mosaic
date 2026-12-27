@@ -200,7 +200,7 @@ def _select(plan, used, missing, remaining):
     return min(options)[3] if options else None
 
 
-def drive(ledger, plan, *, policy=None, router=None):
+def drive(ledger, plan, *, policy=None, router=None, experience=None):
     """Alternate recovery and explicit, prepaid-in-the-plan agent calls.
 
     Run IDs double as idempotency keys. Interrupted jobs require inspection.
@@ -290,6 +290,7 @@ def drive(ledger, plan, *, policy=None, router=None):
             budget=plan.get("search_budget", 24),
             reuse=True,
             policy=policy,
+            experience=experience,
             coverage=plan.get("coverage", False),
         )
         step = {"result": str(out), "status": result["status"]}
