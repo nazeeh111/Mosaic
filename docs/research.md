@@ -100,6 +100,31 @@ failed, remove that actual draw before pricing the next one. This uses
 all other measured attempts, with one vote per task. The comparison is
 an offline expectation over observed records, not a production guarantee.
 
+## What new evidence can travel?
+
+[Delta Residue Attribution](https://arxiv.org/abs/2611.34875) links edits
+to their origin and reverts units to measure their role. A merge of
+failed attempts raises a further question. Does any contributing unit
+remain necessary after the other edits change? The
+[standalone reconstruction](../bench/RECONSTRUCTION.md) reruns the result
+with each contributing source withdrawn. Its answer is local to one
+recipe. A different set of edits may still work.
+
+[Formal concept analysis](https://iccl.inf.tu-dresden.de/w/images/4/49/IntroFCA-RW2019.pdf)
+suggests retaining attributes common to all objects with an observed
+attribute. Applying that operation to edits across distinct execution
+profiles helped formulate a new nomination rule. It
+[failed to generalize](../bench/AGREEMENT.md) in our current tests.
+
+[AccMut](https://arxiv.org/abs/1702.06689) shares work between programs
+with equivalent states. For general external commands the runtime state
+is usually inaccessible. Mosaic can instead reuse a negative observation
+when adding conjunctive obligations to an unchanged contract. This needs
+no runtime model or guess about whether the new tests would pass.
+An [industrial study of intermittent failures](https://arxiv.org/abs/2612.14604)
+is a useful warning. A few agreeing confirmations give limited evidence
+about a flaky process. Current certifications assume deterministic tests.
+
 ## Limits on interpretation
 
 Public benchmarks are exposed. OpenAI's [analysis of SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)

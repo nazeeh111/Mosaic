@@ -82,6 +82,13 @@ solutions on the same cases. Paired used 49 additional queries against
 52 for adaptive, with 365 versus 382 seconds of child CPU. Neither
 establishes a universal advantage.
 
+## Did shared edits with complementary failures generalize?
+
+The [predeclared agreement experiment](AGREEMENT.md) followed a promising
+Django case. Its rule changed no final answers on 216 controlled draws.
+Across 14 known issues, adding 37 distinct trees produced just one new
+first proposal. It failed. The rule remains a research comparison.
+
 ## Did delaying tests sacrifice the diagnosis?
 
 [Replay design](DEFER.md) · [Counts](results/deferred.json) · [Bounds](../docs/algorithm.md)
