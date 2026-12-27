@@ -132,6 +132,11 @@ class DeferredTests(Project):
         log.record("one", "failed", tree(1))
         report, folder = recover(log, budget=0)
         self.assertEqual(report["cost"]["resolutions"], 1)
+        self.assertEqual(report["cost"]["test_processes"], 8)
+        last = report["trace"][-1]
+        raw = log.evidence(last["tree"], report["fingerprint"], last)
+        self.assertEqual(raw["extends"]["evidence"], report["trace"][1]["evidence"])
+        self.assertEqual([r["check"] for r in raw["commands"]], ["costly"])
         self.assertEqual(report["residual"]["missing"], ["y"])
         self.assertEqual(report["status"], "exhausted")
         self.assertEqual(calls.read_text(), "1111")

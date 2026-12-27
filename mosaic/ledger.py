@@ -202,6 +202,23 @@ class Ledger:
         record = json.loads(row[0])
         if digest(record) != event["record_digest"]:
             raise ValueError("evidence mismatch: record bytes")
+        if "extends" in record:
+            origin = record["extends"]
+            if origin["evidence"] >= event["evidence"] or not origin["evidence"] > 0:
+                raise ValueError("invalid prior observation ID")
+            previous = self.evidence(oid, fingerprint, origin)
+            missing = set(self.ws.names) - previous["checks"].keys()
+            if (
+                "extends" in previous
+                or not previous.get("unknown")
+                or not previous["checks"].items() <= record["checks"].items()
+                or not missing <= set(self.ws.spec.get("defer", ()))
+                or (
+                    record["passed"] is not None
+                    and {x["check"] for x in record["commands"]} != missing
+                )
+            ):
+                raise ValueError("evidence mismatch: incomplete extension")
         return record
 
     def export(self):

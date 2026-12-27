@@ -292,6 +292,7 @@ def recover(
     unique = list(dict.fromkeys(s["tree"] for s in snaps))
     space = Space(ws.base, [ledger.tree(oid) for oid in unique], ws.spec.get("requires"))
     observations = []
+    partial = {}
     parent = ledger.latest() if reuse else None
     recalled = recall(ledger, parent, space, fingerprint, snaps)
     saved = {row["tree"]: row for row in recalled.values()}
@@ -311,11 +312,21 @@ def recover(
             seq, rec = prior
             cached = True
         else:
-            rec = evaluate(ws, tree, patch=patch, lazy=role in ("input", "search", "reduce"))
+            if role == "resolve":
+                source = partial[oid]
+                earlier = ledger.evidence(oid, fingerprint, source)
+                if ws.fingerprint() != fingerprint:
+                    raise ValueError("environment changed during deferred checks")
+                rec = evaluate(ws, tree, observed=earlier["checks"])
+                rec["extends"] = source
+            else:
+                rec = evaluate(ws, tree, patch=patch, lazy=role in ("input", "search", "reduce"))
             observations.append(rec)
             seq = ledger.measure(tree, fingerprint, rec)
             cached = False
         unknown = rec.get("unknown", 0)
+        if unknown:
+            partial[oid] = {"evidence": seq, "record_digest": digest(rec)}
         conflict = ledger.contradiction(oid, fingerprint, rec["passed"], unknown)
         return {
             "tree": oid,

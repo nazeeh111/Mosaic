@@ -70,7 +70,8 @@ def replay(table, names, first):
         "certified_late": initially + checked,
         "full_calls": 2 * n,
         "fail_fast_calls": n + full_second,
-        "certified_calls": n + initially + 2 * checked,
+        "repeated_prefix_calls": n + initially + 2 * checked,
+        "certified_calls": n + initially + checked,
         "witness": witness,
         "core": core,
     }

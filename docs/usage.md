@@ -68,6 +68,16 @@ missing or extra results. `{python}` stands for the interpreter running
 Mosaic. The runner receives a minimal environment. Install dependencies
 in that interpreter or use a specific executable in the command.
 
+If an individual command is expensive, list it in a top-level `defer`
+array, for example `"defer": ["roundtrip"]`. The base, a possible pass,
+fresh confirmations, explicit verification and certification still run
+the whole contract. An early failure can defer later commands. Mosaic
+records missing observations separately and runs them if needed to
+establish the nearest witness or its incompatibility. The trace records
+those extra measurements under `resolve`. The tree budget counts candidates,
+so checking a different behavior on an existing tree takes time but does
+not spend another candidate. Partial feedback can change search order.
+
 Optional `requires` declares hard dependencies between **changed paths**.
 For example, `{"src/load.js":["src/save.js"]}` requires an edit to
 `save.js` whenever a candidate changes `load.js`. Both paths must be

@@ -44,3 +44,17 @@ forms module, including the four file-default observations. Include
 unsuccessful methods. Count child processes, elapsed time and measured
 candidate verdicts. The independent gate still runs in full. This is
 a known-case performance study. It cannot revise any transfer outcome.
+
+## Cost correction after the first replay
+
+The original implementation at `061774a` repeated the early prefix when
+completing a partial row. This made the total worse despite reducing later
+batches. Retain that count. A revision can execute just the absent commands
+when the ledger supplies the same tree and fingerprint, binding the derived
+result to the earlier record. Count the original and revised totals
+separately. The same observations, rules and verification tests apply.
+
+Rows in the compact dataset are ordered by query index. Both the complete
+reference and the partial procedure use the ordinal as a local mask for
+breaking ties. Real runs use the actual edit masks. Use the index as a
+deterministic surrogate in this replay only.

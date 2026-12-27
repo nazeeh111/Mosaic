@@ -108,16 +108,22 @@ def _unique(pairs):
     return obj
 
 
-def evaluate(ws, tree, *, patch=None, lazy=False):
+def evaluate(ws, tree, *, patch=None, lazy=False, observed=None):
     """Execute the contract. Absence of evidence never counts as a failure bit."""
     checks = ws.spec.get("checks", {})
-    results = {}
+    results = dict(observed or {})
     evidence = []
     start = time.monotonic()
     error = None
     if patch is not None and ws.apply(patch) != tree:
         raise ValueError("exported patch changes a different tree")
     commands = [(None, ws.spec["probe"]["argv"])] if "probe" in ws.spec else []
+    if observed is not None:
+        missing = set(ws.names) - results.keys()
+        if not missing or not missing <= set(ws.spec["defer"]) or False not in results.values():
+            raise ValueError("expected a partially measured failed trial")
+        commands = []
+        checks = {name: checks[name] for name in missing}
     later = set(ws.spec.get("defer", ())) if lazy else set()
     commands.extend((n, checks[n]) for n in sorted(checks, key=lambda n: (n in later, n)))
     for name, cmd in commands:
