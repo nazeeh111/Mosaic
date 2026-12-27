@@ -1,0 +1,532 @@
+{
+  "cases": 485,
+  "checks": {
+    "claude-4-5-haiku-high": {
+      "aggregate": 66.6,
+      "calls": 33077,
+      "dollars": 165.46221805000002,
+      "instance_percent": 66.6
+    },
+    "claude-4-5-opus-high": {
+      "aggregate": 76.8,
+      "calls": 16448,
+      "dollars": 376.9539985,
+      "instance_percent": 76.8
+    },
+    "claude-4-5-sonnet-high": {
+      "aggregate": 71.4,
+      "calls": 24150,
+      "dollars": 328.9482492,
+      "instance_percent": 71.4
+    },
+    "claude-4-6-opus": {
+      "aggregate": 75.6,
+      "calls": 14466,
+      "dollars": 275.76132225,
+      "instance_percent": 75.6
+    },
+    "deepseek-3-2-high": {
+      "aggregate": 70.0,
+      "calls": 44253,
+      "dollars": 223.92324825,
+      "instance_percent": 70.0
+    },
+    "gemini-3-flash-high": {
+      "aggregate": 75.8,
+      "calls": 28063,
+      "dollars": 177.98206539999998,
+      "instance_percent": 75.8
+    },
+    "gemini-3-pro-high": {
+      "aggregate": 69.6,
+      "calls": 25641,
+      "dollars": 480.0099282,
+      "instance_percent": 0.0
+    },
+    "glm-5-high": {
+      "aggregate": 72.8,
+      "calls": 38088,
+      "dollars": 267.19456811,
+      "instance_percent": 72.8
+    },
+    "gpt-5-2-high": {
+      "aggregate": 72.8,
+      "calls": 17523,
+      "dollars": 236.78350885,
+      "instance_percent": 72.8
+    },
+    "gpt-5-mini": {
+      "aggregate": 56.2,
+      "calls": 10171,
+      "dollars": 23.600609549999998,
+      "instance_percent": 56.2
+    },
+    "kimi-k2-5-high": {
+      "aggregate": 70.8,
+      "calls": 25589,
+      "dollars": 73.276870372,
+      "instance_percent": 70.8
+    },
+    "minimax-2-5-high": {
+      "aggregate": 75.8,
+      "calls": 30225,
+      "dollars": 36.644993922,
+      "instance_percent": 75.8
+    }
+  },
+  "excluded": {
+    "astropy__astropy-12907": [
+      "previously_inspected"
+    ],
+    "astropy__astropy-13033": [
+      "previously_inspected"
+    ],
+    "astropy__astropy-13236": [
+      "previously_inspected"
+    ],
+    "django__django-10999": [
+      "previously_inspected"
+    ],
+    "django__django-11206": [
+      "previously_inspected"
+    ],
+    "django__django-14315": [
+      "previously_inspected"
+    ],
+    "django__django-15731": [
+      "gemini-3-flash-high"
+    ],
+    "django__django-15814": [
+      "gemini-3-flash-high"
+    ],
+    "psf__requests-1142": [
+      "previously_inspected"
+    ],
+    "psf__requests-1921": [
+      "previously_inspected"
+    ],
+    "psf__requests-5414": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-14531": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-17139": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-17655": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-19783": [
+      "previously_inspected"
+    ]
+  },
+  "manifest": "59ae7f0786fdf58b8c03eaab0c7c626422872ad4a3802327ddd3224f5d8b1df8",
+  "models": [
+    "claude-4-5-haiku-high",
+    "claude-4-5-opus-high",
+    "claude-4-5-sonnet-high",
+    "claude-4-6-opus",
+    "deepseek-3-2-high",
+    "gemini-3-flash-high",
+    "glm-5-high",
+    "gpt-5-2-high",
+    "gpt-5-mini",
+    "kimi-k2-5-high",
+    "minimax-2-5-high"
+  ],
+  "plans": {
+    "0.5": {
+      "delta": {
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "mean": 0.0,
+        "ties": 485,
+        "wins": 0
+      },
+      "folds": [
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "gemini-3-flash-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        }
+      ],
+      "latency_s": {
+        "median": 0.03193345799809322,
+        "n": 316,
+        "p95": 0.41455875000247033
+      },
+      "oracle": 429,
+      "outcomes_sha256": "1bd358de364293440fb74a9e02abab966d351a2ad5da539085ad2d48705d8795",
+      "stats": {
+        "best": {
+          "api_calls": 18462,
+          "attempts": 485,
+          "cost": 330.49158425,
+          "loss_per_issue": 0.8010135757731959,
+          "misses": 116,
+          "on_misses": 116.85015405,
+          "per_success": 0.8956411497289973,
+          "solved": 369,
+          "unsuccessful_attempts": 116
+        },
+        "cheap": {
+          "api_calls": 9920,
+          "attempts": 485,
+          "cost": 23.131301399999998,
+          "loss_per_issue": 0.2662501059793814,
+          "misses": 212,
+          "on_misses": 12.5937685,
+          "per_success": 0.08473004175824175,
+          "solved": 273,
+          "unsuccessful_attempts": 212
+        },
+        "dynamic": {
+          "api_calls": 25923,
+          "attempts": 697,
+          "cost": 44.767926388,
+          "loss_per_issue": 0.1995214977072165,
+          "misses": 104,
+          "on_misses": 17.97330128,
+          "per_success": 0.11750111912860892,
+          "solved": 381,
+          "unsuccessful_attempts": 316
+        },
+        "escalate": {
+          "api_calls": 25338,
+          "attempts": 800,
+          "cost": 279.467063892,
+          "loss_per_issue": 0.6669423997773196,
+          "misses": 88,
+          "on_misses": 147.00204335,
+          "per_success": 0.7039472642115869,
+          "solved": 397,
+          "unsuccessful_attempts": 403
+        },
+        "family": {
+          "api_calls": 25923,
+          "attempts": 697,
+          "cost": 44.767926388,
+          "loss_per_issue": 0.1995214977072165,
+          "misses": 104,
+          "on_misses": 17.97330128,
+          "per_success": 0.11750111912860892,
+          "solved": 381,
+          "unsuccessful_attempts": 316
+        },
+        "fixed": {
+          "api_calls": 25923,
+          "attempts": 697,
+          "cost": 44.767926388,
+          "loss_per_issue": 0.1995214977072165,
+          "misses": 104,
+          "on_misses": 17.97330128,
+          "per_success": 0.11750111912860892,
+          "solved": 381,
+          "unsuccessful_attempts": 316
+        }
+      }
+    },
+    "10.0": {
+      "delta": {
+        "interval": [
+          -0.11164004119587628,
+          0.18973464844123714
+        ],
+        "losses": 8,
+        "mean": 0.03826176087835052,
+        "ties": 471,
+        "wins": 6
+      },
+      "folds": [
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "gemini-3-flash-high"
+          ],
+          "highest": "gemini-3-flash-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "claude-4-6-opus"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "gpt-5-2-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "claude-4-6-opus"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "claude-4-6-opus"
+          ],
+          "highest": "claude-4-5-opus-high"
+        }
+      ],
+      "latency_s": {
+        "median": 0.040954500502266455,
+        "n": 314,
+        "p95": 0.3692098329993314
+      },
+      "oracle": 429,
+      "outcomes_sha256": "5cad2442711a8b838a7fd61c24ce21710b0359b46c968725b53c043944ae2659",
+      "stats": {
+        "best": {
+          "api_calls": 18462,
+          "attempts": 485,
+          "cost": 330.49158425,
+          "loss_per_issue": 3.073178524226804,
+          "misses": 116,
+          "on_misses": 116.85015405,
+          "per_success": 0.8956411497289973,
+          "solved": 369,
+          "unsuccessful_attempts": 116
+        },
+        "cheap": {
+          "api_calls": 9920,
+          "attempts": 485,
+          "cost": 23.131301399999998,
+          "loss_per_issue": 4.41882742556701,
+          "misses": 212,
+          "on_misses": 12.5937685,
+          "per_success": 0.08473004175824175,
+          "solved": 273,
+          "unsuccessful_attempts": 212
+        },
+        "dynamic": {
+          "api_calls": 30847,
+          "attempts": 799,
+          "cost": 119.196148164,
+          "loss_per_issue": 2.101435357039175,
+          "misses": 90,
+          "on_misses": 78.206289338,
+          "per_success": 0.30176240041518987,
+          "solved": 395,
+          "unsuccessful_attempts": 404
+        },
+        "escalate": {
+          "api_calls": 25338,
+          "attempts": 800,
+          "cost": 279.467063892,
+          "loss_per_issue": 2.390653739983505,
+          "misses": 88,
+          "on_misses": 147.00204335,
+          "per_success": 0.7039472642115869,
+          "solved": 397,
+          "unsuccessful_attempts": 403
+        },
+        "family": {
+          "api_calls": 30721,
+          "attempts": 800,
+          "cost": 121.41365973399999,
+          "loss_per_issue": 2.0647704324412373,
+          "misses": 88,
+          "on_misses": 79.9853599,
+          "per_success": 0.3058278582720403,
+          "solved": 397,
+          "unsuccessful_attempts": 403
+        },
+        "fixed": {
+          "api_calls": 30684,
+          "attempts": 801,
+          "cost": 120.639194138,
+          "loss_per_issue": 2.0631735961608246,
+          "misses": 88,
+          "on_misses": 77.084825204,
+          "per_success": 0.3038770633198992,
+          "solved": 397,
+          "unsuccessful_attempts": 404
+        }
+      }
+    },
+    "2.0": {
+      "delta": {
+        "interval": [
+          0.007725701777319587,
+          0.0200769882556701
+        ],
+        "losses": 0,
+        "mean": 0.01354025908041237,
+        "ties": 485,
+        "wins": 0
+      },
+      "folds": [
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "gemini-3-flash-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        }
+      ],
+      "latency_s": {
+        "median": 0.0300699795006949,
+        "n": 316,
+        "p95": 0.3682909170020139
+      },
+      "oracle": 429,
+      "outcomes_sha256": "d7b81db898680381ba15aed5f57ca8410cc1b4b940fa6ceeb25961de171370e8",
+      "stats": {
+        "best": {
+          "api_calls": 18462,
+          "attempts": 485,
+          "cost": 330.49158425,
+          "loss_per_issue": 1.159776462371134,
+          "misses": 116,
+          "on_misses": 116.85015405,
+          "per_success": 0.8956411497289973,
+          "solved": 369,
+          "unsuccessful_attempts": 116
+        },
+        "cheap": {
+          "api_calls": 9920,
+          "attempts": 485,
+          "cost": 23.131301399999998,
+          "loss_per_issue": 0.9219202090721649,
+          "misses": 212,
+          "on_misses": 12.5937685,
+          "per_success": 0.08473004175824175,
+          "solved": 273,
+          "unsuccessful_attempts": 212
+        },
+        "dynamic": {
+          "api_calls": 27391,
+          "attempts": 720,
+          "cost": 51.334952042,
+          "loss_per_issue": 0.5347112413237113,
+          "misses": 104,
+          "on_misses": 24.540326934,
+          "per_success": 0.13473740693438319,
+          "solved": 381,
+          "unsuccessful_attempts": 339
+        },
+        "escalate": {
+          "api_calls": 25338,
+          "attempts": 800,
+          "cost": 279.467063892,
+          "loss_per_issue": 0.9391073482309278,
+          "misses": 88,
+          "on_misses": 147.00204335,
+          "per_success": 0.7039472642115869,
+          "solved": 397,
+          "unsuccessful_attempts": 403
+        },
+        "family": {
+          "api_calls": 26900,
+          "attempts": 713,
+          "cost": 51.247369186,
+          "loss_per_issue": 0.5262832354350516,
+          "misses": 102,
+          "on_misses": 21.943336386,
+          "per_success": 0.13380514147780678,
+          "solved": 383,
+          "unsuccessful_attempts": 330
+        },
+        "fixed": {
+          "api_calls": 25923,
+          "attempts": 697,
+          "cost": 44.767926388,
+          "loss_per_issue": 0.5211709822432989,
+          "misses": 104,
+          "on_misses": 17.97330128,
+          "per_success": 0.11750111912860892,
+          "solved": 381,
+          "unsuccessful_attempts": 316
+        }
+      }
+    }
+  }
+}

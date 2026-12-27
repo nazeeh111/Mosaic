@@ -1,0 +1,238 @@
+# Mosaic experiments
+
+**Does a failure contain enough information to repair the program?**
+Sometimes. Even a perfect search cannot recover a solution outside its
+edit vocabulary. And passing a weak test can stop a search too early.
+
+The following experiments answer different questions. Search consumes
+zero model calls. Routing replays priced model attempts. The controlled
+experiments run local deterministic repair programs. No numbers here are
+official benchmark scores or a ranking of current agent products.
+
+## Historic agent submissions
+
+[Protocol](PROTOCOL.md) · [Eligibility and deviations](COHORT.md) ·
+[Per-issue records](results/historical.jsonl) · [Revised search](results/production.jsonl)
+
+On ten purposively chosen Django, SymPy and Requests issues, 84 eligible
+archived submissions from 17 sources reduced to 69 distinct trees across
+the issues. Under local independent tests **seven pools had no passing
+input**. The first adaptive search reconstructed two new passing trees in
+those seven. Both were development cases. It found **zero new passing
+trees on the other eight issues**. This is evidence of feasibility with
+a substantial generalization problem.
+
+Each strategy first paid for the base and every distinct input. It could
+try 12 more distinct proposals per issue. All choices were sealed before
+grading. The table includes each strategy's unsuccessful searches.
+Seconds sum the observed durations of the queries charged to that strategy,
+including shared measurements. Probe time includes planning. The CPU
+column counts checker processes. Independent grading includes input
+checks and a fresh repeat of each accepted answer.
+
+| Frozen search | New | Selected and passed | Rejected | No proposal passed | Queries after inputs | Probe s | Grade s | CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Adaptive | 2 | 1 | 3 | 4 | 53 | 5224 | 3684 | 360 |
+| Frozen initial evidence | 0 | 1 | 3 | 6 | 65 | 5984 | 3451 | 380 |
+| Compatible whole patches | 1 | 1 | 3 | 5 | 47 | 5078 | 3612 | 352 |
+| Repeated edit support | 0 | 1 | 3 | 6 | 4 | 3318 | 3451 | 275 |
+| Sparse first | 0 | 1 | 3 | 6 | 65 | 5869 | 3451 | 380 |
+| Random, seed 378 | 1 | 1 | 3 | 5 | 54 | 4842 | 3619 | 350 |
+| Greedy | 1 | 1 | 3 | 5 | 65 | 5863 | 3612 | 387 |
+| Crossover and mutation | 1 | 1 | 3 | 5 | 65 | 5722 | 3597 | 387 |
+| Without nested inversions | 1 | 1 | 3 | 5 | 57 | 5329 | 3616 | 361 |
+
+The archived pool's original agent spend and generation latency are
+unknown. The runner was highly contended. Wall times are machine-specific
+and far larger than process CPU. Provisioning and original agent cost
+are outside the table. The support baseline tests one mechanism and is
+not a reimplementation of PatchFusion.
+
+### What independent checks changed
+
+* **Django 14315.** The original search needed eight proposals. A later
+  replay at `3a23add` found its first candidate in one and used four
+  reduction checks. The resulting patch passed 11 upstream checks twice,
+  with one skip on each run. It matched 396 further reference observations.
+  Each of three source-edit withdrawals failed the gate.
+* **SymPy 19783.** Seeded random search succeeded on proposal one. The
+  later adaptive result passed six upstream checks twice and matched all
+  266 additional observations. The cheaper paired strategy passed the six
+  but disagreed on 31 of the wider comparisons. The original random winner
+  matched the wider comparison too. Removing either adaptive source edit
+  broke the gate. See the [challenge data](results/challenge.json).
+* **Requests 1921.** Three inputs passed the limited independent checks
+  despite their archived unsuccessful labels. The planner selected one.
+* **Django 11206.** An independently rejected answer motivated
+  [new checks](refine.py) and condition exchange. The revised patch passed
+  the upstream checks twice but differed on 16 of 3,744 comparisons with
+  the reference. A [signed-zero regression](regression.py) produced a
+  one-behavior handoff after another 24 proposals. These are diagnostic
+  results and do not revise the frozen score.
+* **Django 10999.** Thirteen submissions contained just two distinct
+  trees. The base, both inputs and five new measurements covered all eight
+  admissible combinations without a solution.
+
+The revised search at `3a23add` tied the paired strategy with two new
+solutions on the same cases. Paired used 49 additional queries against
+52 for adaptive, with 365 versus 382 seconds of child CPU. Neither
+establishes a universal advantage.
+
+## Later public runs
+
+[Trajectory screen](RECENT.md) · [All counts and evaluations](results/trajectories.json)
+
+Of 23 selected unresolved September 2026 episodes, six exposed multiple
+different applicable diffs and four admitted additional trees. For the
+three multi-state SymPy episodes, the search proposed an input rejected
+by the corresponding upstream function each time. Enumerating **all
+4 + 24 + 64 trees** yielded zero passes. The available history matters
+more here than the order of experiments. A separate ten-trajectory
+adapter test accounted for 447 recorded API calls. The historical zero
+price field cannot establish free inference.
+
+The [four-issue prospective study](TRANSFER.md) freezes an additional
+test of multi-file transfer. Diagnostic repairs after looking at upstream
+rejections stay separate from its decisions.
+
+## Controlled repair programs
+
+[Design](CONTROLLED.md) · [First transfer](results/test.jsonl) ·
+[Second transfer](results/fresh.jsonl) · [Streaming](STREAM.md)
+
+The inputs here are upstream Python functions with artificial faults.
+Each of four local repair programs sees 12 public examples. Search sees
+48. Another 64 disjoint examples check proposed repairs. There are no
+provider charges. Times include generation, evaluation and acceptance for
+the policy in question. Episode counts exceed distinct fault sets.
+
+* In the first transfer trial 9 of 72 episodes already had a successful
+  input. Adaptive reconstructed 16 of the other 63, behind greedy at 32
+  and global additive scoring at 28. That motivated matched interventions.
+* On six other functions, 144 episodes represented 106 fault sets. In
+  28 episodes an input already solved the problem. Revised adaptive and
+  paired each reconstructed 65 of the other 116, greedy 51, additive 38
+  and adaptive using only final snapshots 21. All 65 adaptive answers
+  matched the original function text. Paired was cheaper at 4.10 CPU
+  seconds versus 5.54. The fitted search order added no solves.
+* In [216 episodes](results/stream.jsonl) with workers arriving in order,
+  retaining earlier measured combinations solved 150 versus 144 with
+  cache-only reuse. Eight flipped to success, two to failure. Retention
+  used 621 worker invocations and 4,540 measurements versus 632 and
+  4,623. Waiting for all four workers solved 167 with 864 invocations.
+  This comparison measures a tradeoff between coverage and worker effort.
+
+## Priced model scheduling
+
+[February protocol](ROUTING.md) · [485-issue results](results/routing.json) ·
+[Price frontier](results/frontier.json)
+
+Replaying a fixed history with other choices estimates a counterfactual.
+The model was never rerun. In five-fold evaluation of 11 configurations,
+a learned fixed sequence started with GPT-5 mini and used MiniMax after
+failure at the $2 unresolved-issue preference. It recovered 108 of 212
+first failures. One additional model column had 0 of 500 success flags
+despite 69.6% in its metadata. The [original run](results/quarantined.json)
+is retained for inspection and excluded from conclusions.
+
+| Policy | Solved / 485 | Misses | Failed attempts | Model USD |
+| --- | ---: | ---: | ---: | ---: |
+| Lowest training cost alone | 273 | 212 | 212 | 23.13 |
+| Highest training pass rate alone | 369 | 116 | 116 | 330.49 |
+| Fixed conditional order | 381 | 104 | 316 | 44.77 |
+| Reweight by observed spend | 381 | 104 | 339 | 51.33 |
+| Escalation to two leaders | 397 | 88 | 403 | 279.47 |
+
+Fixed paid for 697 attempts and 25,923 API calls. MiniMax alone solved
+369 for $36.06. The fixed order spent more to solve 12 more. The archive
+provides no provider latency.
+
+### Matched retries with elapsed time
+
+[Design](PORTFOLIO.md) · [Primary panel](results/portfolio-swe.json) ·
+[Terminal](results/portfolio-terminal.json) · [Astra](results/portfolio-astra.json) ·
+[Neon](results/portfolio-neon.json)
+
+The [December export](https://github.com/garrytan/g-harness-evals/releases/tag/all-runs-v1)
+made a stronger cost comparison possible. The main panel includes 1,070
+attempts from five models in Pi, on 107 SWE-rebench issues from 64
+repositories. Each repository stays in a single fold. A separate verifier
+matched trial IDs, costs, grades and times with all five original shards
+and recomputed all 4,280 primary-panel case-policy records across five
+preference and scoring settings.
+
+The table shows exact expectations over uniformly permuted attempts.
+A retry never reuses the failed record. Completion requires an unflagged
+on-time pass. Model USD excludes outstanding reservations. Hours sum
+sequential recorded run durations, including setup or grading when
+present. The main objective prices missing a solution at $10 and waiting
+at $0.002 per second.
+
+| Policy | Expected solves / 107 | Misses | Failed attempts | Model USD | Pending USD | Hours |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Highest training success | 67.50 | 39.50 | 39.50 | 254.79 | 11.74 | 29.81 |
+| Retry that setup | 76.00 | 31.00 | 70.50 | 383.66 | 19.06 | 43.63 |
+| Two highest in order | 77.75 | 29.25 | 68.75 | 401.73 | 13.68 | 43.70 |
+| Cheap first, then a leader | 78.25 | 28.75 | 69.25 | 228.40 | 7.32 | 40.91 |
+| Learned fixed plan | 66.50 | 40.50 | 40.50 | 103.75 | 0 | 27.88 |
+| Use first failure duration | 72.75 | 34.25 | 54.75 | 132.49 | 0 | 31.53 |
+
+Conditioning on time added 6.25 expected solves at higher expense and
+latency than the learned fixed plan. The paired objective difference was
+−$0.070 per issue, with a 95% repository bootstrap interval from −$0.426
+to +$0.245. This is inconclusive. The other panels overlap in tasks and
+show different directions. Keep the simpler policy as the default.
+
+## Reproduce
+
+Use Git and Python 3.11+. The source tree includes pinned manifests and
+compact observations. Raw third-party source and trajectories stay local
+under the ignored `work/` directory. Source downloads require network
+access. Use the same working directory throughout a study.
+
+For the priced panels, no candidate execution is needed.
+
+```sh
+python3 -B -m bench.route_study
+python3 -B bench/verify_routing.py
+python3 -B -m bench.frontier
+python3 -B -m bench.portfolio
+python3 -B bench/verify_portfolio.py
+```
+
+Other commands can execute third-party project code and submitted patches.
+Review them first and use a disposable, restricted environment without
+credentials. The native replays used Python 3.11 for most tasks and Python
+3.9 for older packages, on macOS, with the sources listed in [deps.json](deps.json).
+The compact dependency layer uses UTC and the selected tests only. It is
+unsuitable for a general Django installation.
+
+```sh
+export MOSAIC_BENCH_PYTHON="$(command -v python3.11)"
+export MOSAIC_LEGACY_PYTHON="$(command -v python3.9)"
+python3 -B -m bench.deps
+python3 -B -m bench.sources
+python3 -B -m bench.native
+python3 -B -m bench.traces
+python3 -B -m bench.showcase
+```
+
+Use a separate checkout of the pinned revision to reproduce an older
+search. Run from the checkout root. Share the absolute `MOSAIC_BENCH_DATA`
+directory for inputs and use different output directories for each policy
+revision. Preserve the Git history for the grader corrections.
+
+| Run | Revision | Command or procedure |
+| --- | --- | --- |
+| Historical | `f74383e` | `python3 -B -m bench.study --output "$MOSAIC_BENCH_DATA/historical"`. For 1921 and 14531 overlay `bench/native.py` and `bench/oracle.py` from `4aa9271` and grade in a new directory. |
+| Production replay | `3a23add` | `python3 -B -m bench.study --reduce --methods adaptive paired additive greedy whole` |
+| Controlled | `728154e` then `5ddbd8e` | `python3 -B -m bench.controlled train` followed by `test` on the first revision or `fresh` on the second. Use a fresh `--out` for each pair. |
+| Trajectory ceiling | `e26ab21` | `python3 -B -m bench.screen` and `python3 -B -m bench.recent` |
+| Streaming | `389f650` | `python3 -B -m bench.stream` in a fresh data directory |
+| Matched retries | `7f3b04f` | `python3 -B -m bench.portfolio`. Use the current verifier. |
+
+For historical data `trace` lists indexes into the issue's sorted
+`probes` array, in evaluation order. `answer` is an index into the same
+array or null. `gates` is keyed by editable-tree digest. The trial
+manifests include the per-method charge under the shared measurements.
+Exact durations and log hashes can vary across environments.

@@ -1,0 +1,81 @@
+{
+  "evaluation": {
+    "cpu": 27.644682999999997,
+    "wall": 1224.7998036249992
+  },
+  "policy": {
+    "order": {
+      "blind": [
+        "merge",
+        "subtract",
+        "explore",
+        "explain"
+      ],
+      "separable": [
+        "explain",
+        "merge",
+        "subtract",
+        "explore"
+      ]
+    },
+    "support": {
+      "blind": {
+        "explain": [
+          1,
+          4
+        ],
+        "explore": [
+          2,
+          6
+        ],
+        "merge": [
+          11,
+          14
+        ],
+        "subtract": [
+          3,
+          4
+        ]
+      },
+      "separable": {
+        "explain": [
+          2,
+          2
+        ],
+        "explore": [
+          1,
+          1
+        ],
+        "merge": [
+          2,
+          2
+        ],
+        "subtract": [
+          1,
+          1
+        ]
+      }
+    },
+    "tasks": [
+      "06fc8d819834bc8c7b3171fd645ed2a1f312ed80188f59f7e09044500edb183f",
+      "17b65795083532bcdc1bb6e95b414e64f1a0c18c56331e7c9b8eee5dacb675cf",
+      "216e702b33dc8b3506cb3459bc69a6e190808d2d467780a3740789a08435779d",
+      "37de786b939a221d3b8631ad45c95c1e1ec43583673df4789e84fa7acf2e5f7c",
+      "3898621ce60a9d8bc754fc4ca2a8c0de8ddbae6acdcf192374727f134aa23a51",
+      "50d7971e8064d0c51a076c37e9072bc7332b7291c6ee0073e2fdbd18d8490829",
+      "88b5514bce224899240c1ea82a1b3fdb92e7787b5eb7ee9ffe8cdfc4d0a3fe9b",
+      "a620cc9c9b8b7a72048a495b032f077f0a2e756c5d9c33be12f5d53ea2752b4b",
+      "c8479fce7b561ba6efa818c0f50bd520a0eb5b564189878684474c4bbe26b3be",
+      "d19b9be0a39966e79f473a078a19c44bb2b18b91757cb24414f69b1f37adb4c6",
+      "d3ffab00cd12b9e6b45fcd624b436740ab4c8d6903165c6ddb48c3b9fedc3196",
+      "daac3436e3bb1f828b9fa69d508ef07fc79db9f950e7c4d77bca25a4f7d64623",
+      "dbeb38bb8b3167d1b12d07435692a61c0fe509ba75bf23b3626cdd72c73be7a5",
+      "ee4c61c370ca58992895fd61a753faffc89e09dd97ff908a03c9caf76b796d69"
+    ],
+    "version": 1
+  },
+  "train": {
+    "cpu": 5.243265,
+    "wall": 245.43508095799916
+  }
+}

@@ -14,9 +14,11 @@ was. Run untrusted code inside your own isolated environment.
 
 ## Try it offline
 
-From a source checkout with Git and Python 3.11 or later, run
+With Git and Python 3.11 or later, run
 
 ```sh
+git clone https://github.com/nazeeh111/Mosaic.git
+cd Mosaic
 python3 examples/quickstart.py
 ```
 
@@ -25,6 +27,18 @@ function. Both accidentally change the return type. The demo uses the real
 CLI, preserves the first failure, tests a combined repair and applies it in a
 temporary Git repository. A separate check exercises 224 input pairs. Add
 `--keep trial` to inspect the SQLite ledger, residual task, report and patch.
+
+## What has worked so far
+
+On ten selected real issues, seven pools had no individual patch that
+passed the independent checks. Mosaic reconstructed two passing patches,
+both on development issues. It recovered no new solution on the other
+eight. In a separate controlled experiment, keeping intermediate edits
+raised recoveries from 21 to 65 out of 116 failed pools.
+
+See [the measurements and misses](bench/README.md) for budgets, competing
+strategies, later counterexamples and a replay of priced agent decisions
+across 64 repositories.
 
 ## Use your repository
 

@@ -1,0 +1,259 @@
+{
+  "14315": {
+    "answers": {
+      "development-recheck/adaptive": "653f34c408f57911488698e4f8f9c64c843233f3e1a4cd9d0445c5aeaf99fbde",
+      "production/adaptive": "9e7ccc77c3781e2fc3ed149956665428e97f9a6ac24f3eb9fee4b651975e5696",
+      "production/paired": "4a489f4c2d1c7f899ae67651fbd3f3f12a981bce3135e91b2e8a9b5e977eef38"
+    },
+    "base": "2c2ff2359b700b40ed12b86b9338e6e017c80f65bf6e94e753fad9c2d489aa89",
+    "cases": {
+      "123e56c80976f471c9ab171508d872519ab4d8b114ed3eef52be3fabfb656167": {
+        "cpu": 0.2503980000000001,
+        "mismatches": {
+          "options": 2
+        },
+        "observations": "cace3bb15e0e6f2070e82ce6b9240d758979fb8fea3ae5a9516951b399555bb4",
+        "seconds": 7.385892291997152,
+        "upstream": {
+          "cpu": 1.117146,
+          "executed": 11,
+          "passed": false,
+          "seconds": 31.95774900000106,
+          "skipped": 1
+        }
+      },
+      "2c2ff2359b700b40ed12b86b9338e6e017c80f65bf6e94e753fad9c2d489aa89": {
+        "cpu": 0.27086699999999997,
+        "mismatches": {
+          "inherit": 3,
+          "options": 2
+        },
+        "observations": "3b4f395102f8fe7f10c7d0d8f41a12cfe3eead3d4a74d20dea3905f0c66b733d",
+        "seconds": 12.249385750001238
+      },
+      "4a489f4c2d1c7f899ae67651fbd3f3f12a981bce3135e91b2e8a9b5e977eef38": {
+        "cpu": 0.24468500000000004,
+        "mismatches": {},
+        "observations": "c97c6651af75839eeac22b8aecfbc7e8787187df3497da6abf4d87252afbbdb6",
+        "seconds": 4.53710191600112
+      },
+      "653f34c408f57911488698e4f8f9c64c843233f3e1a4cd9d0445c5aeaf99fbde": {
+        "cpu": 0.21308900000000008,
+        "mismatches": {},
+        "observations": "c97c6651af75839eeac22b8aecfbc7e8787187df3497da6abf4d87252afbbdb6",
+        "seconds": 4.851714749995153
+      },
+      "9e7ccc77c3781e2fc3ed149956665428e97f9a6ac24f3eb9fee4b651975e5696": {
+        "cpu": 0.27627,
+        "mismatches": {},
+        "observations": "c97c6651af75839eeac22b8aecfbc7e8787187df3497da6abf4d87252afbbdb6",
+        "seconds": 6.592826540996612
+      },
+      "d9c5571da77e6d6a500d3ab622a586b1699e486c48de6108e5c6cd6ae09cb376": {
+        "cpu": 0.24190100000000037,
+        "mismatches": {
+          "inherit": 3
+        },
+        "observations": "a41483d8329d037e3ff3a37078ff727ea14d20fc75e1040384d7076a632ab045",
+        "seconds": 5.286892083000566,
+        "upstream": {
+          "cpu": 1.0654620000000001,
+          "executed": 11,
+          "passed": false,
+          "seconds": 26.15816099999938,
+          "skipped": 1
+        }
+      },
+      "ec845f157affd82ec4e2dc8c937e05c07e1567c9a55bd783788c7f76674bae1a": {
+        "cpu": 0.24886699999999973,
+        "mismatches": {
+          "inherit": 3
+        },
+        "observations": "8bf397b1ad7ec99507934f90f532c682f025bb51583c9cbf3ef3ff047a67ae9b",
+        "seconds": 6.175014333995932,
+        "upstream": {
+          "cpu": 1.0966990000000003,
+          "executed": 11,
+          "passed": false,
+          "seconds": 26.25678104200051,
+          "skipped": 1
+        }
+      }
+    },
+    "groups": {
+      "inherit": 12,
+      "options": 384
+    },
+    "reference": "c97c6651af75839eeac22b8aecfbc7e8787187df3497da6abf4d87252afbbdb6",
+    "removals": {
+      "32": {
+        "sources": [
+          "20240615_appmap-navie_gpt4o"
+        ],
+        "tree": "ec845f157affd82ec4e2dc8c937e05c07e1567c9a55bd783788c7f76674bae1a"
+      },
+      "4": {
+        "sources": [
+          "20241125_marscode-agent-dev"
+        ],
+        "tree": "d9c5571da77e6d6a500d3ab622a586b1699e486c48de6108e5c6cd6ae09cb376"
+      },
+      "8192": {
+        "sources": [
+          "20241028_agentless-1.5_gpt4o"
+        ],
+        "tree": "123e56c80976f471c9ab171508d872519ab4d8b114ed3eef52be3fabfb656167"
+      }
+    },
+    "revision": {
+      "archive": "099ae553b977a5539cbc66b4a50ee5d20641cf9a44653b4d096f4886b713c2f3",
+      "base": "187118203197801c6cb72dc8b06b714b23b6dd3d",
+      "diff": "7de87499868fcd38b948514b0d90a3cf9eb469e075c60701da9ab60483cd0b0d",
+      "id": "django__django-14315",
+      "repo": "django/django"
+    },
+    "script": "9de49904c3e23855803c9faf7e22a645eb1b7bc40de410f036afa516d7ee10ef",
+    "timing": {
+      "cpu": 0.29096600000000006,
+      "seconds": 12.06630887499341
+    }
+  },
+  "19783": {
+    "answers": {
+      "development-recheck/adaptive": "ea3e919a1d7514d9f32924f37b2c774402dbe471500b2176cb3819a133951f5b",
+      "development-recheck/evolve": "5ed28aa79281d2c7ba223a223fc06ac8d61bb7dfae674ccb15e6e99d1f4a7cbd",
+      "development-recheck/greedy": "1645a5db39e6d02eb820235adb91c7e0eda7b0d233e4f65216fd08610c349900",
+      "development-recheck/no-inverse": "ea3e919a1d7514d9f32924f37b2c774402dbe471500b2176cb3819a133951f5b",
+      "development-recheck/random": "2605fd93b4cc4e9bb96549a3d72c2a53f7837558018f31609e9e859ce32bebc8",
+      "development-recheck/whole": "1645a5db39e6d02eb820235adb91c7e0eda7b0d233e4f65216fd08610c349900",
+      "production/adaptive": "ea3e919a1d7514d9f32924f37b2c774402dbe471500b2176cb3819a133951f5b",
+      "production/additive": "a5b1790371133de04c7ee3a12a40334a81c051975d7cc13ef3d4157e0df012e0",
+      "production/greedy": "1645a5db39e6d02eb820235adb91c7e0eda7b0d233e4f65216fd08610c349900",
+      "production/paired": "1645a5db39e6d02eb820235adb91c7e0eda7b0d233e4f65216fd08610c349900",
+      "production/whole": "1645a5db39e6d02eb820235adb91c7e0eda7b0d233e4f65216fd08610c349900"
+    },
+    "base": "67e058fa9755885dab16e2a8d020b50ec38743e33f6bf86609d54ea5f1981457",
+    "cases": {
+      "1645a5db39e6d02eb820235adb91c7e0eda7b0d233e4f65216fd08610c349900": {
+        "cpu": 4.126742,
+        "mismatches": {
+          "adjoint": 2,
+          "chain": 2,
+          "generic": 20,
+          "left": 2,
+          "render": 1,
+          "right": 2,
+          "sandwich": 2
+        },
+        "observations": "81de45b9430b921a87159205ba4cde8b6c7840401ebca41775e8fd23a46c95a1",
+        "seconds": 151.7473733750012
+      },
+      "2605fd93b4cc4e9bb96549a3d72c2a53f7837558018f31609e9e859ce32bebc8": {
+        "cpu": 4.527303000000003,
+        "mismatches": {},
+        "observations": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+        "seconds": 190.20180274999439
+      },
+      "596b28cabaf9b68beabba3cf482387bd21aaf46b0eeb7cbb099265a15719e0bf": {
+        "cpu": 3.5440109999999976,
+        "mismatches": {
+          "adjoint": 4,
+          "chain": 36,
+          "right": 4,
+          "sandwich": 4
+        },
+        "observations": "b2878cddac74cbd0eb51f52f6135786f0e843c89f6428338f49b4ef70bd6cdec",
+        "seconds": 82.94344087499485,
+        "upstream": {
+          "cpu": 4.0042969999999976,
+          "executed": 6,
+          "passed": false,
+          "seconds": 156.36611829199683,
+          "skipped": 0
+        }
+      },
+      "5ed28aa79281d2c7ba223a223fc06ac8d61bb7dfae674ccb15e6e99d1f4a7cbd": {
+        "cpu": 4.644646000000002,
+        "mismatches": {},
+        "observations": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+        "seconds": 207.0199147500025
+      },
+      "67e058fa9755885dab16e2a8d020b50ec38743e33f6bf86609d54ea5f1981457": {
+        "cpu": 4.285564000000002,
+        "mismatches": {
+          "adjoint": 4,
+          "chain": 36,
+          "left": 4,
+          "right": 4,
+          "sandwich": 4
+        },
+        "observations": "b2e8c64740be333731ddfdf0ef79d6911e010416106fbf4b83d7c53a9a240027",
+        "seconds": 186.52673470800073
+      },
+      "6ad3275d81a5556bf6b0c07fd6e572ed4a6558d29c759d7b97f5007bc937ea3d": {
+        "cpu": 3.4274109999999993,
+        "mismatches": {
+          "left": 4,
+          "sandwich": 4
+        },
+        "observations": "632f1f1a6ff16e6e7fd6cf1161837ccc05fe1b73a63b084f38d012d5031e0b10",
+        "seconds": 78.76463133400102,
+        "upstream": {
+          "cpu": 4.062629999999997,
+          "executed": 6,
+          "passed": false,
+          "seconds": 163.95569024999713,
+          "skipped": 0
+        }
+      },
+      "a5b1790371133de04c7ee3a12a40334a81c051975d7cc13ef3d4157e0df012e0": {
+        "cpu": 4.4437,
+        "mismatches": {},
+        "observations": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+        "seconds": 193.91747354200197
+      },
+      "ea3e919a1d7514d9f32924f37b2c774402dbe471500b2176cb3819a133951f5b": {
+        "cpu": 3.423316999999999,
+        "mismatches": {},
+        "observations": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+        "seconds": 87.05116641700442
+      }
+    },
+    "groups": {
+      "adjoint": 38,
+      "chain": 38,
+      "generic": 57,
+      "left": 38,
+      "render": 19,
+      "right": 38,
+      "sandwich": 38
+    },
+    "reference": "96e55097c9012100154ab653f6274d2f78c83a69656beccbe7d6a3da8a328161",
+    "removals": {
+      "4": {
+        "sources": [
+          "20241202_agentless-1.5_claude-3.5-sonnet-20241022"
+        ],
+        "tree": "596b28cabaf9b68beabba3cf482387bd21aaf46b0eeb7cbb099265a15719e0bf"
+      },
+      "65536": {
+        "sources": [
+          "20240509_amazon-q-developer-agent-20240430-dev"
+        ],
+        "tree": "6ad3275d81a5556bf6b0c07fd6e572ed4a6558d29c759d7b97f5007bc937ea3d"
+      }
+    },
+    "revision": {
+      "archive": "9fb7bd3c5dfed22f993d829b757c30692aae3d642b0bea78ed7bad6f531813b4",
+      "base": "586a43201d0357e92e8c93548d69a9f42bf548f4",
+      "diff": "27963d05fa64c636f1227a522ca50b0edd6222b90a438a70082b44e33bb0f52c",
+      "id": "sympy__sympy-19783",
+      "repo": "sympy/sympy"
+    },
+    "script": "9de49904c3e23855803c9faf7e22a645eb1b7bc40de410f036afa516d7ee10ef",
+    "timing": {
+      "cpu": 4.097412,
+      "seconds": 166.3536932079951
+    }
+  }
+}

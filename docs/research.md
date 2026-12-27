@@ -1,0 +1,92 @@
+# Research position
+
+Evidence reviewed through 27 December 2026. Most recent papers below are
+preprints. Their reported results come from different experiments. They
+are design inputs here, never head-to-head Mosaic scores.
+
+## What already exists
+
+[A Single Patch Is Not Enough](https://arxiv.org/html/2607.01597v1) is
+the most direct prior work I found. PatchFusion groups submitted repairs
+by file and token overlap, selects a representative and can rebuild it
+from recurring edits without executing tests at decision time. Its
+motivating example is **Django 14315**, also a development case here. The
+paper uses a different pool. Counting that example as a discovery of a new
+task, claiming the first deterministic fusion, or comparing our number of
+recoveries to its leaderboard score would be misleading. The repeated
+support arm in this repository tests a limited idea from the paper. It
+omits the neighborhood vote, representative routing and scope guards. It
+is not a reproduction of PatchFusion.
+
+[Population-based semantic repair](https://arxiv.org/abs/2604.02134)
+studies complementary partial fixes with LLM-guided evolution.
+[ARJA](https://arxiv.org/abs/1712.07804) searches a population of program
+edits using multi-objective genetic programming. Earlier work also used
+[semantic code search](https://clairelegoues.com/assets/papers/ke15ase.pdf)
+to find candidate repairs. [SWE-Replay](https://arxiv.org/abs/2601.22129)
+studies reuse during test-time scaling. Repair, edit reuse, populations,
+checkpointing and test-guided search each have substantial precedent.
+
+The narrower contribution to test here is an executable procedure for
+**retaining contrary evidence**. Given earlier failures, it can nominate
+an absence, undo a shared sub-edit inside a larger alternative, exchange
+conditions and actions across conflicting implementations, and require a
+physical replay of the resulting bytes. If the search ends without an
+answer, the same observations give both a nearest executable witness
+and a separately checkable incompatibility. The [algorithm](algorithm.md)
+specifies which statements are exact. The combination is a research
+hypothesis. A literature search cannot establish priority.
+
+## What changed the design
+
+| Research | Concrete decision |
+| --- | --- |
+| [Harness²](https://arxiv.org/abs/2610.14224) and [implementation](https://github.com/google-research/harness2) | Separate adaptation during a task from learning across tasks. Mosaic specializes in the case with executable behavioral checks. |
+| [Test-Time Harness Evolution](https://arxiv.org/abs/2607.08124), [RiseHarness](https://arxiv.org/abs/2610.27435) and [behavioral rubrics](https://arxiv.org/abs/2612.33053) | Preserve actions, observed outcomes and behavioral requirements as distinct objects. A previous attempt can change a proposal but cannot change a verdict. |
+| [HarnessFlow](https://arxiv.org/abs/2611.06254) and [Doc2Harness](https://arxiv.org/abs/2610.20344) | Bound optimization cost and exercise the actual consumer. A generated configuration is only useful after it works in a real checkout. |
+| [TransHarness](https://arxiv.org/abs/2611.33757), [Self-HPO](https://arxiv.org/abs/2610.22791) and [Pairing Matters](https://arxiv.org/abs/2610.32131) | Retain a frozen transfer split and pin model and tool identities. Revalidate an ordering when a model or distribution changes. |
+| [HarnessTax](https://arxiv.org/abs/2612.05657) and [When Does the Harness Matter?](https://arxiv.org/abs/2612.36303) | Charge elapsed time, failed searches, evaluations and reported inference expense separately. Avoid always-on context and keep the recovery process independent of any provider SDK. |
+| [Semantic coordination](https://arxiv.org/abs/2609.25396) | Retest the merged tree. Passing tests on two isolated trees cannot establish success of a merge. |
+| [Adaptive test selection and refinement](https://arxiv.org/abs/2612.37932) | Expose insufficient checks. Preserve the original decision and start a new search contract after a rejection. Label reused feedback as development. |
+| [FrugalGPT](https://arxiv.org/abs/2305.05176) and [CodeRescue](https://arxiv.org/abs/2607.19338) | Account for joint outcomes after failures. Compare with a learned fixed sequence and allow stopping. Our expected-cost router has no conformal spending guarantee. |
+
+## Borrowing tools from other fields
+
+* **Diagnostic reasoning.** [Minimal hitting set enumeration](https://arxiv.org/abs/1601.02939)
+  suggests two dual questions. Which edit literals distinguish one
+  passing observation from every failing observation? Which checks
+  intersect the failure set of every observed program? Both questions
+  use the same small piece of code. As in [prime implicant explanations](https://proceedings.mlr.press/v215/willot23a.html),
+  a short explanation can contain negative literals. Here it only
+  separates rows in a measured table.
+* **Design of experiments.** An edit occurring only alongside another
+  edit is hard to credit. Compare paired rows differing at one site
+  before using global averages. The transfer from a pair to another
+  context is a prediction, especially when changes interact. An earlier
+  iteration lost to plain local search. That result motivated the second
+  [controlled experiment](../bench/CONTROLLED.md).
+* **Combinatorial testing.** [NIST covering arrays](https://math.nist.gov/coveringarrays/coveringarray.html)
+  suggest spending queries on unseen interactions. A capped pair reward
+  gives the search a way to explore when a required outcome has never
+  appeared. The budgeted search does not guarantee pair coverage.
+* **Sequential decision making.** The router computes the cost of a
+  second attempt only on rows that would actually reach it. This captures
+  correlated failures. Reweighting those rows by the price of an observed
+  failure was a reasonable hypothesis. The [replay](../bench/ROUTING.md)
+  found it more expensive at the main setting with no additional solves.
+
+## Limits on interpretation
+
+Public benchmarks are exposed. OpenAI's [analysis of SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)
+discusses contamination and tests that can reject valid answers. Local
+subset tests add their own limitations. Repository history, intervention
+choice, issue selection, native dependency substitutions and scoring
+boundaries all affect results. The [experiments](../bench/README.md)
+separate reconstruction from selection, weak checks from held-out checks,
+and oracle reachability from an actual policy.
+
+Useful evidence for a broader claim would include prospective issues
+sampled without seeing the pools, current agents run under matched budgets,
+diagnostic time and inference cost, independent behavioral judgments and
+replication by another team. There is no basis here for a universal ranking
+of harnesses or a guarantee about future models.

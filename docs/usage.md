@@ -1,0 +1,189 @@
+# From a failed run to a reviewable patch
+
+Use Python 3.11+ and Git. Run `python3 -m mosaic` from the source root or
+install the command in your development environment. Everything below runs
+locally. Check [execution boundaries](../SECURITY.md) before handling
+someone else's code.
+
+## 1. Pin what counts as progress
+
+A task has one Git commit, an exact list of editable UTF-8 files and a
+set of named behaviors. Commit the tests and source that belong to the
+base. A dirty worktree can be captured later. Keep independent acceptance
+tests outside the search contract.
+
+If your base uses Python's standard test runner, start from the target
+repository and run
+
+```sh
+mosaic discover --path pages.py --start tests --goal 'Clamp negative page arguments' > task.json
+mosaic init task.json
+```
+
+Discovery executes tests on a disposable base copy. It freezes the test
+IDs and runs the suite in a single process per candidate. An empty suite,
+duplicate ID, skip or unexpected exception prevents a complete observation.
+Use assertions to express expected failures. An expected failure declared
+to unittest retains its usual meaning.
+
+For other runners, write a contract directly. This example assumes the
+repository has two Node.js check scripts.
+
+```json
+{
+  "version": 1,
+  "goal": "Load and save empty records without changing nonempty ones",
+  "paths": ["src/load.js", "src/save.js"],
+  "checks": {
+    "empty": ["node", "checks/empty.js"],
+    "roundtrip": ["node", "checks/roundtrip.js"]
+  },
+  "timeout": 45
+}
+```
+
+A command runs as an argument vector in a fresh base copy with the
+proposed files overlaid. Exit 0 is pass, 1 is a failed behavior and other
+exits are indeterminate. Adapt runners that use 1 for infrastructure
+failures. Commands cannot rely on each other's side effects. Tests must
+leave edited source files alone.
+
+An expensive suite can use one process to emit a map of verdicts. Use the
+following field for a batch. It can coexist with `checks` when the names
+are disjoint.
+
+```json
+{
+  "probe": {
+    "names": ["empty", "roundtrip"],
+    "argv": ["{python}", "-B", "checks/probe.py"]
+  }
+}
+```
+
+Write exactly one object such as `{"empty":false,"roundtrip":true}` to
+stdout and exit 0. Every value must be a JSON boolean. Keep the combined
+diagnostics small. The probe rejects truncation, duplicate names and
+missing or extra results. `{python}` stands for the interpreter running
+Mosaic. The runner receives a minimal environment. Install dependencies
+in that interpreter or use a specific executable in the command.
+
+Optional `requires` declares hard dependencies between **changed paths**.
+For example, `{"src/load.js":["src/save.js"]}` requires an edit to
+`save.js` whenever a candidate changes `load.js`. Both paths must be
+editable. Use this only if the contract really requires joint changes.
+Set `epoch` to a new string in a new task when an external fixture,
+interpreter, service or dependency has changed.
+
+## 2. Record the attempts
+
+```sh
+mosaic snapshot red --worktree ../red --label midway
+mosaic snapshot red --worktree ../red --label final
+mosaic snapshot blue --ref agent/blue
+mosaic snapshot green --patch ../green.patch
+mosaic inspect
+```
+
+A worktree or Git ref contributes the declared files only. Missing files
+are deletions. A patch is applied with Git and changes outside the list are
+rejected. Record separate independent attempts with distinct run names.
+Use the same name with multiple labels for the history of one attempt.
+Store one state directory per task. Global options come before the command.
+
+```sh
+mosaic --state ../trial init task.json --repo . --base HEAD
+mosaic --state ../trial snapshot red --worktree ../red
+```
+
+For two people working from the same commit and contract, transfer source
+snapshots using a reviewed local bundle. Inspect it for sensitive code.
+
+```sh
+mosaic --state ../trial export > ../peer.json
+mosaic import ../peer.json --prefix collaborator
+```
+
+Repeated import with the same prefix preserves the existing records.
+Imported measurements never substitute for your own checks. To strengthen
+a contract, initialize a new state on the same commit with the same paths,
+then run `mosaic --state ../revised import ../peer.json --prefix first --retest`.
+Keep the original report. The new state uses fresh check results.
+
+## 3. Recover and inspect
+
+```sh
+mosaic recover --budget 24 --seed 0 --repeat 2
+```
+
+The initial base and individual replays are mandatory for a recovery claim.
+The budget counts additional newly tested, distinct trees, including
+reduction. `--no-reduce` stops at the first passing tree. `--seconds` is
+a soft deadline checked between proposals. Input checks and fresh
+confirmations can exceed it. Each command has its own timeout.
+
+Use `--reuse` to continue on the same evidence. Unchanged input, candidate
+and reduction checks can be reused without consuming fresh queries.
+Mosaic reruns the base and the final output. The cache key includes the
+commit and contract, interpreter, platform, PATH, and absolute file
+arguments. It cannot detect all changes in imported libraries or services.
+Choose a fresh run when the environment has drifted.
+
+Set `R` to the printed result directory. To review a proposed solution, run
+
+```sh
+mosaic audit "$R/report.json"
+mosaic verify --patch "$R/solution.patch" --repeat 2
+mosaic certify "$R/report.json" --gate acceptance.json > receipt.json
+git apply --check "$R/solution.patch"
+```
+
+The gate is another version 1 task with the same paths and hard dependencies
+and different commands. It must reject the base. It replays every distinct
+recorded input and the proposed tree. A fresh gate failure stops certification.
+It does not influence the sealed search. Review the patch and use your
+usual CI and merge process. Mosaic never applies it to your source checkout.
+
+`audit` reads the original result folder and the same ledger. It checks
+content identifiers, origin records, decisions, candidate bytes and
+confirmations without launching code. A time-limited search can check
+static evidence only. Keep the original folder name. Local records detect
+unintentional drift and assume a trusted machine.
+
+## 4. Handle an unsuccessful search
+
+`next.json` gives the witness tree, behaviors to fix, behaviors to preserve,
+a set that was never jointly satisfied, and runnable commands. Its scope
+matters. `observed` means the current evidence alone supports the finding.
+`enumerated` covers the finite compatible combinations under this
+decomposition. A new edit can change either conclusion.
+
+```sh
+mosaic audit "$R/report.json"
+mosaic verify --patch "$R/witness.patch"
+mosaic run --from-next "$R/next.json" retry -- my-agent '{task}'
+mosaic recover --reuse --budget 16
+```
+
+The witness check should fail on the named missing behavior. The new worker
+starts from that patch after Mosaic verifies the card and reproduces the
+witness. Inspect command output from the ledger with
+`mosaic inspect --evidence NUMBER`. The report lists these numbers.
+
+| Recovery exit | Meaning |
+| --- | --- |
+| 0 | Base already passes, an input was selected, or a new proposal passed |
+| 1 | Search stopped with work remaining |
+| 2 | Invalid input, incomplete evidence, broken base or unstable result |
+
+Inspect the JSON status as well. `inconclusive` is a diagnostic result.
+An observed witness in that report cannot certify impossibility.
+
+## Boundaries
+
+Use regular Git files. The base is limited to 256 MB and each editable
+file to 2 MB. The search accepts up to 1,024 distinct original text edits.
+Symlinks, submodules, executable-mode changes, arbitrary binary edits and
+certain unusual path names are unsupported. Tracked environment files
+and Mosaic state are omitted. Tests do not receive the parent Git history,
+untracked dependencies or the contents of a dirty working directory.

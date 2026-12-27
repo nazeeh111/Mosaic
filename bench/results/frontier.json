@@ -1,0 +1,388 @@
+{
+  "comparisons": {
+    "0.5": {
+      "best_at_same_cost": 381,
+      "without_prescribed_first_agent": [
+        {
+          "api_calls": 6259,
+          "attempts": 106,
+          "cost": 7.17015577,
+          "order": [
+            "minimax-2-5-high"
+          ],
+          "solved": 81
+        },
+        {
+          "api_calls": 5061,
+          "attempts": 88,
+          "cost": 5.853777826,
+          "order": [
+            "minimax-2-5-high"
+          ],
+          "solved": 73
+        },
+        {
+          "api_calls": 7685,
+          "attempts": 136,
+          "cost": 10.494416703999999,
+          "order": [
+            "minimax-2-5-high",
+            "gpt-5-mini"
+          ],
+          "solved": 70
+        },
+        {
+          "api_calls": 6005,
+          "attempts": 99,
+          "cost": 7.748378270000001,
+          "order": [
+            "minimax-2-5-high"
+          ],
+          "solved": 77
+        },
+        {
+          "api_calls": 5333,
+          "attempts": 90,
+          "cost": 6.739364496,
+          "order": [
+            "minimax-2-5-high"
+          ],
+          "solved": 70
+        }
+      ]
+    },
+    "10.0": {
+      "best_at_same_cost": 403,
+      "without_prescribed_first_agent": [
+        {
+          "api_calls": 8633,
+          "attempts": 153,
+          "cost": 34.58288162,
+          "order": [
+            "minimax-2-5-high",
+            "gemini-3-flash-high",
+            "claude-4-6-opus"
+          ],
+          "solved": 88
+        },
+        {
+          "api_calls": 6307,
+          "attempts": 115,
+          "cost": 21.015389976,
+          "order": [
+            "minimax-2-5-high",
+            "gemini-3-flash-high",
+            "claude-4-6-opus"
+          ],
+          "solved": 76
+        },
+        {
+          "api_calls": 11277,
+          "attempts": 167,
+          "cost": 30.516326,
+          "order": [
+            "minimax-2-5-high",
+            "kimi-k2-5-high",
+            "gemini-3-flash-high"
+          ],
+          "solved": 76
+        },
+        {
+          "api_calls": 8172,
+          "attempts": 140,
+          "cost": 23.927849694,
+          "order": [
+            "minimax-2-5-high",
+            "kimi-k2-5-high",
+            "gpt-5-2-high"
+          ],
+          "solved": 84
+        },
+        {
+          "api_calls": 7255,
+          "attempts": 124,
+          "cost": 30.601511696,
+          "order": [
+            "minimax-2-5-high",
+            "gemini-3-flash-high",
+            "claude-4-6-opus"
+          ],
+          "solved": 78
+        }
+      ]
+    },
+    "2.0": {
+      "best_at_same_cost": 381,
+      "without_prescribed_first_agent": [
+        {
+          "api_calls": 6803,
+          "attempts": 131,
+          "cost": 8.52640007,
+          "order": [
+            "minimax-2-5-high",
+            "gpt-5-mini"
+          ],
+          "solved": 83
+        },
+        {
+          "api_calls": 5431,
+          "attempts": 103,
+          "cost": 6.843393876,
+          "order": [
+            "minimax-2-5-high",
+            "gpt-5-mini"
+          ],
+          "solved": 75
+        },
+        {
+          "api_calls": 7685,
+          "attempts": 136,
+          "cost": 10.494416703999999,
+          "order": [
+            "minimax-2-5-high",
+            "gpt-5-mini"
+          ],
+          "solved": 70
+        },
+        {
+          "api_calls": 6558,
+          "attempts": 121,
+          "cost": 9.127859220000001,
+          "order": [
+            "minimax-2-5-high",
+            "gpt-5-mini"
+          ],
+          "solved": 79
+        },
+        {
+          "api_calls": 5838,
+          "attempts": 110,
+          "cost": 7.998554146,
+          "order": [
+            "minimax-2-5-high",
+            "gpt-5-mini"
+          ],
+          "solved": 74
+        }
+      ]
+    }
+  },
+  "frontier": [
+    {
+      "api_calls": 9920,
+      "attempts": 485,
+      "cost": 23.131301399999998,
+      "order": [
+        "gpt-5-mini"
+      ],
+      "solved": 273
+    },
+    {
+      "api_calls": 29574,
+      "attempts": 485,
+      "cost": 36.057237166,
+      "order": [
+        "minimax-2-5-high"
+      ],
+      "solved": 369
+    },
+    {
+      "api_calls": 32315,
+      "attempts": 601,
+      "cost": 42.990624016,
+      "order": [
+        "minimax-2-5-high",
+        "gpt-5-mini"
+      ],
+      "solved": 381
+    },
+    {
+      "api_calls": 36935,
+      "attempts": 601,
+      "cost": 60.570551672,
+      "order": [
+        "minimax-2-5-high",
+        "kimi-k2-5-high"
+      ],
+      "solved": 385
+    },
+    {
+      "api_calls": 38927,
+      "attempts": 705,
+      "cost": 65.036803932,
+      "order": [
+        "minimax-2-5-high",
+        "gpt-5-mini",
+        "kimi-k2-5-high"
+      ],
+      "solved": 389
+    },
+    {
+      "api_calls": 36951,
+      "attempts": 601,
+      "cost": 85.601154166,
+      "order": [
+        "minimax-2-5-high",
+        "gemini-3-flash-high"
+      ],
+      "solved": 396
+    },
+    {
+      "api_calls": 38897,
+      "attempts": 705,
+      "cost": 87.324260766,
+      "order": [
+        "minimax-2-5-high",
+        "gpt-5-mini",
+        "gemini-3-flash-high"
+      ],
+      "solved": 398
+    },
+    {
+      "api_calls": 43152,
+      "attempts": 701,
+      "cost": 102.450621572,
+      "order": [
+        "minimax-2-5-high",
+        "kimi-k2-5-high",
+        "gemini-3-flash-high"
+      ],
+      "solved": 403
+    },
+    {
+      "api_calls": 41142,
+      "attempts": 701,
+      "cost": 127.98255682199999,
+      "order": [
+        "minimax-2-5-high",
+        "kimi-k2-5-high",
+        "gpt-5-2-high"
+      ],
+      "solved": 404
+    },
+    {
+      "api_calls": 40778,
+      "attempts": 690,
+      "cost": 148.61908501599999,
+      "order": [
+        "minimax-2-5-high",
+        "gemini-3-flash-high",
+        "gpt-5-2-high"
+      ],
+      "solved": 405
+    },
+    {
+      "api_calls": 40473,
+      "attempts": 690,
+      "cost": 164.935692666,
+      "order": [
+        "minimax-2-5-high",
+        "gemini-3-flash-high",
+        "claude-4-6-opus"
+      ],
+      "solved": 411
+    }
+  ],
+  "sequences": 1111,
+  "singles": [
+    {
+      "api_calls": 32201,
+      "attempts": 485,
+      "cost": 161.7518745,
+      "order": [
+        "claude-4-5-haiku-high"
+      ],
+      "solved": 324
+    },
+    {
+      "api_calls": 16000,
+      "attempts": 485,
+      "cost": 367.9273275,
+      "order": [
+        "claude-4-5-opus-high"
+      ],
+      "solved": 373
+    },
+    {
+      "api_calls": 23569,
+      "attempts": 485,
+      "cost": 321.86746965,
+      "order": [
+        "claude-4-5-sonnet-high"
+      ],
+      "solved": 347
+    },
+    {
+      "api_calls": 14108,
+      "attempts": 485,
+      "cost": 270.46567775,
+      "order": [
+        "claude-4-6-opus"
+      ],
+      "solved": 367
+    },
+    {
+      "api_calls": 43057,
+      "attempts": 485,
+      "cost": 218.89701543,
+      "order": [
+        "deepseek-3-2-high"
+      ],
+      "solved": 340
+    },
+    {
+      "api_calls": 27336,
+      "attempts": 485,
+      "cost": 173.22021625,
+      "order": [
+        "gemini-3-flash-high"
+      ],
+      "solved": 370
+    },
+    {
+      "api_calls": 36924,
+      "attempts": 485,
+      "cost": 259.56201714,
+      "order": [
+        "glm-5-high"
+      ],
+      "solved": 354
+    },
+    {
+      "api_calls": 17042,
+      "attempts": 485,
+      "cost": 231.6807752,
+      "order": [
+        "gpt-5-2-high"
+      ],
+      "solved": 354
+    },
+    {
+      "api_calls": 9920,
+      "attempts": 485,
+      "cost": 23.131301399999998,
+      "order": [
+        "gpt-5-mini"
+      ],
+      "solved": 273
+    },
+    {
+      "api_calls": 24972,
+      "attempts": 485,
+      "cost": 71.759650626,
+      "order": [
+        "kimi-k2-5-high"
+      ],
+      "solved": 344
+    },
+    {
+      "api_calls": 29574,
+      "attempts": 485,
+      "cost": 36.057237166,
+      "order": [
+        "minimax-2-5-high"
+      ],
+      "solved": 369
+    }
+  ]
+}

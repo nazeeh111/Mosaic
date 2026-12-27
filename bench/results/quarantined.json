@@ -1,0 +1,546 @@
+{
+  "cases": 476,
+  "checks": {
+    "claude-4-5-haiku-high": {
+      "aggregate": 66.6,
+      "calls": 33077,
+      "dollars": 165.46221805000002,
+      "instance_percent": 66.6
+    },
+    "claude-4-5-opus-high": {
+      "aggregate": 76.8,
+      "calls": 16448,
+      "dollars": 376.9539985,
+      "instance_percent": 76.8
+    },
+    "claude-4-5-sonnet-high": {
+      "aggregate": 71.4,
+      "calls": 24150,
+      "dollars": 328.9482492,
+      "instance_percent": 71.4
+    },
+    "claude-4-6-opus": {
+      "aggregate": 75.6,
+      "calls": 14466,
+      "dollars": 275.76132225,
+      "instance_percent": 75.6
+    },
+    "deepseek-3-2-high": {
+      "aggregate": 70.0,
+      "calls": 44253,
+      "dollars": 223.92324825,
+      "instance_percent": 70.0
+    },
+    "gemini-3-flash-high": {
+      "aggregate": 75.8,
+      "calls": 28063,
+      "dollars": 177.98206539999998,
+      "instance_percent": 75.8
+    },
+    "gemini-3-pro-high": {
+      "aggregate": 69.6,
+      "calls": 25641,
+      "dollars": 480.0099282,
+      "instance_percent": 0.0
+    },
+    "glm-5-high": {
+      "aggregate": 72.8,
+      "calls": 38088,
+      "dollars": 267.19456811,
+      "instance_percent": 72.8
+    },
+    "gpt-5-2-high": {
+      "aggregate": 72.8,
+      "calls": 17523,
+      "dollars": 236.78350885,
+      "instance_percent": 72.8
+    },
+    "gpt-5-mini": {
+      "aggregate": 56.2,
+      "calls": 10171,
+      "dollars": 23.600609549999998,
+      "instance_percent": 56.2
+    },
+    "kimi-k2-5-high": {
+      "aggregate": 70.8,
+      "calls": 25589,
+      "dollars": 73.276870372,
+      "instance_percent": 70.8
+    },
+    "minimax-2-5-high": {
+      "aggregate": 75.8,
+      "calls": 30225,
+      "dollars": 36.644993922,
+      "instance_percent": 75.8
+    }
+  },
+  "excluded": {
+    "astropy__astropy-12907": [
+      "previously_inspected"
+    ],
+    "astropy__astropy-13033": [
+      "previously_inspected"
+    ],
+    "astropy__astropy-13236": [
+      "previously_inspected"
+    ],
+    "django__django-10999": [
+      "previously_inspected"
+    ],
+    "django__django-11206": [
+      "previously_inspected"
+    ],
+    "django__django-14315": [
+      "previously_inspected"
+    ],
+    "django__django-15731": [
+      "gemini-3-flash-high"
+    ],
+    "django__django-15814": [
+      "gemini-3-flash-high"
+    ],
+    "psf__requests-1142": [
+      "previously_inspected"
+    ],
+    "psf__requests-1921": [
+      "previously_inspected"
+    ],
+    "psf__requests-5414": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-14531": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-17139": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-17655": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-18199": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-19783": [
+      "previously_inspected"
+    ],
+    "sympy__sympy-21596": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-21930": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-22080": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-22456": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-22714": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-23262": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-23413": [
+      "gemini-3-pro-high"
+    ],
+    "sympy__sympy-23534": [
+      "gemini-3-pro-high"
+    ]
+  },
+  "manifest": "59ae7f0786fdf58b8c03eaab0c7c626422872ad4a3802327ddd3224f5d8b1df8",
+  "plans": {
+    "0.5": {
+      "delta": {
+        "interval": [
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "mean": 0.0,
+        "ties": 476,
+        "wins": 0
+      },
+      "folds": [
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "gemini-3-flash-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "minimax-2-5-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        }
+      ],
+      "latency_s": {
+        "median": 0.0910258750009234,
+        "n": 307,
+        "p95": 0.4945389580025221
+      },
+      "oracle": 424,
+      "outcomes_sha256": "e833e9e07dbb0da49c7fb60a8760c0f97416e3bd8e9f3b9e4a77f4183c4aff76",
+      "stats": {
+        "best": {
+          "api_calls": 20952,
+          "attempts": 476,
+          "cost": 259.45887523,
+          "loss_per_issue": 0.6669304101470588,
+          "misses": 116,
+          "on_misses": 97.153052968,
+          "per_success": 0.7207190978611111,
+          "solved": 360,
+          "unsuccessful_attempts": 116
+        },
+        "cheap": {
+          "api_calls": 9645,
+          "attempts": 476,
+          "cost": 22.42559515,
+          "loss_per_issue": 0.26454956964285714,
+          "misses": 207,
+          "on_misses": 12.16653765,
+          "per_success": 0.08336652472118959,
+          "solved": 269,
+          "unsuccessful_attempts": 207
+        },
+        "dynamic": {
+          "api_calls": 25275,
+          "attempts": 683,
+          "cost": 43.500664838,
+          "loss_per_issue": 0.19642996814705885,
+          "misses": 100,
+          "on_misses": 17.353462699999998,
+          "per_success": 0.11569325754787234,
+          "solved": 376,
+          "unsuccessful_attempts": 307
+        },
+        "escalate": {
+          "api_calls": 25561,
+          "attempts": 784,
+          "cost": 249.413232886,
+          "loss_per_issue": 0.6111622539621849,
+          "misses": 83,
+          "on_misses": 136.238855786,
+          "per_success": 0.6346392694300255,
+          "solved": 393,
+          "unsuccessful_attempts": 391
+        },
+        "family": {
+          "api_calls": 25275,
+          "attempts": 683,
+          "cost": 43.500664838,
+          "loss_per_issue": 0.19642996814705885,
+          "misses": 100,
+          "on_misses": 17.353462699999998,
+          "per_success": 0.11569325754787234,
+          "solved": 376,
+          "unsuccessful_attempts": 307
+        },
+        "fixed": {
+          "api_calls": 25275,
+          "attempts": 683,
+          "cost": 43.500664838,
+          "loss_per_issue": 0.19642996814705885,
+          "misses": 100,
+          "on_misses": 17.353462699999998,
+          "per_success": 0.11569325754787234,
+          "solved": 376,
+          "unsuccessful_attempts": 307
+        }
+      }
+    },
+    "10.0": {
+      "delta": {
+        "interval": [
+          -0.11240554048319326,
+          0.19567777668907566
+        ],
+        "losses": 8,
+        "mean": 0.042592480277310926,
+        "ties": 462,
+        "wins": 6
+      },
+      "folds": [
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "gemini-3-flash-high"
+          ],
+          "highest": "gemini-3-flash-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "claude-4-6-opus"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "gpt-5-2-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "claude-4-6-opus"
+          ],
+          "highest": "minimax-2-5-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high",
+            "claude-4-6-opus"
+          ],
+          "highest": "claude-4-5-opus-high"
+        }
+      ],
+      "latency_s": {
+        "median": 0.05494658300449373,
+        "n": 305,
+        "p95": 0.426617333003378
+      },
+      "oracle": 424,
+      "outcomes_sha256": "6d472a7ef937c9c2370f3c031dad05bbb696f4df07b8f30fddc6c8e2f8067a10",
+      "stats": {
+        "best": {
+          "api_calls": 20952,
+          "attempts": 476,
+          "cost": 259.45887523,
+          "loss_per_issue": 2.982056460567227,
+          "misses": 116,
+          "on_misses": 97.153052968,
+          "per_success": 0.7207190978611111,
+          "solved": 360,
+          "unsuccessful_attempts": 116
+        },
+        "cheap": {
+          "api_calls": 9645,
+          "attempts": 476,
+          "cost": 22.42559515,
+          "loss_per_issue": 4.39585209065126,
+          "misses": 207,
+          "on_misses": 12.16653765,
+          "per_success": 0.08336652472118959,
+          "solved": 269,
+          "unsuccessful_attempts": 207
+        },
+        "dynamic": {
+          "api_calls": 29890,
+          "attempts": 781,
+          "cost": 115.49282845,
+          "loss_per_issue": 2.0493546816176473,
+          "misses": 86,
+          "on_misses": 75.150392594,
+          "per_success": 0.2961354575641026,
+          "solved": 390,
+          "unsuccessful_attempts": 391
+        },
+        "escalate": {
+          "api_calls": 25561,
+          "attempts": 784,
+          "cost": 249.413232886,
+          "loss_per_issue": 2.267674859004202,
+          "misses": 83,
+          "on_misses": 136.238855786,
+          "per_success": 0.6346392694300255,
+          "solved": 393,
+          "unsuccessful_attempts": 391
+        },
+        "family": {
+          "api_calls": 29957,
+          "attempts": 782,
+          "cost": 121.472533084,
+          "loss_per_issue": 1.9778834728655463,
+          "misses": 82,
+          "on_misses": 76.985126648,
+          "per_success": 0.30830592153299496,
+          "solved": 394,
+          "unsuccessful_attempts": 388
+        },
+        "fixed": {
+          "api_calls": 29851,
+          "attempts": 783,
+          "cost": 115.218807838,
+          "loss_per_issue": 2.006762201340336,
+          "misses": 84,
+          "on_misses": 72.311861874,
+          "per_success": 0.2939255301989796,
+          "solved": 392,
+          "unsuccessful_attempts": 391
+        }
+      }
+    },
+    "2.0": {
+      "delta": {
+        "interval": [
+          0.012939940554621849,
+          0.028782996655462183
+        ],
+        "losses": 0,
+        "mean": 0.020579660289915966,
+        "ties": 476,
+        "wins": 0
+      },
+      "folds": [
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "gemini-3-flash-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "minimax-2-5-high"
+        },
+        {
+          "cheapest": "gpt-5-mini",
+          "fixed": [
+            "gpt-5-mini",
+            "minimax-2-5-high"
+          ],
+          "highest": "claude-4-5-opus-high"
+        }
+      ],
+      "latency_s": {
+        "median": 0.08333508399664424,
+        "n": 307,
+        "p95": 0.47112995800125645
+      },
+      "oracle": 424,
+      "outcomes_sha256": "ab105ac12706d39734003b7f1ba5108107d79558f59b3cab065cf72c278d259c",
+      "stats": {
+        "best": {
+          "api_calls": 20952,
+          "attempts": 476,
+          "cost": 259.45887523,
+          "loss_per_issue": 1.0324766286344538,
+          "misses": 116,
+          "on_misses": 97.153052968,
+          "per_success": 0.7207190978611111,
+          "solved": 360,
+          "unsuccessful_attempts": 116
+        },
+        "cheap": {
+          "api_calls": 9645,
+          "attempts": 476,
+          "cost": 22.42559515,
+          "loss_per_issue": 0.916860494012605,
+          "misses": 207,
+          "on_misses": 12.16653765,
+          "per_success": 0.08336652472118959,
+          "solved": 269,
+          "unsuccessful_attempts": 207
+        },
+        "dynamic": {
+          "api_calls": 27387,
+          "attempts": 717,
+          "cost": 53.296583135999995,
+          "loss_per_issue": 0.5321356788571429,
+          "misses": 100,
+          "on_misses": 27.149380997999998,
+          "per_success": 0.14174623174468085,
+          "solved": 376,
+          "unsuccessful_attempts": 341
+        },
+        "escalate": {
+          "api_calls": 25561,
+          "attempts": 784,
+          "cost": 249.413232886,
+          "loss_per_issue": 0.8727168758109244,
+          "misses": 83,
+          "on_misses": 136.238855786,
+          "per_success": 0.6346392694300255,
+          "solved": 393,
+          "unsuccessful_attempts": 391
+        },
+        "family": {
+          "api_calls": 26780,
+          "attempts": 709,
+          "cost": 53.449961736,
+          "loss_per_issue": 0.5240545414621849,
+          "misses": 98,
+          "on_misses": 24.793351905999998,
+          "per_success": 0.14140201517460319,
+          "solved": 378,
+          "unsuccessful_attempts": 331
+        },
+        "fixed": {
+          "api_calls": 25275,
+          "attempts": 683,
+          "cost": 43.500664838,
+          "loss_per_issue": 0.5115560185672269,
+          "misses": 100,
+          "on_misses": 17.353462699999998,
+          "per_success": 0.11569325754787234,
+          "solved": 376,
+          "unsuccessful_attempts": 307
+        }
+      }
+    }
+  }
+}

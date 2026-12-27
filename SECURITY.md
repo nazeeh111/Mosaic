@@ -1,0 +1,48 @@
+# Execution and data boundaries
+
+Use Mosaic with repositories, agent commands, checkers and patches you
+trust. Any of them can execute arbitrary code with the permissions of the
+current account. Use an independently managed, disposable OS sandbox for
+other inputs. Deny unnecessary network access, secrets, writable mounts and
+host sockets there. Have a human review security-sensitive changes before
+merging.
+
+## What the harness does
+
+* Reads tracked regular files from a pinned commit with Git plumbing.
+  Avoids checkout filters. Skips environment files and Mosaic state.
+* Creates disposable copies and overlays only the declared editable paths.
+  Rejects symlinks, unexpected path changes and inconsistent exported patches.
+* Starts agent and test commands with explicit argument vectors, a minimal
+  environment, a temporary HOME and timeouts. The POSIX timeout path stops
+  the command's process group. Jobs must finish their child processes.
+* Treats shared bundles and archived logs as data. Imported code will run
+  when you ask for evaluation. Review it before doing so. The receiver uses
+  its local check contract.
+* Keeps accepted patches separate from the original checkout. Offline audit
+  detects accidental changes to evidence and artifacts. A party controlling
+  the machine or ledger can forge its contents.
+
+## What you control
+
+A working copy protects against accidental edits to the original. It gives
+no process-level confinement. Project code can read accessible files,
+contact services, create background processes, or interfere with a checker.
+Use independent acceptance tests, external supervision and resource limits
+where needed. An argv array can still call a shell or a network client.
+The zero-inference claim applies to Mosaic's search. Use local, model-free
+checks to preserve it end to end.
+
+The ledger can contain full source, test diagnostics, paths, costs, and
+uncommitted work. Keep it private. Explicit checkpoints temporarily queue
+editable source inside the worker directory. Review bundles and reports
+before sharing them. Review absolute file arguments used in cache
+fingerprints. Never put keys or private data into a task or example.
+
+Run CI on isolated hosts with read-only credentials. Never evaluate an
+untrusted pull request with privileged tokens. Follow the
+[GitHub Actions secure use guidance](https://docs.github.com/en/actions/reference/security/secure-use).
+
+For confidential issues use the repository's private vulnerability reporting
+channel if one is available, or contact its maintainer privately. Public
+reports should omit exploit details, credentials and private traces.

@@ -1,0 +1,87 @@
+{
+  "evaluation": {
+    "cpu": 45.738346,
+    "wall": 1757.5030882499996
+  },
+  "policy": {
+    "order": {
+      "blind+paired": [
+        "matched",
+        "global",
+        "neighbor"
+      ],
+      "separable+paired": [
+        "matched",
+        "global",
+        "neighbor"
+      ]
+    },
+    "support": {
+      "blind+paired": {
+        "global": [
+          1,
+          5
+        ],
+        "matched": [
+          28,
+          30
+        ],
+        "neighbor": [
+          3,
+          14
+        ]
+      },
+      "separable+paired": {
+        "global": [
+          0,
+          0
+        ],
+        "matched": [
+          2,
+          2
+        ],
+        "neighbor": [
+          0,
+          0
+        ]
+      }
+    },
+    "tasks": [
+      "06fc8d819834bc8c7b3171fd645ed2a1f312ed80188f59f7e09044500edb183f",
+      "077b46fd42d902653a37622374bb89a35b9a14e799e8a875b87ff7ead411dc57",
+      "0f3099d7088a3afa9bc9d380561b0f49ef6028556719fa518f4a8e3b39f92928",
+      "14245373f102b27ba10675d3f35f2760b27476920ab5591f8b786fcf2f1cebcd",
+      "17b65795083532bcdc1bb6e95b414e64f1a0c18c56331e7c9b8eee5dacb675cf",
+      "216e702b33dc8b3506cb3459bc69a6e190808d2d467780a3740789a08435779d",
+      "3898621ce60a9d8bc754fc4ca2a8c0de8ddbae6acdcf192374727f134aa23a51",
+      "3e81d6390013cd4468c12a47b9baa9be56354f52f6f7129ee6b84940aa9e90bb",
+      "4aa36fcef8eaabd9517cad4750e6df224772770ba8a877fa6954ba41e00df8f2",
+      "4fccaf0439f950bb1165afdaffc3fd12995293c9d0ab660493da5bd1898303d4",
+      "50d7971e8064d0c51a076c37e9072bc7332b7291c6ee0073e2fdbd18d8490829",
+      "5bb2f907bba060f9d663e23852c67caa8d3bdf519043b9f298f08a9ffab50d8a",
+      "61cfeddc9f91d7ea16b1eff8109812a774a117e6dfb2441538c1b158f5a1328d",
+      "83b9647645a2ba5aa0f218a8a19eef46b84d12077936caac2bc98f21a982bdff",
+      "88b5514bce224899240c1ea82a1b3fdb92e7787b5eb7ee9ffe8cdfc4d0a3fe9b",
+      "a620cc9c9b8b7a72048a495b032f077f0a2e756c5d9c33be12f5d53ea2752b4b",
+      "aa6e61d428000a6d8d95a8d4fdba95fdbd13422d5abe0b17250628f1da43f735",
+      "b7880a2cc47187074265191363d7e4de6c22e1fe1f80a6ec66b62070c5f3e6b1",
+      "b8aa6757ed26639ee4ce417bf4835962b9127d48c26d07d8db0c37f149bad5bd",
+      "b9883952a6c0491eb4aabbc2264d998de76e502a86836025716435808f7ba4ae",
+      "bcd88712677dfb6bf947b4de7a1d7649165609b8df9f2f4658b8ea40476aa2a9",
+      "c3f3b5dd90d6c6e2d447ef6504a3244367ea1f7e22de5beaf5b1483ef92f907e",
+      "c4099fbe17a4e9a86a0fb236c03c75ba794e8a018b40036b5a48eb48f580f392",
+      "c8479fce7b561ba6efa818c0f50bd520a0eb5b564189878684474c4bbe26b3be",
+      "d19b9be0a39966e79f473a078a19c44bb2b18b91757cb24414f69b1f37adb4c6",
+      "d3ffab00cd12b9e6b45fcd624b436740ab4c8d6903165c6ddb48c3b9fedc3196",
+      "dbeb38bb8b3167d1b12d07435692a61c0fe509ba75bf23b3626cdd72c73be7a5",
+      "de0ea5eeb00c74cc13b55125fae5bf7c179d587d6c9cb714bce31ae4c3909e83",
+      "de964d359e4679fc5a7fe67ca9110e15cd59443abf88b6449922abef90aa5766",
+      "f6feea74d80008ab8da60ad7dc7fefa720a6b5ef21e74ba35b55650f659d036f"
+    ],
+    "version": 1
+  },
+  "train": {
+    "cpu": 3.8732539999999998,
+    "wall": 146.7289487080052
+  }
+}

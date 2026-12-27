@@ -1,0 +1,133 @@
+# From executions to a patch
+
+Mosaic takes a Git commit, a list of editable paths, named checks and
+snapshots of attempted changes. A snapshot is a complete mapping of those
+paths to UTF-8 text or absence. It can be the middle of a run. The harness
+compares content, so identical attempts can share a measurement while the
+ledger retains every origin.
+
+## The search space
+
+[edits.py](../mosaic/edits.py) represents a change as a replacement of a
+half-open interval of the original file. It aligns lines first and splits
+small, equal-height replacements into word, whitespace and punctuation
+runs. Other blocks stay together. Whole-file creation and deletion exclude
+other edits to the same file. Overlapping intervals and competing insertions
+at the same point conflict. Mosaic rejects a decomposition that cannot
+reconstruct every input byte for byte.
+
+Each bit in a candidate mask selects one edit. Bits have meaning only in a
+particular search. The tree ID hashes the entire editable content. Hard
+path requirements are checked again on rendered bytes because two selected
+edits can cancel. Paired opening and closing delimiters can move together.
+Approximate Python name dependencies suggest providers. They can be wrong
+and never establish success.
+
+Two bounded transformations extend the observed vocabulary.
+
+* **Undo an embedded change.** A small donor edit may also occur inside a
+  larger conflicting replacement. Require interval containment, one
+  occurrence of the replacement text and a matching two-word context
+  on one side. Restore the corresponding original text inside the larger
+  edit. The report records both origins. A common regression can thus be
+  removed without losing the surrounding repair.
+* **Exchange expressions.** Find complete Python conditions or return
+  expressions in different rewrites of the same function. Require a
+  shared argument in the controlling condition and compatible expression
+  roles. Try substitutions between donors that pass complementary checks.
+  Rank limited neighbors by argument overlap and textual distance. This
+  is a proposal heuristic. Only execution can validate the result.
+
+Both transformations are single-level, capped at 64 alternatives apiece.
+The search is consequently about a finite vocabulary. A missing edit or a
+different decomposition can change what is reachable.
+
+## What failure teaches
+
+For each eligible measured mask `m`, `P(m)` is the set of checks it
+passes. For one check and a passing witness `p`, form the set of differing
+bits `p XOR f` for each observed failure `f`. A hitting set of these
+differences picks literals that distinguish `p` from every failure. A
+selected bit is required present when it occurs in `p` and required absent
+otherwise. An absence can explain why a majority edit is harmful.
+
+For example, one attempt fixes the offset and changes the return type.
+A second fixes the count and makes the same type change. A third
+observation, the unchanged base, still has the right type. The three
+columns can favor both fixes and the absence of the shared change. The
+[offline example](../examples/quickstart.py) checks the proposed bytes.
+
+[diagnosis.py](../mosaic/diagnosis.py) retains small explanations.
+[search.py](../mosaic/search.py) joins consistent ones in a bounded beam,
+also proposing overlays, removals, inversions and unexplored interactions.
+For a nearly passing tree, an available missing binding is worth trying.
+When two measurements differ by one edit, their change in check results
+is evidence about that edit with other edits held fixed. The paired
+strategy rewards effects on still-missing checks and penalizes damage to
+checks already passing. The adaptive strategy uses this estimator when
+coverage permits. Effects can depend on context. Every rejected proposal
+is another row in the next decision.
+
+The [engine](../mosaic/engine.py) first checks the base and replays all
+distinct donor trees if the base fails. It charges a query for a newly
+measured additional tree. The same tree reached by two masks is measured
+once. After a first success it can spend the remaining budget on deleting
+edits. A successful deletion restarts reduction. A single-deletion minimum
+is local to the permitted removals and wrapper pairs. A smaller distant
+solution may exist.
+
+## What a result establishes
+
+| Evidence | Interpretation |
+| --- | --- |
+| Base passes | No failure reproduced under the current contract. |
+| Input passes | Selection or recovery of an earlier snapshot. |
+| Recombined tree passes | Candidate for review. The CLI reapplies its exported Git patch and checks it twice by default. |
+| `new_over_failed_pool` on a report | The candidate differs from all supplied inputs, all were measured and none passed the search checks. |
+| `new_over_failed_pool` on a certification receipt | Also passed a separately supplied command set, with negative control, input replays and fresh confirmations. |
+| `cross_run_required` | The recorded derivation uses source edits unavailable together in any one donor history. It does not prove uniqueness of the derivation. |
+
+Checks are user-provided programs. Distinct command vectors do not ensure
+independent semantics. A certificate is scoped to the given records and
+behaviors. A real issue in the [experiments](../bench/README.md) passed
+upstream tests and still disagreed with the reference at signed zero.
+
+## The smallest justified next task
+
+Two separate questions matter after a miss.
+
+1. **What can the next worker keep?** Among measured admissible programs,
+   choose one passing the most checks. Break ties by the number of edits
+   and then mask. Its missing set is minimum in cardinality for the measured
+   rows. Confirm the witness by reapplying the exported patch.
+2. **What has never worked together?** Each row contributes its set of
+   failed checks. A hitting set intersects all those sets. No measured
+   program satisfies every check in this core. Removing any member of an
+   inclusion-minimal core leaves a subset with a concrete passing witness.
+   The card supplies those masks. The smallest core can be different from
+   the checks the chosen worker still has to fix.
+
+The procedure removes redundant supersets and bounds intermediate work.
+If it truncates, it minimizes a remaining core by deletion and withholds
+the minimum-cardinality flag. The scope `observed` says only what was
+measured. `enumerated` requires complete traversal of the bounded vocabulary
+and valid evidence for every admissible mask. The enumerator caps results
+at 4,096 masks and separately limits work. A time limit, empty queue or
+failed command cannot establish exhaustion.
+
+## Adaptation and trust
+
+Local measurements are tied to a task and execution fingerprint. Opposing
+verdicts for the same tree and fingerprint invalidate the observation.
+The ledger keeps both records. Offline audit checks identities, source
+coordinates, measured verdicts and exported bytes. It replays pure search
+decisions for count-bounded runs. A superseded handoff remains auditable
+but cannot launch a new worker.
+
+Training votes come from executed nominations and independently checked
+answers. The default ordering breaks ties. A separate scheduler estimates
+the value of another agent on tasks where earlier choices failed,
+charging work even when it fails. Training on a biased task or agent sample
+can mislead both mechanisms. The [agent guide](agents.md) describes how
+to inspect, apply and replace these policies. The [research notes](research.md)
+identify prior work and outstanding questions.

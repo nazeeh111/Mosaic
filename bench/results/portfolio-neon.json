@@ -1,0 +1,2438 @@
+{
+  "counts": {
+    "runs": 416,
+    "timeout": 62,
+    "unknown_pending": 0,
+    "unscored": 11,
+    "warnings": 25
+  },
+  "setups": {
+    "neon-gemini-cli": [
+      "google:gemini-4-neon",
+      "gemini-cli"
+    ],
+    "neon-hermes": [
+      "google:gemini-4-neon",
+      "hermes"
+    ],
+    "neon-openclaw": [
+      "google:gemini-4-neon",
+      "openclaw"
+    ],
+    "neon-pi": [
+      "google:gemini-4-neon",
+      "pi"
+    ]
+  },
+  "tasks": 52,
+  "variants": {
+    "as_published": {
+      "decisions": "28d0eae8de264dc8d8a6481d796d643b34ccb799d7e98b1e785bf6086597bfae",
+      "delta": {
+        "difference": 0.08251530649038466,
+        "groups": 52,
+        "interval": [
+          -0.04471157836538456,
+          0.2683196478365385
+        ]
+      },
+      "fit_seconds": [
+        0.22393320799994854,
+        0.011403416999996807,
+        0.0004158750000442524,
+        0.0006659169999920778,
+        0.0005576249999421634
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": "neon-gemini-cli",
+            "threshold": 503.724
+          },
+          "escalate": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": "neon-gemini-cli",
+            "threshold": 383.892
+          },
+          "escalate": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": "neon-pi",
+            "threshold": 465.361
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": 577.7645
+          },
+          "escalate": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": 616.1275
+          },
+          "escalate": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-gemini-cli",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 66.0,
+          "failed_attempts": 24.5,
+          "failed_usd": 17.640921125000002,
+          "first_failure": 14.0,
+          "loss_per_issue": 5.106483281730769,
+          "misses": 10.5,
+          "on_misses": 16.046076725,
+          "pending": 49.690023,
+          "recovered": 3.5,
+          "recovery_rate": 0.25,
+          "requests": 1574.5,
+          "seconds": 51614.21525000001,
+          "solved": 41.5,
+          "switched": 14.0,
+          "unknown_pending": 0.0,
+          "usd": 57.308700149999986,
+          "usd_per_solve": 1.3809325337349394
+        },
+        "duration": {
+          "attempts": 64.5,
+          "failed_attempts": 23.75,
+          "failed_usd": 16.296849087499997,
+          "first_failure": 14.0,
+          "loss_per_issue": 5.044418914182693,
+          "misses": 11.25,
+          "on_misses": 15.524055612500002,
+          "pending": 46.861791,
+          "recovered": 2.75,
+          "recovery_rate": 0.19642857142857142,
+          "requests": 1544.5,
+          "seconds": 47825.88550000002,
+          "solved": 40.75,
+          "switched": 8.0,
+          "unknown_pending": 0.0,
+          "usd": 54.15801253749999,
+          "usd_per_solve": 1.3290309825153372
+        },
+        "escalate": {
+          "attempts": 66.5,
+          "failed_attempts": 26.0,
+          "failed_usd": 19.355156424999997,
+          "first_failure": 14.5,
+          "loss_per_issue": 5.621427319711538,
+          "misses": 11.5,
+          "on_misses": 16.930493900000005,
+          "pending": 48.6766805,
+          "recovered": 3.0,
+          "recovery_rate": 0.20689655172413793,
+          "requests": 1539.5,
+          "seconds": 55971.36824999999,
+          "solved": 40.5,
+          "switched": 14.5,
+          "unknown_pending": 0.0,
+          "usd": 65.371484125,
+          "usd_per_solve": 1.6141107191358024
+        },
+        "fixed": {
+          "attempts": 66.0,
+          "failed_attempts": 24.25,
+          "failed_usd": 16.926037625,
+          "first_failure": 14.0,
+          "loss_per_issue": 4.961903607692308,
+          "misses": 10.25,
+          "on_misses": 15.219629825000002,
+          "pending": 47.527646999999995,
+          "recovered": 3.75,
+          "recovery_rate": 0.26785714285714285,
+          "requests": 1591.75,
+          "seconds": 49367.49575000002,
+          "solved": 41.75,
+          "switched": 9.5,
+          "unknown_pending": 0.0,
+          "usd": 56.783996099999996,
+          "usd_per_solve": 1.3600957149700599
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 14.5,
+          "failed_usd": 10.0668217,
+          "first_failure": 14.5,
+          "loss_per_issue": 5.354179875961539,
+          "misses": 14.5,
+          "on_misses": 10.0668217,
+          "pending": 34.3444385,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1197.5,
+          "seconds": 40906.32,
+          "solved": 37.5,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 51.60471355,
+          "usd_per_solve": 1.3761256946666667
+        },
+        "repeat": {
+          "attempts": 66.5,
+          "failed_attempts": 26.5,
+          "failed_usd": 19.06794455,
+          "first_failure": 14.5,
+          "loss_per_issue": 5.569593078365385,
+          "misses": 12.0,
+          "on_misses": 18.0022457,
+          "pending": 63.638981,
+          "recovered": 2.5,
+          "recovery_rate": 0.1724137931034483,
+          "requests": 1518.5,
+          "seconds": 53402.3435,
+          "solved": 40.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 62.81415307499999,
+          "usd_per_solve": 1.570353826875
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 15.5,
+          "failed_usd": 10.835587049999999,
+          "first_failure": 15.5,
+          "loss_per_issue": 5.24488336875,
+          "misses": 15.5,
+          "on_misses": 10.835587049999999,
+          "pending": 30.530707500000002,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1252.5,
+          "seconds": 36034.630999999994,
+          "solved": 36.5,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 45.664673175,
+          "usd_per_solve": 1.2510869363013697
+        },
+        "switch": {
+          "attempts": 66.0,
+          "failed_attempts": 22.25,
+          "failed_usd": 17.154242675000003,
+          "first_failure": 14.0,
+          "loss_per_issue": 4.7272318298076925,
+          "misses": 8.25,
+          "on_misses": 15.078801275000002,
+          "pending": 46.45530149999999,
+          "recovered": 5.75,
+          "recovery_rate": 0.4107142857142857,
+          "requests": 1647.25,
+          "seconds": 51299.70550000001,
+          "solved": 43.75,
+          "switched": 14.0,
+          "unknown_pending": 0.0,
+          "usd": 60.716644149999986,
+          "usd_per_solve": 1.3878090091428568
+        }
+      },
+      "second_usd": 0.002
+    },
+    "ignore_time": {
+      "decisions": "39942358812c4377d684382421698997f0099efc855db7ac4a064c6d8b28fd3d",
+      "delta": {
+        "difference": 0.00511827764423078,
+        "groups": 52,
+        "interval": [
+          0.0,
+          0.015290426682692341
+        ]
+      },
+      "fit_seconds": [
+        0.002044374999968568,
+        0.0007067499999493521,
+        0.0003813750000745131,
+        0.000521333000051527,
+        0.0034142499999916254
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": "neon-pi",
+            "threshold": 503.724
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": "neon-gemini-cli",
+            "threshold": 542.087
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": "neon-pi",
+            "threshold": 542.087
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-openclaw",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": "neon-pi",
+            "threshold": 782.3725
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": "neon-pi",
+            "threshold": 784.2555
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.5396806769230764,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "duration": {
+          "attempts": 67.0,
+          "failed_attempts": 27.25,
+          "failed_usd": 21.838560775,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.4790599740384613,
+          "misses": 12.25,
+          "on_misses": 20.1707990875,
+          "pending": 43.534519499999995,
+          "recovered": 2.75,
+          "recovery_rate": 0.18333333333333332,
+          "requests": 1620.0,
+          "seconds": 50161.595,
+          "solved": 39.75,
+          "switched": 5.5,
+          "unknown_pending": 0.0,
+          "usd": 58.41111864999999,
+          "usd_per_solve": 1.4694621044025156
+        },
+        "escalate": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.5396806769230764,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "fixed": {
+          "attempts": 67.0,
+          "failed_attempts": 27.25,
+          "failed_usd": 21.575759462500002,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.4739416963942307,
+          "misses": 12.25,
+          "on_misses": 19.907997775000002,
+          "pending": 42.538456499999995,
+          "recovered": 2.75,
+          "recovery_rate": 0.18333333333333332,
+          "requests": 1608.5,
+          "seconds": 49971.920750000005,
+          "solved": 39.75,
+          "switched": 6.5,
+          "unknown_pending": 0.0,
+          "usd": 58.1449682125,
+          "usd_per_solve": 1.4627664959119495
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.7311565456730764,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "repeat": {
+          "attempts": 67.0,
+          "failed_attempts": 26.0,
+          "failed_usd": 21.2763837,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.2466543629807694,
+          "misses": 11.0,
+          "on_misses": 19.5484953,
+          "pending": 43.383931499999996,
+          "recovered": 4.0,
+          "recovery_rate": 0.26666666666666666,
+          "requests": 1659.5,
+          "seconds": 51116.91,
+          "solved": 41.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 58.826026875,
+          "usd_per_solve": 1.434781143292683
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.7311565456730764,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "switch": {
+          "attempts": 67.0,
+          "failed_attempts": 26.75,
+          "failed_usd": 25.532082062500006,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.4653743209134613,
+          "misses": 11.75,
+          "on_misses": 23.825674262500005,
+          "pending": 46.45530149999999,
+          "recovered": 3.25,
+          "recovery_rate": 0.21666666666666667,
+          "requests": 1704.75,
+          "seconds": 51945.12625,
+          "solved": 40.25,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 62.69946468749999,
+          "usd_per_solve": 1.5577506754658383
+        }
+      },
+      "second_usd": 0.0
+    },
+    "loss_2": {
+      "decisions": "19a52b0e9139ea6fcf21d701d63faf21e133c500d010a6dffed09a589487b6b4",
+      "delta": {
+        "difference": 0.0,
+        "groups": 52,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fit_seconds": [
+        0.0006812080000599963,
+        0.0006412920000684608,
+        0.0005707089999305026,
+        0.32504670800005897,
+        0.0010268340000720855
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": null,
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 2.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.684758225,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "duration": {
+          "attempts": 0.0,
+          "failed_attempts": 0.0,
+          "failed_usd": 0.0,
+          "first_failure": 0.0,
+          "loss_per_issue": 2.0,
+          "misses": 52.0,
+          "on_misses": 0.0,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": null,
+          "requests": 0.0,
+          "seconds": 0.0,
+          "solved": 0.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 0.0,
+          "usd_per_solve": null
+        },
+        "escalate": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.684758225,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "fixed": {
+          "attempts": 0.0,
+          "failed_attempts": 0.0,
+          "failed_usd": 0.0,
+          "first_failure": 0.0,
+          "loss_per_issue": 2.0,
+          "misses": 52.0,
+          "on_misses": 0.0,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": null,
+          "requests": 0.0,
+          "seconds": 0.0,
+          "solved": 0.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 0.0,
+          "usd_per_solve": null
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 2.8839328918269227,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "repeat": {
+          "attempts": 67.0,
+          "failed_attempts": 26.0,
+          "failed_usd": 21.2763837,
+          "first_failure": 15.0,
+          "loss_per_issue": 3.520381670673077,
+          "misses": 11.0,
+          "on_misses": 19.5484953,
+          "pending": 43.383931499999996,
+          "recovered": 4.0,
+          "recovery_rate": 0.26666666666666666,
+          "requests": 1659.5,
+          "seconds": 51116.91,
+          "solved": 41.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 58.826026875,
+          "usd_per_solve": 1.434781143292683
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 2.8839328918269227,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "switch": {
+          "attempts": 0.0,
+          "failed_attempts": 0.0,
+          "failed_usd": 0.0,
+          "first_failure": 0.0,
+          "loss_per_issue": 2.0,
+          "misses": 52.0,
+          "on_misses": 0.0,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": null,
+          "requests": 0.0,
+          "seconds": 0.0,
+          "solved": 0.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 0.0,
+          "usd_per_solve": null
+        }
+      },
+      "second_usd": 0.002
+    },
+    "loss_50": {
+      "decisions": "f214560a4b2b0532d366ad840e4106dea6bab235a4a19e5d174825da16157aad",
+      "delta": {
+        "difference": 0.0,
+        "groups": 52,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fit_seconds": [
+        0.0013462090000757598,
+        0.000686541000050056,
+        0.0005498339999121526,
+        0.004934125000090717,
+        0.0005055829999491834
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": "neon-gemini-cli",
+            "threshold": 503.724
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": "neon-gemini-cli",
+            "threshold": 542.087
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": "neon-pi",
+            "threshold": 542.087
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": "neon-gemini-cli",
+            "slow": "neon-gemini-cli",
+            "threshold": 782.3725
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": "neon-pi",
+            "threshold": 784.2555
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 50.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 15.22321976346154,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "duration": {
+          "attempts": 67.0,
+          "failed_attempts": 27.25,
+          "failed_usd": 22.021561112500006,
+          "first_failure": 15.0,
+          "loss_per_issue": 14.832410603125,
+          "misses": 12.25,
+          "on_misses": 20.353799425000002,
+          "pending": 46.861791,
+          "recovered": 2.75,
+          "recovery_rate": 0.18333333333333332,
+          "requests": 1615.0,
+          "seconds": 50097.29075,
+          "solved": 39.75,
+          "switched": 8.5,
+          "unknown_pending": 0.0,
+          "usd": 58.590769862500004,
+          "usd_per_solve": 1.4739816317610064
+        },
+        "escalate": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 15.22321976346154,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "fixed": {
+          "attempts": 67.0,
+          "failed_attempts": 27.25,
+          "failed_usd": 22.021561112500006,
+          "first_failure": 15.0,
+          "loss_per_issue": 14.832410603125,
+          "misses": 12.25,
+          "on_misses": 20.353799425000002,
+          "pending": 46.861791,
+          "recovered": 2.75,
+          "recovery_rate": 0.18333333333333332,
+          "requests": 1615.0,
+          "seconds": 50097.29075,
+          "solved": 39.75,
+          "switched": 8.5,
+          "unknown_pending": 0.0,
+          "usd": 58.590769862500004,
+          "usd_per_solve": 1.4739816317610064
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 16.730086737980766,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "repeat": {
+          "attempts": 67.0,
+          "failed_attempts": 26.0,
+          "failed_usd": 21.2763837,
+          "first_failure": 15.0,
+          "loss_per_issue": 13.67422782451923,
+          "misses": 11.0,
+          "on_misses": 19.5484953,
+          "pending": 43.383931499999996,
+          "recovered": 4.0,
+          "recovery_rate": 0.26666666666666666,
+          "requests": 1659.5,
+          "seconds": 51116.91,
+          "solved": 41.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 58.826026875,
+          "usd_per_solve": 1.434781143292683
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 16.730086737980766,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "switch": {
+          "attempts": 67.0,
+          "failed_attempts": 25.75,
+          "failed_usd": 23.541628262500005,
+          "first_failure": 15.0,
+          "loss_per_issue": 13.556172068269232,
+          "misses": 10.75,
+          "on_misses": 21.484282862500002,
+          "pending": 46.45530149999999,
+          "recovered": 4.25,
+          "recovery_rate": 0.2833333333333333,
+          "requests": 1667.75,
+          "seconds": 52242.05900000001,
+          "solved": 41.25,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 62.93682954999999,
+          "usd_per_solve": 1.5257413224242422
+        }
+      },
+      "second_usd": 0.002
+    },
+    "main": {
+      "decisions": "9e6ffcf2986c2a60ae8f090edbf245743958eeca6a7d98544eaa04a139cbeb49",
+      "delta": {
+        "difference": -0.14678287451923075,
+        "groups": 52,
+        "interval": [
+          -0.47359298269230765,
+          0.12355125841346155
+        ]
+      },
+      "fit_seconds": [
+        0.0010522499999296997,
+        0.0005158330000085698,
+        0.0010784170000306403,
+        0.0005957089999810705,
+        0.0005918750000546424
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": 503.724
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-gemini-cli",
+            "second": null,
+            "slow": null,
+            "threshold": 542.087
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": "neon-pi",
+            "slow": "neon-pi",
+            "threshold": 542.087
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-gemini-cli",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": null,
+            "slow": null,
+            "threshold": 782.3725
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "neon-pi",
+            "quick": "neon-pi",
+            "second": null,
+            "slow": null,
+            "threshold": 784.2555
+          },
+          "escalate": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": "neon-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "neon-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.607835148076924,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "duration": {
+          "attempts": 62.0,
+          "failed_attempts": 23.5,
+          "failed_usd": 17.13567245,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.355758875000001,
+          "misses": 13.5,
+          "on_misses": 16.7657207,
+          "pending": 42.041884499999995,
+          "recovered": 1.5,
+          "recovery_rate": 0.1,
+          "requests": 1481.75,
+          "seconds": 46438.44250000002,
+          "solved": 38.5,
+          "switched": 1.5,
+          "unknown_pending": 0.0,
+          "usd": 50.6225765,
+          "usd_per_solve": 1.314872116883117
+        },
+        "escalate": {
+          "attempts": 67.0,
+          "failed_attempts": 27.5,
+          "failed_usd": 23.487169125,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.607835148076924,
+          "misses": 12.5,
+          "on_misses": 22.1621379,
+          "pending": 35.67315225,
+          "recovered": 2.5,
+          "recovery_rate": 0.16666666666666666,
+          "requests": 1567.75,
+          "seconds": 53772.01625000001,
+          "solved": 39.5,
+          "switched": 15.0,
+          "unknown_pending": 0.0,
+          "usd": 59.06339519999998,
+          "usd_per_solve": 1.4952758278481009
+        },
+        "fixed": {
+          "attempts": 58.5,
+          "failed_attempts": 21.0,
+          "failed_usd": 16.917199125,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.502541749519231,
+          "misses": 14.5,
+          "on_misses": 16.694072325,
+          "pending": 29.850268500000002,
+          "recovered": 0.5,
+          "recovery_rate": 0.03333333333333333,
+          "requests": 1430.5,
+          "seconds": 45692.13550000002,
+          "solved": 37.5,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 49.74789997499999,
+          "usd_per_solve": 1.3266106659999997
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.191625199519231,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "repeat": {
+          "attempts": 67.0,
+          "failed_attempts": 26.0,
+          "failed_usd": 21.2763837,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.212689362980769,
+          "misses": 11.0,
+          "on_misses": 19.5484953,
+          "pending": 43.383931499999996,
+          "recovered": 4.0,
+          "recovery_rate": 0.26666666666666666,
+          "requests": 1659.5,
+          "seconds": 51116.91,
+          "solved": 41.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 58.826026875,
+          "usd_per_solve": 1.434781143292683
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.191625199519231,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.02014037499998,
+          "usd_per_solve": 1.1897335236486482
+        },
+        "switch": {
+          "attempts": 58.5,
+          "failed_attempts": 20.0,
+          "failed_usd": 18.933156675000003,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.473572695673078,
+          "misses": 13.5,
+          "on_misses": 18.359092275000002,
+          "pending": 33.101257499999996,
+          "recovered": 1.5,
+          "recovery_rate": 0.1,
+          "requests": 1492.5,
+          "seconds": 47749.71525000002,
+          "solved": 38.5,
+          "switched": 6.5,
+          "unknown_pending": 0.0,
+          "usd": 54.126349674999986,
+          "usd_per_solve": 1.405879212337662
+        }
+      },
+      "second_usd": 0.002,
+      "singles": {
+        "neon-gemini-cli": {
+          "attempts": 52.0,
+          "failed_attempts": 18.5,
+          "failed_usd": 21.016023025,
+          "first_failure": 18.5,
+          "loss_per_issue": 6.348601437499999,
+          "misses": 18.5,
+          "on_misses": 21.016023025,
+          "pending": 33.420689,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1267.5,
+          "seconds": 43725.04849999999,
+          "solved": 33.5,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 57.677177749999984,
+          "usd_per_solve": 1.721706798507462
+        },
+        "neon-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 16.5,
+          "failed_usd": 14.200017524999998,
+          "first_failure": 16.5,
+          "loss_per_issue": 5.92714901201923,
+          "misses": 16.5,
+          "on_misses": 14.200017524999998,
+          "pending": 13.918646999999998,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1061.5,
+          "seconds": 46653.37749999999,
+          "solved": 35.5,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 49.904993625,
+          "usd_per_solve": 1.4057744683098592
+        },
+        "neon-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 20.5,
+          "failed_usd": 22.648044525000007,
+          "first_failure": 20.5,
+          "loss_per_issue": 6.569101118749999,
+          "misses": 20.5,
+          "on_misses": 22.648044525000007,
+          "pending": 30.682363499999994,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1558.5,
+          "seconds": 40404.3485,
+          "solved": 31.5,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 55.784561174999986,
+          "usd_per_solve": 1.7709384499999996
+        },
+        "neon-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 15.0,
+          "failed_usd": 11.502136049999997,
+          "first_failure": 15.0,
+          "loss_per_issue": 5.1916251995192315,
+          "misses": 15.0,
+          "on_misses": 11.502136049999997,
+          "pending": 28.777923,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1289.0,
+          "seconds": 37972.185000000005,
+          "solved": 37.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 44.020140375,
+          "usd_per_solve": 1.1897335236486486
+        }
+      }
+    }
+  }
+}

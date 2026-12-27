@@ -13,6 +13,10 @@ license-files = ["LICENSE"]
 authors = [{name = "Mosaic contributors"}]
 dependencies = []
 
+[project.urls]
+Repository = "https://github.com/nazeeh111/Mosaic"
+Issues = "https://github.com/nazeeh111/Mosaic/issues"
+
 [project.scripts]
 mosaic = "mosaic.cli:main"
 

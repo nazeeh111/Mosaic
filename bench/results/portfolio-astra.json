@@ -1,0 +1,2439 @@
+{
+  "counts": {
+    "excluded_fallback": 156,
+    "runs": 624,
+    "timeout": 7,
+    "unknown_pending": 0,
+    "unscored": 7,
+    "warnings": 0
+  },
+  "setups": {
+    "astra-hermes": [
+      "openai:gpt-6.3-astra",
+      "hermes"
+    ],
+    "astra-openclaw": [
+      "openai:gpt-6.3-astra",
+      "openclaw"
+    ],
+    "astra-pi": [
+      "openai:gpt-6.3-astra",
+      "pi"
+    ],
+    "astra-qm": [
+      "openai:gpt-6.3-astra",
+      "qm"
+    ]
+  },
+  "tasks": 52,
+  "variants": {
+    "as_published": {
+      "decisions": "eefff552903fc45b0465186bcdb3f07892e87fde3be1eb9d42619b4a879e4658",
+      "delta": {
+        "difference": -0.13713693247863257,
+        "groups": 52,
+        "interval": [
+          -0.3183693880341882,
+          -0.006484401282051364
+        ]
+      },
+      "fit_seconds": [
+        0.0010361669999383594,
+        0.0006033340000612952,
+        0.0022609999999758656,
+        0.0012016250000215223,
+        0.14408866600001602
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 90.387
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-qm",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 112.289
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-pi",
+            "slow": "astra-qm",
+            "threshold": 90.9205
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 143.62
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-pi",
+            "slow": "astra-qm",
+            "threshold": 143.62
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 64.66666666666667,
+          "failed_attempts": 20.66666666666667,
+          "failed_usd": 16.031694022222222,
+          "first_failure": 12.66666666666667,
+          "loss_per_issue": 3.069350895726495,
+          "misses": 8.0,
+          "on_misses": 12.061965399999998,
+          "pending": 34.485188888888885,
+          "recovered": 4.666666666666666,
+          "recovery_rate": 0.3684210526315788,
+          "requests": 1173.1111111111109,
+          "seconds": 19613.176888888887,
+          "solved": 44.00000000000001,
+          "switched": 12.66666666666667,
+          "unknown_pending": 0.0,
+          "usd": 40.379892799999986,
+          "usd_per_solve": 0.9177248363636359
+        },
+        "duration": {
+          "attempts": 62.666666666666664,
+          "failed_attempts": 18.444444444444446,
+          "failed_usd": 13.351821066666666,
+          "first_failure": 10.666666666666664,
+          "loss_per_issue": 2.865993873076923,
+          "misses": 7.777777777777777,
+          "on_misses": 11.532622377777775,
+          "pending": 5.279863333333333,
+          "recovered": 2.8888888888888893,
+          "recovery_rate": 0.2708333333333334,
+          "requests": 1329.7222222222222,
+          "seconds": 13088.819833333337,
+          "solved": 44.22222222222222,
+          "switched": 3.0,
+          "unknown_pending": 0.0,
+          "usd": 45.07626395555555,
+          "usd_per_solve": 1.0193125015075375
+        },
+        "escalate": {
+          "attempts": 62.666666666666664,
+          "failed_attempts": 19.666666666666668,
+          "failed_usd": 14.4096156,
+          "first_failure": 10.666666666666666,
+          "loss_per_issue": 3.172082636324786,
+          "misses": 9.0,
+          "on_misses": 13.061047466666666,
+          "pending": 5.759563333333333,
+          "recovered": 1.6666666666666665,
+          "recovery_rate": 0.15625,
+          "requests": 1323.3333333333333,
+          "seconds": 14508.015666666668,
+          "solved": 43.00000000000001,
+          "switched": 10.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 45.93226575555555,
+          "usd_per_solve": 1.0681922268733846
+        },
+        "fixed": {
+          "attempts": 62.666666666666664,
+          "failed_attempts": 19.11111111111111,
+          "failed_usd": 13.842509933333332,
+          "first_failure": 10.666666666666664,
+          "loss_per_issue": 3.003130805555555,
+          "misses": 8.444444444444443,
+          "on_misses": 12.341832066666665,
+          "pending": 5.186321111111111,
+          "recovered": 2.2222222222222223,
+          "recovery_rate": 0.2083333333333334,
+          "requests": 1337.333333333333,
+          "seconds": 13228.738611111115,
+          "solved": 43.55555555555556,
+          "switched": 3.666666666666668,
+          "unknown_pending": 0.0,
+          "usd": 45.2608802222222,
+          "usd_per_solve": 1.0391528622448973
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 10.666666666666666,
+          "failed_usd": 7.630528799999999,
+          "first_failure": 10.666666666666666,
+          "loss_per_issue": 3.207001608974358,
+          "misses": 10.666666666666666,
+          "on_misses": 7.630528799999999,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.33333333333334,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9129173790322578
+        },
+        "repeat": {
+          "attempts": 62.666666666666664,
+          "failed_attempts": 18.666666666666668,
+          "failed_usd": 13.490460066666664,
+          "first_failure": 10.666666666666664,
+          "loss_per_issue": 2.9094557474358975,
+          "misses": 7.999999999999998,
+          "on_misses": 11.719862533333332,
+          "pending": 4.041716666666667,
+          "recovered": 2.6666666666666665,
+          "recovery_rate": 0.25000000000000006,
+          "requests": 1332.6666666666665,
+          "seconds": 13013.785833333337,
+          "solved": 43.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 45.264127199999976,
+          "usd_per_solve": 1.0287301636363633
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 10.666666666666666,
+          "failed_usd": 7.630528799999999,
+          "first_failure": 10.666666666666666,
+          "loss_per_issue": 3.207001608974358,
+          "misses": 10.666666666666666,
+          "on_misses": 7.630528799999999,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.33333333333334,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9129173790322578
+        },
+        "switch": {
+          "attempts": 62.666666666666664,
+          "failed_attempts": 18.66666666666667,
+          "failed_usd": 13.636638444444444,
+          "first_failure": 10.666666666666666,
+          "loss_per_issue": 2.9396302525641023,
+          "misses": 8.0,
+          "on_misses": 12.061965399999997,
+          "pending": 8.715353333333333,
+          "recovered": 2.666666666666667,
+          "recovery_rate": 0.25000000000000006,
+          "requests": 1322.8888888888887,
+          "seconds": 13875.293555555558,
+          "solved": 44.00000000000001,
+          "switched": 10.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 45.11018602222221,
+          "usd_per_solve": 1.02523150050505
+        }
+      },
+      "second_usd": 0.002
+    },
+    "ignore_time": {
+      "decisions": "5fa42327630d480d41405faf3278670310f485ee1f1ba099026b4e213bcea0d5",
+      "delta": {
+        "difference": -0.08922781452991443,
+        "groups": 52,
+        "interval": [
+          -0.1990672350427348,
+          -0.006085881623931439
+        ]
+      },
+      "fit_seconds": [
+        0.0006908749999183783,
+        0.0006136250000281507,
+        0.007753334000085488,
+        0.0006742499999745633,
+        0.0006445420000318336
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-pi",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 341.57
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-qm",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 115.589
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-pi",
+            "quick": "astra-pi",
+            "second": "astra-pi",
+            "slow": "astra-qm",
+            "threshold": 230.0845
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-pi",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 327.848
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-pi",
+            "quick": "astra-pi",
+            "second": "astra-pi",
+            "slow": "astra-qm",
+            "threshold": 368.06050000000005
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 65.0,
+          "failed_attempts": 21.22222222222223,
+          "failed_usd": 16.179398555555558,
+          "first_failure": 13.000000000000002,
+          "loss_per_issue": 2.360042444871794,
+          "misses": 8.222222222222221,
+          "on_misses": 12.380000066666664,
+          "pending": 34.485188888888885,
+          "recovered": 4.777777777777777,
+          "recovery_rate": 0.3675213675213674,
+          "requests": 1176.7777777777776,
+          "seconds": 19659.159888888888,
+          "solved": 43.777777777777786,
+          "switched": 13.000000000000002,
+          "unknown_pending": 0.0,
+          "usd": 40.499984911111106,
+          "usd_per_solve": 0.9251265588832485
+        },
+        "duration": {
+          "attempts": 63.33333333333334,
+          "failed_attempts": 19.77777777777778,
+          "failed_usd": 14.893085044444446,
+          "first_failure": 11.333333333333336,
+          "loss_per_issue": 2.4063763589743585,
+          "misses": 8.444444444444443,
+          "on_misses": 12.54156993333333,
+          "pending": 27.573528888888887,
+          "recovered": 2.8888888888888893,
+          "recovery_rate": 0.2549019607843137,
+          "requests": 1198.833333333333,
+          "seconds": 17936.51311111111,
+          "solved": 43.55555555555556,
+          "switched": 3.333333333333334,
+          "unknown_pending": 0.0,
+          "usd": 40.687126222222226,
+          "usd_per_solve": 0.9341432040816326
+        },
+        "escalate": {
+          "attempts": 63.0,
+          "failed_attempts": 20.222222222222225,
+          "failed_usd": 15.05864688888889,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 2.6702278388888883,
+          "misses": 9.222222222222221,
+          "on_misses": 13.621518755555556,
+          "pending": 5.759563333333333,
+          "recovered": 1.7777777777777775,
+          "recovery_rate": 0.1616161616161616,
+          "requests": 1322.4444444444443,
+          "seconds": 14989.680333333334,
+          "solved": 42.777777777777786,
+          "switched": 10.999999999999998,
+          "unknown_pending": 0.0,
+          "usd": 46.629625399999995,
+          "usd_per_solve": 1.0900431911688309
+        },
+        "fixed": {
+          "attempts": 63.333333333333336,
+          "failed_attempts": 20.22222222222222,
+          "failed_usd": 15.608099977777774,
+          "first_failure": 11.333333333333336,
+          "loss_per_issue": 2.4956041735042733,
+          "misses": 8.888888888888888,
+          "on_misses": 13.499031355555552,
+          "pending": 27.049709999999997,
+          "recovered": 2.4444444444444446,
+          "recovery_rate": 0.2156862745098039,
+          "requests": 1205.388888888889,
+          "seconds": 17940.029111111115,
+          "solved": 43.111111111111114,
+          "switched": 2.0,
+          "unknown_pending": 0.0,
+          "usd": 40.88252813333333,
+          "usd_per_solve": 0.9483060649484535
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 2.8410368910256403,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "repeat": {
+          "attempts": 63.0,
+          "failed_attempts": 19.0,
+          "failed_usd": 13.623300066666665,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 2.416088597435897,
+          "misses": 7.999999999999998,
+          "on_misses": 11.719862533333332,
+          "pending": 4.041716666666667,
+          "recovered": 3.0,
+          "recovery_rate": 0.27272727272727276,
+          "requests": 1344.6666666666665,
+          "seconds": 13310.66966666667,
+          "solved": 43.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 45.63660706666664,
+          "usd_per_solve": 1.0371956151515147
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 13.999999999999996,
+          "failed_usd": 11.379691866666668,
+          "first_failure": 13.999999999999996,
+          "loss_per_issue": 3.3596474102564096,
+          "misses": 13.999999999999996,
+          "on_misses": 11.379691866666668,
+          "pending": 14.169773333333332,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 999.6666666666666,
+          "seconds": 12953.91966666667,
+          "solved": 38.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 34.70166533333333,
+          "usd_per_solve": 0.9132017192982456
+        },
+        "switch": {
+          "attempts": 65.0,
+          "failed_attempts": 21.22222222222223,
+          "failed_usd": 16.179398555555558,
+          "first_failure": 13.000000000000002,
+          "loss_per_issue": 2.360042444871794,
+          "misses": 8.222222222222221,
+          "on_misses": 12.380000066666664,
+          "pending": 34.485188888888885,
+          "recovered": 4.777777777777777,
+          "recovery_rate": 0.3675213675213674,
+          "requests": 1176.7777777777776,
+          "seconds": 19659.159888888888,
+          "solved": 43.777777777777786,
+          "switched": 13.000000000000002,
+          "unknown_pending": 0.0,
+          "usd": 40.499984911111106,
+          "usd_per_solve": 0.9251265588832485
+        }
+      },
+      "second_usd": 0.0
+    },
+    "loss_2": {
+      "decisions": "2258200eea12a381a6bd64de3b0e52ace43f026fc475b470d990905949000322",
+      "delta": {
+        "difference": 0.0,
+        "groups": 52,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fit_seconds": [
+        0.0014074590000063836,
+        0.0006279159999849071,
+        0.0006735419999586156,
+        0.0008653749999893989,
+        0.0008223329999736961
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": 94.011
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": 115.589
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": 90.9205
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": 151.868
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": 151.868
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 2.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 65.0,
+          "failed_attempts": 21.22222222222223,
+          "failed_usd": 16.179398555555558,
+          "first_failure": 13.000000000000002,
+          "loss_per_issue": 1.8512067141025634,
+          "misses": 8.222222222222221,
+          "on_misses": 12.380000066666664,
+          "pending": 34.485188888888885,
+          "recovered": 4.777777777777777,
+          "recovery_rate": 0.3675213675213674,
+          "requests": 1176.7777777777776,
+          "seconds": 19659.159888888888,
+          "solved": 43.777777777777786,
+          "switched": 13.000000000000002,
+          "unknown_pending": 0.0,
+          "usd": 40.499984911111106,
+          "usd_per_solve": 0.9251265588832485
+        },
+        "duration": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 1.5787964807692305,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "escalate": {
+          "attempts": 63.0,
+          "failed_attempts": 20.222222222222225,
+          "failed_usd": 15.05864688888889,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 1.8279505867521364,
+          "misses": 9.222222222222221,
+          "on_misses": 13.621518755555556,
+          "pending": 5.759563333333333,
+          "recovered": 1.7777777777777775,
+          "recovery_rate": 0.1616161616161616,
+          "requests": 1322.4444444444443,
+          "seconds": 14989.680333333334,
+          "solved": 42.777777777777786,
+          "switched": 10.999999999999998,
+          "unknown_pending": 0.0,
+          "usd": 46.629625399999995,
+          "usd_per_solve": 1.0900431911688309
+        },
+        "fixed": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 1.5787964807692305,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 1.5787964807692305,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "repeat": {
+          "attempts": 63.0,
+          "failed_attempts": 19.0,
+          "failed_usd": 13.623300066666665,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 1.6972682,
+          "misses": 7.999999999999998,
+          "on_misses": 11.719862533333332,
+          "pending": 4.041716666666667,
+          "recovered": 3.0,
+          "recovery_rate": 0.27272727272727276,
+          "requests": 1344.6666666666665,
+          "seconds": 13310.66966666667,
+          "solved": 43.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 45.63660706666664,
+          "usd_per_solve": 1.0371956151515147
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 1.5787964807692305,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "switch": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 1.5787964807692305,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        }
+      },
+      "second_usd": 0.002
+    },
+    "loss_50": {
+      "decisions": "ad573481b17377482ae84d4544d079716770b84d7cc08295fbcc91dfcf975d87",
+      "delta": {
+        "difference": -0.6576426999999996,
+        "groups": 52,
+        "interval": [
+          -1.6427230183760684,
+          -0.021311885897436218
+        ]
+      },
+      "fit_seconds": [
+        0.0012517500000512882,
+        0.0006505410000272605,
+        0.000652415999979894,
+        0.2471107909999546,
+        0.004168875000004846
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 94.011
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-qm",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 115.589
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-pi",
+            "quick": "astra-pi",
+            "second": "astra-pi",
+            "slow": "astra-qm",
+            "threshold": 230.0845
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 151.868
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-hermes",
+            "slow": "astra-hermes",
+            "threshold": 151.868
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 50.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 65.0,
+          "failed_attempts": 21.22222222222223,
+          "failed_usd": 16.179398555555558,
+          "first_failure": 13.000000000000002,
+          "loss_per_issue": 9.440950303846153,
+          "misses": 8.222222222222221,
+          "on_misses": 12.380000066666664,
+          "pending": 34.485188888888885,
+          "recovered": 4.777777777777777,
+          "recovery_rate": 0.3675213675213674,
+          "requests": 1176.7777777777776,
+          "seconds": 19659.159888888888,
+          "solved": 43.777777777777786,
+          "switched": 13.000000000000002,
+          "unknown_pending": 0.0,
+          "usd": 40.499984911111106,
+          "usd_per_solve": 0.9251265588832485
+        },
+        "duration": {
+          "attempts": 64.33333333333333,
+          "failed_attempts": 21.0,
+          "failed_usd": 16.414476733333334,
+          "first_failure": 12.333333333333332,
+          "loss_per_issue": 9.770391050854698,
+          "misses": 8.666666666666664,
+          "on_misses": 12.817094111111109,
+          "pending": 8.161055555555555,
+          "recovered": 3.666666666666666,
+          "recovery_rate": 0.29729729729729726,
+          "requests": 1323.9999999999998,
+          "seconds": 14388.074222222225,
+          "solved": 43.333333333333336,
+          "switched": 6.000000000000002,
+          "unknown_pending": 0.0,
+          "usd": 45.95085286666666,
+          "usd_per_solve": 1.0604042969230767
+        },
+        "escalate": {
+          "attempts": 63.0,
+          "failed_attempts": 20.222222222222225,
+          "failed_usd": 15.05864688888889,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 10.340771099572647,
+          "misses": 9.222222222222221,
+          "on_misses": 13.621518755555556,
+          "pending": 5.759563333333333,
+          "recovered": 1.7777777777777775,
+          "recovery_rate": 0.1616161616161616,
+          "requests": 1322.4444444444443,
+          "seconds": 14989.680333333334,
+          "solved": 42.777777777777786,
+          "switched": 10.999999999999998,
+          "unknown_pending": 0.0,
+          "usd": 46.629625399999995,
+          "usd_per_solve": 1.0900431911688309
+        },
+        "fixed": {
+          "attempts": 64.33333333333333,
+          "failed_attempts": 21.666666666666664,
+          "failed_usd": 17.18388664444444,
+          "first_failure": 12.333333333333332,
+          "loss_per_issue": 10.428033750854697,
+          "misses": 9.33333333333333,
+          "on_misses": 13.85733851111111,
+          "pending": 6.39909,
+          "recovered": 3.0,
+          "recovery_rate": 0.24324324324324326,
+          "requests": 1335.2777777777774,
+          "seconds": 14654.435333333337,
+          "solved": 42.66666666666667,
+          "switched": 2.333333333333334,
+          "unknown_pending": 0.0,
+          "usd": 46.28221771111109,
+          "usd_per_solve": 1.084739477604166
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 11.73264263461538,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "repeat": {
+          "attempts": 63.0,
+          "failed_attempts": 19.0,
+          "failed_usd": 13.623300066666665,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 9.081883584615383,
+          "misses": 7.999999999999998,
+          "on_misses": 11.719862533333332,
+          "pending": 4.041716666666667,
+          "recovered": 3.0,
+          "recovery_rate": 0.27272727272727276,
+          "requests": 1344.6666666666665,
+          "seconds": 13310.66966666667,
+          "solved": 43.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 45.63660706666664,
+          "usd_per_solve": 1.0371956151515147
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 11.73264263461538,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "switch": {
+          "attempts": 63.0,
+          "failed_attempts": 20.111111111111114,
+          "failed_usd": 14.513784355555556,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 10.20011663376068,
+          "misses": 9.11111111111111,
+          "on_misses": 13.089235933333331,
+          "pending": 6.332602222222222,
+          "recovered": 1.8888888888888888,
+          "recovery_rate": 0.17171717171717174,
+          "requests": 1334.3333333333333,
+          "seconds": 14547.329777777779,
+          "solved": 42.8888888888889,
+          "switched": 10.999999999999998,
+          "unknown_pending": 0.0,
+          "usd": 45.75584984444443,
+          "usd_per_solve": 1.0668462398963723
+        }
+      },
+      "second_usd": 0.002
+    },
+    "main": {
+      "decisions": "f4f8c4e31b7692193f0722ba0a0ae8eb07ad06f54fb1d3707dc3a8e0ccf197db",
+      "delta": {
+        "difference": -0.13053639145299145,
+        "groups": 52,
+        "interval": [
+          -0.2691710598290597,
+          -0.026765247435897425
+        ]
+      },
+      "fit_seconds": [
+        0.0008134579999250491,
+        0.0006968339999957607,
+        0.0006188329999758935,
+        0.0007806670000718441,
+        0.0006582080000043788
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 94.011
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-qm",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 115.589
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-pi",
+            "slow": "astra-qm",
+            "threshold": 90.9205
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 151.868
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "astra-qm",
+            "quick": "astra-pi",
+            "second": "astra-qm",
+            "slow": "astra-qm",
+            "threshold": 151.868
+          },
+          "escalate": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-qm",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "astra-qm",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 65.0,
+          "failed_attempts": 21.22222222222223,
+          "failed_usd": 16.179398555555558,
+          "first_failure": 13.000000000000002,
+          "loss_per_issue": 3.1161639790598286,
+          "misses": 8.222222222222221,
+          "on_misses": 12.380000066666664,
+          "pending": 34.485188888888885,
+          "recovered": 4.777777777777777,
+          "recovery_rate": 0.3675213675213674,
+          "requests": 1176.7777777777776,
+          "seconds": 19659.159888888888,
+          "solved": 43.777777777777786,
+          "switched": 13.000000000000002,
+          "unknown_pending": 0.0,
+          "usd": 40.499984911111106,
+          "usd_per_solve": 0.9251265588832485
+        },
+        "duration": {
+          "attempts": 63.0,
+          "failed_attempts": 18.777777777777782,
+          "failed_usd": 13.484661066666664,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 2.8845755564102564,
+          "misses": 7.777777777777777,
+          "on_misses": 11.532622377777775,
+          "pending": 5.279863333333333,
+          "recovered": 3.2222222222222223,
+          "recovery_rate": 0.292929292929293,
+          "requests": 1341.7222222222222,
+          "seconds": 13385.703666666672,
+          "solved": 44.22222222222222,
+          "switched": 3.0,
+          "unknown_pending": 0.0,
+          "usd": 45.44874382222221,
+          "usd_per_solve": 1.0277354130653265
+        },
+        "escalate": {
+          "attempts": 63.0,
+          "failed_attempts": 20.222222222222225,
+          "failed_usd": 15.05864688888889,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 3.2467540055555553,
+          "misses": 9.222222222222221,
+          "on_misses": 13.621518755555556,
+          "pending": 5.759563333333333,
+          "recovered": 1.7777777777777775,
+          "recovery_rate": 0.1616161616161616,
+          "requests": 1322.4444444444443,
+          "seconds": 14989.680333333334,
+          "solved": 42.777777777777786,
+          "switched": 10.999999999999998,
+          "unknown_pending": 0.0,
+          "usd": 46.629625399999995,
+          "usd_per_solve": 1.0900431911688309
+        },
+        "fixed": {
+          "attempts": 63.0,
+          "failed_attempts": 19.444444444444443,
+          "failed_usd": 14.04345011111111,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 3.015111947863248,
+          "misses": 8.444444444444445,
+          "on_misses": 12.228572577777776,
+          "pending": 4.041716666666667,
+          "recovered": 2.555555555555556,
+          "recovery_rate": 0.23232323232323238,
+          "requests": 1348.9999999999998,
+          "seconds": 13342.483111111114,
+          "solved": 43.55555555555555,
+          "switched": 1.6666666666666667,
+          "unknown_pending": 0.0,
+          "usd": 45.65641062222221,
+          "usd_per_solve": 1.0482339173469386
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 3.2711041730769224,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "repeat": {
+          "attempts": 63.0,
+          "failed_attempts": 19.0,
+          "failed_usd": 13.623300066666665,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 2.9280374307692307,
+          "misses": 7.999999999999998,
+          "on_misses": 11.719862533333332,
+          "pending": 4.041716666666667,
+          "recovered": 3.0,
+          "recovery_rate": 0.27272727272727276,
+          "requests": 1344.6666666666665,
+          "seconds": 13310.66966666667,
+          "solved": 43.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 45.63660706666664,
+          "usd_per_solve": 1.0371956151515147
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 7.7633687999999985,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 3.2711041730769224,
+          "misses": 10.999999999999998,
+          "on_misses": 7.7633687999999985,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333333,
+          "usd_per_solve": 0.9203394715447152
+        },
+        "switch": {
+          "attempts": 63.0,
+          "failed_attempts": 19.222222222222225,
+          "failed_usd": 13.99895311111111,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 2.9983752987179475,
+          "misses": 8.222222222222221,
+          "on_misses": 12.380000066666662,
+          "pending": 8.715353333333333,
+          "recovered": 2.7777777777777777,
+          "recovery_rate": 0.25252525252525254,
+          "requests": 1332.6666666666665,
+          "seconds": 14149.232888888891,
+          "solved": 43.777777777777786,
+          "switched": 10.999999999999998,
+          "unknown_pending": 0.0,
+          "usd": 45.39482753333331,
+          "usd_per_solve": 1.036937684771573
+        }
+      },
+      "second_usd": 0.002,
+      "singles": {
+        "astra-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 12.333333333333334,
+          "failed_usd": 11.067775600000001,
+          "first_failure": 12.333333333333334,
+          "loss_per_issue": 4.07584015128205,
+          "misses": 12.333333333333334,
+          "on_misses": 11.067775600000001,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 904.6666666666667,
+          "seconds": 21362.938666666658,
+          "solved": 39.66666666666667,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 45.884477200000006,
+          "usd_per_solve": 1.1567515260504202
+        },
+        "astra-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 14.666666666666664,
+          "failed_usd": 13.024245866666664,
+          "first_failure": 14.666666666666664,
+          "loss_per_issue": 4.255559617948718,
+          "misses": 14.666666666666664,
+          "on_misses": 13.024245866666664,
+          "pending": 1.8229966666666666,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1075.6666666666665,
+          "seconds": 16047.106666666663,
+          "solved": 37.33333333333333,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 42.52822013333331,
+          "usd_per_solve": 1.1391487535714282
+        },
+        "astra-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 13.000000000000002,
+          "failed_usd": 10.034982799999998,
+          "first_failure": 13.000000000000002,
+          "loss_per_issue": 3.7095147692307697,
+          "misses": 13.000000000000002,
+          "on_misses": 10.034982799999998,
+          "pending": 33.10348666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 886.3333333333331,
+          "seconds": 16409.874,
+          "solved": 39.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 30.075019999999995,
+          "usd_per_solve": 0.7711543589743588
+        },
+        "astra-qm": {
+          "attempts": 52.0,
+          "failed_attempts": 11.0,
+          "failed_usd": 7.763368799999999,
+          "first_failure": 11.0,
+          "loss_per_issue": 3.2711041730769237,
+          "misses": 11.0,
+          "on_misses": 7.763368799999999,
+          "pending": 4.041716666666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1135.3333333333333,
+          "seconds": 11181.749333333333,
+          "solved": 40.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 37.73391833333334,
+          "usd_per_solve": 0.9203394715447158
+        }
+      }
+    }
+  }
+}

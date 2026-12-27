@@ -1,0 +1,3151 @@
+{
+  "counts": {
+    "runs": 5460,
+    "timeout": 777,
+    "unknown_pending": 0,
+    "unscored": 77,
+    "warnings": 20
+  },
+  "setups": {
+    "astra-codex": [
+      "openai:gpt-6-astra",
+      "codex"
+    ],
+    "astra-hermes": [
+      "openai:gpt-6-astra",
+      "hermes"
+    ],
+    "astra-openclaw": [
+      "openai:gpt-6-astra",
+      "openclaw"
+    ],
+    "astra-pi": [
+      "openai:gpt-6-astra",
+      "pi"
+    ],
+    "carbon-gemini-cli": [
+      "google:gemini-4-carbon",
+      "gemini-cli"
+    ],
+    "carbon-hermes": [
+      "google:gemini-4-carbon",
+      "hermes"
+    ],
+    "carbon-openclaw": [
+      "google:gemini-4-carbon",
+      "openclaw"
+    ],
+    "carbon-pi": [
+      "google:gemini-4-carbon",
+      "pi"
+    ],
+    "deepseek-hermes": [
+      "openrouter:deepseek/deepseek-v4.1-flash-1017",
+      "hermes"
+    ],
+    "deepseek-pi": [
+      "openrouter:deepseek/deepseek-v4.1-flash-1017",
+      "pi"
+    ],
+    "fable-hermes": [
+      "anthropic:claude-fable-5-2",
+      "hermes"
+    ],
+    "fable-openclaw": [
+      "anthropic:claude-fable-5-2",
+      "openclaw"
+    ],
+    "fable-pi": [
+      "anthropic:claude-fable-5-2",
+      "pi"
+    ],
+    "glm-openclaw": [
+      "openrouter:z-ai/glm-5.3",
+      "openclaw"
+    ],
+    "glm-pi": [
+      "openrouter:z-ai/glm-5.3",
+      "pi"
+    ],
+    "grok-grok-build": [
+      "xai:grok-4.7",
+      "grok-build"
+    ],
+    "grok-hermes": [
+      "xai:grok-4.7",
+      "hermes"
+    ],
+    "grok-openclaw": [
+      "xai:grok-4.7",
+      "openclaw"
+    ],
+    "grok-pi": [
+      "xai:grok-4.7",
+      "pi"
+    ],
+    "hydrogen-openclaw": [
+      "google:gemini-4-hydrogen",
+      "openclaw"
+    ],
+    "hydrogen-pi": [
+      "google:gemini-4-hydrogen",
+      "pi"
+    ],
+    "kimi-openclaw": [
+      "openrouter:moonshotai/kimi-k3.1-pro",
+      "openclaw"
+    ],
+    "kimi-pi": [
+      "openrouter:moonshotai/kimi-k3.1-pro",
+      "pi"
+    ],
+    "muse-hermes": [
+      "openrouter:meta/muse-wonder",
+      "hermes"
+    ],
+    "muse-muse-code": [
+      "openrouter:meta/muse-wonder",
+      "muse-code"
+    ],
+    "muse-openclaw": [
+      "openrouter:meta/muse-wonder",
+      "openclaw"
+    ],
+    "muse-pi": [
+      "openrouter:meta/muse-wonder",
+      "pi"
+    ],
+    "opus-claude-code": [
+      "anthropic:claude-opus-5-5",
+      "claude-code"
+    ],
+    "opus-hermes": [
+      "anthropic:claude-opus-5-5",
+      "hermes"
+    ],
+    "opus-openclaw": [
+      "anthropic:claude-opus-5-5",
+      "openclaw"
+    ],
+    "opus-pi": [
+      "anthropic:claude-opus-5-5",
+      "pi"
+    ],
+    "sol-hermes": [
+      "openai:gpt-6.1-sol",
+      "hermes"
+    ],
+    "sol-pi": [
+      "openai:gpt-6.1-sol",
+      "pi"
+    ],
+    "sonnet-openclaw": [
+      "anthropic:claude-sonnet-5-5",
+      "openclaw"
+    ],
+    "sonnet-pi": [
+      "anthropic:claude-sonnet-5-5",
+      "pi"
+    ]
+  },
+  "tasks": 52,
+  "variants": {
+    "as_published": {
+      "decisions": "05931341371267160e5e527431c0d89d484f7f775a9ec1a3aa0637f065bcd5bf",
+      "delta": {
+        "difference": -0.0008126269230769226,
+        "groups": 52,
+        "interval": [
+          -0.002437880769230768,
+          0.0
+        ]
+      },
+      "fit_seconds": [
+        0.6407064170000467,
+        0.024698499999999513,
+        0.020200333000047976,
+        0.389728208000065,
+        0.7010466670000142
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 358.37
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "sol-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 285.1805
+          },
+          "escalate": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-pi",
+            "second": "opus-pi",
+            "slow": "opus-pi",
+            "threshold": 240.09449999999998
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 333.9355
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-pi",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 318.048
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 67.66666666666667,
+          "failed_attempts": 21.555555555555554,
+          "failed_usd": 9.498937560888887,
+          "first_failure": 15.66666666666667,
+          "loss_per_issue": 3.1490166927521366,
+          "misses": 5.888888888888889,
+          "on_misses": 9.058079851555554,
+          "pending": 0.519185,
+          "recovered": 9.777777777777779,
+          "recovery_rate": 0.6241134751773049,
+          "requests": 1824.2222222222224,
+          "seconds": 43028.209444444445,
+          "solved": 46.111111111111114,
+          "switched": 15.66666666666667,
+          "unknown_pending": 0.0,
+          "usd": 18.803560245333323,
+          "usd_per_solve": 0.40778805351325276
+        },
+        "duration": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.6709531884615385,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 958.4444444444445,
+          "seconds": 20773.41822222222,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.231618244444448,
+          "usd_per_solve": 0.29110128227272736
+        },
+        "escalate": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 12.88888888888889,
+          "failed_usd": 22.558067666666663,
+          "first_failure": 8.333333333333334,
+          "loss_per_issue": 3.019419580982906,
+          "misses": 4.555555555555556,
+          "on_misses": 20.589947788888885,
+          "pending": 7.4598749999999985,
+          "recovered": 3.777777777777778,
+          "recovery_rate": 0.45333333333333337,
+          "requests": 992.2222222222225,
+          "seconds": 26191.895222222214,
+          "solved": 47.44444444444444,
+          "switched": 8.333333333333334,
+          "unknown_pending": 0.0,
+          "usd": 59.07047221111112,
+          "usd_per_solve": 1.2450450817330212
+        },
+        "fixed": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.671765815384615,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 957.5555555555555,
+          "seconds": 20789.364999999994,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.241981288888892,
+          "usd_per_solve": 0.29131325363636373
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 8.333333333333332,
+          "failed_usd": 10.459811966666667,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 3.244288287179487,
+          "misses": 8.333333333333332,
+          "on_misses": 10.459811966666667,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 794.6666666666666,
+          "seconds": 21060.744,
+          "solved": 43.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 43.248169600000004,
+          "usd_per_solve": 0.9904160977099238
+        },
+        "repeat": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 15.333333333333334,
+          "failed_usd": 19.805903233333332,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 3.3736549788461527,
+          "misses": 6.999999999999999,
+          "on_misses": 18.69218253333333,
+          "pending": 0.0,
+          "recovered": 1.3333333333333333,
+          "recovery_rate": 0.16,
+          "requests": 952.8333333333335,
+          "seconds": 26002.836833333324,
+          "solved": 45.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 53.42438523333333,
+          "usd_per_solve": 1.1872085607407408
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 7.666666666666666,
+          "failed_usd": 2.1481779333333333,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 2.3288146230769233,
+          "misses": 7.666666666666666,
+          "on_misses": 2.1481779333333333,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 855.9999999999998,
+          "seconds": 17636.372,
+          "solved": 44.33333333333333,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 9.158949733333333,
+          "usd_per_solve": 0.20659285112781958
+        },
+        "switch": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.671765815384615,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 957.5555555555555,
+          "seconds": 20789.364999999994,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.241981288888892,
+          "usd_per_solve": 0.29131325363636373
+        }
+      },
+      "second_usd": 0.002
+    },
+    "ignore_time": {
+      "decisions": "b8bb43814752692916809b93261697aa0ae55d11a9e299bf5b61ac164fa4c53f",
+      "delta": {
+        "difference": 0.0,
+        "groups": 52,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fit_seconds": [
+        0.3375722920000044,
+        0.7204099169999836,
+        0.6737351250000074,
+        0.5215244169999096,
+        0.5218005829999584
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 358.37
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "sol-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 285.1805
+          },
+          "escalate": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-pi",
+            "second": "opus-pi",
+            "slow": "opus-pi",
+            "threshold": 240.09449999999998
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sonnet-pi",
+            "quick": "hydrogen-pi",
+            "second": "hydrogen-pi",
+            "slow": "sol-pi",
+            "threshold": 303.9755
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sonnet-pi",
+            "quick": null,
+            "second": "hydrogen-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sonnet-pi",
+            "quick": null,
+            "second": "hydrogen-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 318.048
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 69.00000000000001,
+          "failed_attempts": 22.888888888888886,
+          "failed_usd": 9.599013988888887,
+          "first_failure": 17.000000000000004,
+          "loss_per_issue": 1.5046488818547006,
+          "misses": 5.888888888888889,
+          "on_misses": 9.058079851555554,
+          "pending": 0.519185,
+          "recovered": 11.111111111111112,
+          "recovery_rate": 0.65359477124183,
+          "requests": 1842.0000000000002,
+          "seconds": 43281.17088888889,
+          "solved": 46.111111111111114,
+          "switched": 17.000000000000004,
+          "unknown_pending": 0.0,
+          "usd": 19.352852967555545,
+          "usd_per_solve": 0.4197004258024094
+        },
+        "duration": {
+          "attempts": 59.33333333333334,
+          "failed_attempts": 11.11111111111111,
+          "failed_usd": 6.167816202777777,
+          "first_failure": 7.333333333333332,
+          "loss_per_issue": 0.9952630549679491,
+          "misses": 3.7777777777777786,
+          "on_misses": 5.657360947222221,
+          "pending": 1.327578,
+          "recovered": 3.5555555555555562,
+          "recovery_rate": 0.48484848484848503,
+          "requests": 938.4444444444445,
+          "seconds": 22913.88155555555,
+          "solved": 48.222222222222214,
+          "switched": 7.333333333333332,
+          "unknown_pending": 0.0,
+          "usd": 13.975901080555557,
+          "usd_per_solve": 0.289822833467742
+        },
+        "escalate": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 12.88888888888889,
+          "failed_usd": 22.558067666666663,
+          "first_failure": 8.333333333333334,
+          "loss_per_issue": 2.0120389955128206,
+          "misses": 4.555555555555556,
+          "on_misses": 20.589947788888885,
+          "pending": 7.4598749999999985,
+          "recovered": 3.777777777777778,
+          "recovery_rate": 0.45333333333333337,
+          "requests": 992.2222222222225,
+          "seconds": 26191.895222222214,
+          "solved": 47.44444444444444,
+          "switched": 8.333333333333334,
+          "unknown_pending": 0.0,
+          "usd": 59.07047221111112,
+          "usd_per_solve": 1.2450450817330212
+        },
+        "fixed": {
+          "attempts": 59.33333333333334,
+          "failed_attempts": 11.11111111111111,
+          "failed_usd": 6.167816202777777,
+          "first_failure": 7.333333333333332,
+          "loss_per_issue": 0.9952630549679491,
+          "misses": 3.7777777777777786,
+          "on_misses": 5.657360947222221,
+          "pending": 1.327578,
+          "recovered": 3.5555555555555562,
+          "recovery_rate": 0.48484848484848503,
+          "requests": 938.4444444444445,
+          "seconds": 22913.88155555555,
+          "solved": 48.222222222222214,
+          "switched": 7.333333333333332,
+          "unknown_pending": 0.0,
+          "usd": 13.975901080555557,
+          "usd_per_solve": 0.289822833467742
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 8.333333333333332,
+          "failed_usd": 10.459811966666667,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 2.4342596717948717,
+          "misses": 8.333333333333332,
+          "on_misses": 10.459811966666667,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 794.6666666666666,
+          "seconds": 21060.744,
+          "solved": 43.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 43.248169600000004,
+          "usd_per_solve": 0.9904160977099238
+        },
+        "repeat": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 15.333333333333334,
+          "failed_usd": 19.805903233333332,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 2.3735458698717946,
+          "misses": 6.999999999999999,
+          "on_misses": 18.69218253333333,
+          "pending": 0.0,
+          "recovered": 1.3333333333333333,
+          "recovery_rate": 0.16,
+          "requests": 952.8333333333335,
+          "seconds": 26002.836833333324,
+          "solved": 45.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 53.42438523333333,
+          "usd_per_solve": 1.1872085607407408
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 9.333333333333334,
+          "failed_usd": 5.784730333333334,
+          "first_failure": 9.333333333333334,
+          "loss_per_issue": 2.0935523179487183,
+          "misses": 9.333333333333334,
+          "on_misses": 5.784730333333334,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 805.333333333333,
+          "seconds": 20237.496666666666,
+          "solved": 42.66666666666666,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 15.531387200000001,
+          "usd_per_solve": 0.3640168875000001
+        },
+        "switch": {
+          "attempts": 59.33333333333334,
+          "failed_attempts": 11.11111111111111,
+          "failed_usd": 6.167816202777777,
+          "first_failure": 7.333333333333332,
+          "loss_per_issue": 0.9952630549679491,
+          "misses": 3.7777777777777786,
+          "on_misses": 5.657360947222221,
+          "pending": 1.327578,
+          "recovered": 3.5555555555555562,
+          "recovery_rate": 0.48484848484848503,
+          "requests": 938.4444444444445,
+          "seconds": 22913.88155555555,
+          "solved": 48.222222222222214,
+          "switched": 7.333333333333332,
+          "unknown_pending": 0.0,
+          "usd": 13.975901080555557,
+          "usd_per_solve": 0.289822833467742
+        }
+      },
+      "second_usd": 0.0
+    },
+    "loss_2": {
+      "decisions": "84ae044590028a64880cf7b56ab4e25eb57c0dd29268f47b02eb5122fdc6178a",
+      "delta": {
+        "difference": -0.03097283141025644,
+        "groups": 52,
+        "interval": [
+          -0.1313894506410257,
+          0.03218748055555554
+        ]
+      },
+      "fit_seconds": [
+        0.8161091249999117,
+        0.29063045899999906,
+        0.20692129200006093,
+        0.5997185840000157,
+        0.3900490839999975
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "sonnet-pi",
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": 358.37
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "sol-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "sonnet-pi",
+            "second": "sonnet-pi",
+            "slow": "sonnet-pi",
+            "threshold": 285.1805
+          },
+          "escalate": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-pi",
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": 240.09449999999998
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "sonnet-pi",
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": 333.9355
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "sonnet-pi",
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": 318.048
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "sonnet-pi",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 2.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 69.00000000000001,
+          "failed_attempts": 22.888888888888886,
+          "failed_usd": 9.599013988888887,
+          "first_failure": 17.000000000000004,
+          "loss_per_issue": 2.2633263946752136,
+          "misses": 5.888888888888889,
+          "on_misses": 9.058079851555554,
+          "pending": 0.519185,
+          "recovered": 11.111111111111112,
+          "recovery_rate": 0.65359477124183,
+          "requests": 1842.0000000000002,
+          "seconds": 43281.17088888889,
+          "solved": 46.111111111111114,
+          "switched": 17.000000000000004,
+          "unknown_pending": 0.0,
+          "usd": 19.352852967555545,
+          "usd_per_solve": 0.4197004258024094
+        },
+        "duration": {
+          "attempts": 57.666666666666664,
+          "failed_attempts": 10.666666666666668,
+          "failed_usd": 3.2423379999999993,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.1548267305555553,
+          "misses": 5.0,
+          "on_misses": 2.8607416222222217,
+          "pending": 0.0,
+          "recovered": 2.6666666666666665,
+          "recovery_rate": 0.34782608695652173,
+          "requests": 932.2222222222222,
+          "seconds": 19786.36377777777,
+          "solved": 46.99999999999999,
+          "switched": 5.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 10.478262433333335,
+          "usd_per_solve": 0.22294175390070928
+        },
+        "escalate": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 12.88888888888889,
+          "failed_usd": 22.558067666666663,
+          "first_failure": 8.333333333333334,
+          "loss_per_issue": 2.318564880128205,
+          "misses": 4.555555555555556,
+          "on_misses": 20.589947788888885,
+          "pending": 7.4598749999999985,
+          "recovered": 3.777777777777778,
+          "recovery_rate": 0.45333333333333337,
+          "requests": 992.2222222222225,
+          "seconds": 26191.895222222214,
+          "solved": 47.44444444444444,
+          "switched": 8.333333333333334,
+          "unknown_pending": 0.0,
+          "usd": 59.07047221111112,
+          "usd_per_solve": 1.2450450817330212
+        },
+        "fixed": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 12.111111111111114,
+          "failed_usd": 4.1205023999999995,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.1857995619658117,
+          "misses": 4.444444444444445,
+          "on_misses": 3.5361723333333335,
+          "pending": 0.0,
+          "recovered": 3.2222222222222223,
+          "recovery_rate": 0.4202898550724638,
+          "requests": 954.9999999999999,
+          "seconds": 20675.263111111104,
+          "solved": 47.55555555555555,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 11.422162111111115,
+          "usd_per_solve": 0.240185651869159
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 8.333333333333332,
+          "failed_usd": 10.459811966666667,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 1.9622370051282052,
+          "misses": 8.333333333333332,
+          "on_misses": 10.459811966666667,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 794.6666666666666,
+          "seconds": 21060.744,
+          "solved": 43.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 43.248169600000004,
+          "usd_per_solve": 0.9904160977099238
+        },
+        "repeat": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 15.333333333333334,
+          "failed_usd": 19.805903233333332,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 2.2967319019230765,
+          "misses": 6.999999999999999,
+          "on_misses": 18.69218253333333,
+          "pending": 0.0,
+          "recovered": 1.3333333333333333,
+          "recovery_rate": 0.16,
+          "requests": 952.8333333333335,
+          "seconds": 26002.836833333324,
+          "solved": 45.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 53.42438523333333,
+          "usd_per_solve": 1.1872085607407408
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 7.666666666666666,
+          "failed_usd": 2.1481779333333333,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.1493274435897436,
+          "misses": 7.666666666666666,
+          "on_misses": 2.1481779333333333,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 855.9999999999998,
+          "seconds": 17636.372,
+          "solved": 44.33333333333333,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 9.158949733333333,
+          "usd_per_solve": 0.20659285112781958
+        },
+        "switch": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 12.111111111111114,
+          "failed_usd": 4.1205023999999995,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.1857995619658117,
+          "misses": 4.444444444444445,
+          "on_misses": 3.5361723333333335,
+          "pending": 0.0,
+          "recovered": 3.2222222222222223,
+          "recovery_rate": 0.4202898550724638,
+          "requests": 954.9999999999999,
+          "seconds": 20675.263111111104,
+          "solved": 47.55555555555555,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 11.422162111111115,
+          "usd_per_solve": 0.240185651869159
+        }
+      },
+      "second_usd": 0.002
+    },
+    "loss_50": {
+      "decisions": "af524db21451995f798e765ac3d83c8139eaf396b958f60044520f97536cc429",
+      "delta": {
+        "difference": 0.0,
+        "groups": 52,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "fit_seconds": [
+        0.5113090830000147,
+        0.7846249579999949,
+        0.3696017080000047,
+        0.20712108400005036,
+        0.8480960419999519
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 358.37
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "sol-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 285.1805
+          },
+          "escalate": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-pi",
+            "second": "opus-pi",
+            "slow": "opus-pi",
+            "threshold": 240.09449999999998
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 333.9355
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 318.048
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 50.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 69.00000000000001,
+          "failed_attempts": 22.888888888888886,
+          "failed_usd": 9.599013988888887,
+          "first_failure": 17.000000000000004,
+          "loss_per_issue": 7.69922383057265,
+          "misses": 5.888888888888889,
+          "on_misses": 9.058079851555554,
+          "pending": 0.519185,
+          "recovered": 11.111111111111112,
+          "recovery_rate": 0.65359477124183,
+          "requests": 1842.0000000000002,
+          "seconds": 43281.17088888889,
+          "solved": 46.111111111111114,
+          "switched": 17.000000000000004,
+          "unknown_pending": 0.0,
+          "usd": 19.352852967555545,
+          "usd_per_solve": 0.4197004258024094
+        },
+        "duration": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 4.064928208547008,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 957.5555555555555,
+          "seconds": 20789.364999999994,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.241981288888892,
+          "usd_per_solve": 0.29131325363636373
+        },
+        "escalate": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 12.88888888888889,
+          "failed_usd": 22.558067666666663,
+          "first_failure": 8.333333333333334,
+          "loss_per_issue": 6.523693085256411,
+          "misses": 4.555555555555556,
+          "on_misses": 20.589947788888885,
+          "pending": 7.4598749999999985,
+          "recovered": 3.777777777777778,
+          "recovery_rate": 0.45333333333333337,
+          "requests": 992.2222222222225,
+          "seconds": 26191.895222222214,
+          "solved": 47.44444444444444,
+          "switched": 8.333333333333334,
+          "unknown_pending": 0.0,
+          "usd": 59.07047221111112,
+          "usd_per_solve": 1.2450450817330212
+        },
+        "fixed": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 4.064928208547008,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 957.5555555555555,
+          "seconds": 20789.364999999994,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.241981288888892,
+          "usd_per_solve": 0.29131325363636373
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 8.333333333333332,
+          "failed_usd": 10.459811966666667,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 9.654544697435897,
+          "misses": 8.333333333333332,
+          "on_misses": 10.459811966666667,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 794.6666666666666,
+          "seconds": 21060.744,
+          "solved": 43.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 43.248169600000004,
+          "usd_per_solve": 0.9904160977099238
+        },
+        "repeat": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 15.333333333333334,
+          "failed_usd": 19.805903233333332,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 8.758270363461538,
+          "misses": 6.999999999999999,
+          "on_misses": 18.69218253333333,
+          "pending": 0.0,
+          "recovered": 1.3333333333333333,
+          "recovery_rate": 0.16,
+          "requests": 952.8333333333335,
+          "seconds": 26002.836833333324,
+          "solved": 45.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 53.42438523333333,
+          "usd_per_solve": 1.1872085607407408
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 9.0,
+          "failed_usd": 10.637806033333334,
+          "first_failure": 9.0,
+          "loss_per_issue": 10.157484132051284,
+          "misses": 9.0,
+          "on_misses": 10.637806033333334,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 811.9999999999998,
+          "seconds": 21011.24866666667,
+          "solved": 42.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 36.16667753333333,
+          "usd_per_solve": 0.8410855240310078
+        },
+        "switch": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 4.064928208547008,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 957.5555555555555,
+          "seconds": 20789.364999999994,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.241981288888892,
+          "usd_per_solve": 0.29131325363636373
+        }
+      },
+      "second_usd": 0.002
+    },
+    "main": {
+      "decisions": "013912e1fb32d876981fee5b9d934aead965d6bc5ac2690e324c07801bc45e80",
+      "delta": {
+        "difference": -0.0008126269230769226,
+        "groups": 52,
+        "interval": [
+          -0.002437880769230768,
+          0.0
+        ]
+      },
+      "fit_seconds": [
+        0.6939776250000023,
+        0.4997905420000279,
+        0.3950017500000058,
+        0.0802659160000303,
+        0.7579194590000498
+      ],
+      "folds": [
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 358.37
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "sol-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 285.1805
+          },
+          "escalate": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "opus-claude-code",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-pi",
+            "second": "opus-pi",
+            "slow": "opus-pi",
+            "threshold": 240.09449999999998
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-pi",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-claude-code",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 333.9355
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        },
+        {
+          "cheap_first": {
+            "first": "deepseek-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "duration": {
+            "first": "sol-pi",
+            "quick": "opus-pi",
+            "second": "opus-claude-code",
+            "slow": "opus-claude-code",
+            "threshold": 318.048
+          },
+          "escalate": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-hermes",
+            "slow": null,
+            "threshold": null
+          },
+          "fixed": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          },
+          "highest": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "repeat": {
+            "first": "astra-pi",
+            "quick": null,
+            "second": "astra-pi",
+            "slow": null,
+            "threshold": null
+          },
+          "single": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": null,
+            "slow": null,
+            "threshold": null
+          },
+          "switch": {
+            "first": "sol-pi",
+            "quick": null,
+            "second": "opus-claude-code",
+            "slow": null,
+            "threshold": null
+          }
+        }
+      ],
+      "loss_usd": 10.0,
+      "methods": {
+        "cheap_first": {
+          "attempts": 69.00000000000001,
+          "failed_attempts": 22.888888888888886,
+          "failed_usd": 9.599013988888887,
+          "first_failure": 17.000000000000004,
+          "loss_per_issue": 3.16930930065812,
+          "misses": 5.888888888888889,
+          "on_misses": 9.058079851555554,
+          "pending": 0.519185,
+          "recovered": 11.111111111111112,
+          "recovery_rate": 0.65359477124183,
+          "requests": 1842.0000000000002,
+          "seconds": 43281.17088888889,
+          "solved": 46.111111111111114,
+          "switched": 17.000000000000004,
+          "unknown_pending": 0.0,
+          "usd": 19.352852967555545,
+          "usd_per_solve": 0.4197004258024094
+        },
+        "duration": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.6709531884615385,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 958.4444444444445,
+          "seconds": 20773.41822222222,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.231618244444448,
+          "usd_per_solve": 0.29110128227272736
+        },
+        "escalate": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 12.88888888888889,
+          "failed_usd": 22.558067666666663,
+          "first_failure": 8.333333333333334,
+          "loss_per_issue": 3.019419580982906,
+          "misses": 4.555555555555556,
+          "on_misses": 20.589947788888885,
+          "pending": 7.4598749999999985,
+          "recovered": 3.777777777777778,
+          "recovery_rate": 0.45333333333333337,
+          "requests": 992.2222222222225,
+          "seconds": 26191.895222222214,
+          "solved": 47.44444444444444,
+          "switched": 8.333333333333334,
+          "unknown_pending": 0.0,
+          "usd": 59.07047221111112,
+          "usd_per_solve": 1.2450450817330212
+        },
+        "fixed": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.671765815384615,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 957.5555555555555,
+          "seconds": 20789.364999999994,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.241981288888892,
+          "usd_per_solve": 0.29131325363636373
+        },
+        "highest": {
+          "attempts": 52.0,
+          "failed_attempts": 8.333333333333332,
+          "failed_usd": 10.459811966666667,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 3.244288287179487,
+          "misses": 8.333333333333332,
+          "on_misses": 10.459811966666667,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 794.6666666666666,
+          "seconds": 21060.744,
+          "solved": 43.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 43.248169600000004,
+          "usd_per_solve": 0.9904160977099238
+        },
+        "repeat": {
+          "attempts": 60.33333333333333,
+          "failed_attempts": 15.333333333333334,
+          "failed_usd": 19.805903233333332,
+          "first_failure": 8.333333333333332,
+          "loss_per_issue": 3.3736549788461527,
+          "misses": 6.999999999999999,
+          "on_misses": 18.69218253333333,
+          "pending": 0.0,
+          "recovered": 1.3333333333333333,
+          "recovery_rate": 0.16,
+          "requests": 952.8333333333335,
+          "seconds": 26002.836833333324,
+          "solved": 45.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 53.42438523333333,
+          "usd_per_solve": 1.1872085607407408
+        },
+        "single": {
+          "attempts": 52.0,
+          "failed_attempts": 7.666666666666666,
+          "failed_usd": 2.1481779333333333,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 2.3288146230769233,
+          "misses": 7.666666666666666,
+          "on_misses": 2.1481779333333333,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 855.9999999999998,
+          "seconds": 17636.372,
+          "solved": 44.33333333333333,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 9.158949733333333,
+          "usd_per_solve": 0.20659285112781958
+        },
+        "switch": {
+          "attempts": 59.66666666666667,
+          "failed_attempts": 10.777777777777779,
+          "failed_usd": 6.161002511111111,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 1.671765815384615,
+          "misses": 3.1111111111111116,
+          "on_misses": 5.359031355555555,
+          "pending": 0.0,
+          "recovered": 4.555555555555555,
+          "recovery_rate": 0.5942028985507246,
+          "requests": 957.5555555555555,
+          "seconds": 20789.364999999994,
+          "solved": 48.888888888888886,
+          "switched": 7.666666666666666,
+          "unknown_pending": 0.0,
+          "usd": 14.241981288888892,
+          "usd_per_solve": 0.29131325363636373
+        }
+      },
+      "second_usd": 0.002,
+      "singles": {
+        "astra-codex": {
+          "attempts": 52.0,
+          "failed_attempts": 7.333333333333333,
+          "failed_usd": 15.5815755,
+          "first_failure": 7.333333333333333,
+          "loss_per_issue": 3.5973761185897426,
+          "misses": 7.333333333333333,
+          "on_misses": 15.5815755,
+          "pending": 5.3474,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 887.0,
+          "seconds": 19873.878999999994,
+          "solved": 44.66666666666667,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 73.98246683333332,
+          "usd_per_solve": 1.6563238843283576
+        },
+        "astra-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 6.666666666666666,
+          "failed_usd": 19.9581865,
+          "first_failure": 6.666666666666666,
+          "loss_per_issue": 4.732813073717948,
+          "misses": 6.666666666666666,
+          "on_misses": 19.9581865,
+          "pending": 9.847529166666666,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1434.666666666667,
+          "seconds": 34497.900666666676,
+          "solved": 45.333333333333336,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 110.4438118333333,
+          "usd_per_solve": 2.436260555147058
+        },
+        "astra-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 10.333333333333332,
+          "failed_usd": 34.79294766666666,
+          "first_failure": 10.333333333333332,
+          "loss_per_issue": 5.313092057692307,
+          "misses": 10.333333333333332,
+          "on_misses": 34.79294766666666,
+          "pending": 2.9108958333333335,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1449.0,
+          "seconds": 26555.119,
+          "solved": 41.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 119.83721566666668,
+          "usd_per_solve": 2.8760931760000004
+        },
+        "astra-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 6.333333333333333,
+          "failed_usd": 12.379331333333331,
+          "first_failure": 6.333333333333333,
+          "loss_per_issue": 3.0084584230769233,
+          "misses": 6.333333333333333,
+          "on_misses": 12.379331333333331,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 835.3333333333335,
+          "seconds": 19922.05433333333,
+          "solved": 45.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 53.26239600000001,
+          "usd_per_solve": 1.1663298394160586
+        },
+        "carbon-gemini-cli": {
+          "attempts": 52.0,
+          "failed_attempts": 29.0,
+          "failed_usd": 27.075906266666664,
+          "first_failure": 29.0,
+          "loss_per_issue": 8.86978788076923,
+          "misses": 29.0,
+          "on_misses": 27.075906266666664,
+          "pending": 28.445065999999997,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1232.3333333333333,
+          "seconds": 62002.17066666665,
+          "solved": 23.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 47.22462846666667,
+          "usd_per_solve": 2.053244715942029
+        },
+        "carbon-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 32.0,
+          "failed_usd": 24.445442566666667,
+          "first_failure": 32.0,
+          "loss_per_issue": 9.957016007051283,
+          "misses": 32.0,
+          "on_misses": 24.445442566666667,
+          "pending": 14.235965999999998,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1144.3333333333335,
+          "seconds": 77976.77366666666,
+          "solved": 19.999999999999996,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 41.811285033333334,
+          "usd_per_solve": 2.090564251666667
+        },
+        "carbon-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 37.999999999999986,
+          "failed_usd": 32.80799063333333,
+          "first_failure": 37.999999999999986,
+          "loss_per_issue": 10.829807108974359,
+          "misses": 37.999999999999986,
+          "on_misses": 32.80799063333333,
+          "pending": 26.904732666666664,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1521.9999999999995,
+          "seconds": 67845.50799999999,
+          "solved": 14.000000000000002,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 47.45895366666667,
+          "usd_per_solve": 3.3899252619047617
+        },
+        "carbon-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 25.999999999999996,
+          "failed_usd": 21.6681986,
+          "first_failure": 25.999999999999996,
+          "loss_per_issue": 8.236852149358974,
+          "misses": 25.999999999999996,
+          "on_misses": 21.6681986,
+          "pending": 9.137111999999998,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1598.3333333333335,
+          "seconds": 60608.084,
+          "solved": 26.000000000000004,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 47.10014376666667,
+          "usd_per_solve": 1.8115439910256408
+        },
+        "deepseek-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 19.666666666666664,
+          "failed_usd": 2.054680436,
+          "first_failure": 19.666666666666664,
+          "loss_per_issue": 6.034598567051281,
+          "misses": 19.666666666666664,
+          "on_misses": 2.054680436,
+          "pending": 0.2516644,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 2494.999999999999,
+          "seconds": 55998.30399999999,
+          "solved": 32.333333333333336,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 5.135850819999999,
+          "usd_per_solve": 0.15884074701030923
+        },
+        "deepseek-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 17.0,
+          "failed_usd": 1.0520175,
+          "first_failure": 17.0,
+          "loss_per_issue": 4.651134550230769,
+          "misses": 17.0,
+          "on_misses": 1.0520175,
+          "pending": 0.519185,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1546.3333333333333,
+          "seconds": 34450.692999999985,
+          "solved": 34.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 2.9576106120000003,
+          "usd_per_solve": 0.08450316034285717
+        },
+        "fable-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 18.33333333333333,
+          "failed_usd": 52.897626133333326,
+          "first_failure": 18.33333333333333,
+          "loss_per_issue": 7.470674502564104,
+          "misses": 18.33333333333333,
+          "on_misses": 52.897626133333326,
+          "pending": 3.70768,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 656.6666666666666,
+          "seconds": 53507.96266666667,
+          "solved": 33.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 98.12581546666668,
+          "usd_per_solve": 2.9146281821782183
+        },
+        "fable-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 19.333333333333336,
+          "failed_usd": 43.58853526666666,
+          "first_failure": 19.333333333333336,
+          "loss_per_issue": 6.782317951282052,
+          "misses": 19.333333333333336,
+          "on_misses": 43.58853526666666,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 943.6666666666669,
+          "seconds": 36624.857666666656,
+          "solved": 32.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 86.0974848,
+          "usd_per_solve": 2.635637289795919
+        },
+        "fable-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 14.333333333333332,
+          "failed_usd": 28.666914,
+          "first_failure": 14.333333333333332,
+          "loss_per_issue": 5.565663962820513,
+          "misses": 14.333333333333332,
+          "on_misses": 28.666914,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 628.6666666666667,
+          "seconds": 38473.88400000001,
+          "solved": 37.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 69.1334247333333,
+          "usd_per_solve": 1.8354006566371674
+        },
+        "glm-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 30.666666666666668,
+          "failed_usd": 22.40886937333333,
+          "first_failure": 30.666666666666668,
+          "loss_per_issue": 8.686245941794873,
+          "misses": 30.666666666666668,
+          "on_misses": 22.40886937333333,
+          "pending": 4.434048866666667,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1710.3333333333335,
+          "seconds": 55487.596000000005,
+          "solved": 21.333333333333332,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 34.04293030666666,
+          "usd_per_solve": 1.5957623581249998
+        },
+        "glm-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 26.0,
+          "failed_usd": 16.18902406666667,
+          "first_failure": 26.0,
+          "loss_per_issue": 7.65351132974359,
+          "misses": 26.0,
+          "on_misses": 16.18902406666667,
+          "pending": 4.443325466666666,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1329.9999999999998,
+          "seconds": 57197.106333333344,
+          "solved": 25.999999999999996,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 23.588376480000004,
+          "usd_per_solve": 0.9072452492307695
+        },
+        "grok-grok-build": {
+          "attempts": 52.0,
+          "failed_attempts": 22.333333333333332,
+          "failed_usd": 42.562446666666666,
+          "first_failure": 22.333333333333332,
+          "loss_per_issue": 7.935817371794871,
+          "misses": 22.333333333333332,
+          "on_misses": 42.562446666666666,
+          "pending": 1.30314,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1692.6666666666663,
+          "seconds": 49403.36533333333,
+          "solved": 29.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 90.52243933333334,
+          "usd_per_solve": 3.0513181797752815
+        },
+        "grok-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 20.333333333333332,
+          "failed_usd": 37.347002,
+          "first_failure": 20.333333333333332,
+          "loss_per_issue": 7.73914473076923,
+          "misses": 20.333333333333332,
+          "on_misses": 37.347002,
+          "pending": 8.314029999999999,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1614.6666666666667,
+          "seconds": 60450.19966666665,
+          "solved": 31.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 78.2017933333333,
+          "usd_per_solve": 2.4695303157894726
+        },
+        "grok-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 23.333333333333332,
+          "failed_usd": 51.26154266666668,
+          "first_failure": 23.333333333333332,
+          "loss_per_issue": 8.688155217948717,
+          "misses": 23.333333333333332,
+          "on_misses": 51.26154266666668,
+          "pending": 3.3432173333333335,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 2072.666666666667,
+          "seconds": 51152.93166666666,
+          "solved": 28.666666666666668,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 116.14487466666665,
+          "usd_per_solve": 4.051565395348836
+        },
+        "grok-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 22.666666666666668,
+          "failed_usd": 29.521620666666664,
+          "first_failure": 22.666666666666668,
+          "loss_per_issue": 7.539175320512819,
+          "misses": 22.666666666666668,
+          "on_misses": 29.521620666666664,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1432.9999999999995,
+          "seconds": 50148.43766666665,
+          "solved": 29.33333333333334,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 65.07357466666666,
+          "usd_per_solve": 2.2184173181818174
+        },
+        "hydrogen-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 16.666666666666664,
+          "failed_usd": 9.051615925,
+          "first_failure": 16.666666666666664,
+          "loss_per_issue": 4.964462604807691,
+          "misses": 16.666666666666664,
+          "on_misses": 9.051615925,
+          "pending": 12.922643999999998,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1808.6666666666663,
+          "seconds": 29044.815666666662,
+          "solved": 35.333333333333336,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 33.39575745,
+          "usd_per_solve": 0.9451629466981131
+        },
+        "hydrogen-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 11.0,
+          "failed_usd": 6.63596085,
+          "first_failure": 11.0,
+          "loss_per_issue": 3.6346522144230775,
+          "misses": 11.0,
+          "on_misses": 6.63596085,
+          "pending": 6.6313295,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1319.6666666666672,
+          "seconds": 27745.44,
+          "solved": 40.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 23.511035149999998,
+          "usd_per_solve": 0.5734398817073171
+        },
+        "kimi-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 16.333333333333332,
+          "failed_usd": 12.01263,
+          "first_failure": 16.333333333333332,
+          "loss_per_issue": 5.169354358974359,
+          "misses": 16.333333333333332,
+          "on_misses": 12.01263,
+          "pending": 0.500958,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1520.3333333333333,
+          "seconds": 38504.88933333335,
+          "solved": 35.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 28.46331466666667,
+          "usd_per_solve": 0.7980368598130843
+        },
+        "kimi-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 12.333333333333332,
+          "failed_usd": 3.9975412000000006,
+          "first_failure": 12.333333333333332,
+          "loss_per_issue": 3.7737658538461534,
+          "misses": 12.333333333333332,
+          "on_misses": 3.9975412000000006,
+          "pending": 0.5027766666666666,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 837.0,
+          "seconds": 30340.436333333328,
+          "solved": 39.666666666666664,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 12.221618400000006,
+          "usd_per_solve": 0.30810802689075645
+        },
+        "muse-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 9.999999999999998,
+          "failed_usd": 19.661869600000003,
+          "first_failure": 9.999999999999998,
+          "loss_per_issue": 4.925855397435896,
+          "misses": 9.999999999999998,
+          "on_misses": 19.661869600000003,
+          "pending": 0.924368,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1386.0000000000002,
+          "seconds": 44228.22566666666,
+          "solved": 42.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 67.68802933333332,
+          "usd_per_solve": 1.6116197460317454
+        },
+        "muse-muse-code": {
+          "attempts": 52.0,
+          "failed_attempts": 10.999999999999998,
+          "failed_usd": 22.019973333333333,
+          "first_failure": 10.999999999999998,
+          "loss_per_issue": 4.942328825641025,
+          "misses": 10.999999999999998,
+          "on_misses": 22.019973333333333,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 2484.0000000000005,
+          "seconds": 32813.64533333334,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 81.37380826666666,
+          "usd_per_solve": 1.9847270308943084
+        },
+        "muse-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 18.333333333333332,
+          "failed_usd": 46.23003466666667,
+          "first_failure": 18.333333333333332,
+          "loss_per_issue": 6.6195906384615375,
+          "misses": 18.333333333333332,
+          "on_misses": 46.23003466666667,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 2231.0,
+          "seconds": 40028.99233333333,
+          "solved": 33.66666666666667,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 80.82739520000001,
+          "usd_per_solve": 2.400813718811881
+        },
+        "muse-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 11.0,
+          "failed_usd": 15.962065866666665,
+          "first_failure": 11.0,
+          "loss_per_issue": 4.778245202564102,
+          "misses": 11.0,
+          "on_misses": 15.962065866666665,
+          "pending": 7.6448279999999995,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1264.333333333333,
+          "seconds": 37859.924,
+          "solved": 41.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 62.748902533333336,
+          "usd_per_solve": 1.5304610373983738
+        },
+        "opus-claude-code": {
+          "attempts": 52.0,
+          "failed_attempts": 8.0,
+          "failed_usd": 5.7748332,
+          "first_failure": 8.0,
+          "loss_per_issue": 3.246616076923076,
+          "misses": 8.0,
+          "on_misses": 5.7748332,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 677.0,
+          "seconds": 30586.09499999999,
+          "solved": 44.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 27.651846000000003,
+          "usd_per_solve": 0.6284510454545454
+        },
+        "opus-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 10.0,
+          "failed_usd": 11.913685266666668,
+          "first_failure": 10.0,
+          "loss_per_issue": 4.000489142307692,
+          "misses": 10.0,
+          "on_misses": 11.913685266666668,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 668.9999999999998,
+          "seconds": 39298.99866666666,
+          "solved": 42.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 29.427438066666664,
+          "usd_per_solve": 0.7006532873015873
+        },
+        "opus-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 12.999999999999998,
+          "failed_usd": 10.219284666666667,
+          "first_failure": 12.999999999999998,
+          "loss_per_issue": 4.332953589743589,
+          "misses": 12.999999999999998,
+          "on_misses": 10.219284666666667,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 997.6666666666667,
+          "seconds": 30984.827333333335,
+          "solved": 39.00000000000001,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 33.343931999999995,
+          "usd_per_solve": 0.8549726153846151
+        },
+        "opus-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 11.0,
+          "failed_usd": 5.8876703333333325,
+          "first_failure": 11.0,
+          "loss_per_issue": 3.6725940500000007,
+          "misses": 11.0,
+          "on_misses": 5.8876703333333325,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 658.6666666666664,
+          "seconds": 29117.80566666667,
+          "solved": 40.99999999999999,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 22.73927926666666,
+          "usd_per_solve": 0.5546165674796747
+        },
+        "sol-hermes": {
+          "attempts": 52.0,
+          "failed_attempts": 8.666666666666666,
+          "failed_usd": 4.169482633333334,
+          "first_failure": 8.666666666666666,
+          "loss_per_issue": 3.4218022916666673,
+          "misses": 8.666666666666666,
+          "on_misses": 4.169482633333334,
+          "pending": 1.5416183333333333,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 1396.6666666666667,
+          "seconds": 36728.268666666685,
+          "solved": 43.333333333333336,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 17.81051516666667,
+          "usd_per_solve": 0.41101188846153847
+        },
+        "sol-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 7.666666666666666,
+          "failed_usd": 2.1481779333333333,
+          "first_failure": 7.666666666666666,
+          "loss_per_issue": 2.3288146230769233,
+          "misses": 7.666666666666666,
+          "on_misses": 2.1481779333333333,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 855.9999999999998,
+          "seconds": 17636.372,
+          "solved": 44.33333333333333,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 9.158949733333335,
+          "usd_per_solve": 0.2065928511278196
+        },
+        "sonnet-openclaw": {
+          "attempts": 52.0,
+          "failed_attempts": 14.666666666666666,
+          "failed_usd": 4.117155933333333,
+          "first_failure": 14.666666666666666,
+          "loss_per_issue": 4.134343866666666,
+          "misses": 14.666666666666666,
+          "on_misses": 4.117155933333333,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 911.6666666666665,
+          "seconds": 28009.92533333333,
+          "solved": 37.33333333333334,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 12.299363733333331,
+          "usd_per_solve": 0.3294472428571427
+        },
+        "sonnet-pi": {
+          "attempts": 52.0,
+          "failed_attempts": 9.999999999999998,
+          "failed_usd": 1.7755503333333331,
+          "first_failure": 9.999999999999998,
+          "loss_per_issue": 3.021890324358974,
+          "misses": 9.999999999999998,
+          "on_misses": 1.7755503333333331,
+          "pending": 0.0,
+          "recovered": 0.0,
+          "recovery_rate": 0.0,
+          "requests": 531.3333333333333,
+          "seconds": 24792.650999999998,
+          "solved": 42.0,
+          "switched": 0.0,
+          "unknown_pending": 0.0,
+          "usd": 7.5529948666666655,
+          "usd_per_solve": 0.17983321111111109
+        }
+      }
+    }
+  }
+}
