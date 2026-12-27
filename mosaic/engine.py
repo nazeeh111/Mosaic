@@ -47,6 +47,7 @@ def solve(
     policy=None,
     seconds=None,
     reduce=False,
+    memory=(),
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
