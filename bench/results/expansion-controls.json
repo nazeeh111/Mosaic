@@ -1,0 +1,582 @@
+{
+  "12262": {
+    "control": {
+      "base": "c6bcd78ccd28e0810babe425c7848e8e4a64f5576f052e78cadaf2a57f49567f",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 1.0970139999999995,
+          "errors": 2,
+          "executed": 22,
+          "failures": 2,
+          "log_digest": "a999c260fb71b3ec30d4d2278e9f66fd2defa012e5fbd7b1ef0157d093c253eb",
+          "passed": false,
+          "seconds": 18.07861666700046,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 1.1109320000000005,
+          "errors": 0,
+          "executed": 22,
+          "failures": 0,
+          "log_digest": "107548303232bcaa1f5e50792cd2e2dc09a657c01831f995b339cee18c955616",
+          "passed": true,
+          "seconds": 14.010847958999875,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 56,
+          "cpu": 0.8877949999999999,
+          "seconds": 10.706695333000425
+        },
+        "positive": {
+          "bits": 127,
+          "cpu": 0.861527,
+          "seconds": 12.03153333299997
+        }
+      }
+    },
+    "initial_control": {
+      "base": "c6bcd78ccd28e0810babe425c7848e8e4a64f5576f052e78cadaf2a57f49567f",
+      "eligible": false,
+      "oracle": {
+        "negative": {
+          "cpu": 0.9649070000000002,
+          "seconds": 16.242665417000353,
+          "unavailable": true
+        },
+        "positive": {
+          "cpu": 0.9718929999999998,
+          "seconds": 14.750002832999598,
+          "unavailable": true
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 56,
+          "cpu": 0.89067,
+          "seconds": 11.700975000000653
+        },
+        "positive": {
+          "bits": 127,
+          "cpu": 0.9434169999999998,
+          "seconds": 15.288089417000265
+        }
+      }
+    }
+  },
+  "13091": {
+    "control": {
+      "base": "d17800cb82bfe7bbc4b48ed13960c2105b06a4700cece7a197261ca95aa945c8",
+      "eligible": false,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 2.233386000000001,
+          "errors": 0,
+          "executed": 3,
+          "failures": 3,
+          "log_digest": "5b70fee315fdfe327e34c1afda2f53c18995c50e308d7a2ea70c82a3d1f33ce7",
+          "passed": false,
+          "seconds": 39.49736420799945,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 2.1480390000000003,
+          "errors": 0,
+          "executed": 3,
+          "failures": 0,
+          "log_digest": "144c34ce8b3f736318957f70905b7f460b2f9f66b97086ebd58052aae9e14496",
+          "passed": true,
+          "seconds": 36.036897040999975,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 56,
+          "cpu": 2.3704460000000007,
+          "seconds": 40.48817087499992
+        },
+        "positive": {
+          "bits": 61,
+          "cpu": 2.267854,
+          "seconds": 34.59216266599924
+        }
+      }
+    }
+  },
+  "14534": {
+    "control": {
+      "base": "bf92346eb069ede063db4e89518c73512373d965e543e4ae5c77452d90a1bd8d",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 0.966502,
+          "errors": 0,
+          "executed": 26,
+          "failures": 2,
+          "log_digest": "3ceacdfaff9dd5eabdd5d11151b92252e9f667b2a89665c39245357d8630e61a",
+          "passed": false,
+          "seconds": 17.636224583000512,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 0.9728719999999997,
+          "errors": 0,
+          "executed": 26,
+          "failures": 0,
+          "log_digest": "62502942cc4e3a602ac2d2a9255049222a98a097e5aff986661c2553eeab391b",
+          "passed": true,
+          "seconds": 15.92904662500041,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 48,
+          "cpu": 0.7038409999999999,
+          "seconds": 13.775023582999893
+        },
+        "positive": {
+          "bits": 63,
+          "cpu": 0.699341,
+          "seconds": 12.891275042000416
+        }
+      }
+    }
+  },
+  "15103": {
+    "control": {
+      "base": "6988223be374dbda817aa7c0c8df067f54d40dd4008b1f14b580ccab28438f91",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 0.8986800000000001,
+          "errors": 2,
+          "executed": 4,
+          "failures": 0,
+          "log_digest": "912aba129a75f65a7681aa569bb1e140b603cc54105ac148b7bf8cde377b31be",
+          "passed": false,
+          "seconds": 14.959344457999578,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 0.9661369999999999,
+          "errors": 0,
+          "executed": 4,
+          "failures": 0,
+          "log_digest": "4cb9a74f21d14ec01276a2d55e3850a666c189254873a601df20f7d54afc51af",
+          "passed": true,
+          "seconds": 13.66898754200065,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 24,
+          "cpu": 0.696364,
+          "seconds": 12.128172749999976
+        },
+        "positive": {
+          "bits": 63,
+          "cpu": 0.727052,
+          "seconds": 12.249665041000299
+        }
+      }
+    }
+  },
+  "15809": {
+    "control": {
+      "base": "9597c02d25cd853c9aefafcff9803b9701a0d1569b7d0fac51aa81542fe3f973",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 2.4587090000000003,
+          "errors": 2,
+          "executed": 2,
+          "failures": 0,
+          "log_digest": "ac8fc6ac847b3c33a1edc7bfc595cc19dc8b031e4a732350e3e048b1fbebd018",
+          "passed": false,
+          "seconds": 46.870805709000706,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 2.699024,
+          "errors": 0,
+          "executed": 2,
+          "failures": 0,
+          "log_digest": "01e2f53c6a4fe2dd1cf9362d87ab82f4243f56573f2c0fad029a96bb1e75c99b",
+          "passed": true,
+          "seconds": 50.592221541999606,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 56,
+          "cpu": 2.547281999999999,
+          "seconds": 40.51683250000042
+        },
+        "positive": {
+          "bits": 63,
+          "cpu": 2.545449,
+          "seconds": 38.99448645800021
+        }
+      }
+    }
+  },
+  "16429": {
+    "control": {
+      "base": "bb91d278b39ff3b5d85285052908f0e8ca9ad027a82410745e118647601c45fd",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 0.9381499999999996,
+          "errors": 11,
+          "executed": 34,
+          "failures": 0,
+          "log_digest": "64a4808569f2dd1b2466b738b47f22af0438d0cf5f429e4be1b21010589cb77c",
+          "passed": false,
+          "seconds": 16.708108709000044,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 0.9763680000000003,
+          "errors": 0,
+          "executed": 34,
+          "failures": 0,
+          "log_digest": "c840da713a3672741f94e48b5cbeae0e058f090181666539de9f51efe930b75d",
+          "passed": true,
+          "seconds": 14.45321737500035,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 112,
+          "cpu": 0.776617,
+          "seconds": 14.032843541000148
+        },
+        "positive": {
+          "bits": 127,
+          "cpu": 0.7637830000000004,
+          "seconds": 10.102697833000093
+        }
+      }
+    }
+  },
+  "16667": {
+    "control": {
+      "base": "bca7cfa729515f2e8ff605aef631480ad5d53c2c8d939b1d7a9104b6ba6e48dc",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 1.047294,
+          "errors": 2,
+          "executed": 26,
+          "failures": 0,
+          "log_digest": "2194d09f4b5f734ab835f65eb15bf89a0b6f7940166aac85b382d2652afb8700",
+          "passed": false,
+          "seconds": 16.394440749999376,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 1.0092249999999994,
+          "errors": 0,
+          "executed": 26,
+          "failures": 0,
+          "log_digest": "c3e4c83da5d910dc6a453663fccae88be1df1f693283f66b716c29993643ecad",
+          "passed": true,
+          "seconds": 12.989021458000025,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 224,
+          "cpu": 0.7640099999999999,
+          "seconds": 13.887457166000786
+        },
+        "positive": {
+          "bits": 255,
+          "cpu": 0.753322,
+          "seconds": 13.826250624999375
+        }
+      }
+    },
+    "initial_control": {
+      "base": "bca7cfa729515f2e8ff605aef631480ad5d53c2c8d939b1d7a9104b6ba6e48dc",
+      "eligible": false,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 1.059204,
+          "errors": 3,
+          "executed": 26,
+          "failures": 0,
+          "log_digest": "2f8d2ff396e20c31157a84cfa5f20ed1007eb6c6a3fe512ef7299ccce8ebd442",
+          "passed": false,
+          "seconds": 17.476031041999704,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 1.068456000000001,
+          "errors": 1,
+          "executed": 26,
+          "failures": 0,
+          "log_digest": "38e09ba476eed4941fa60d0f46a5f58a5f720efab868b1e7fb7bec1f41cd24ef",
+          "passed": false,
+          "seconds": 15.007637000000614,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 224,
+          "cpu": 0.7824450000000001,
+          "seconds": 14.86406800000077
+        },
+        "positive": {
+          "bits": 255,
+          "cpu": 0.7109879999999998,
+          "seconds": 11.184522957999434
+        }
+      }
+    }
+  },
+  "20438": {
+    "control": {
+      "base": "d54b737ac4ee2b7f99154fa318624beafae0331f9947b94f5ebbd447913ea2f1",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 2.9334769999999994,
+          "errors": 0,
+          "executed": 5,
+          "failures": 2,
+          "log_digest": "50cbadf0ecfd85632148431eb2e8a6c206158358316e2510f94884846c385647",
+          "passed": false,
+          "seconds": 52.73289679199843,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 2.799549,
+          "errors": 0,
+          "executed": 5,
+          "failures": 0,
+          "log_digest": "1513ac0cd2c1fb3153cd14e72e66d18b4499d4d46f0f586b1092ed4c3d1dd20e",
+          "passed": true,
+          "seconds": 50.55206133300089,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 34,
+          "cpu": 2.879712,
+          "seconds": 54.49716666600034
+        },
+        "positive": {
+          "bits": 63,
+          "cpu": 2.8182899999999997,
+          "seconds": 44.038630458000625
+        }
+      }
+    },
+    "initial_control": {
+      "base": "d54b737ac4ee2b7f99154fa318624beafae0331f9947b94f5ebbd447913ea2f1",
+      "eligible": true,
+      "oracle": {
+        "negative": {
+          "build_failure": false,
+          "cpu": 2.731659,
+          "errors": 0,
+          "executed": 5,
+          "failures": 2,
+          "log_digest": "71698ce684a658edffa8310e8378d36d38ad276f8638cc3cf0389d460127062e",
+          "passed": false,
+          "seconds": 44.08320770799946,
+          "skipped": 0
+        },
+        "positive": {
+          "build_failure": false,
+          "cpu": 2.6464339999999997,
+          "errors": 0,
+          "executed": 5,
+          "failures": 0,
+          "log_digest": "1c52a527c6dc1bf958e0e5624ef6ab8f6c3b859b1477df988d9bcd15be01a022",
+          "passed": true,
+          "seconds": 47.17181412500031,
+          "skipped": 0
+        }
+      },
+      "probe": {
+        "negative": {
+          "bits": 34,
+          "cpu": 2.6018750000000006,
+          "seconds": 39.34953533299995
+        },
+        "positive": {
+          "bits": 63,
+          "cpu": 2.56231,
+          "seconds": 41.43075091600076
+        }
+      }
+    },
+    "interrupted": {
+      "last_ungraded": "dfaca368850569dcf68355644d2202f6e9d080b3e2a390f743d93412371f6f57",
+      "original_gates": {
+        "1909cbdbb340c4dbef2348170eb2f2fb09f24257c0e7679225bbe91b43aa0ecd": {
+          "build_failure": false,
+          "cpu": 2.9317099999999954,
+          "errors": 1,
+          "executed": 5,
+          "failures": 1,
+          "log_digest": "f23b239e5a447fe03839a5700febcdec5c69f17ba252817cf6728abce3053c24",
+          "passed": false,
+          "patch": "f0d53ebcdcf9aca9af148aa47b128185634a434c79876ae8a6d690945e22da34",
+          "seconds": 52.64301354200143,
+          "skipped": 0
+        },
+        "1e2267375b818559ceca6c49c3faf1e3ac92a6385a022ed8a66ba9b07f6ab387": {
+          "build_failure": false,
+          "cpu": 3.028336999999979,
+          "errors": 0,
+          "executed": 5,
+          "failures": 2,
+          "log_digest": "c1ec4aa9cc282c325440218e21b81624eaceb53afe1c5628670de3ca24e2742a",
+          "passed": false,
+          "patch": "611900293547dceef94047fa91e6409203808627e161d5672cb1d251c53024e0",
+          "seconds": 62.82837512500009,
+          "skipped": 0
+        },
+        "339197bc455846a13ec1439a2f146843a75d5124d6f0631a7b606aeca0a61b60": {
+          "build_failure": false,
+          "cpu": 3.000906999999984,
+          "errors": 0,
+          "executed": 5,
+          "failures": 2,
+          "log_digest": "b2955a3784dc7e82def1060ba5ecdc0c2c2d1e0e0211f8605937a9b22836ba61",
+          "passed": false,
+          "patch": "f2c4985f62b84e6635e1de5c4e07ad9fe6b4566968275dc68c99b1fbe3fabf33",
+          "seconds": 60.51437729200006,
+          "skipped": 0
+        },
+        "55633658c9e9f9d986e0a51f9ae80bd8d0387b84a9b34cb3772d8d3a78345bd7": {
+          "build_failure": false,
+          "cpu": 3.031819000000027,
+          "errors": 1,
+          "executed": 5,
+          "failures": 1,
+          "log_digest": "2b5a04c4c0378c6c4b5212f5daea19d04bb412bda10b679fa3b6187da3494a00",
+          "passed": false,
+          "patch": "9b42b84c13aaa00b969d90ef9180bfda9079cf1517ecbbe02816ad2bdcd8163b",
+          "seconds": 67.77939041699938,
+          "skipped": 0
+        },
+        "6842644538d848a98c9da58d8726dd422f082f773b462c87e01800ff60d435c8": {
+          "build_failure": false,
+          "cpu": 3.0059590000000043,
+          "errors": 0,
+          "executed": 5,
+          "failures": 2,
+          "log_digest": "12d1ea10d729b1a092d7c73e3c873ad953446b2a2698906185a8f0a6f69761df",
+          "passed": false,
+          "patch": "099471d71985e7c8de6d26c6b54fb9154e608069af1ca962d9e68db58e43ff2c",
+          "seconds": 62.640546250000625,
+          "skipped": 0
+        },
+        "97a9fa567ff13d869fe477d07cfc3187165adc1314a8bb6757f0e4dbfbaf25a1": {
+          "build_failure": false,
+          "cpu": 2.886047000000019,
+          "errors": 0,
+          "executed": 5,
+          "failures": 3,
+          "log_digest": "32e1a3f5b47ef5b80449a9ede010d16de99c545354195be946f4b3f1ac1f6389",
+          "passed": false,
+          "patch": "db1c0c311664df18d512c830777e8b3e047f5d7a3b5947ce5427c7c3b3268fad",
+          "seconds": 59.206419000000096,
+          "skipped": 0
+        },
+        "a6b0d2ca4db0705193ac4be65850f8a639199c321efdc5c258dd6168420d7c66": {
+          "build_failure": false,
+          "cpu": 2.95547599999999,
+          "errors": 1,
+          "executed": 5,
+          "failures": 1,
+          "log_digest": "92683575568797f53fd97892f49bfdb2ebeaeb54d67e7e08c3c7b6bd8791dec4",
+          "passed": false,
+          "patch": "1079c6e99efcc2943f91dc9089060ba7fe6b973f60a84c866e32a935dcc9775a",
+          "seconds": 59.40476229200067,
+          "skipped": 0
+        },
+        "cbf6fa034d19d990b5dc6a21a025e763b14e0c1ff97b743baf19db84b0e31af8": {
+          "build_failure": false,
+          "cpu": 3.0319860000000034,
+          "errors": 0,
+          "executed": 5,
+          "failures": 2,
+          "log_digest": "e91bfa15757e3a3dcc15c9ff47b096771cc9079fbe910b56489fd0a8db0b54a4",
+          "passed": false,
+          "patch": "2af2b106bfd0d39d8601e7dc1be78909669fb08886b9fa3b2899d41f761f0f31",
+          "seconds": 70.48409608399925,
+          "skipped": 0
+        },
+        "d54b737ac4ee2b7f99154fa318624beafae0331f9947b94f5ebbd447913ea2f1": {
+          "build_failure": false,
+          "cpu": 3.0899669999999873,
+          "errors": 0,
+          "executed": 5,
+          "failures": 2,
+          "log_digest": "f2f073bac2521dbb1a2f73e43a1e7f1140cdae1cd88c19124280be0c0d906a7e",
+          "passed": false,
+          "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "seconds": 70.73015637500066,
+          "skipped": 0
+        }
+      },
+      "verified_files": {
+        "early/sealed.json": "80202a626e5304d406a785dee330056735b933ed2c506405c200b0e188c5a22d",
+        "expanded/sealed.json": "e19664c01a2f52467a1d2f1f4c00563d6a280a0e3b3985da2fb5da6e59a7861f",
+        "probe-08b65e9a35155e9e40d759d557c98fcf497d11010c4bd352d527d8f05878a67d.json": "84b2500062a45f8b465bcacf2a946a52025aebf9f06ff3aa121ea63bc8d0abc3",
+        "probe-1909cbdbb340c4dbef2348170eb2f2fb09f24257c0e7679225bbe91b43aa0ecd.json": "9f249c5cfec2f9340507fee79c53e36500b4ad12fde2ac43af432da0e61d06f2",
+        "probe-1e2267375b818559ceca6c49c3faf1e3ac92a6385a022ed8a66ba9b07f6ab387.json": "1dbb3111cde78e7fdced899967e0f9373200e90abe375c4d185374030d50ac79",
+        "probe-2e791916dc82d31858b215969f49e0ebdfa47f543058e9dff4734f0ef84c7578.json": "dc04008d9388779a6d99cfb907b5d705191be2a7333c6f4d5cf4d73f4985a545",
+        "probe-339197bc455846a13ec1439a2f146843a75d5124d6f0631a7b606aeca0a61b60.json": "072f3da73818db8e2e5aa9605988131e9fa0fed63dd3296082ff1571691bdbc1",
+        "probe-3d6626be8bc9f40a62adfa91a85f5f794143c81ad25f2a8acae5b7b39e7b7581.json": "18d18cde5e12c9eefa5952205a782d46061041e800d8866955fc4b066f876d7d",
+        "probe-48b88033a6039c1a719e8cc0e1e88adfb8cc7a7ec6463dd82d274fd523a5099d.json": "f6852df5d30399a1d06a6f6be2a091de0ed5250080d48ced9a65db7f35db21bb",
+        "probe-51a30c6854a5892ea84f61d58f8e3324df67008ab0ca8b875722009bc6dd41bb.json": "af03e817a5f82a821343e61da9ce46a79a7423a50c42bebff5bd8cd856c61a52",
+        "probe-55633658c9e9f9d986e0a51f9ae80bd8d0387b84a9b34cb3772d8d3a78345bd7.json": "cd8621a5a78d10e16aad33b8055ed8329f0c406c9158228b58136edea901f601",
+        "probe-579d0bd17611947a10c717b40e91c178b3e8c2b72510724899a03c692edfde75.json": "a6a7c3c09bc347e11eb8b18fadf006755d2102b37738a3bcd097b1908242cbfb",
+        "probe-5dd3839a5e5894ca39d8833ac93f65a59ffe888990560f1089f312aed5d13580.json": "2b6010ea1b480b477143e7eb8bbaf5435314aa0bca35b4117900017ee8c48ece",
+        "probe-6842644538d848a98c9da58d8726dd422f082f773b462c87e01800ff60d435c8.json": "7cb01f59c845280d60f44604f6b29aad41ba0f84e28732851b0b6cd53a42e5b8",
+        "probe-8e84e5e007823ee852f4118d1b5fe5e41bf111a6e5c6958be8215dff2de7c54f.json": "3bddfea6f580f23ef1a9ce393c6308e83a13602dc0400602a3d72366e7ae3e78",
+        "probe-97a9fa567ff13d869fe477d07cfc3187165adc1314a8bb6757f0e4dbfbaf25a1.json": "446cc77e36fbe61ad1119e5695cfb3e9735b749dd168153451f4e4d77860befd",
+        "probe-a6b0d2ca4db0705193ac4be65850f8a639199c321efdc5c258dd6168420d7c66.json": "671455d283f988356aca9fa4be08bd28ce3948b19a3ac20ac8a247f556d6bb38",
+        "probe-cbf6fa034d19d990b5dc6a21a025e763b14e0c1ff97b743baf19db84b0e31af8.json": "52dae68c15f249dd7f4a1d4121268ca2084527afe94bfcaf1679ef81cc4e049f",
+        "probe-d31c764c44ac0e5598fbcdc483efd1d56e60d7c6e023474f4d5bd5ba286d3957.json": "7b79dc246e733a30b505fc9810851b1b0edf38c06781dcdc9ba0a87c5a0b3e60",
+        "probe-d54b737ac4ee2b7f99154fa318624beafae0331f9947b94f5ebbd447913ea2f1.json": "ad6db30f36eddc96889d40c2e49e8bf9f4d4279b80fdff752ac60c8aaafe1252",
+        "probe-dfaca368850569dcf68355644d2202f6e9d080b3e2a390f743d93412371f6f57.json": "1fbf44351827f5c15792aa3866d3b0f33b4808c9bcdfa15771794ee39eca06a7"
+      }
+    }
+  }
+}

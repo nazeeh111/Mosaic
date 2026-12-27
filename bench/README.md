@@ -87,6 +87,16 @@ solutions on the same cases. Paired used 49 additional queries against
 52 for adaptive, with 365 versus 382 seconds of child CPU. Neither
 establishes a universal advantage.
 
+## Did more sources improve the same search?
+
+The [paired expansion](EXPANSION.md) tested eight additional issues.
+Six had calibrated checks and eligible attempts. All 64 distinct inputs
+failed the independent suites there. Expanding from 17 to 30 archives
+gave the default adaptive search zero gains at greater cost. Consensus
+and additive recovered one Django repair. Crossover and mutation
+recovered a different SymPy repair. Both passed upstream tests twice.
+The published results keep the no-input case and failed calibration.
+
 ## Did shared edits with complementary failures generalize?
 
 The [predeclared agreement experiment](AGREEMENT.md) followed a promising

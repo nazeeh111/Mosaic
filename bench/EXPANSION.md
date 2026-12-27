@@ -105,3 +105,85 @@ expanded pool shares a cache of content-addressed measurements with
 the smaller pool. Each policy is charged for every distinct query
 it would make alone. Both populations seal their decisions before
 the runner begins independent input checks.
+
+## Results on all eight assignments
+
+The default adaptive strategy gained **zero** independently passing
+answers from 13 more sources. It lost zero. It ran more checks, and its
+summed search and grading time grew from 5,104 to 6,080 seconds.
+Two other methods recovered solutions on different issues. This is a
+failure for the primary hypothesis. A selector that can tell which
+method succeeded by looking at the independent tests would have an
+unfair advantage.
+
+The [records](results/expansion.jsonl) include all 240 issue–source
+pairs and decisions. Of these, 104 qualified, 79 had already been
+reported successful, 40 changed files outside the contract, six failed
+Git application, six were missing or invalid, and five exceeded the
+size bound. The 104 submissions gave 78 distinct source trees across
+seven issues, including the 14 trees in the failed calibration.
+
+| Issue | Eligible | Unique early → expanded | Upstream tests | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| Django 12262 | 10 | 9 → 10 | 22 | Additive and consensus found the same repair. Early adaptive nominated a rejected tree. |
+| Django 14534 | 21 | 9 → 10 | 26 | Selected inputs failed the independent suite. |
+| Django 15103 | 7 | 4 → 7 | 4 | No search recovered a passing patch. |
+| Django 16429 | 0 | 0 → 0 | — | No inputs. |
+| Django 16667 | 19 | 9 → 11 | 26 | Selected inputs failed the independent suite. |
+| SymPy 13091 | 21 | Unscored → 14 | 3 | The upstream fix failed one issue check. |
+| SymPy 15809 | 8 | 7 → 8 | 2 | Crossover and mutation recovered a patch on its twelfth proposal. |
+| SymPy 20438 | 18 | 12 → 18 | 5 | Selected inputs failed the independent suite. |
+
+All 64 distinct inputs on the six scored issues failed the independent
+tests. All ten strategies include each of those six issues. A rejection
+means a public pass failed independent grading. A miss means no public
+pass. The time columns sum recorded charges across the six issues. Search
+includes planning. Grade includes the base, inputs and each nominated
+tree plus a repeat after acceptance. CPU measures child processes.
+Machine load made elapsed times much larger than CPU. Each strategy made
+zero additional model calls. Historical inference prices and generation
+times are unavailable, so the end-to-end dollar totals are unknown.
+
+| Strategy | New | Rejected | Miss | Proposals | Probe / grade calls | Search s | Grade s | CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Adaptive, early | 0 | 4 | 2 | 36 | 92 / 57 | 3,114 | 1,990 | 264 |
+| Adaptive, expanded | 0 | 3 | 3 | 36 | 106 / 70 | 3,596 | 2,483 | 318 |
+| Paired | 0 | 3 | 3 | 36 | 106 / 70 | 3,612 | 2,483 | 319 |
+| Additive | 1 | 3 | 2 | 31 | 101 / 72 | 3,619 | 2,538 | 316 |
+| Greedy | 0 | 4 | 2 | 35 | 105 / 71 | 3,609 | 2,509 | 318 |
+| Whole | 0 | 3 | 3 | 26 | 96 / 70 | 3,289 | 2,483 | 301 |
+| Random | 0 | 3 | 3 | 36 | 106 / 70 | 3,605 | 2,483 | 318 |
+| Frozen | 0 | 4 | 2 | 32 | 102 / 71 | 3,524 | 2,509 | 315 |
+| Consensus | 1 | 3 | 2 | 3 | 73 / 72 | 2,600 | 2,538 | 267 |
+| Crossover and mutation | 1 | 3 | 2 | 36 | 106 / 72 | 3,485 | 2,623 | 321 |
+
+Django 12262 needed a single replacement. It was present inside three
+independently failing patches. Consensus nominated it immediately,
+while additive needed six proposals plus one reduction check. SymPy
+15809 combined two wrong branches and two documentation edits. Its
+second branch checks Min a second time. Max falls through to an existing
+identity rule. The upstream pass is genuine, but redundant code makes
+this a poor patch to ship without review. The count of edits with
+different origins alone cannot establish that all contributors were
+necessary.
+
+### Interpreter amendment and evidence
+
+The [controls and interrupted attempt](results/expansion-controls.json)
+include two unsuccessful template setups and a separate grading failure.
+On 20438, Python 3.9 stopped in a recursive input after nine grades.
+A new directory preserved both sealed decisions byte for byte and all
+19 public measurements. Only the independent checker changed, to Python
+3.11 with a recursion limit of 256 for this issue. Both controls were
+rechecked. All nine existing grades agreed on pass status, test count and
+failures on replay. All 19 trees were then scored, including the one that
+triggered the interruption. The nine retained original grades cost 566.2
+additional seconds and 27.0 CPU seconds. The interrupted process time
+was unavailable. No initial grade was used to change a choice.
+
+The original replay used [4b234b1](https://github.com/nazeeh111/Mosaic/tree/4b234b1).
+For 20438 apply the interpreter amendment in `native.py` and `oracle.py`
+before calibration. Setting `--jobs 1` runs one issue at a time. Published
+records use the original seven directories plus the amended 20438
+directory. The [evidence reader](evidence.py) checks the submitted trees,
+pre-grading decisions, budget, gate receipts and exact accepted bytes.

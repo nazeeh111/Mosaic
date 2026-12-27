@@ -227,6 +227,8 @@ def main():
     try:
         with redirect_stdout(sys.stderr):
             suite = suite_for(case, root)
+            if case == "20438":
+                sys.setrecursionlimit(256)
             result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
     except (ImportError, NameError, AttributeError) as exc:
         # A reviewed submission can break the package at import, before

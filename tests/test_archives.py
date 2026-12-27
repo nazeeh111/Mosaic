@@ -152,3 +152,80 @@ class ArchiveChecks(unittest.TestCase):
         self.assertEqual(sorted(counts), [0] * 8 + [31] * 4)
         for row in comparisons["results"].values():
             self.assertEqual(row["digest"] == comparisons["reference"], not row["mismatches"])
+
+    def test_expansion_decisions_and_charges(self):
+        controls = read("expansion-controls")
+        rows = list(map(json.loads, (RESULTS / "expansion.jsonl").read_bytes().splitlines()))
+        self.assertEqual(len(rows), 8)
+        self.assertEqual({r["case"] for r in rows}, controls.keys())
+        self.assertEqual(sum(len(r["pool"]) for r in rows), 240)
+        valid = [{k: m["tree"] for k, m in r["pool"].items() if "tree" in m} for r in rows]
+        self.assertEqual(sum(map(len, valid)), 104)
+        self.assertEqual(sum(len(set(v.values())) for v in valid), 78)
+        self.assertFalse(controls["13091"]["control"]["eligible"])
+        self.assertEqual(len(controls["20438"]["interrupted"]["verified_files"]), 21)
+        hits = set()
+        for row, pool in zip(rows, valid, strict=True):
+            if row["case"] in ("13091", "16429"):
+                self.assertEqual(row["status"], "no_inputs" if not pool else "calibration_failed")
+                continue
+            self.assertEqual(row["status"], "scored")
+            self.assertTrue(controls[row["case"]]["control"]["eligible"])
+            for arm, n in (("early", 1), ("expanded", 9)):
+                outcome = row[arm]
+                self.assertEqual(len(outcome["methods"]), n)
+                self.assertTrue(outcome["all_inputs_failed"])
+                tests = outcome["gates"]
+                inputs = {v for k, v in pool.items() if arm == "expanded" or k.startswith("2024")}
+                initial = inputs | {outcome["base"]}
+                self.assertTrue(all(not tests[k]["passed"] for k in initial))
+                if arm == "expanded" and row["case"] == "20438":
+                    prior = controls["20438"]["interrupted"]
+                    self.assertIn(prior["last_ungraded"], tests)
+                    self.assertEqual(len(prior["original_gates"]), 9)
+                    for k, v in prior["original_gates"].items():
+                        for stat in [
+                            "patch",
+                            "passed",
+                            "executed",
+                            "skipped",
+                            "failures",
+                            "errors",
+                        ]:
+                            self.assertEqual(v[stat], tests[k][stat])
+                probes = outcome["probes"]
+                for name, m in outcome["methods"].items():
+                    observed = [probes[t] for t in m["trace"]]
+                    ids = {o["tree"] for o in observed}
+                    self.assertTrue(initial <= ids)
+                    self.assertEqual(len(ids), m["probe_calls"])
+                    self.assertEqual(len(ids) - len(initial), m["attempts"])
+                    self.assertLessEqual(m["attempts"], 12)
+                    answer = probes[m["answer"]]["tree"] if m["answer"] is not None else None
+                    if answer:
+                        self.assertIn(answer, ids)
+                    grades = [tests[k] for k in initial | ({answer} if answer else set())]
+                    ok = bool(answer and tests[answer]["passed"])
+                    self.assertEqual(ok, m["accepted"])
+                    self.assertEqual(ok, m["novel"])
+                    if ok:
+                        self.assertNotIn(answer, initial)
+                        self.assertTrue(tests[answer]["repeat"]["passed"])
+                        grades.append(tests[answer]["repeat"])
+                        hits.add((row["case"], arm, name))
+                    self.assertEqual(len(grades), m["gate_calls"])
+                    self.assertAlmostEqual(
+                        sum(v["seconds"] for v in observed) + m["planner_s"], m["search_s"]
+                    )
+                    self.assertAlmostEqual(sum(v["seconds"] for v in grades), m["audit_s"])
+                    self.assertAlmostEqual(
+                        sum(v["cpu"] for v in grades + observed), m["child_cpu_s"]
+                    )
+        self.assertEqual(
+            hits,
+            {
+                ("12262", "expanded", "additive"),
+                ("12262", "expanded", "consensus"),
+                ("15809", "expanded", "evolve"),
+            },
+        )

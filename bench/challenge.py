@@ -25,7 +25,7 @@ from .study import atomic, patch
 SCRIPT = Path(__file__).with_name("challenge_cases.py").resolve()
 
 
-def execute(case, root):
+def execute(case, root, script=SCRIPT):
     start = time.perf_counter()
 
     def cpu():
@@ -34,7 +34,7 @@ def execute(case, root):
 
     before = cpu()
     proc = subprocess.run(
-        [python(case), "-I", "-B", str(SCRIPT), case, str(root), str(DATA / "deps")],
+        [python(case), "-I", "-B", str(script), case, str(root), str(DATA / "deps")],
         cwd=root,
         env={"PATH": os.defpath, "LANG": "C", "HOME": str(root), "TZ": "UTC"},
         timeout=300,

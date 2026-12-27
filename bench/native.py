@@ -47,6 +47,10 @@ def run(case, root, stage):
     script = HERE / ("probes.py" if stage == "probe" else "oracle.py")
     command = [python(case), "-I", "-B", str(script), case, str(root), str(DATA / "deps")]
     if stage == "oracle":
+        # An older interpreter crashed on recursion in an archived input.
+        # Keep the search runtime and all sealed decisions unchanged.
+        if case == "20438":
+            command[0] = os.environ.get("MOSAIC_BENCH_PYTHON", sys.executable)
         command.extend(CASES[case])
     start = time.perf_counter()
     cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
