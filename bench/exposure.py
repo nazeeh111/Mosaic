@@ -51,12 +51,21 @@ def earlier(case):
     )
 
 
-def product(case, pool, out):
+def product(case, pool, out, *, prepared=None):
     out.mkdir(exist_ok=True, parents=True)
-    control = earlier(case)
-    supplied, _, labels = fetch(case)
-    public = sorted(labels["FAIL_TO_PASS"]["success"] + labels["PASS_TO_PASS"]["failure"])
-    full = public + sorted(labels["PASS_TO_PASS"]["success"])
+    if prepared is None:
+        control = earlier(case)
+        supplied, _, labels = fetch(case)
+        public = sorted(labels["FAIL_TO_PASS"]["success"] + labels["PASS_TO_PASS"]["failure"])
+        full = public + sorted(labels["PASS_TO_PASS"]["success"])
+        cap = CAP
+    else:
+        control = prepared
+        supplied = (DATA / "partial" / (case + ".patch")).read_bytes()
+        if digest(supplied) != TASKS[case]["patch"]:
+            raise ValueError("terminal patch changed")
+        public, full = control["target_names"], control["full_names"]
+        cap = 8
     target = (1 << len(control["public"])) - 1
     with checkout(case) as root:
         base, legacy = build_pool(case, root, pool)
@@ -68,7 +77,7 @@ def product(case, pool, out):
             "case": case,
             "pool": pool,
             "prior": digest(control),
-            "budget": CAP,
+            "budget": cap,
             "seed": SEED,
             "scripts": {
                 p.name: digest(p.read_bytes())
@@ -112,6 +121,8 @@ def product(case, pool, out):
                 row = read(path)
             else:
                 stage = {"names": full if mode in ("gate", "repeat") else public}
+                if prepared is not None:
+                    stage["modules"] = TASKS[case]["modules"]
                 if mode == "profile":
                     stage["coverage"] = list(base)
                 if get_tree(root, case) != base:
@@ -133,7 +144,12 @@ def product(case, pool, out):
                     finally:
                         restore(root, base)
                 row = {k: raw[k] for k in ("cpu", "seconds")}
-                if raw.get("error") or raw.get("skipped"):
+                skipped = (
+                    control["evidence"]["gate-" + a].get("skipped", [])
+                    if mode in ("gate", "repeat")
+                    else []
+                )
+                if raw.get("error") or raw.get("skipped", []) != skipped:
                     row.update(passed=None, error_digest=digest(raw))
                 else:
                     row["passed"] = raw["passed"]
@@ -164,7 +180,10 @@ def product(case, pool, out):
             trees = [versions[k] for k in ids]
             for key in [a, *ids]:
                 observe(versions[key], "probe")
-            if policy == "transfer":
+            profile = policy == "transfer" and (
+                prepared is None or not any(value(records["probe-" + k]) == target for k in ids)
+            )
+            if profile:
                 for key in [a, *ids]:
                     row = observe(versions[key], "profile")
                     measured = records["probe-" + key]
@@ -196,7 +215,7 @@ def product(case, pool, out):
                     check,
                     method=policy,
                     seed=SEED,
-                    budget=CAP,
+                    budget=cap,
                     reduce=False,
                 )
                 answer = (
@@ -220,7 +239,7 @@ def product(case, pool, out):
                         if check(proposal, "search")["passed"] == target:
                             answer = key
                             break
-                        if len(origins) >= CAP:
+                        if len(origins) >= cap:
                             break
                 count = len(origins)
             planner = time.monotonic() - start - testing
@@ -235,11 +254,11 @@ def product(case, pool, out):
                 "answer": answer,
                 "attempts": count,
                 "decisions": origins,
-                "profiled": [a, *ids] if policy == "transfer" else [],
+                "profiled": [a, *ids] if profile else [],
                 "planner_s": planner,
             }
 
-        groups = {"one": [b], "pool": inputs}
+        groups = {"one": [b], "pool": inputs} if prepared is None else {"pool": inputs}
         summary = {
             "case": case,
             "prior": pin["prior"],
@@ -252,6 +271,8 @@ def product(case, pool, out):
         }
         for group, ids in groups.items():
             methods = POLICIES if group == "pool" else ("transfer",)
+            if prepared is not None:
+                methods = (*methods, "random")
             spec = {method: search(group, method, ids) for method in methods}
             file = out / f"{group}.json"
             if file.exists() and read(file) != spec:

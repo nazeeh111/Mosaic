@@ -79,8 +79,9 @@ def checkout(case):
 def invoke(case, root, request):
     t = time.monotonic()
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
+    driver = "partial_driver.py" if "modules" in request else "partition_driver.py"
     response = subprocess.run(
-        [python(case), "-I", "-B", HERE / "partition_driver.py"],
+        [python(case), "-I", "-B", HERE / driver],
         input=json.dumps({**request, "case": case, "dependencies": str(DATA / "deps")}).encode(),
         cwd=root,
         capture_output=True,

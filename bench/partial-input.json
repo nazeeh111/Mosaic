@@ -1,0 +1,246 @@
+{
+  "11400": {
+    "archive": "7d14bb8903887a6e06bc78d9ed96e06075952bb59c638b6b64efd91e25d7d21b",
+    "base": "1f8382d34d54061eddc41df6994e20ee38c60907",
+    "diff": "96d28e106322d95f727592eaf6bbd29f9cb9c4c65f35876bfc1f78d23e9b9bbc",
+    "id": "django__django-11400",
+    "modules": [
+      "admin_filters.tests",
+      "model_fields.tests"
+    ],
+    "patch": "c45f7323f14f91120b4c392b06933e9ba5beb58842be509ca72c92dee484acb1",
+    "paths": [
+      "django/contrib/admin/filters.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/admin_filters/tests.py",
+      "tests/model_fields/tests.py"
+    ],
+    "trace": "9a3359915c33a7a66ac8183daba683f255fb40693c0e84ca8c19b23b06f051da"
+  },
+  "11477": {
+    "archive": "22cfd8800de08c8fe895a0bd318ee856689107eb964627e82c492f34fe36e173",
+    "base": "e28671187903e6aca2428374fdd504fca3032aee",
+    "diff": "af3309f4b9a0be5d5517a4275d0fc59d5fad46c4d1ddd754e8ae0f13ab58e7b3",
+    "id": "django__django-11477",
+    "modules": [
+      "i18n.patterns.tests",
+      "urlpatterns.tests",
+      "urlpatterns_reverse.tests"
+    ],
+    "patch": "bb918bf56a93aaf40ec7d586f8ce1d93bd7858489b02385979ce4cea3712cd45",
+    "paths": [
+      "django/urls/base.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/i18n/patterns/tests.py",
+      "tests/i18n/patterns/urls/default.py",
+      "tests/urlpatterns/path_urls.py",
+      "tests/urlpatterns/tests.py",
+      "tests/urlpatterns_reverse/tests.py"
+    ],
+    "trace": "e789f03606c1083b7bc8c24304076a03bac8a1c02edd413a55488395233fe00f"
+  },
+  "11820": {
+    "archive": "d69a8ae75a8d7d817bbd453dafb535853845761fff81c852a385ab350ea858c5",
+    "base": "c2678e49759e5c4c329bff0eeca2886267005d21",
+    "diff": "2da7127d2783ea659f4a780cb4e30282b98ac8ee51b04531000b0cc00722e5ed",
+    "id": "django__django-11820",
+    "modules": [
+      "invalid_models_tests.test_models"
+    ],
+    "patch": "53e9128435d6e033e020f05d632362378aae108a1b8a66b0aedcb82f11fe1064",
+    "paths": [
+      "django/db/models/base.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/invalid_models_tests/test_models.py"
+    ],
+    "trace": "7b86bf459549957fb176cdc687518a8a123f4713abfbed51445c8d94ec36fd48"
+  },
+  "13195": {
+    "archive": "28238be679c5f52a7226e2f429fc3153496f126d3d1c1635399e70703d3e57ed",
+    "base": "156a2138db20abc89933121e4ff2ee2ce56a173a",
+    "diff": "a0c5eaf2babe226bc8407c9d3fbfdeaeeca97baa6431fc35abe2f35ecbda5af7",
+    "id": "django__django-13195",
+    "modules": [
+      "messages_tests.test_cookie",
+      "responses.test_cookie",
+      "sessions_tests.tests"
+    ],
+    "patch": "7e3b466491fa0ee1e6bd09db3dac4822d8726d783a1834a49282eb95356b7e83",
+    "paths": [
+      "django/contrib/messages/storage/cookie.py",
+      "django/contrib/sessions/middleware.py",
+      "django/http/response.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/messages_tests/test_cookie.py",
+      "tests/responses/test_cookie.py",
+      "tests/sessions_tests/tests.py"
+    ],
+    "trace": "19a2ce03e61e3673c18f9760db5725e0d41dc3313d43943f5d3a34313b13547f"
+  },
+  "13212": {
+    "archive": "fbe5a287855ce779fa82a1fb7c97d8407c3e660d5e8b16f017c1467ee9acc373",
+    "base": "f4e93919e4608cfc50849a1f764fd856e0917401",
+    "diff": "7c7571659055780e3153baafe74742714414a9115d900a0755790762382e8505",
+    "id": "django__django-13212",
+    "modules": [
+      "forms_tests.tests.test_validators"
+    ],
+    "patch": "224c925438344446ec75629e57c4fe221e21348df7b4c2834c9bb54bd28e4bc7",
+    "paths": [
+      "django/contrib/postgres/validators.py",
+      "django/core/validators.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/forms_tests/tests/test_validators.py"
+    ],
+    "trace": "78c3767b590cd0285d22be1097a85de81e066a596733ff128e7c18fa62cbb2a6"
+  },
+  "13406": {
+    "archive": "b676e96d5729e5b93b58f65238b6f3b4940b7a00234af5fb4de6bda20286fe0a",
+    "base": "84609b3205905097d7d3038d32e6101f012c0619",
+    "diff": "8d73c8c808750c3bd335729d96bb4e78b183dfdfa796c5a0d2df2d8f588e579a",
+    "id": "django__django-13406",
+    "modules": [
+      "queryset_pickle.tests"
+    ],
+    "patch": "e1a81cf4eff31c9f6cd7bc83a116e7bba9630c808ee158c98671f9e406bc6993",
+    "paths": [
+      "django/db/models/query.py",
+      "django/db/models/sql/query.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/queryset_pickle/tests.py"
+    ],
+    "trace": "2ab2efaf03c345185acdaba38248cdcf0e6023b033aa01fb9f18b209fe8d9151"
+  },
+  "13512": {
+    "archive": "2e8822aac7298303f33d7608709ba4c5b7ceadd7a04219357688a3d92ad85a5e",
+    "base": "b79088306513d5ed76d31ac40ab3c15f858946ea",
+    "diff": "44bd135d1799cdab6545853bf969869cd139ed6d38fd5e12960133e452d23a94",
+    "id": "django__django-13512",
+    "modules": [
+      "admin_utils.tests",
+      "forms_tests.field_tests.test_jsonfield"
+    ],
+    "patch": "c8b108148ca6de47ed95978f75f541a363805f4edf16804565d45f4340da84cd",
+    "paths": [
+      "django/forms/fields.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/admin_utils/tests.py",
+      "tests/forms_tests/field_tests/test_jsonfield.py"
+    ],
+    "trace": "f364ec5e920baac849268088a6498601fecb0f8c495308023fe7888c11bae028"
+  },
+  "14140": {
+    "archive": "e1efe1cdcf47abe9329bbe302873ecb8688b6d9a1ebb53edb9e27e3e1f2d7f7c",
+    "base": "45814af6197cfd8f4dc72ee43b90ecde305a1d5a",
+    "diff": "ae438330b5f2a935833856ea3d01514f528d54703bc852ec021419ead6ec27a1",
+    "id": "django__django-14140",
+    "modules": [
+      "expressions.tests",
+      "queries.test_q",
+      "queryset_pickle.tests"
+    ],
+    "patch": "85bed1376157a7e6f4cca3183356eddb883122e9430bea5715c50495c11ae141",
+    "paths": [
+      "django/db/models/query_utils.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/expressions/tests.py",
+      "tests/queries/test_q.py",
+      "tests/queryset_pickle/tests.py"
+    ],
+    "trace": "3595ec36b73ccc89c09869a1f812f236bd53af2ed23bc7076b36da491f15663b"
+  },
+  "15022": {
+    "archive": "39da73610f569065754b54119d6516862ba7949e77f821c9a00539d2f53554e3",
+    "base": "e1d673c373a7d032060872b690a92fc95496612e",
+    "diff": "cc690ba4ffc0f2a893a840fec11ee1e3b1a13455fcb160845f6961c3f9bf33d3",
+    "id": "django__django-15022",
+    "modules": [
+      "admin_changelist.tests"
+    ],
+    "patch": "91edc5931b47a34a99d7976fd46d2ed798cc1fe6d9c8fac7047ddb0ee3bef849",
+    "paths": [
+      "django/contrib/admin/options.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/admin_changelist/admin.py",
+      "tests/admin_changelist/tests.py"
+    ],
+    "trace": "ec22c9cf60aa5a24ef41051140efe2745251464311e040c1a5223222e8c4cda7"
+  },
+  "15563": {
+    "archive": "7b619a001e9598fc7992bf76ca891e9868d9b36398a0c6c26671c08f53d72de9",
+    "base": "9ffd4eae2ce7a7100c98f681e2b6ab818df384a4",
+    "diff": "a507936de1d5a3e0395663f1494cb5ee1b51cc3176be13172e8a778e4daab62c",
+    "id": "django__django-15563",
+    "modules": [
+      "model_inheritance_regress.tests"
+    ],
+    "patch": "5841b1a5b58b1b9253b86dfacedc9a6405f72961f75d42f82ae761ee2cf61d34",
+    "paths": [
+      "django/db/models/sql/compiler.py",
+      "django/db/models/sql/subqueries.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/model_inheritance_regress/tests.py"
+    ],
+    "trace": "640debde1e89f44b38b6ad07d478e2ac1120bc73dd5c9ae29a62825276f8d770"
+  },
+  "15629": {
+    "archive": "aa7d56b65837c1fb1ca0e733241cb611d1c2c28baf508d1a5f3d135d0e6faac6",
+    "base": "694cf458f16b8d340a3195244196980b2dec34fd",
+    "diff": "fb5579f0b81427aede8bdcecda61cdad3b593541cf13976225c8c219904781f4",
+    "id": "django__django-15629",
+    "modules": [
+      "migrations.test_base",
+      "migrations.test_operations"
+    ],
+    "patch": "f5ac30fe805c0405fe9e324f006a697bab29abd2fc2376328c1da50158d1426c",
+    "paths": [
+      "django/db/backends/base/schema.py",
+      "django/db/backends/mysql/schema.py",
+      "django/db/models/fields/related.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/migrations/test_base.py",
+      "tests/migrations/test_operations.py"
+    ],
+    "trace": "f5321295f4e92a36c474790d130a0b11a8b6ebda6985cc30daf4b37f684c28a2"
+  },
+  "16263": {
+    "archive": "a67c7ef44d1b488e60512485c99cabe3a937cb2983395a685fe2aa6393c82fd6",
+    "base": "321ecb40f4da842926e1bc07e11df4aabe53ca4b",
+    "diff": "299681900b1016fbae24adfa7d3ba61d16734da3455bf087fbd12255977c0b35",
+    "id": "django__django-16263",
+    "modules": [
+      "aggregation.tests"
+    ],
+    "patch": "d379b459646c585a9e0d4e49d4c294a39852587bdd03ccb486adbaefb68d91c3",
+    "paths": [
+      "django/db/models/sql/query.py"
+    ],
+    "repo": "django/django",
+    "tests": [
+      "tests/aggregation/tests.py"
+    ],
+    "trace": "e0dd714c8f80ae3ddba665296a61cbaea65cb91d6057aa04d89035f002dec3a4"
+  }
+}

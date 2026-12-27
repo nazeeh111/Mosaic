@@ -92,6 +92,10 @@ def main():
     setup_test_environment()
     connection.creation.create_test_db(verbosity=0, autoclobber=True)
     suite = unittest.defaultTestLoader.loadTestsFromName(module)
+    return run_suite(request, suite, profile)
+
+
+def run_suite(request, suite, profile, before=None):
     requested = set(request["names"])
     found = {}
     selected = []
@@ -107,6 +111,9 @@ def main():
     missing = requested - set(found.values())
     if missing:
         raise ValueError(f"unmapped checks: {sorted(missing)[:4]}")
+
+    if before:
+        before(selected)
 
     class Results(unittest.TextTestResult):
         def startTest(self, test):
