@@ -75,6 +75,17 @@ hypothesis. A literature search cannot establish priority.
   failure was a reasonable hypothesis. The [replay](../bench/ROUTING.md)
   found it more expensive at the main setting with no additional solves.
 
+## Deferred verification
+
+[Regression testing in automated repair](https://www.cs.purdue.edu/homes/lintan/publications/apr-regression-tosem24.pdf)
+and [prioritizing tests by modification point](https://www.mdpi.com/2076-3417/10/5/1593)
+study reducing patch validation cost. [Sequential diagnosis](https://ijcai.org/proceedings/2016/181)
+also asks which measurement to take next. Early stopping after a failure
+is familiar. The additional objective here is to prove the nearest
+executable witness **and** a minimum incompatible set when the repair
+fails. The upper and lower pass sets allow checking both claims against
+a partially measured table.
+
 ## Pricing another attempt
 
 The [December release of g-harness-evals](https://github.com/garrytan/g-harness-evals/releases/tag/all-runs-v1)

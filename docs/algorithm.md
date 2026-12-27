@@ -115,6 +115,46 @@ and valid evidence for every admissible mask. The enumerator caps results
 at 4,096 masks and separately limits work. A time limit, empty queue or
 failed command cannot establish exhaustion.
 
+## Which checks can wait?
+
+`defer` marks individual commands that can be skipped once there is
+a measured failure. The base and every possible solution are evaluated
+in full. For any other tree let **L** be its measured passes and **U**
+be those passes plus the unmeasured checks. For deterministic checks the
+true pass set sits between these two bounds. The planner can explore
+using **U**, but neither a successful output nor a handoff may rely on a
+guessed success.
+
+For an unresolved search the following procedure can certify a result
+without filling the entire matrix.
+
+1. Find the tree that would be best if all its missing measurements
+   passed. If it has unmeasured checks, run them and repeat. When the
+   best possible tree has a complete row, it is an actual maximizer.
+2. Find a smallest set of checks that no row's **L** covers. If some
+   row's **U** covers it, the row might disprove the proposed conflict.
+   Complete such a row and repeat from step 1.
+3. When no **U** covers the set, it is incompatible under every completion
+   of the remaining cells. Every smaller set already fits a measured
+   **L** if minimum enumeration completed. If enumeration was truncated,
+   the single-deletion witnesses still prove inclusion minimality.
+
+Each repeat resolves at least one partial tree or discards it after an
+indeterminate result. A discarded tree cannot support an exhaustion
+claim. All complete rows store a link to any earlier evidence they
+extend. Each command runs in a fresh copy. Independent acceptance always
+checks its full contract.
+
+Consider a two-check problem. Tree A passed one and failed two. Tree B
+failed one and has not yet run two. Either way neither tree can solve
+the problem. Completing B distinguishes a never-passed check from two
+individually feasible checks that are incompatible. A simple early exit
+cannot distinguish those explanations.
+
+See the [fixed-table evaluation](../bench/DEFER.md) for comparisons with
+eager and fail-fast execution. A change in search order can change the
+set of measured trees. The bounds apply to the actual rows in a run.
+
 ## Adaptation and trust
 
 Under `--reuse`, a new donor may move all the old bit positions. For an

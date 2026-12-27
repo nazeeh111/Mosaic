@@ -78,6 +78,30 @@ solutions on the same cases. Paired used 49 additional queries against
 52 for adaptive, with 365 versus 382 seconds of child CPU. Neither
 establishes a universal advantage.
 
+## Did delaying tests sacrifice the diagnosis?
+
+[Replay design](DEFER.md) · [Counts](results/deferred.json) · [Bounds](../docs/algorithm.md)
+
+On 421 ways to split the measured check tables from the ten revised and
+four prospective cases, the delayed procedure preserved all measured
+successes. On each of the 158 unresolved tables, it returned the same
+nearest witness as full execution. The core size matched exhaustive
+enumeration over check subsets.
+
+| Strategy | Late check batches | Total calls under the two-stage model |
+| --- | ---: | ---: |
+| Always run both stages | 5,914 | 11,828 |
+| Fail fast, fill every row after unresolved searches | 4,954 | 10,868 |
+| Refine decisive rows but repeat their early checks | 4,690 | 12,090 |
+| Refine decisive rows and reuse their early checks | 4,690 | 10,604 |
+
+The first revision actually increased the number of calls. Binding prior
+measurements to the new evidence removed that cost. These are modeled
+stage counts over fixed measurements, not 421 independent issues or
+a measured speedup. The live search can ask different questions when its
+early feedback changes. Reproduce the replay with
+`python3 -B -m bench.deferred`.
+
 ## Later public runs
 
 [Trajectory screen](RECENT.md) · [All counts and evaluations](results/trajectories.json)
