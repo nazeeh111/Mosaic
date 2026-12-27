@@ -1,0 +1,56 @@
+{
+  "mpmath": {
+    "repo": "mpmath/mpmath",
+    "tag": "1.3.0",
+    "path": "mpmath",
+    "sha256": "8f702663fa422fbbf02d15792da4b2566160df35b8a4af55fe64cba2fec2aa00"
+  },
+  "pytz": {
+    "repo": "stub42/pytz",
+    "tag": "release_2025.2",
+    "path": "src/pytz",
+    "sha256": "ffdcbf9d166a56dec2e42fa29cfb8fb4602ca8cbad1c61952b0494c11c9004b1"
+  },
+  "sqlparse": {
+    "repo": "andialbrecht/sqlparse",
+    "tag": "0.5.3",
+    "path": "sqlparse",
+    "sha256": "86434381e1144b72a8b22860e00db95efaba34ebfeb07922686128c6a3bb652f"
+  },
+  "asgiref": {
+    "repo": "django/asgiref",
+    "tag": "3.8.1",
+    "path": "asgiref",
+    "sha256": "9097aca8245e851529844ea16e3cd36f4b3d5b4a6505ac68e66d9959add29935"
+  },
+  "idna": {
+    "repo": "kjd/idna",
+    "tag": "v3.10",
+    "path": "idna",
+    "sha256": "04f6b013c384deca20a165a4cdf36823465a81c2bb914c40b543802d39e1cb1a"
+  },
+  "certifi": {
+    "repo": "certifi/python-certifi",
+    "tag": "2025.04.26",
+    "path": "certifi",
+    "sha256": "328a6aaa6010824fa3f0673331a676ca59ac52af3c036ce39cba315172798cd0"
+  },
+  "urllib3": {
+    "repo": "urllib3/urllib3",
+    "tag": "1.26.20",
+    "path": "src/urllib3",
+    "sha256": "131a85dd245bcbb0534ec32937662948c365b312dc51ff9928c7ed73227d694a"
+  },
+  "chardet": {
+    "repo": "chardet/chardet",
+    "tag": "4.0.0",
+    "path": "chardet",
+    "sha256": "67bbe3eb02691d38831ddf2719c40fe09381bc17f15321946f6cd71dc274e530"
+  },
+  "six": {
+    "repo": "benjaminp/six",
+    "tag": "1.17.0",
+    "path": "six.py",
+    "sha256": "32f3ae8f39a23ff9458d84c90e00cf042e5432ccb61c8991a5e437e7eacd83c6"
+  }
+}

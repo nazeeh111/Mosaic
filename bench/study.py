@@ -78,7 +78,7 @@ class Measurements:
         storage[key] = record
         return record
 
-    def search(self, root, inputs, method, budget, seed, policy=None):
+    def search(self, root, inputs, method, budget, seed, policy=None, reduce=False):
         elapsed_checks = 0.0
 
         def measure(tree, role):
@@ -99,6 +99,7 @@ class Measurements:
             method=algorithm,
             seed=seed,
             policy=policy["order"] if method == "trained" else None,
+            reduce=reduce,
         )
         planner_seconds = time.perf_counter() - start - elapsed_checks
         winner = result["winner"]
@@ -207,6 +208,7 @@ def study(case, pool, args):
         "budget": args.budget,
         "seed": args.seed,
         "methods": args.methods,
+        "reduce": args.reduce,
     }
     pin = folder / "identity.json"
     if pin.exists() and json.loads(pin.read_text()) != identity:
@@ -219,7 +221,7 @@ def study(case, pool, args):
         print(case, "pool", len(inputs), len(set(map(digest, inputs.values()))), flush=True)
         methods = []
         for method in args.methods:
-            r = measures.search(root, inputs, method, args.budget, args.seed, policy)
+            r = measures.search(root, inputs, method, args.budget, args.seed, policy, args.reduce)
             methods.append(r)
             print(
                 case,
@@ -251,6 +253,7 @@ def main():
     p.add_argument("cases", nargs="*")
     p.add_argument("--output", type=Path, default=DATA / "historical")
     p.add_argument("--jobs", type=int, default=2)
+    p.add_argument("--reduce", action="store_true", help="spend unused budget on deletion checks")
     p.add_argument("--budget", type=int, default=12)
     p.add_argument("--seed", type=int, default=378)
     p.add_argument(

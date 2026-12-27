@@ -46,3 +46,13 @@ only declared source files in the target interpreter. It records a syntax
 failure as a build rejection with zero executed tests. Environment errors
 and timeouts remain indeterminate. Keep the submissions, methods, seed,
 budget, sealed candidate hashes and failing controls unchanged.
+
+## Production replay
+
+After the exploratory study, repeat the ten issues on the revised search
+using fresh native measurements. Compare adaptive, matched neighbors,
+additive, greedy and whole-program union under the original 12-query cap.
+Give each method access to deletion reduction inside that cap. Record the
+first passing query and all reduction checks. Prior results and checker
+failures were known when making these changes. This replay verifies
+runtime behavior and measures cost on known tasks. It is not a holdout.
