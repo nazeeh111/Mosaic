@@ -49,6 +49,7 @@ def resume_point(ledger, card):
     current = record["checks"]
     if (
         record["error"]
+        or ledger.contradiction(task["tree"], report["fingerprint"], record["passed"])
         or sorted(task["missing"]) != sorted(k for k, v in current.items() if not v)
         or sorted(task["preserve"]) != sorted(k for k, v in current.items() if v)
     ):
@@ -140,6 +141,11 @@ def certify(ledger, report_path, spec, repeat=2):
         all(r["passed"] is not None for r in [negative, *controls, *outcomes])
         and gate.fingerprint() == fingerprint
         and ws.fingerprint() == report["fingerprint"]
+        and not any(
+            ledger.contradiction(r["tree"], report["fingerprint"], r["passed"])
+            for r in report["trace"]
+            if r["role"] in ("base", "input") or r["tree"] == report["tree"]
+        )
         and set(originals) == {s["tree"] for s in ledger.snapshots()}
     )
     passed = complete and negative["passed"] is False and all(r["passed"] for r in outcomes)

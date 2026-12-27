@@ -6,7 +6,7 @@ import time
 from dataclasses import asdict
 
 from .diagnosis import diagnose
-from .edits import Space, bits
+from .edits import Edit, Space, bits
 from .execution import evaluate
 from .search import Planner
 from .workspace import canonical, digest
@@ -34,6 +34,31 @@ def remap(space, previous_edits, previous_trace, limit=256):
         if len(eligible) >= limit:
             break
     return eligible
+
+
+def recall(ledger, parent, space, fingerprint, snapshots):
+    """Carry unsuccessful proposals into a larger pool without changing attribution."""
+    if not parent:
+        return {}
+    prior = ledger.report(parent)
+    if prior["fingerprint"] != fingerprint or prior["status"] not in {
+        "budget",
+        "exhausted",
+        "no_proposal",
+        "time_limit",
+    }:
+        return {}
+    origins = [{k: v for k, v in s.items() if k != "mask"} for s in prior["snapshots"]]
+    if origins != snapshots[: len(origins)]:
+        raise ValueError("prior snapshot history changed")
+    # With unchanged inputs, normal cache replay already supplies the old
+    # proposals in order. Preserve a carried frontier on further retries.
+    if len(origins) == len(snapshots) and not prior.get("carried_from"):
+        return {}
+    items = {int(b): Edit(**e) for b, e in prior["edits"].items()}
+    proposals = remap(space, items, prior["trace"])
+    records = {row["tree"]: row for row in prior["trace"]}
+    return {m: records[digest(space.render(m))] for m in proposals}
 
 
 def solve(
@@ -224,13 +249,21 @@ def recover(
     unique = list(dict.fromkeys(s["tree"] for s in snaps))
     space = Space(ws.base, [ledger.tree(oid) for oid in unique], ws.spec.get("requires"))
     observations = []
+    parent = ledger.latest() if reuse else None
+    recalled = recall(ledger, parent, space, fingerprint, snaps)
+    saved = {row["tree"]: row for row in recalled.values()}
 
     def measure(tree, role, patch=None):
-        prior = (
-            ledger.previous(digest(tree), fingerprint)
-            if reuse and role in ("search", "input", "reduce")
-            else None
-        )
+        prior = None
+        oid = digest(tree)
+        if role == "retained":
+            source = saved[oid]
+            record = ledger.evidence(oid, fingerprint, source)
+            if record["passed"] != source["passed"] or record["passed"] in (None, ws.target):
+                raise ValueError("expected a measured negative in the prior search")
+            prior = source["evidence"], record
+        elif reuse and role in ("search", "input", "reduce"):
+            prior = ledger.previous(oid, fingerprint)
         if prior is not None and prior[1]["passed"] is not None:
             seq, rec = prior
             cached = True
@@ -239,7 +272,6 @@ def recover(
             observations.append(rec)
             seq = ledger.measure(tree, fingerprint, rec)
             cached = False
-        oid = digest(tree)
         conflict = ledger.contradiction(oid, fingerprint, rec["passed"])
         return {
             "tree": oid,
@@ -267,6 +299,7 @@ def recover(
         seed=seed,
         policy=policy["order"] if policy else None,
         seconds=seconds,
+        memory=recalled,
     )
     winner = result["winner"]
     residual = result["residual"]
@@ -332,6 +365,11 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    result["cost"]["cache_hits"] = sum(row["cached"] for row in result["trace"])
+    retained = sum(row["role"] == "retained" for row in result["trace"])
+    result["cost"]["retained_trials"] = retained
+    if retained:
+        result["carried_from"] = parent
     result["wall_seconds"] = time.monotonic() - start
     out = ledger.state / "results" / digest(result)[:20]
     out.mkdir(parents=True, exist_ok=False)

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from .edits import Space, bits
-from .engine import handoff, solve
+from .engine import handoff, recall, solve
 from .workspace import digest
 
 
@@ -42,14 +42,7 @@ def audit(ledger, path):
     _require(report["edits"] == {str(b): vars(e) for b, e in space.items.items()}, "coordinates")
 
     def evidence(obs, key):
-        result = ledger.db.execute(
-            "SELECT tree,fingerprint,record FROM evidence WHERE seq=?", (obs["evidence"],)
-        ).fetchone()
-        _require(
-            result and (result[0], result[1]) == (key, report["fingerprint"]), "evidence identity"
-        )
-        raw = json.loads(result[2])
-        _require(digest(raw) == obs["record_digest"], "record bytes")
+        raw = ledger.evidence(key, report["fingerprint"], obs)
         if raw["passed"] is not None:
             _require(set(raw["checks"]) == set(ws.names), "check coverage")
             passed = sum(1 << i for i, n in enumerate(ws.names) if raw["checks"][n])
@@ -69,7 +62,15 @@ def audit(ledger, path):
         _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
 
     trace = report["trace"]
+    origins = [recorded[s["seq"]] for s in report["snapshots"]]
+    memory = recall(ledger, report.get("carried_from"), space, report["fingerprint"], origins)
     for row in trace:
+        if row["role"] == "retained":
+            earlier = memory.get(row["mask"])
+            _require(
+                earlier and row["cached"] and earlier["evidence"] == row["evidence"],
+                "retained observation",
+            )
         check(row, row["tree"])
         _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
     # A time boundary depends on live scheduling. Replay pure decisions for
@@ -92,6 +93,7 @@ def audit(ledger, path):
             seed=report["seed"],
             policy=report["policy_order"],
             reduce=report["reduce"],
+            memory=memory,
         )
         _require(next(stream, None) is None, "unused observations")
         for a, b in zip(trace, replay["trace"], strict=True):

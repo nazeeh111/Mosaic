@@ -117,6 +117,15 @@ failed command cannot establish exhaustion.
 
 ## Adaptation and trust
 
+Under `--reuse`, a new donor may move all the old bit positions. For an
+eligible prior miss, map each selected edit into the new vocabulary by
+its full interval and replacement. Discard unavailable, conflicting or
+byte-different combinations. Surviving rows are placed into the evidence
+table immediately, even when the new planner would never have asked
+the old question. They remain linked to their original measurements.
+A previously failed proposal never becomes an original donor or a fresh
+query by this procedure.
+
 Local measurements are tied to a task and execution fingerprint. Opposing
 verdicts for the same tree and fingerprint invalidate the observation.
 The ledger keeps both records. Offline audit checks identities, source

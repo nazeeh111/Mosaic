@@ -41,3 +41,46 @@ class AuditTests(Project):
         card.write_text(json.dumps(payload))
         with self.assertRaisesRegex(ValueError, "handoff"):
             audit(self.log, out / "report.json")
+
+    def test_added_worker_reindexes_failed_proposals(self):
+        self.log.record("first", "terminal", tree(0, 9, 8))
+        old, path = recover(self.log, budget=1)
+        earlier = next(row for row in old["trace"] if row["role"] == "search")
+        self.log.record("next", "terminal", tree(5, 0, 0))
+        new, trial = recover(self.log, budget=0, reuse=True)
+        self.assertEqual(new["attempts"], 0)
+        self.assertEqual(new["carried_from"], path.name)
+        self.assertEqual(new["cost"]["retained_trials"], 1)
+        entry = next(row for row in new["trace"] if row["role"] == "retained")
+        self.assertTrue(entry["cached"])
+        self.assertNotEqual(entry["mask"], earlier["mask"])
+        self.assertEqual(entry["tree"], earlier["tree"])
+        self.assertEqual(entry["evidence"], earlier["evidence"])
+        self.assertEqual(entry["duration"], 0)
+        self.assertTrue(audit(self.log, trial / "report.json")["consistent"])
+        # A parent remains independently addressable. Editing its
+        # observation invalidates even the later derived decision.
+        original = path / "report.json"
+        old["trace"][-1]["tree"] = "0" * 64
+        original.write_text(json.dumps(old))
+        with self.assertRaisesRegex(ValueError, "prior report"):
+            audit(self.log, trial / "report.json")
+
+    def test_new_donor_can_supersede_cached_rejection(self):
+        self.log.record("worker", "initial", tree(0, 4, 3))
+        _, _ = recover(self.log, budget=2)
+        self.log.record("second", "final", tree(1, 2))
+        result, path = recover(self.log, budget=0, reuse=True)
+        self.assertEqual(result["status"], "selected")
+        self.assertNotIn("carried_from", result)
+        self.assertTrue(audit(self.log, path / "report.json")["consistent"])
+
+    def test_old_evidence_does_not_cross_environment_fingerprint(self):
+        self.log.record("worker", "terminal", tree(0, 6, 8))
+        recover(self.log, budget=1)
+        self.log.record("peer", "terminal", tree(4, 0, 0))
+        with patch.object(self.log.ws, "fingerprint", return_value="fresh"):
+            new, path = recover(self.log, budget=0, reuse=True)
+        self.assertEqual(new["cost"]["retained_trials"], 0)
+        self.assertEqual(new["cost"]["cache_hits"], 0)
+        self.assertTrue(audit(self.log, path / "report.json")["consistent"])

@@ -124,6 +124,13 @@ confirmations can exceed it. Each command has its own timeout.
 
 Use `--reuse` to continue on the same evidence. Unchanged input, candidate
 and reduction checks can be reused without consuming fresh queries.
+When another worker has contributed snapshots, Mosaic also reindexes up
+to 256 unsuccessful experiments from the preceding search. It matches
+edits by source location and content, rerenders the combined tree and
+requires the recorded bytes and test fingerprint. These observations can
+guide a new search before it asks another question. See
+`cost.retained_trials` and the `carried_from` report ID.
+
 Mosaic reruns the base and the final output. The cache key includes the
 commit and contract, interpreter, platform, PATH, and absolute file
 arguments. It cannot detect all changes in imported libraries or services.

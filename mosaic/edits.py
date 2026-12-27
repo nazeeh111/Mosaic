@@ -26,6 +26,8 @@ def satisfies(base, tree, requires):
 
 
 def bits(mask: int) -> Iterator[int]:
+    if mask < 0:
+        raise ValueError("negative edit mask")
     while mask:
         low = mask & -mask
         yield low

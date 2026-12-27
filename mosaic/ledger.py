@@ -174,9 +174,32 @@ class Ledger:
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO meta VALUES ('latest',?)", (report_id,))
 
-    def current(self, report_id, snapshots):
+    def latest(self):
         row = self.db.execute("SELECT value FROM meta WHERE key='latest'").fetchone()
-        return row == (report_id,) and snapshots == self.snapshots()
+        return row[0] if row else None
+
+    def current(self, report_id, snapshots):
+        return self.latest() == report_id and snapshots == self.snapshots()
+
+    def report(self, key):
+        if len(key) != 20 or not set(key) <= set("0123456789abcdef"):
+            raise ValueError("invalid local report ID")
+        result = json.loads((self.state / "results" / key / "report.json").read_bytes())
+        if digest(result)[:20] != key or result["task"] != self.ws.key:
+            raise ValueError("corrupted prior report")
+        return result
+
+    def evidence(self, oid, fingerprint, event):
+        row = self.db.execute(
+            "SELECT record FROM evidence WHERE seq=? AND tree=? AND fingerprint=?",
+            (event["evidence"], oid, fingerprint),
+        ).fetchone()
+        if row is None:
+            raise ValueError("missing evidence or different measurement identity")
+        record = json.loads(row[0])
+        if digest(record) != event["record_digest"]:
+            raise ValueError("evidence mismatch: record bytes")
+        return record
 
     def export(self):
         snaps = self.snapshots()
