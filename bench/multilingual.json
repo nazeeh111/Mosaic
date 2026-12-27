@@ -315,9 +315,12 @@
   "model": "20260902_mini-v2.4.6_gemini-3-5-flash",
   "predictions": "f59500bc9a1961d2fd0230f81a712f5f420dfbad88c48cbaedb4756207f4df36",
   "reference": {
+    "briannesbitt__carbon-3005": "523e35711d9e1cacaa210689a09ffa36c2d843e3758c0b9d6c1df6fb160bed21",
     "fluent__fluentd-3641": "d26571c0d2d5c9e9baa771d650bbe3b0a228d754f80f19d78a4fe310d929f6be",
     "google__gson-2311": "1085aa8644f4923398d820cac29819b244a2a24b834b209223282733e60e6e17",
     "jekyll__jekyll-9141": "56c83bc3ad49c77ad444b3475955e63812d1bc189b583f6eb150c7ea4f02d93a",
+    "php-cs-fixer__php-cs-fixer-7663": "9851d2b22e37ca5dc161864cd2dd1720b69a9594ebca9e23cdd39ffb08c6b520",
+    "php-cs-fixer__php-cs-fixer-7875": "57865ab1fd0f40440e430ab39d125d07cd01d1c800bd617c010aeb80022a148a",
     "rubocop__rubocop-13560": "51d438e91e3082960effb525d41c89cf6d443c3ce404ff0a8ab7c4e32218a6b2"
   },
   "task_repo": "6e08cbcd763c869abd7aae4bcb9e1b3991180777"

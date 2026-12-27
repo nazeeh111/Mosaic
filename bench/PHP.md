@@ -41,3 +41,28 @@ The package under test is loaded from the pinned project checkout,
 including the original tokenizer. The fixer PHARs provide external
 dependencies. The Carbon setup loads only the dependencies needed for
 the tested API. This setup has no claim to official grading.
+
+## Running the study
+
+Use a fresh working directory in a disposable environment. The first
+command checks the pinned public archives without executing agent code.
+Review the source changes and dependencies before running the remaining
+commands. Use the CLI specified in [the lock](php-input.json), or set
+`MOSAIC_PHP` to the absolute path of a PHP CLI with Phar and tokenizer.
+Changes of runtime are separate experiments.
+
+```sh
+python3 -B -m bench.cross_language fetch --php
+python3 -B -m bench.cross_language run --php
+python3 -B -m bench.cross_language evidence --php
+```
+
+The [runner](php_runtime.py) constructs a clean source tree using
+SHA-256-pinned archives. Only the Carbon reference checkout receives the
+other PHP changes from the same upstream patch. Every candidate starts
+from the base dependencies. A reflection check ensures the specified
+class and project helpers actually load. The harness compares return
+values. It records incidental standard output from an archived debug
+edit separately. A public rejection can skip further comparisons during
+enumeration. Only an explicit failure counts as negative evidence.
+The machine-readable report is in `work/sept2/php/comparison.json`.
