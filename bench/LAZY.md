@@ -45,3 +45,57 @@ A profile belongs to a version and can settle many comparisons.
 Elapsed time can change which candidates fit in a wall-clock budget.
 The order requirement applies to deterministic inputs with count limits.
 A tie or an ambiguous case can still require every eligible profile.
+
+## Development replay
+
+The [replay](lazy.py) checks the exact earlier source in Git by digest,
+reconstructs every eligible patch, checks the saved profile digests
+against the trial, and compares every mask and decision in order. It
+also checks the distinct program prefix against the historical run.
+Independent copies of the edit space prevent a warmed syntax cache
+from benefiting the second planner.
+
+| Django case | Original all | Shipped eager | First distinct or abstain | Through stopping | Full stream | Proposals |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16560 | 19 | 13 | 12 | 12 | 13 | 145 |
+| 11885 | 18 | 16 | 9 | 9 | 9 | 0 |
+| 16950 | 9 | 7 | 7 | 7 | 7 | 0 |
+| **Total** | **46** | **36** | **28** | **28** | **29** | **145** |
+
+The first implementation saved one of 36 calls to reach the first
+proposal or abstention. That motivated checking the length of the
+opposite span. A deletion can leave **no line to reach** in one
+version. If no favorable test hit the other version either, that region
+cannot participate. This revision saved seven more calls on the same
+development sample. All proposed programs, order and provenance agreed
+with the reference. The second proposal list on 11885 was still empty.
+That is valuable information about cost and no improvement in recovery.
+
+The [per-issue records](results/lazy.json) charge 2,078.4 profile wall
+seconds and 77.2 child CPU seconds to the shipped baseline. Through the
+same stopping points the new plan would charge 1,482.1 and 56.5
+respectively. The remaining measurements are identical. Locally timed
+planning CPU was 0.812 versus 0.116 seconds through those stopping
+points and 0.812 versus 0.830 to list every proposal. The old planner
+orders everything before its first yield. These timings exclude input
+decomposition and file I/O. Cost differences are specific to these
+traces. A fully ambiguous task can have no savings.
+
+To reproduce from a full Git clone, [regenerate the enlarged observations](EXPOSURE.md#verify-or-rerun),
+keep the same `MOSAIC_BENCH_DATA`, then run `python3 -B -m bench.lazy`
+on the current version. Read `lazy/partition.json` in the data directory.
+
+### Fresh trials specified after the replay
+
+Repeat the largest observed saving, 11885, twice per strategy in
+the order eager, on-demand, on-demand, eager. This deliberately selected
+stress case tests the projected difference on an **unsuccessful** search.
+For each search create a new checkout and independent parse cache.
+Execute every base, donor, requested profile and one fallback proposal in
+a fresh process. Do not share outcomes between strategies. Require the
+same trace, status and residual, and compare all observed checks and line
+hits with the prior measurements. Count every process, CPU time and
+elapsed solve time. Report setup, grades and any resumptions separately.
+If resuming a search, omit its interrupted wall interval.
+The native [driver](lazy_live.py) uses the three public tests with
+SQLite. No model, oracle or reserved test participates in nomination.

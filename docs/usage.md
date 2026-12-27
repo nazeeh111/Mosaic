@@ -147,6 +147,9 @@ Tasks generated with `discover` already support this option. Mosaic first
 runs ordinary checks. If two versions each pass something the other
 fails, Mosaic can run an extra instrumented batch probe for each. It
 uses these observations to try moving groups of edits between versions.
+It skips a profile when the remaining evidence cannot change the next
+proposal. This includes a pair where the only possible transfer would
+recreate the other input. [See the measured tradeoff](../bench/LAZY.md).
 It spends any remaining proposal budget on the usual search. The profile
 calls count toward test time and process totals. They do not use a
 proposal or call a model. The plan option `"coverage": true` enables this

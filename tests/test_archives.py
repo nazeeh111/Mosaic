@@ -463,3 +463,30 @@ class ArchiveChecks(unittest.TestCase):
         self.assertEqual(costs["pool/transfer"]["extra"], 5)
         self.assertEqual(sum(v["novel"] for v in costs.values()), 1)
         self.assertEqual(sum(v["answers"] for v in costs.values()), 2)
+
+    def test_profile_replay_charges_only_used_versions(self):
+        historical = {
+            row["case"]: row
+            for row in map(json.loads, (RESULTS / "exposure.jsonl").read_bytes().splitlines())
+        }
+        replay = read("lazy")
+        self.assertEqual({x["case"] for x in replay["rows"]}, set(historical))
+        counts = []
+        for item in replay["rows"]:
+            trial = historical[item["case"]]
+            self.assertEqual(item["original"], len(trial["pool"]["transfer"]["profiled"]))
+            counts.append(
+                [len(item[name]["versions"]) for name in ("eager", "first", "stop", "full")]
+            )
+            available = set(item["eager"]["versions"])
+            for name in ("eager", "full", "stop", "first"):
+                selection = item[name]["versions"]
+                self.assertEqual(len(selection), len(set(selection)))
+                self.assertTrue(set(selection) <= available)
+                available = set(selection)
+                for field in ("cpu", "seconds"):
+                    self.assertAlmostEqual(
+                        item[name][field],
+                        sum(trial["evidence"]["profile-" + k][field] for k in selection),
+                    )
+        self.assertEqual([sum(c) for c in zip(*counts)], [36, 28, 28, 29])

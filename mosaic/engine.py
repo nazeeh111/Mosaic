@@ -8,7 +8,7 @@ from dataclasses import asdict
 from .diagnosis import refine
 from .edits import Edit, Space, bits
 from .execution import evaluate, profile
-from .influence import proposals
+from .influence import on_demand, proposals
 from .search import Planner
 from .workspace import canonical, digest
 
@@ -84,6 +84,7 @@ def solve(
     reduce=False,
     memory=(),
     coverage=None,
+    eager_profiles=False,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -158,15 +159,24 @@ def solve(
             (set(space.originals) | {0}) & rows.keys() - unknown.keys(),
             key=lambda m: (-rows[m].bit_count(), m),
         )[:32]
-        profiles = {}
-        for m in candidates:
+
+        def observe(mask):
             if seconds is not None and time.monotonic() - start >= seconds:
-                break
-            if any(rows[m] & ~rows[n] and rows[n] & ~rows[m] for n in candidates):
-                hits = coverage(space.render(m), rows[m])
-                if hits is not None:
-                    profiles[m] = hits
-        for mask, why in proposals(space, rows, profiles):
+                return None
+            return coverage(space.render(mask), rows[mask])
+
+        if eager_profiles:
+            # Preserve offline replay of reports predating on-demand profiling.
+            profiles = {}
+            for m in candidates:
+                if any(rows[m] & ~rows[n] and rows[n] & ~rows[m] for n in candidates):
+                    hits = observe(m)
+                    if hits is not None:
+                        profiles[m] = hits
+            stream = proposals(space, rows, profiles)
+        else:
+            stream = on_demand(space, rows, candidates, observe)
+        for mask, why in stream:
             if attempts >= budget or (seconds is not None and time.monotonic() - start >= seconds):
                 break
             if mask in seen or digest(space.render(mask)) in cache:
@@ -175,6 +185,9 @@ def solve(
             if rows.get(mask) == target:
                 winner = mask
                 status = "recovered"
+                break
+            # Pulling the next proposal can itself spend a profile.
+            if attempts >= budget:
                 break
     while winner is None and attempts < budget:
         if seconds is not None and time.monotonic() - start >= seconds:
@@ -515,6 +528,7 @@ def recover(
                 )
     result["cost"] = _account(ledger, snaps, observations)
     if coverage:
+        result["profile_plan"] = "on-demand-v1"
         result["profiles"] = profiles
         result["cost"]["profiles"] = len(profiles)
         result["cost"]["profile_errors"] = sum(r["error"] is not None for r in profiles.values())

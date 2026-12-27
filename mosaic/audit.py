@@ -89,6 +89,7 @@ def audit(ledger, path):
         _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
     profiles = {}
     if "profiles" in report:
+        _require(report.get("profile_plan", "eager") in ("eager", "on-demand-v1"), "profile plan")
         eligible = {
             r["tree"]: r["passed"]
             for r in trace
@@ -134,6 +135,7 @@ def audit(ledger, path):
             reduce=report["reduce"],
             memory=memory,
             coverage=recorded_coverage if "profiles" in report else None,
+            eager_profiles=report.get("profile_plan", "eager") == "eager",
         )
         _require(used == profiles.keys(), "unused profile")
         _require(next(stream, None) is None, "unused observations")

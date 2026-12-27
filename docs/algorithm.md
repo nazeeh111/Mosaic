@@ -227,3 +227,44 @@ rebuilds the enlarged contract, checks source identity and recomputes the
 verdict from named checks. Raw test output stays in the parent ledger.
 Tests must be deterministic under the declared dependencies. A separate
 acceptance decision requires another independent set of commands.
+
+## Asking for the next coverage profile
+
+An optional [transfer step](../mosaic/influence.py) takes the 32 highest
+scoring original versions with complete measurements, including the
+base if eligible. For a pair of versions, group nearby changes on their
+shared base. Translate each group to a line interval in each version.
+A group can move from R to L only if a check passed uniquely by R
+reached it and no check passed uniquely by L reached it. Either
+version's observed hits count. Transfer groups supported by identical
+checks together and consider the union as well. Rerun the actual result.
+
+Let `S` denote the supporting checks, `D` the edit bits toggled and
+`M = L XOR D`. Lower ranks win, using the following tuple, followed by
+the original pair order for attribution ties.
+
+```text
+(-|P(L) union S|, |P(R) minus (P(L) union S)|, |D|, M, L)
+```
+
+The first coordinate can never beat the negative size of the union
+of both parents' pass sets. The second can never beat zero. For the
+remaining coordinates, consider any single region whose toggle gives
+an unmeasured mask. A multiple-region proposal toggles at least the
+two smallest eligible groups' combined size because the groups are
+disjoint. Give that possibility the smallest mask, zero. A transfer of
+all differing regions merely reproduces the other parent.
+
+With one profile in hand, reject a direction for a region if it already
+has a contrary hit. When the opposite interval is empty, also require
+an observed favorable hit. Every rejected direction stays impossible
+under any completion of the second profile. Compare the most optimistic
+remaining rank with the best realized proposal, evaluating unresolved
+pairs only when they could still precede the proposal. Preserve the
+original tie order. Pop the earliest occurrence of each mask and apply
+the usual syntax check. See [the comparison](../bench/LAZY.md).
+
+This proves an ordering property for this particular generator under
+stable measurements. Coverage remains a heuristic for whether an edit
+will work. The planner may learn that the transfer rule has nothing
+to propose without ruling out other ways of solving the task.
