@@ -165,6 +165,10 @@ recovery. It [passed the upstream JUnit class twice](CROSS_LANGUAGE.md).
 Keeping snapshots alone was enough. None of the newly combined proposals
 was selected and independently accepted.
 
+A [three-issue PHP follow-up](PHP.md) found no new recovery. The
+reference failed calibration on one issue. Carbon passed local checks
+even in the unsuccessful submitted version, exposing a gap in the tests.
+
 ## Recovery across agent generations
 
 `python3 -B -m bench.relay` prepares a compact two-file checkout of Django

@@ -85,3 +85,52 @@ Keep the original sealed choices, two patch digests and known cost. The
 time for those first two confirmation calls is unavailable. The correction
 changes only accounting. Run the entire study in a fresh directory and
 compare the new choices and bytes to the retained first run.
+
+## Results
+
+The [complete run](results/php.json) at `8c99946` had zero independent
+recoveries on three assignments. In the two scored cases a snapshot
+passed the issue checks, so none of the search methods proposed any new
+source and all returned a selection. The [setup record](results/php-setup.json)
+retains the earlier interruptions. On Carbon all 32 retained observations,
+search traces and the two exported patch hashes agreed after the accounting
+correction. Those replays do not increase the denominator.
+
+| Case | API calls | Reported USD | Observed trace s | Calibrated | Accepted / reachable | Terminal s | Adaptive s |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| Carbon 3005 | 82 | 1.31 | 322 | Yes | 12 / 16 | 35.6 | 65.5 |
+| PHP CS Fixer 7663 | 72 | 1.99 | 587 | No | Unscored | — | — |
+| PHP CS Fixer 7875 | 56 | 0.81 | 321 | Yes | 0 / 6 | 27.9 | 40.9 |
+
+Times include planning, checks on the base and method inputs, comparison
+and confirmation when applicable. Summing the two calibrated cases, the
+terminal method used 2.7 child CPU seconds and adaptive used 4.6, before
+confirmation. The final exploratory evaluations, shared setup, controls
+and failed starts are separate costs. The new runs made no model calls.
+
+* All three Carbon submissions and nine other trees matched 60 additional
+  comparisons, including the reported unsuccessful terminal. A simple
+  earlier-state selection sufficed. The archive [reports a failing target
+  test](results/regression-states.json) for the terminal, so the local
+  serialization check is too weak to identify a real solution.
+* The upstream fix on 7663 failed one of five issue checks on the
+  unbraced nested loop. The reference agreed across repeat comparisons.
+  These five control calls took 31.2 seconds and 1.6 CPU seconds. Keep
+  the issue unscored. There was no search under the original protocol.
+* On 7875 both recorded versions and one additional tree passed the
+  simple examples. None matched the 46 additional comparisons. One
+  generated tree printed unexpected output, which is retained in the
+  record. Exhaustion concerns this small edit space and contract only.
+
+### Follow-up using actual upstream cases
+
+A separate post hoc analysis will check the newly added tests from the
+original repositories, after all original decisions are fixed. Use the
+upstream provider vectors and their expected strings for the two fixer
+issues. Run the English and Japanese serialization checks from the
+Carbon test against the localized implementation. Disclose any differences
+from the actual test frameworks. Require base failure and a working
+reference. First compare every individual state with those tests. Then
+explore new combinations of the recorded edits where possible. Include
+all interruptions, disagreements with the public archive, build errors
+and empty searches. Never count a searched test as independent.

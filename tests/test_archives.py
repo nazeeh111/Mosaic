@@ -293,3 +293,39 @@ class ArchiveChecks(unittest.TestCase):
         self.assertGreater(len({r["observations"] for r in compared}), 1)
         for seed in range(6):
             self.assertEqual(len({r["observations"] for r in compared if r["seed"] == seed}), 1)
+
+    def test_php_frozen_decisions(self):
+        population = read("multilingual")["cases"]
+        setup = read("php-setup")
+        studies = read("php")
+        self.assertEqual({s["case"] for s in studies}, setup.keys())
+        for case in studies:
+            name = case["case"]
+            self.assertEqual(set(case["states"]), set(population[name]["states"]))
+            self.assertEqual(case["reported_usd"], population[name]["reported_usd"])
+            self.assertEqual(case["recovery_model_calls"], 0)
+            if case["status"] == "uncalibrated":
+                self.assertTrue(name.endswith("-7663"))
+                self.assertEqual(case["control"], [24, 30, False, True])
+                self.assertNotIn("methods", case)
+                continue
+            self.assertEqual(case["status"], "scored")
+            self.assertEqual(case["control"][1:], [31, False, True])
+            self.assertEqual(
+                len(case["universe"]), 1 + len(case["states"]) + population[name]["extra_trees"]
+            )
+            self.assertEqual(len(case["methods"]), 9)
+            self.assertEqual(case["unknown"], [])
+            for method, result in case["methods"].items():
+                self.assertEqual(result["attempts"], 0)
+                self.assertIn(result["answer"], case["states"])
+                self.assertEqual(result["accepted"], case["universe"][result["answer"]]["gate"])
+                self.assertEqual(result["accepted"], name.endswith("-3005"))
+                if name.endswith("-3005"):
+                    before = setup[name]["post_loader_run"]
+                    self.assertEqual(before["decisions"][method]["trace"], result["trace"])
+                    self.assertIn(result["answer"], before["confirmations"])
+            self.assertEqual(
+                sum(r["public"] == 31 and r["gate"] is True for r in case["universe"].values()),
+                12 if name.endswith("-3005") else 0,
+            )

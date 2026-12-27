@@ -1,0 +1,16 @@
+{
+  "briannesbitt__carbon-3005": {
+    "test.patch": "01b2078632f23f2b76b4dd5c949cdba4cf9b868a9e5e9228b9eb4e60c8eb2c49",
+    "tests.json": "c5425acaf188b03684f52a6309b7f8cfd1ba51e8f95381bbf6d63f372af90c4e"
+  },
+  "php-cs-fixer__php-cs-fixer-7663": {
+    "provider": "c0be7419cd97a5519b271ac2a2fa250094d73005405d22c47f78a3cf43369922",
+    "test.patch": "768415a6c6739c1574860b471b4f037484dc472237d3dba630a8d4b7533fece4",
+    "tests.json": "fae61694138276985478192b3321b057b81f2faaf853b4a934d73a3234725eca"
+  },
+  "php-cs-fixer__php-cs-fixer-7875": {
+    "provider": "9a36145f90bf266040df6ce7662432ac908545b0a65bebfc3bbb144dd2512e09",
+    "test.patch": "d9b6e21f8591b65d14f74141177154ec6100abdadbcdf1514e4d892ae29fcfcc",
+    "tests.json": "5d07f187359cf63152a025a70b6a8848b207bb494985d90fa4e86e7f29000c34"
+  }
+}
