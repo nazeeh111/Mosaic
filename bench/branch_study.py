@@ -5,10 +5,10 @@ from __future__ import annotations
 import argparse
 import time
 
+from mosaic.branches import choices
 from mosaic.workspace import digest
 
 from .analogy_study import execute
-from .branch import choices
 from .evidence import read, require, save
 from .lazy import materialize
 from .partial import CONFIG, ORDER, ROOT, TASKS

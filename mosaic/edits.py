@@ -16,6 +16,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from .analogy import variants
+from .branches import alternatives
 
 Tree = dict[str, str | None]  # Explicit None for an absent path.
 
@@ -277,6 +278,7 @@ class Space:
         *,
         expand=True,
         assignments=False,
+        simplify=False,
     ):
         self.base = base
         self.required = requires or {}
@@ -295,7 +297,6 @@ class Space:
         transfers = variants(snapshots, sources, set(unique)) if assignments and expand else {}
         unique.extend(sorted(transfers, key=Edit.key))
         self.items = {1 << i: e for i, e in enumerate(unique)}
-        self.full = (1 << len(unique)) - 1
         index = {e: b for b, e in self.items.items()}
         self.originals = [sum(index[e] for e in src) for src in sources]
         self.assignments = {
@@ -307,6 +308,17 @@ class Space:
         }
         self.swaps = {index[e]: (index[h], index[d]) for e, (h, d, _) in swaps.items()}
         self.exchange_size = {index[e]: size for e, (_, _, size) in swaps.items()}
+        self.branches = {}
+        if simplify and expand:
+            for choice, site in alternatives(self):
+                edit = Edit(choice.path, choice.start, choice.stop, choice.replacement)
+                if edit in index:
+                    continue
+                bit = 1 << len(self.items)
+                self.branches[bit] = site
+                self.items[bit] = edit
+                index[edit] = bit
+        self.full = (1 << len(self.items)) - 1
         self.conflicts = {b: 0 for b in self.items}
         self.paths = defaultdict(int)
         for bit, edit in self.items.items():
@@ -424,7 +436,8 @@ class Space:
         return True
 
     def inputs(self, mask):
-        result = mask
+        # Simplifications reuse base text. Supporting votes are not donor bytes.
+        result = mask & ~sum(self.branches)
         for b in bits(mask):
             rule = self.recipes.get(b) or self.swaps.get(b) or self.assignments.get(b, ())[:2]
             if rule:

@@ -103,7 +103,7 @@ class Behaviors(unittest.TestCase):
     def test_single_region_cannot_generate_a_new_transfer(self):
         self.log.record("agent", "terminal", tree(1, 0, 8))
         report, out = recover(self.log, budget=1, coverage=True)
-        self.assertEqual(report["profile_plan"], "on-demand-v2")
+        self.assertEqual(report["profile_plan"], "on-demand-v3")
         self.assertEqual(report["profiles"], {})
         self.assertEqual(report["attempts"], 1)
         self.assertTrue(audit(self.log, out / "report.json")["decision_replay"])

@@ -36,10 +36,20 @@ def audit(ledger, path):
         )
         originals.append(snap["tree"])
     pool = list(dict.fromkeys(originals))
-    extended = report.get("profile_plan") == "on-demand-v2"
+    simplify = report.get("profile_plan") == "on-demand-v3"
+    extended = simplify or report.get("profile_plan") == "on-demand-v2"
     space = Space(
-        ws.base, [ledger.tree(oid) for oid in pool], ws.spec.get("requires"), assignments=extended
+        ws.base,
+        [ledger.tree(oid) for oid in pool],
+        ws.spec.get("requires"),
+        assignments=extended,
+        simplify=simplify,
     )
+    if simplify:
+        _require(
+            report.get("branches") == {str(bit): site for bit, site in space.branches.items()},
+            "branch support",
+        )
     if extended:
         _require(
             "profiles" in report
@@ -100,7 +110,8 @@ def audit(ledger, path):
     profiles = {}
     if "profiles" in report:
         _require(
-            report.get("profile_plan", "eager") in ("eager", "on-demand-v1", "on-demand-v2"),
+            report.get("profile_plan", "eager")
+            in ("eager", "on-demand-v1", "on-demand-v2", "on-demand-v3"),
             "profile plan",
         )
         eligible = {

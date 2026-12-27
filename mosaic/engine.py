@@ -7,6 +7,7 @@ import time
 from dataclasses import asdict
 
 from .analogy import propose as assignment_proposals
+from .branches import propose as branch_proposals
 from .diagnosis import refine
 from .edits import Edit, Space, bits
 from .execution import evaluate, profile
@@ -155,8 +156,7 @@ def solve(
                 break
     attempts = 0
     if coverage and winner is None and budget:
-        # Profile only original observations participating in a complementary
-        # pair. Never treat optimistic deferred bits as execution evidence.
+        # Never treat optimistic deferred bits as execution evidence.
         candidates = sorted(
             (set(space.originals) | {0}) & rows.keys() - unknown.keys(),
             key=lambda m: (-rows[m].bit_count(), m),
@@ -180,6 +180,7 @@ def solve(
             stream = itertools.chain(
                 on_demand(space, rows, candidates, observe),
                 assignment_proposals(space, rows, unknown, target, observe),
+                branch_proposals(space, rows, unknown, target, observe),
             )
         for mask, why in stream:
             if attempts >= budget or (seconds is not None and time.monotonic() - start >= seconds):
@@ -374,7 +375,11 @@ def recover(
     snaps = ledger.snapshots()
     unique = list(dict.fromkeys(s["tree"] for s in snaps))
     space = Space(
-        ws.base, [ledger.tree(oid) for oid in unique], ws.spec.get("requires"), assignments=coverage
+        ws.base,
+        [ledger.tree(oid) for oid in unique],
+        ws.spec.get("requires"),
+        assignments=coverage,
+        simplify=coverage,
     )
     observations = []
     partial = {}
@@ -539,7 +544,8 @@ def recover(
                 )
     result["cost"] = _account(ledger, snaps, observations)
     if coverage:
-        result["profile_plan"] = "on-demand-v2"
+        result["profile_plan"] = "on-demand-v3"
+        result["branches"] = {str(bit): site for bit, site in space.branches.items()}
         result["assignments"] = {str(bit): list(data) for bit, data in space.assignments.items()}
         result["profiles"] = profiles
         result["cost"]["profiles"] = len(profiles)
