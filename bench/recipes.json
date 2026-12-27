@@ -1,0 +1,275 @@
+{
+  "14315": {
+    "files": [
+      "django/db/backends/base/client.py",
+      "django/db/backends/postgresql/client.py"
+    ],
+    "programs": {
+      "solution": [
+        {
+          "file": "django/db/backends/base/client.py",
+          "into": [
+            811,
+            867
+          ],
+          "donor": "20241125_marscode-agent-dev",
+          "span": [
+            811,
+            876
+          ],
+          "undo": {
+            "file": "django/db/backends/base/client.py",
+            "into": [
+              825,
+              825
+            ],
+            "donor": "20240615_appmap-navie_gpt4o",
+            "span": [
+              825,
+              837
+            ]
+          }
+        },
+        {
+          "file": "django/db/backends/postgresql/client.py",
+          "into": [
+            1150,
+            1167
+          ],
+          "donor": "20241028_agentless-1.5_gpt4o",
+          "span": [
+            1151,
+            1275
+          ]
+        }
+      ]
+    }
+  },
+  "19783": {
+    "files": [
+      "sympy/physics/quantum/dagger.py",
+      "sympy/physics/quantum/operator.py"
+    ],
+    "programs": {
+      "solution": [
+        {
+          "file": "sympy/physics/quantum/dagger.py",
+          "into": [
+            2147,
+            2147
+          ],
+          "donor": "20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+          "span": [
+            2166,
+            2378
+          ]
+        },
+        {
+          "file": "sympy/physics/quantum/operator.py",
+          "into": [
+            8454,
+            8455
+          ],
+          "donor": "20240509_amazon-q-developer-agent-20240430-dev",
+          "span": [
+            8509,
+            8588
+          ]
+        }
+      ]
+    }
+  },
+  "14631": {
+    "files": [
+      "django/forms/boundfield.py",
+      "django/forms/fields.py",
+      "django/forms/forms.py"
+    ],
+    "programs": {
+      "first": [
+        {
+          "file": "django/forms/boundfield.py",
+          "into": [
+            27,
+            27
+          ],
+          "donor": "20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+          "span": [
+            27,
+            78
+          ]
+        },
+        {
+          "file": "django/forms/boundfield.py",
+          "into": [
+            8890,
+            8890
+          ],
+          "donor": "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022",
+          "span": [
+            8890,
+            9511
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            15490,
+            15680
+          ],
+          "donor": "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022",
+          "span": [
+            15490,
+            15580
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            17246,
+            18215
+          ],
+          "donor": "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022",
+          "span": [
+            17146,
+            17235
+          ]
+        }
+      ],
+      "solution": [
+        {
+          "file": "django/forms/boundfield.py",
+          "into": [
+            27,
+            27
+          ],
+          "donor": "20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+          "span": [
+            27,
+            78
+          ]
+        },
+        {
+          "file": "django/forms/boundfield.py",
+          "into": [
+            9023,
+            9023
+          ],
+          "donor": "20241202_amazon-q-developer-agent-20241202-dev",
+          "span": [
+            9023,
+            9789
+          ]
+        },
+        {
+          "file": "django/forms/boundfield.py",
+          "into": [
+            10215,
+            10215
+          ],
+          "donor": "20241202_amazon-q-developer-agent-20241202-dev",
+          "span": [
+            10981,
+            10982
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            15490,
+            15490
+          ],
+          "donor": "20241202_amazon-q-developer-agent-20241202-dev",
+          "span": [
+            15490,
+            15518
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            15545,
+            15549
+          ],
+          "donor": "20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+          "span": [
+            15571,
+            15573
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            15550,
+            15584
+          ],
+          "donor": "20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+          "span": [
+            15574,
+            15581
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            15627,
+            15631
+          ],
+          "donor": "20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+          "span": [
+            15624,
+            15626
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            15632,
+            15679
+          ],
+          "donor": "20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+          "span": [
+            15627,
+            15631
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            15746,
+            15872
+          ],
+          "donor": "20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+          "span": [
+            15698,
+            15757
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            17246,
+            18215
+          ],
+          "donor": "20241202_amazon-q-developer-agent-20241202-dev",
+          "span": [
+            17133,
+            17211
+          ]
+        },
+        {
+          "file": "django/forms/forms.py",
+          "into": [
+            19202,
+            19202
+          ],
+          "donor": "20241202_amazon-q-developer-agent-20241202-dev",
+          "span": [
+            18198,
+            18358
+          ]
+        }
+      ]
+    }
+  }
+}

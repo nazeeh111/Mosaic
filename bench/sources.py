@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
@@ -241,9 +242,14 @@ def build_pool(case, source_dir, pool):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cases", nargs="*")
+    cases = parser.parse_args().cases
     lock = manifest()
+    if not set(cases) <= lock["tasks"].keys():
+        parser.error("choose cases from sources.json")
     for name, *_ in read_predictions(lock, download=True):
         print(f"Verified {name}", flush=True)
-    for case in lock["tasks"]:
+    for case in cases or lock["tasks"]:
         prepare(lock, case)
         print(f"Verified {case}", flush=True)

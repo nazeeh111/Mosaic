@@ -9,6 +9,10 @@ zero model calls. Routing replays priced model attempts. The controlled
 experiments run local deterministic repair programs. No numbers here are
 official benchmark scores or a ranking of current agent products.
 
+[Rebuild three published repairs without importing Mosaic](RECONSTRUCTION.md).
+The standalone verifier checks exact patch bytes and can rerun input,
+control, withdrawal and confirmation tests.
+
 ## Historic agent submissions
 
 [Protocol](PROTOCOL.md) · [Eligibility and deviations](COHORT.md) ·
