@@ -1,0 +1,90 @@
+{
+  "briannesbitt__carbon-3005": {
+    "calibrated": false,
+    "case": "briannesbitt__carbon-3005",
+    "controls": [
+      {
+        "count": 2,
+        "cpu": 0.4915859999999999,
+        "extra_stdout": 0,
+        "failed": [
+          "english round trip Exception",
+          "japanese round trip Exception"
+        ],
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "preserved": null,
+        "role": "base",
+        "seconds": 15.604187959001138,
+        "status": "measured",
+        "target": false,
+        "tree": "f29ac12e9fd931fddf38c3d06b203debacb41ccde3a39b8d5d8bdbbb8f936930"
+      },
+      {
+        "count": 13,
+        "cpu": 0.38303400000000004,
+        "extra_stdout": 303,
+        "failed": [
+          "english equality",
+          "japanese equality"
+        ],
+        "patch": "e4e052d8d1c81cc057b3adb238385f030f481e681e39a926e68f16f67f3a01d5",
+        "preserved": null,
+        "role": "reference",
+        "seconds": 13.237148584001261,
+        "status": "measured",
+        "target": false,
+        "tree": "46fc39c955e5888979c0df0e8e480bc5edd14da56d1bd386f555f4005f7577f0"
+      }
+    ],
+    "pin": "5580e949c40cb54da0fcd989cd60a4dcee874a64e37460c18615bec0f74daed8",
+    "terminal": "13fb93b22bbdf60bd6f4d39b9cb3a8135a91bfe3d4429b7d7dfdb1fe9135c85f"
+  },
+  "php-cs-fixer__php-cs-fixer-7663": {
+    "calibrated": false,
+    "case": "php-cs-fixer__php-cs-fixer-7663",
+    "controls": [
+      {
+        "cpu": 0.42960100000000034,
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "role": "base",
+        "seconds": 15.84662191699681,
+        "status": "unknown",
+        "tree": "ab97a94a9934a156d967691cf5a5b1ce51aaecb478a403aa1c76f84331b9794a"
+      },
+      {
+        "cpu": 0.47141200000000016,
+        "patch": "3715cf958253bf036972328595255d3103cdf25a94598c42aa0aca876c50ae02",
+        "role": "reference",
+        "seconds": 16.355196332999185,
+        "status": "unknown",
+        "tree": "eb0ba170070d22e43b08dab9e87c2d329455e2c59f01315049bf4d51c9b720e7"
+      }
+    ],
+    "pin": "d876cb6ce44ab166be84e13f340a9d77571320f96ef55bc16449bef30372cc45",
+    "terminal": "2970ddd781d8f5dd1ec3014a9f69b5d3babe02a10ca091be1ad61b242cbaabc6"
+  },
+  "php-cs-fixer__php-cs-fixer-7875": {
+    "calibrated": false,
+    "case": "php-cs-fixer__php-cs-fixer-7875",
+    "controls": [
+      {
+        "cpu": 0.4813660000000003,
+        "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "role": "base",
+        "seconds": 14.55165020899949,
+        "status": "unknown",
+        "tree": "201697b9e6152e18f55897f707e38dad11c30c90d6e1204dec943ef167ca0eb3"
+      },
+      {
+        "cpu": 0.4846299999999999,
+        "patch": "7b27127988524cc10027c24a18c94ffc6b0d52878a03322227cdcd0da4f55941",
+        "role": "reference",
+        "seconds": 17.35862516599809,
+        "status": "unknown",
+        "tree": "bc34972e428332b7e9e738c496cb785765321e821caf6664e6fd3157dbf7a741"
+      }
+    ],
+    "pin": "f92f6342748a4b2e12d8a3c786ed80b96b6424248350287b81b016ca1a63e40a",
+    "terminal": "a2c2f12023f9f22dff467dfee4d29afcf688c44960fb44f09b6cdc54c150bb9a"
+  }
+}

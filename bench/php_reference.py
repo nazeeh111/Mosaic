@@ -61,7 +61,7 @@ def trial(case, runtime, folder, tree, gold, labels):
                 tmp,
                 *cmd,
                 "-d",
-                "max_execution_time=6",
+                "max_execution_time=120",
                 "-d",
                 "memory_limit=128M",
                 folder / DRIVER.name,
@@ -83,7 +83,7 @@ def trial(case, runtime, folder, tree, gold, labels):
             return {**row, "status": "build"}
         if proc is not None:
             print(
-                case, "unexpected", proc.returncode, (proc.stdout + proc.stderr)[-400:], flush=True
+                case, "unexpected", proc.returncode, (proc.stdout + proc.stderr)[:400], flush=True
             )
         return {**row, "status": "unknown"}
     debug, _, output = proc.stdout.rstrip().rpartition(b"\n")
@@ -99,7 +99,18 @@ def trial(case, runtime, folder, tree, gold, labels):
         "count": len(results),
     }
     if case == php.CARBON:
-        return {**record, "target": not failed, "preserved": None}
+        # PHP reports DateInterval equality as unsupported. Retain both results
+        # separately from the localization and serialization assertions.
+        comparison = {k: v for k, v in results.items() if k.endswith(" equality")}
+        checks = {k: v for k, v in results.items() if k not in comparison}
+        return {
+            **record,
+            "equality": comparison,
+            "failed": [k for k, v in checks.items() if not v],
+            "count": len(checks),
+            "target": len(checks) == 11 and all(checks.values()),
+            "preserved": None,
+        }
     target = set(labels["FAIL_TO_PASS"])
     history = {k for k in labels["PASS_TO_PASS"] if " with data set " in k}
     if not target | history <= results.keys():

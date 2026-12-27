@@ -134,3 +134,21 @@ reference. First compare every individual state with those tests. Then
 explore new combinations of the recorded edits where possible. Include
 all interruptions, disagreements with the public archive, build errors
 and empty searches. Never count a searched test as independent.
+
+The [initial fixture run](results/php-first-controls.json) found a
+missing Symfony resource on the Carbon reference. Load the locale
+hierarchy JSON from the same pinned dependency archive. On
+[recalibration](results/php-second-controls.json) the English and
+Japanese phrases and locale checks succeeded. PHP warned twice that
+DateInterval objects cannot be compared. Direct PHP object equality
+cannot stand in for PHPUnit equality here. Record that observation
+separately and require all eleven remaining assertions. A pass only
+covers localization and serialization behavior.
+
+The same recalibration introduced a six-second PHP execution limit.
+All four fixer controls exited with status 255 and incomplete traces
+after both references had worked without a limit. Increase the
+interpreter limit to 120 seconds in a new directory, keeping the
+parent timeout and all formatting requirements. Require every
+applicable data provider record to pass the transformation and
+idempotence check. Unmeasured outcomes stay unknown.
