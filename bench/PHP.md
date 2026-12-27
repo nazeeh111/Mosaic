@@ -77,3 +77,11 @@ Canonicalize the temporary directory before comparing source paths.
 Keep the loader check and all return-value checks unchanged. Use
 a fresh destination with `--root work/sept2/php-second` on both the run
 and evidence commands when retaining the original setup receipts.
+
+Carbon calibrated after this correction. The cost summary then read the
+last nomination repeat in place of the reference repeat. This raised a
+missing CPU-time error after all decisions, confirmations and enumeration.
+Keep the original sealed choices, two patch digests and known cost. The
+time for those first two confirmation calls is unavailable. The correction
+changes only accounting. Run the entire study in a fresh directory and
+compare the new choices and bytes to the retained first run.

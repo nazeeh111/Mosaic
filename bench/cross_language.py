@@ -203,10 +203,12 @@ def run(case, out, classes, build_s):
     else:
         reference_mask = probe(positive)["passed"]
     if php:
-        second = measured(
+        reference_repeat = measured(
             case, positive, "ref-gate" if not ref_mode else "repeat-ref-gate", classes, out
         )
-        ref_ok = second["status"] == "ok" and second["values"] == reference["values"]
+        ref_ok = (
+            reference_repeat["status"] == "ok" and reference_repeat["values"] == reference["values"]
+        )
     else:
         ref_ok = grade(positive)
     control = [base_mask, reference_mask, grade(base), ref_ok]
@@ -334,7 +336,7 @@ def run(case, out, classes, build_s):
         "extra_stdout": sorted(k for k, r in public.items() if r.get("stdout_bytes")),
         "reference_cost": costs(
             [reference, ref_public if ref_mode else public[digest(positive)]]
-            + ([second] if php else [])
+            + ([reference_repeat] if php else [])
         ),
         "unknown_cost": costs(
             [
