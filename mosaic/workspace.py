@@ -135,6 +135,7 @@ def validate_spec(spec):
         "version",
         "goal",
         "paths",
+        "support",
         "checks",
         "probe",
         "requires",
@@ -154,6 +155,13 @@ def validate_spec(spec):
         raise ValueError("expected distinct, safe relative paths")
     if any(a.casefold().startswith(b.casefold() + "/") for a in paths for b in paths):
         raise ValueError("editable file cannot be an editable directory")
+    support = spec.get("support", [])
+    if (
+        not isinstance(support, list)
+        or not all(map(path_ok, support))
+        or len({p.casefold() for p in support}) != len(support)
+    ):
+        raise ValueError("support must list distinct relative Git files or directories")
     if not isinstance(spec.get("goal"), str) or not spec["goal"].strip():
         raise ValueError("describe the task goal")
     if (
@@ -197,7 +205,19 @@ def validate_spec(spec):
     return names
 
 
-def _tracked(repo, revision):
+def _parents(name):
+    while "/" in name:
+        name = name.rsplit("/", 1)[0]
+        yield name
+
+
+def _tracked(repo, revision, paths, support):
+    """Select the committed inputs before reading any blob contents."""
+    editable = set(paths)
+    included = set(support or ())
+    missing = included.copy()
+    ancestors = {p for name in paths for p in _parents(name)}
+
     entries = []
     size = 0
     for item in git(repo, "ls-tree", "-rlz", "--full-tree", revision).split(b"\0"):
@@ -211,6 +231,13 @@ def _tracked(repo, revision):
             for p in name.lower().split("/")
         ):
             continue
+        if name in ancestors or not editable.isdisjoint(_parents(name)):
+            raise ValueError(f"editable path conflicts with tracked Git entry: {name}")
+        if support is not None:
+            matched = included.intersection((name, *_parents(name)))
+            if not matched and name not in editable:
+                continue
+            missing.difference_update(matched)
         if (
             mode not in (b"100644", b"100755")
             or kind != b"blob"
@@ -219,8 +246,10 @@ def _tracked(repo, revision):
             raise ValueError(f"unsupported Git entry (symlink, submodule or unsafe path): {name}")
         size += int(n)
         if size > MAX_TOTAL:
-            raise ValueError("base exceeds 256 MB, use a scoped Git fixture")
+            raise ValueError("checkout exceeds 256 MB, narrow the task support list")
         entries.append((name, oid, mode == b"100755"))
+    if missing:
+        raise ValueError(f"support path has no tracked input: {min(missing)}")
     # Git plumbing reads exact pinned bytes without filters, hooks or worktree writes.
     raw = git(repo, "cat-file", "--batch", data=b"".join(oid + b"\n" for _, oid, _ in entries))
     pos = 0
@@ -264,7 +293,12 @@ class Workspace:
         self.revision = resolve(self.repo, revision)
         self.spec = spec
         self.names = validate_spec(spec)
-        self.files = {name: (data, x) for name, data, x in _tracked(self.repo, self.revision)}
+        self.files = {
+            name: (data, x)
+            for name, data, x in _tracked(
+                self.repo, self.revision, spec["paths"], spec.get("support")
+            )
+        }
         self.base = validate_tree(
             {p: self.files[p][0].decode() if p in self.files else None for p in spec["paths"]},
             spec["paths"],
@@ -306,18 +340,22 @@ class Workspace:
         ).encode()
 
     @contextlib.contextmanager
-    def checkout(self, tree=None):
+    def checkout(self, tree=None, *, sources_only=False):
         tree = self.base if tree is None else validate_tree(tree, self.base)
         with tempfile.TemporaryDirectory(prefix="mosaic-run-") as temp:
             root = Path(temp)
-            for name, (data, x) in self.files.items():
-                if name in tree:
-                    continue
-                path = root / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(data)
-                if x:
-                    path.chmod(0o755)
+            if not sources_only:
+                created = {root}
+                for name, (data, x) in self.files.items():
+                    if name in tree:
+                        continue
+                    path = root / name
+                    if path.parent not in created:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        created.add(path.parent)
+                    path.write_bytes(data)
+                    if x:
+                        path.chmod(0o755)
             for name, source in tree.items():
                 if source is not None:
                     path = root / name
@@ -330,25 +368,34 @@ class Workspace:
             yield root
 
     def apply(self, patch: bytes):
-        with self.checkout() as root:
-            if patch:
-                git(root, "apply", "--no-index", "--whitespace=nowarn", "-", data=patch)
-            tree = read_tree(root, self.base)
-            # Reject changes to tests, modes and any undeclared files.
-            found = set()
+        """Use Git to decode the patch. Only editable files can be inputs or outputs."""
+        if not patch:
+            return self.base.copy()
+        with self.checkout(sources_only=True) as root:
+            changes = git(
+                root,
+                "apply",
+                "--no-index",
+                "--whitespace=nowarn",
+                "--numstat",
+                "-z",
+                "--apply",
+                "-",
+                data=patch,
+            )
+            for record in changes.split(b"\0"):
+                if record:
+                    name = record.split(b"\t", 2)[-1].decode()
+                    if name not in self.base:
+                        raise ValueError(f"out-of-scope patch: {name}")
             for path in root.rglob("*"):
                 name = path.relative_to(root).as_posix()
                 if path.is_symlink():
                     raise ValueError("symlink in patch")
                 if path.is_dir():
                     continue
-                found.add(name)
-                if name not in self.base and (
-                    name not in self.files or path.read_bytes() != self.files[name][0]
-                ):
+                if name not in self.base:
                     raise ValueError(f"out-of-scope patch: {name}")
                 if bool(path.stat().st_mode & 0o111) != self.files.get(name, (None, False))[1]:
                     raise ValueError(f"mode change in patch: {name}")
-            if set(self.files) - found - set(self.base):
-                raise ValueError("out-of-scope deletion")
-            return tree
+            return read_tree(root, self.base)

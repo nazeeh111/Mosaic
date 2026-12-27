@@ -85,6 +85,32 @@ editable. Use this only if the contract really requires joint changes.
 Set `epoch` to a new string in a new task when an external fixture,
 interpreter, service or dependency has changed.
 
+### Choose a subset of the commit
+
+If an unrelated submodule, symlink or large directory prevents a full
+checkout, add `"support": ["src", "tests", "pyproject.toml"]` to the task.
+Mosaic copies the editable paths plus those exact tracked files and
+directory trees. Each support entry must resolve to tracked input. Use
+repository-relative names without wildcards or trailing slashes. An empty
+list copies only the editable files. Omitting `support` keeps the default
+full checkout. Symlinks and submodules inside the selected scope remain
+unsupported.
+
+For discovery, repeat `--support` for each directory or file, including
+the tests. For example, in a package with source and tests in separate
+directories, run
+
+```sh
+mosaic discover --path src/pages.py --support src --support tests \
+  --goal 'Clamp negative page arguments' > task.json
+```
+
+The support list is part of the task identity. Include every file needed
+by the checker or worker. A separately supplied certification task can
+load additional test fixtures from the same commit. Snapshot imports
+capture only the declared editable paths. A reduced checkout limits file
+copying. It does not restrict what a process can read elsewhere.
+
 ## 2. Record the attempts
 
 ```sh
@@ -244,7 +270,7 @@ An observed witness in that report cannot certify impossibility.
 
 ## Boundaries
 
-Use regular Git files. The base is limited to 256 MB and each editable
+Use regular Git files. The selected checkout is limited to 256 MB and each editable
 file to 2 MB. The search accepts up to 1,024 distinct original text edits.
 Symlinks, submodules, executable-mode changes, arbitrary binary edits and
 certain unusual path names are unsupported. Tracked environment files

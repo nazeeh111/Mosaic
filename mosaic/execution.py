@@ -288,6 +288,8 @@ def capture(
                 "requires": ws.spec.get("requires", {}),
                 "resume": task,
             }
+            if "support" in ws.spec:
+                prompt["support"] = ws.spec["support"]
             env = {k: os.environ[k] for k in inherit if k in os.environ}
             env.update(
                 MOSAIC_STATE=str(ledger.state),
@@ -322,7 +324,7 @@ def capture(
     return result
 
 
-def discover(repo, base, paths, goal, start, pattern, timeout):
+def discover(repo, base, paths, goal, start, pattern, timeout, *, support=None):
     """Run discovery against the exact base and freeze its observed test IDs."""
     from .workspace import Workspace, path_ok
 
@@ -336,6 +338,8 @@ def discover(repo, base, paths, goal, start, pattern, timeout):
         "paths": paths,
         "probe": {"argv": argv, "names": ["pending"]},
     }
+    if support is not None:
+        spec["support"] = support
     with tempfile.TemporaryDirectory(prefix="mosaic-scan-") as temp:
         ws = Workspace(repo, Path(temp), base, spec)
         with ws.checkout() as root:

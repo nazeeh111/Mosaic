@@ -41,6 +41,12 @@ def parser():
     scan.add_argument("--repo", type=Path, default=Path.cwd())
     scan.add_argument("--base", default="HEAD")
     scan.add_argument("--path", action="append", required=True, dest="paths")
+    scan.add_argument(
+        "--support",
+        action="append",
+        metavar="PATH",
+        help="copy just these additional tracked files or directories (repeatable)",
+    )
     scan.add_argument("--goal", required=True)
     scan.add_argument("--start", default="tests")
     scan.add_argument("--pattern", default="test*.py")
@@ -158,7 +164,7 @@ def dispatch(args, ledger):
         if args.patch:
             tree = ws.apply(args.patch.read_bytes())
         elif args.ref:
-            tree = Workspace(ws.repo, ws.state, args.ref, ws.spec).base
+            tree = Workspace(ws.repo, ws.state, args.ref, {**ws.spec, "support": []}).base
         else:
             tree = read_tree(args.worktree or ws.repo, ws.base)
         emit({"tree": ledger.record(args.run, args.label, tree)})
@@ -286,6 +292,7 @@ def main(argv=None):
                     args.start,
                     args.pattern,
                     args.timeout,
+                    support=args.support,
                 )
             )
             return 0
