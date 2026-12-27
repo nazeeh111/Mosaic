@@ -91,9 +91,48 @@ more here than the order of experiments. A separate ten-trajectory
 adapter test accounted for 447 recorded API calls. The historical zero
 price field cannot establish free inference.
 
-The [four-issue prospective study](TRANSFER.md) freezes an additional
-test of multi-file transfer. Diagnostic repairs after looking at upstream
-rejections stay separate from its decisions.
+### A harder test of transfer
+
+The [four-issue prospective study](TRANSFER.md) yielded **zero verified
+solutions for all nine methods**. In three cases every method selected
+the same input because the public checks were too weak. All 41 distinct
+trees from 42 eligible submissions failed the upstream gate. Five broke
+the build. The [per-issue record](results/transfer.jsonl) includes the
+initial failures, hashes and costs. Adaptive spent 2,340 seconds on
+probes and planning, 3,279 seconds on grading and 217 seconds of checker
+CPU across the four cases.
+
+| Issue | Eligible inputs | Adaptive outcome | Additional queries | Upstream tests on control |
+| --- | ---: | --- | ---: | ---: |
+| Django 14631 | 14 | Input rejected | 0 | 15 |
+| Django 12406 | 10 | Input rejected | 0 | 4 |
+| SymPy 14248 | 10 | Budget reached | 12 | 12 |
+| SymPy 16597 | 8 | Input rejected | 0 | 4 |
+
+One Django input printed debug output during checks. Other inputs broke
+package import. The [amendment](TRANSFER.md) details the grader repairs.
+An interrupted SymPy run resumed with 100 observations. All 103 probe
+trees, nine search transcripts and answer choices in the final SymPy
+case were checked against the frozen search before grading again.
+
+### Why preserve the previous failure?
+
+Django 14631 is a post hoc investigation. A pre-existing regression test
+caught each apparently successful repair. When that test joined the public
+checks, Mosaic combined a missing import from an OpenHands submission
+with an AutoCodeRover implementation. All 120 upstream tests in the forms
+module passed. A new file-upload example still showed that the default
+upload was constructed twice.
+
+One failing example became a public check for a separate search. The
+original 14 submissions and the first reconstruction went back into the
+pool. The first proposal combined the provider with a different partial
+implementation from Amazon Q. Eleven more queries attempted to reduce
+the patch. The final tree passed the 120 tests twice without skips,
+matched all four file-default observations and passed a separate 18-case
+check twice. That check rejected all 15 inputs. Reduction did not certify
+a local minimum. The [diagnostic records](results/followups.json) retain
+both stages. The outcome remains outside the frozen transfer score.
 
 ## Controlled repair programs
 
@@ -228,6 +267,8 @@ revision. Preserve the Git history for the grader corrections.
 | Production replay | `3a23add` | `python3 -B -m bench.study --reduce --methods adaptive paired additive greedy whole` |
 | Controlled | `728154e` then `5ddbd8e` | `python3 -B -m bench.controlled train` followed by `test` on the first revision or `fresh` on the second. Use a fresh `--out` for each pair. |
 | Trajectory ceiling | `e26ab21` | `python3 -B -m bench.screen` and `python3 -B -m bench.recent` |
+| Four-issue transfer | `fdef1a7` and `fe0b599` | See [frozen inputs and grader amendments](TRANSFER.md). Use `fe2af43` for the repaired grader. |
+| Forms follow-up | `a5291db` and later | Run `python3 -B -m bench.forms`. Use `bench.forms_audit` on the emitted patch, then `bench.forms_retest` with the trial directory. |
 | Streaming | `389f650` | `python3 -B -m bench.stream` in a fresh data directory |
 | Matched retries | `7f3b04f` | `python3 -B -m bench.portfolio`. Use the current verifier. |
 

@@ -1,0 +1,1908 @@
+{
+  "11206": {
+    "differential": {
+      "checks": 3744,
+      "divergent": 16,
+      "example": [
+        [
+          "-0.1",
+          0,
+          ".",
+          false,
+          "0",
+          "-0"
+        ],
+        [
+          "-0.1",
+          0,
+          ".",
+          true,
+          "0",
+          "-0"
+        ]
+      ]
+    },
+    "original": {
+      "attempts": 0,
+      "budget": 12,
+      "commands": 13,
+      "cross_run_required": false,
+      "donors": {
+        "134217728": [
+          "20240721_amazon-q-developer-agent-20240719-dev"
+        ],
+        "32": [
+          "20240721_amazon-q-developer-agent-20240719-dev"
+        ]
+      },
+      "first_hit": 0,
+      "id": "71a3ade9dcc771a43543f7e95634b2c935b1a4781596bdf5775f9e7bdd5262a6",
+      "inputs": {
+        "20240509_amazon-q-developer-agent-20240430-dev": "2d29ea32a2574816a256b0a0d1422a54f256ec99f90ef148c6debd77507a8c13",
+        "20240615_appmap-navie_gpt4o": "a178c57302835705c366fd8314ce501bf65b55c7aa15cfc4a156b76b54897165",
+        "20240721_amazon-q-developer-agent-20240719-dev": "95b0318d7471e0f61bc708528104f94b045864558ae9f0c911e9c084bb347796",
+        "20240728_sweagent_gpt4o": "c0a61e595ad481c2517694b6bc94c9247f56eab61c4475a99866148ce4e4f5a7",
+        "20241016_composio_swekit": "fe84e11bb77174c48e8d60a5a6cf4b75cd9b8f2278dc7ae4b8a5918aec576500",
+        "20241025_composio_swekit": "7c1516b728b6ab6980a8bc8c8cb35f81a232dab02184114bc388567acdba09f6",
+        "20241028_agentless-1.5_gpt4o": "283d05cc4f44ecd21835a93cdeb3faf0292ac8ac63794b996493adafdfbca82f",
+        "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022": "3f6e7545f31bbf678aeb1a1e8d01c3712be1ae947104f071466bf40bed8c12d8",
+        "20241125_marscode-agent-dev": "508ac9d0a03be281f0957a5312e00f05137b894a2f16550128926deb56f04785",
+        "20241202_amazon-q-developer-agent-20241202-dev": "7e4dfdae94139ec17de7c0af24444c2af8e37fa756d6cc4b0158164c80d97861"
+      },
+      "names": [
+        "tiny",
+        "tiny-comma",
+        "unbounded",
+        "ordinary"
+      ],
+      "new_over_failed_pool": false,
+      "patch_sha256": "a22141710be81f33cc023187c59307570825a6dd22e567c3676734a3a9d53b1e",
+      "residual": null,
+      "single_deletion_minimal": null,
+      "status": "selected",
+      "trace": [
+        {
+          "arm": null,
+          "bits": 12,
+          "role": "base",
+          "seconds": 15.024142624999513,
+          "tree": "84988a8d61e4544983270e676263b5aa722adbfa5eb6a640ae115f26f0b04e71"
+        },
+        {
+          "arm": null,
+          "bits": 4,
+          "role": "input",
+          "seconds": 18.282426916994154,
+          "tree": "2d29ea32a2574816a256b0a0d1422a54f256ec99f90ef148c6debd77507a8c13"
+        },
+        {
+          "arm": null,
+          "bits": 11,
+          "role": "input",
+          "seconds": 16.509202666995407,
+          "tree": "a178c57302835705c366fd8314ce501bf65b55c7aa15cfc4a156b76b54897165"
+        },
+        {
+          "arm": null,
+          "bits": 15,
+          "role": "input",
+          "seconds": 14.916823166997347,
+          "tree": "95b0318d7471e0f61bc708528104f94b045864558ae9f0c911e9c084bb347796"
+        },
+        {
+          "arm": null,
+          "bits": 11,
+          "role": "input",
+          "seconds": 19.506278374996327,
+          "tree": "c0a61e595ad481c2517694b6bc94c9247f56eab61c4475a99866148ce4e4f5a7"
+        },
+        {
+          "arm": null,
+          "bits": 15,
+          "role": "input",
+          "seconds": 19.42159391599853,
+          "tree": "fe84e11bb77174c48e8d60a5a6cf4b75cd9b8f2278dc7ae4b8a5918aec576500"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 15.437126791999617,
+          "tree": "7c1516b728b6ab6980a8bc8c8cb35f81a232dab02184114bc388567acdba09f6"
+        },
+        {
+          "arm": null,
+          "bits": 15,
+          "role": "input",
+          "seconds": 13.6686563330004,
+          "tree": "283d05cc4f44ecd21835a93cdeb3faf0292ac8ac63794b996493adafdfbca82f"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 14.188023250004335,
+          "tree": "3f6e7545f31bbf678aeb1a1e8d01c3712be1ae947104f071466bf40bed8c12d8"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 16.83947970799636,
+          "tree": "508ac9d0a03be281f0957a5312e00f05137b894a2f16550128926deb56f04785"
+        },
+        {
+          "arm": null,
+          "bits": 7,
+          "role": "input",
+          "seconds": 12.781714290998934,
+          "tree": "7e4dfdae94139ec17de7c0af24444c2af8e37fa756d6cc4b0158164c80d97861"
+        }
+      ],
+      "tree": "95b0318d7471e0f61bc708528104f94b045864558ae9f0c911e9c084bb347796",
+      "wall_seconds": 212.89286795900261
+    },
+    "rejection": {
+      "build_failure": false,
+      "cpu": 1.312493,
+      "errors": 0,
+      "executed": 6,
+      "failures": 1,
+      "log_digest": "d602449be9aed46143bb2a2874b5cee2d6641c4ac8b8b057e45333186f02dcc5",
+      "passed": false,
+      "seconds": 31.649212250005803,
+      "skipped": 0
+    },
+    "revised": {
+      "attempts": 6,
+      "budget": 24,
+      "commands": 19,
+      "cross_run_required": true,
+      "donors": {
+        "268435456": [
+          "old/20241016_composio_swekit"
+        ],
+        "64": [
+          "old/20241028_agentless-1.5_gpt4o"
+        ],
+        "8589934592": [
+          "old/20241028_agentless-1.5_gpt4o"
+        ]
+      },
+      "first_hit": 1,
+      "id": "2aecda4a7ba6a9c54475ab3ba8ca35adc4d4da390a342b23e5ad02115d622fca",
+      "inputs": {
+        "old/20240509_amazon-q-developer-agent-20240430-dev": "2d29ea32a2574816a256b0a0d1422a54f256ec99f90ef148c6debd77507a8c13",
+        "old/20240615_appmap-navie_gpt4o": "a178c57302835705c366fd8314ce501bf65b55c7aa15cfc4a156b76b54897165",
+        "old/20240721_amazon-q-developer-agent-20240719-dev": "95b0318d7471e0f61bc708528104f94b045864558ae9f0c911e9c084bb347796",
+        "old/20240728_sweagent_gpt4o": "c0a61e595ad481c2517694b6bc94c9247f56eab61c4475a99866148ce4e4f5a7",
+        "old/20241016_composio_swekit": "fe84e11bb77174c48e8d60a5a6cf4b75cd9b8f2278dc7ae4b8a5918aec576500",
+        "old/20241025_composio_swekit": "7c1516b728b6ab6980a8bc8c8cb35f81a232dab02184114bc388567acdba09f6",
+        "old/20241028_agentless-1.5_gpt4o": "283d05cc4f44ecd21835a93cdeb3faf0292ac8ac63794b996493adafdfbca82f",
+        "old/20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022": "3f6e7545f31bbf678aeb1a1e8d01c3712be1ae947104f071466bf40bed8c12d8",
+        "old/20241125_marscode-agent-dev": "508ac9d0a03be281f0957a5312e00f05137b894a2f16550128926deb56f04785",
+        "old/20241202_amazon-q-developer-agent-20241202-dev": "7e4dfdae94139ec17de7c0af24444c2af8e37fa756d6cc4b0158164c80d97861"
+      },
+      "names": [
+        "tiny",
+        "tiny-comma",
+        "unbounded",
+        "ordinary",
+        "whole",
+        "negative"
+      ],
+      "new_over_failed_pool": true,
+      "patch_sha256": "1334ddc2b1ebedacb7926d1563acae564790828752f48ff4880ee50e94a936ca",
+      "residual": null,
+      "single_deletion_minimal": true,
+      "status": "recovered",
+      "trace": [
+        {
+          "arm": null,
+          "bits": 60,
+          "role": "base",
+          "seconds": 16.790205917001003,
+          "tree": "84988a8d61e4544983270e676263b5aa722adbfa5eb6a640ae115f26f0b04e71"
+        },
+        {
+          "arm": null,
+          "bits": 20,
+          "role": "input",
+          "seconds": 17.254571792000206,
+          "tree": "2d29ea32a2574816a256b0a0d1422a54f256ec99f90ef148c6debd77507a8c13"
+        },
+        {
+          "arm": null,
+          "bits": 59,
+          "role": "input",
+          "seconds": 14.625036000004911,
+          "tree": "a178c57302835705c366fd8314ce501bf65b55c7aa15cfc4a156b76b54897165"
+        },
+        {
+          "arm": null,
+          "bits": 47,
+          "role": "input",
+          "seconds": 15.343853332997242,
+          "tree": "95b0318d7471e0f61bc708528104f94b045864558ae9f0c911e9c084bb347796"
+        },
+        {
+          "arm": null,
+          "bits": 59,
+          "role": "input",
+          "seconds": 23.65440908400342,
+          "tree": "c0a61e595ad481c2517694b6bc94c9247f56eab61c4475a99866148ce4e4f5a7"
+        },
+        {
+          "arm": null,
+          "bits": 47,
+          "role": "input",
+          "seconds": 16.547228167000867,
+          "tree": "fe84e11bb77174c48e8d60a5a6cf4b75cd9b8f2278dc7ae4b8a5918aec576500"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 20.457591667000088,
+          "tree": "7c1516b728b6ab6980a8bc8c8cb35f81a232dab02184114bc388567acdba09f6"
+        },
+        {
+          "arm": null,
+          "bits": 31,
+          "role": "input",
+          "seconds": 19.95704420799302,
+          "tree": "283d05cc4f44ecd21835a93cdeb3faf0292ac8ac63794b996493adafdfbca82f"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 19.621049624998705,
+          "tree": "3f6e7545f31bbf678aeb1a1e8d01c3712be1ae947104f071466bf40bed8c12d8"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 14.28560558299796,
+          "tree": "508ac9d0a03be281f0957a5312e00f05137b894a2f16550128926deb56f04785"
+        },
+        {
+          "arm": null,
+          "bits": 23,
+          "role": "input",
+          "seconds": 22.461437250000017,
+          "tree": "7e4dfdae94139ec17de7c0af24444c2af8e37fa756d6cc4b0158164c80d97861"
+        },
+        {
+          "arm": "exchange",
+          "bits": 63,
+          "role": "search",
+          "seconds": 14.746044333995087,
+          "tree": "90e229b1c424b7f59b1a87a7e52bbbb7044ea0a7579a6e001a00a4cb8be55ffe"
+        },
+        {
+          "arm": null,
+          "bits": 59,
+          "role": "reduce",
+          "seconds": 14.927293708002253,
+          "tree": "7559134d68f3dc3783f3eb3c8a0ab73289d42daff1bc89bd519866a525f0fefa"
+        },
+        {
+          "arm": null,
+          "bits": 60,
+          "role": "reduce",
+          "seconds": 13.213019707996864,
+          "tree": "a44db1cfdfebddc50581e9c02d7321b5dbd7295862fb196772ce07271b2aca73"
+        },
+        {
+          "arm": null,
+          "bits": 63,
+          "role": "reduce",
+          "seconds": 16.470385250002437,
+          "tree": "3517e5811d0c685bd945626e71a5cf9c16ecd1a22d2d9cb76f1e71a797be7331"
+        },
+        {
+          "arm": null,
+          "bits": 59,
+          "role": "reduce",
+          "seconds": 15.686699208999926,
+          "tree": "b2cf446f56a7a7d851a2092ddc726936aefd0c71618805c0a938fab2164aa192"
+        },
+        {
+          "arm": null,
+          "bits": 60,
+          "role": "reduce",
+          "seconds": 17.781948000003467,
+          "tree": "ef10418494d7d1bfc5cd9aa4ee489624f3f22d913de7f9c30924b4d2661ac84d"
+        }
+      ],
+      "tree": "3517e5811d0c685bd945626e71a5cf9c16ecd1a22d2d9cb76f1e71a797be7331",
+      "wall_seconds": 331.72457695900084
+    },
+    "signed": {
+      "attempts": 24,
+      "budget": 24,
+      "commands": 38,
+      "cross_run_required": null,
+      "donors": {
+        "17179869184": [
+          "first-repair",
+          "retest/old/20241028_agentless-1.5_gpt4o"
+        ],
+        "64": [
+          "first-repair"
+        ]
+      },
+      "first_hit": null,
+      "id": "0e91b9853ba8c17fe4384d41aa8dd45946adef3c248698bd114c64b2160e2728",
+      "inputs": {
+        "first-repair": "3517e5811d0c685bd945626e71a5cf9c16ecd1a22d2d9cb76f1e71a797be7331",
+        "retest/old/20240509_amazon-q-developer-agent-20240430-dev": "2d29ea32a2574816a256b0a0d1422a54f256ec99f90ef148c6debd77507a8c13",
+        "retest/old/20240615_appmap-navie_gpt4o": "a178c57302835705c366fd8314ce501bf65b55c7aa15cfc4a156b76b54897165",
+        "retest/old/20240721_amazon-q-developer-agent-20240719-dev": "95b0318d7471e0f61bc708528104f94b045864558ae9f0c911e9c084bb347796",
+        "retest/old/20240728_sweagent_gpt4o": "c0a61e595ad481c2517694b6bc94c9247f56eab61c4475a99866148ce4e4f5a7",
+        "retest/old/20241016_composio_swekit": "fe84e11bb77174c48e8d60a5a6cf4b75cd9b8f2278dc7ae4b8a5918aec576500",
+        "retest/old/20241025_composio_swekit": "7c1516b728b6ab6980a8bc8c8cb35f81a232dab02184114bc388567acdba09f6",
+        "retest/old/20241028_agentless-1.5_gpt4o": "283d05cc4f44ecd21835a93cdeb3faf0292ac8ac63794b996493adafdfbca82f",
+        "retest/old/20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022": "3f6e7545f31bbf678aeb1a1e8d01c3712be1ae947104f071466bf40bed8c12d8",
+        "retest/old/20241125_marscode-agent-dev": "508ac9d0a03be281f0957a5312e00f05137b894a2f16550128926deb56f04785",
+        "retest/old/20241202_amazon-q-developer-agent-20241202-dev": "7e4dfdae94139ec17de7c0af24444c2af8e37fa756d6cc4b0158164c80d97861"
+      },
+      "names": [
+        "tiny",
+        "tiny-comma",
+        "unbounded",
+        "ordinary",
+        "whole",
+        "negative",
+        "signed-zero"
+      ],
+      "new_over_failed_pool": null,
+      "patch_sha256": "1334ddc2b1ebedacb7926d1563acae564790828752f48ff4880ee50e94a936ca",
+      "residual": {
+        "core_minimum_cardinality": true,
+        "drop_witnesses": {
+          "signed-zero": 0
+        },
+        "incompatible": [
+          "signed-zero"
+        ],
+        "missing": [
+          "signed-zero"
+        ],
+        "preserve": [
+          "tiny",
+          "tiny-comma",
+          "unbounded",
+          "ordinary",
+          "whole",
+          "negative"
+        ],
+        "scope": "observed",
+        "witness": 17179869248
+      },
+      "single_deletion_minimal": null,
+      "status": "budget",
+      "trace": [
+        {
+          "arm": null,
+          "bits": 60,
+          "role": "base",
+          "seconds": 14.971120708003582,
+          "tree": "84988a8d61e4544983270e676263b5aa722adbfa5eb6a640ae115f26f0b04e71"
+        },
+        {
+          "arm": null,
+          "bits": 20,
+          "role": "input",
+          "seconds": 13.762933332996909,
+          "tree": "2d29ea32a2574816a256b0a0d1422a54f256ec99f90ef148c6debd77507a8c13"
+        },
+        {
+          "arm": null,
+          "bits": 59,
+          "role": "input",
+          "seconds": 17.943119333998766,
+          "tree": "a178c57302835705c366fd8314ce501bf65b55c7aa15cfc4a156b76b54897165"
+        },
+        {
+          "arm": null,
+          "bits": 47,
+          "role": "input",
+          "seconds": 12.834271958003228,
+          "tree": "95b0318d7471e0f61bc708528104f94b045864558ae9f0c911e9c084bb347796"
+        },
+        {
+          "arm": null,
+          "bits": 59,
+          "role": "input",
+          "seconds": 19.06953191699722,
+          "tree": "c0a61e595ad481c2517694b6bc94c9247f56eab61c4475a99866148ce4e4f5a7"
+        },
+        {
+          "arm": null,
+          "bits": 47,
+          "role": "input",
+          "seconds": 17.007969291000336,
+          "tree": "fe84e11bb77174c48e8d60a5a6cf4b75cd9b8f2278dc7ae4b8a5918aec576500"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 15.49830895899504,
+          "tree": "7c1516b728b6ab6980a8bc8c8cb35f81a232dab02184114bc388567acdba09f6"
+        },
+        {
+          "arm": null,
+          "bits": 31,
+          "role": "input",
+          "seconds": 17.977745124997455,
+          "tree": "283d05cc4f44ecd21835a93cdeb3faf0292ac8ac63794b996493adafdfbca82f"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 15.129262665999704,
+          "tree": "3f6e7545f31bbf678aeb1a1e8d01c3712be1ae947104f071466bf40bed8c12d8"
+        },
+        {
+          "arm": null,
+          "bits": 3,
+          "role": "input",
+          "seconds": 18.537404374998005,
+          "tree": "508ac9d0a03be281f0957a5312e00f05137b894a2f16550128926deb56f04785"
+        },
+        {
+          "arm": null,
+          "bits": 23,
+          "role": "input",
+          "seconds": 13.942026874996372,
+          "tree": "7e4dfdae94139ec17de7c0af24444c2af8e37fa756d6cc4b0158164c80d97861"
+        },
+        {
+          "arm": null,
+          "bits": 63,
+          "role": "input",
+          "seconds": 16.18135433300631,
+          "tree": "3517e5811d0c685bd945626e71a5cf9c16ecd1a22d2d9cb76f1e71a797be7331"
+        },
+        {
+          "arm": "exchange",
+          "bits": 15,
+          "role": "search",
+          "seconds": 13.672469917000853,
+          "tree": "a17939b41a5a4f8ae86d323cd6a2c2e7631d0d1a956d25517b36959e92b860b3"
+        },
+        {
+          "arm": "merge",
+          "bits": 47,
+          "role": "search",
+          "seconds": 17.915939874998003,
+          "tree": "3e1360fb26081522c50a081849e9f1e5772fce4614ad0048525330d83d6fb80b"
+        },
+        {
+          "arm": "exchange",
+          "bits": 15,
+          "role": "search",
+          "seconds": 19.079810167000687,
+          "tree": "c6f4ae60c8a9f042f41fd36e474fa5e3e0254f1ab739bbff4987a8d137040afb"
+        },
+        {
+          "arm": "explore",
+          "bits": 0,
+          "role": "search",
+          "seconds": 12.275743792000867,
+          "tree": "7c64a26785c712b31d10585bb74fc6bc670dce256bfd9bbe8bc54d2df99d56ed"
+        },
+        {
+          "arm": "exchange",
+          "bits": 59,
+          "role": "search",
+          "seconds": 15.491712124996411,
+          "tree": "e70732d25494bf8da8ab8b69505ddb043680bcdf7e1f5fa9461db62a85aa6e82"
+        },
+        {
+          "arm": "merge",
+          "bits": 23,
+          "role": "search",
+          "seconds": 13.29394020899781,
+          "tree": "011bd950631989664972ae6fba6dabf006b87a12e88b711fe1222a3e901d52fe"
+        },
+        {
+          "arm": "exchange",
+          "bits": 31,
+          "role": "search",
+          "seconds": 18.118575749998854,
+          "tree": "f24ed07f6d9cd71bb822430a010fcdde095eb0dcbd820018e14f15845c7b1e6e"
+        },
+        {
+          "arm": "explore",
+          "bits": 0,
+          "role": "search",
+          "seconds": 14.233636334000039,
+          "tree": "5a596bc7298a47e7070290e6e040dc3ab2558f2d2d78e8728f39f60c651834d5"
+        },
+        {
+          "arm": "exchange",
+          "bits": 59,
+          "role": "search",
+          "seconds": 12.171770207998634,
+          "tree": "9a9da9dd5302425c5f3057fff1c5e2ae77fbe688280308b39ef02d38bb129c7d"
+        },
+        {
+          "arm": "merge",
+          "bits": 19,
+          "role": "search",
+          "seconds": 14.033572500004084,
+          "tree": "ca44c50819f2660ba8f368c64ec435b7bf6de055593a1cebf26654c0d3999bd1"
+        },
+        {
+          "arm": "exchange",
+          "bits": 59,
+          "role": "search",
+          "seconds": 15.669947333997698,
+          "tree": "5730f18b0ddfd2e4c9a520a7364f4a9ba352d3f41510e09ffb2a7c8fcfd79ecb"
+        },
+        {
+          "arm": "explore",
+          "bits": 0,
+          "role": "search",
+          "seconds": 15.1185269589987,
+          "tree": "6214c44a8468336c1a439965a0ea4e8b471a8fb2829eb0b1d398ed3208a44efd"
+        },
+        {
+          "arm": "exchange",
+          "bits": 16,
+          "role": "search",
+          "seconds": 16.106589791997976,
+          "tree": "fa6796dce30e50a173be8fd6565fd5cb7a8ea65510bfeb6a9efeb45554b8df4e"
+        },
+        {
+          "arm": "enumerate",
+          "bits": 60,
+          "role": "search",
+          "seconds": 16.316484916002082,
+          "tree": "12d174d0dc743e6907defcf8562a0554fc2e433aef839e04231b6d11880a6f88"
+        },
+        {
+          "arm": "exchange",
+          "bits": 44,
+          "role": "search",
+          "seconds": 16.52380099999573,
+          "tree": "6460055b9987e82bda9d035b87c35ccd185646bba90e4bd7d7443e5c8b8bf352"
+        },
+        {
+          "arm": "explore",
+          "bits": 7,
+          "role": "search",
+          "seconds": 13.963105374998122,
+          "tree": "7a957255d11f31a6bcbb4460ae123e732589a729d275298745da5f3c47605a23"
+        },
+        {
+          "arm": "exchange",
+          "bits": 44,
+          "role": "search",
+          "seconds": 17.732643374998588,
+          "tree": "1104b952df0c0283ff78e4d3162e51636d1384c0cb655b0d69a5722a91b53c72"
+        },
+        {
+          "arm": "merge",
+          "bits": 59,
+          "role": "search",
+          "seconds": 17.261845290995552,
+          "tree": "1c89ed1e7f4ecc808a91bae00c79ef593275a843fe849b664df93531c24562d5"
+        },
+        {
+          "arm": "exchange",
+          "bits": 44,
+          "role": "search",
+          "seconds": 21.346788832997845,
+          "tree": "e877fc8a82b09e368a8333943322bd85ae253e339fd7ad3a20ecae69048ef1c8"
+        },
+        {
+          "arm": "explore",
+          "bits": 0,
+          "role": "search",
+          "seconds": 16.398088707996067,
+          "tree": "8c6c602e4e7a2b89844ebc871b87593c3e510435efb99b58f819a0ebf8e9fca1"
+        },
+        {
+          "arm": "exchange",
+          "bits": 44,
+          "role": "search",
+          "seconds": 18.6212825420007,
+          "tree": "5f633350678e2e585ee3a687c668c926c1a9dcda291222d4c506ea3ec31332ab"
+        },
+        {
+          "arm": "merge",
+          "bits": 43,
+          "role": "search",
+          "seconds": 17.811528874997748,
+          "tree": "c54668229858c4f480d1ba34b95cf118be1587d66e59a06f58b50140954038da"
+        },
+        {
+          "arm": "exchange",
+          "bits": 59,
+          "role": "search",
+          "seconds": 20.378315458001452,
+          "tree": "29a431e9632b756978e49bcc239763533b605504bdf4a39d4985655f059db26e"
+        },
+        {
+          "arm": "explore",
+          "bits": 0,
+          "role": "search",
+          "seconds": 12.452889749998576,
+          "tree": "6d4f51132f4edf094905d50faaaaeba4ec15b3a9c21c5e62f2b983d0214fb5f1"
+        }
+      ],
+      "tree": "3517e5811d0c685bd945626e71a5cf9c16ecd1a22d2d9cb76f1e71a797be7331",
+      "wall_seconds": 662.1341465419973
+    },
+    "upstream": [
+      {
+        "build_failure": false,
+        "cpu": 1.382782999999999,
+        "errors": 0,
+        "executed": 6,
+        "failures": 0,
+        "log_digest": "cceb686f37d2d1115663fce1722665f6e53ef4cbd7f7c965e6a902374aa76040",
+        "passed": true,
+        "seconds": 39.79295329099841,
+        "skipped": 0
+      },
+      {
+        "build_failure": false,
+        "cpu": 1.2527200000000027,
+        "errors": 0,
+        "executed": 6,
+        "failures": 0,
+        "log_digest": "c4f5ef5e39ef76354970cd09b2025d83283219575f8c78ff80c26c175ffb2f06",
+        "passed": true,
+        "seconds": 26.64664758300205,
+        "skipped": 0
+      }
+    ]
+  },
+  "14631": {
+    "first": {
+      "gate": {
+        "base": {
+          "checks": {
+            "hidden fields and timestamps": false
+          },
+          "error": null,
+          "passed": false,
+          "seconds": 7.107047459,
+          "tree": "a30ccd886ea5a7d5fb7d020d670b7812757c3de7d05e90c60153b796aa706671"
+        },
+        "confirmations": [
+          {
+            "checks": {
+              "hidden fields and timestamps": true
+            },
+            "error": null,
+            "passed": true,
+            "seconds": 11.59353166599999,
+            "tree": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": true
+            },
+            "error": null,
+            "passed": true,
+            "seconds": 10.660942875000046,
+            "tree": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886"
+          }
+        ],
+        "gate": "a8c9c94f44a9fa53ae072ac66975ec58668b67e1d927da0cd512ca3c066369e0",
+        "inputs": [
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 8.975512750000007,
+            "tree": "0d970e9f5d089b2005f14c065675ccfb0213145c6fa8fd05bfef5da87fe425e2"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 4.947527625000021,
+            "tree": "0da987b0bade9404695bd11903520c6975209bbe7532cd9aa3f404ddfe45ad25"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 3.1663318339999478,
+            "tree": "100d0d40fa0e062bb4c3e577b22ec5f99fb28bebf6b025e399c7d7e2d92f59e6"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 9.615041749999932,
+            "tree": "10f1c73085a173ab06a1507237b4baf48191197acbc92f22da2b4bab8b3c3cce"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 8.500562500000001,
+            "tree": "1d8082e23fbb5f9a367ee0d14ebbcc0082ea748472ce56d677b8cf5b3d1e684e"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 9.477428416999942,
+            "tree": "670892f5b1e886e8aad88f67b7899c55088f0439ff9eb680e2a515efb9847561"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 10.94337145899999,
+            "tree": "72c3f8c33c0f17a873e3c2ebd22344ac7cc8c44a1650c0aa9f43ca65dc7a1aa6"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 8.849570167000024,
+            "tree": "949c66e5a36d17d63530503f9df30625edbc5274471a7d9d5c970dea9ab146c0"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 10.85047341699999,
+            "tree": "b176cab1938055112fe65834d17ca76d0cc54d97faff85d40c8cf0572b27c3c1"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 10.947685167000031,
+            "tree": "b7fd7864a820755aa1e6e4a1c5e31c3caa2d41af3556e820c6cfe1500d7e052f"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 10.078035957999987,
+            "tree": "b9efcd704760e7f450a175a1a1fc2affe09c34a5c1fbc7bb786ef6d0e2f139c5"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 13.48517779100007,
+            "tree": "bc16e48a64b93a8769892bc25a879eb04601fd712b7348db164c751182d949db"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 9.87242870800003,
+            "tree": "e198427f2a267eec6d21de67b2d0c934a4061a0f31805e5b9323fc7ef8791eab"
+          },
+          {
+            "checks": {
+              "hidden fields and timestamps": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 9.192175750000047,
+            "tree": "f5aae221fa4a19234142a8f3bd462d0c95b54595f49b1561fec78bd6f1b9de00"
+          }
+        ],
+        "new_over_failed_pool": true,
+        "passed": true,
+        "report": "d8e66563d5fbbba13c9a3a5f8bb86efa006dea5c8bbd0e29dd40a0469f90f1ac",
+        "status": "passed",
+        "task": "6d466b76669b6bfc4c8252cdf4e3ee36b5da782f5772d28501ab9c6dec0cf69c",
+        "version": 1,
+        "votes": {}
+      },
+      "search": {
+        "attempts": 4,
+        "budget": 12,
+        "commands": 42,
+        "cross_run_required": true,
+        "donors": {
+          "1": [
+            "20241029_OpenHands-CodeAct-2.1-sonnet-20241022"
+          ],
+          "1024": [
+            "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022"
+          ],
+          "2305843009213693952": [
+            "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022"
+          ],
+          "536870912": [
+            "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022"
+          ]
+        },
+        "first_hit": 1,
+        "id": "d8e66563d5fbbba13c9a3a5f8bb86efa006dea5c8bbd0e29dd40a0469f90f1ac",
+        "inputs": {
+          "20240402_sweagent_claude3opus": "b7fd7864a820755aa1e6e4a1c5e31c3caa2d41af3556e820c6cfe1500d7e052f",
+          "20240402_sweagent_gpt4": "b9efcd704760e7f450a175a1a1fc2affe09c34a5c1fbc7bb786ef6d0e2f139c5",
+          "20240509_amazon-q-developer-agent-20240430-dev": "f5aae221fa4a19234142a8f3bd462d0c95b54595f49b1561fec78bd6f1b9de00",
+          "20240615_appmap-navie_gpt4o": "0d970e9f5d089b2005f14c065675ccfb0213145c6fa8fd05bfef5da87fe425e2",
+          "20240628_autocoderover-v20240620": "b176cab1938055112fe65834d17ca76d0cc54d97faff85d40c8cf0572b27c3c1",
+          "20240721_amazon-q-developer-agent-20240719-dev": "1d8082e23fbb5f9a367ee0d14ebbcc0082ea748472ce56d677b8cf5b3d1e684e",
+          "20241016_composio_swekit": "0da987b0bade9404695bd11903520c6975209bbe7532cd9aa3f404ddfe45ad25",
+          "20241025_composio_swekit": "100d0d40fa0e062bb4c3e577b22ec5f99fb28bebf6b025e399c7d7e2d92f59e6",
+          "20241028_agentless-1.5_gpt4o": "e198427f2a267eec6d21de67b2d0c934a4061a0f31805e5b9323fc7ef8791eab",
+          "20241029_OpenHands-CodeAct-2.1-sonnet-20241022": "bc16e48a64b93a8769892bc25a879eb04601fd712b7348db164c751182d949db",
+          "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022": "10f1c73085a173ab06a1507237b4baf48191197acbc92f22da2b4bab8b3c3cce",
+          "20241125_marscode-agent-dev": "670892f5b1e886e8aad88f67b7899c55088f0439ff9eb680e2a515efb9847561",
+          "20241202_agentless-1.5_claude-3.5-sonnet-20241022": "949c66e5a36d17d63530503f9df30625edbc5274471a7d9d5c970dea9ab146c0",
+          "20241202_amazon-q-developer-agent-20241202-dev": "72c3f8c33c0f17a873e3c2ebd22344ac7cc8c44a1650c0aa9f43ca65dc7a1aa6"
+        },
+        "names": [
+          "disabled",
+          "precision",
+          "clean",
+          "change",
+          "ordinary",
+          "required",
+          "unchanged regression"
+        ],
+        "new_over_failed_pool": true,
+        "patch_sha256": "dac40a64e371ad895a80ab6c82ab19fc513a2ee80ba85353f26d0cd0235cfa4c",
+        "residual": null,
+        "single_deletion_minimal": true,
+        "status": "recovered",
+        "trace": [
+          {
+            "arm": null,
+            "bits": 112,
+            "role": "base",
+            "seconds": 16.09993666700001,
+            "tree": "a30ccd886ea5a7d5fb7d020d670b7812757c3de7d05e90c60153b796aa706671"
+          },
+          {
+            "arm": null,
+            "bits": 39,
+            "role": "input",
+            "seconds": 14.913409042000012,
+            "tree": "b7fd7864a820755aa1e6e4a1c5e31c3caa2d41af3556e820c6cfe1500d7e052f"
+          },
+          {
+            "arm": null,
+            "bits": 39,
+            "role": "input",
+            "seconds": 16.022596040999986,
+            "tree": "b9efcd704760e7f450a175a1a1fc2affe09c34a5c1fbc7bb786ef6d0e2f139c5"
+          },
+          {
+            "arm": null,
+            "bits": 39,
+            "role": "input",
+            "seconds": 14.522421791999989,
+            "tree": "f5aae221fa4a19234142a8f3bd462d0c95b54595f49b1561fec78bd6f1b9de00"
+          },
+          {
+            "arm": null,
+            "bits": 47,
+            "role": "input",
+            "seconds": 18.577803500000016,
+            "tree": "0d970e9f5d089b2005f14c065675ccfb0213145c6fa8fd05bfef5da87fe425e2"
+          },
+          {
+            "arm": null,
+            "bits": 39,
+            "role": "input",
+            "seconds": 20.18046295900001,
+            "tree": "b176cab1938055112fe65834d17ca76d0cc54d97faff85d40c8cf0572b27c3c1"
+          },
+          {
+            "arm": null,
+            "bits": 0,
+            "role": "input",
+            "seconds": 18.380238541999972,
+            "tree": "1d8082e23fbb5f9a367ee0d14ebbcc0082ea748472ce56d677b8cf5b3d1e684e"
+          },
+          {
+            "arm": null,
+            "bits": 0,
+            "role": "input",
+            "seconds": 9.59498245900005,
+            "tree": "0da987b0bade9404695bd11903520c6975209bbe7532cd9aa3f404ddfe45ad25"
+          },
+          {
+            "arm": null,
+            "bits": 0,
+            "role": "input",
+            "seconds": 11.874370541000019,
+            "tree": "100d0d40fa0e062bb4c3e577b22ec5f99fb28bebf6b025e399c7d7e2d92f59e6"
+          },
+          {
+            "arm": null,
+            "bits": 16,
+            "role": "input",
+            "seconds": 18.444934791000037,
+            "tree": "e198427f2a267eec6d21de67b2d0c934a4061a0f31805e5b9323fc7ef8791eab"
+          },
+          {
+            "arm": null,
+            "bits": 63,
+            "role": "input",
+            "seconds": 19.002694292,
+            "tree": "bc16e48a64b93a8769892bc25a879eb04601fd712b7348db164c751182d949db"
+          },
+          {
+            "arm": null,
+            "bits": 63,
+            "role": "input",
+            "seconds": 19.44709291600003,
+            "tree": "10f1c73085a173ab06a1507237b4baf48191197acbc92f22da2b4bab8b3c3cce"
+          },
+          {
+            "arm": null,
+            "bits": 48,
+            "role": "input",
+            "seconds": 19.708528833000003,
+            "tree": "670892f5b1e886e8aad88f67b7899c55088f0439ff9eb680e2a515efb9847561"
+          },
+          {
+            "arm": null,
+            "bits": 39,
+            "role": "input",
+            "seconds": 18.074435250000022,
+            "tree": "949c66e5a36d17d63530503f9df30625edbc5274471a7d9d5c970dea9ab146c0"
+          },
+          {
+            "arm": null,
+            "bits": 63,
+            "role": "input",
+            "seconds": 17.035152583000013,
+            "tree": "72c3f8c33c0f17a873e3c2ebd22344ac7cc8c44a1650c0aa9f43ca65dc7a1aa6"
+          },
+          {
+            "arm": "link",
+            "bits": 127,
+            "role": "search",
+            "seconds": 20.852947125000014,
+            "tree": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886"
+          },
+          {
+            "arm": null,
+            "bits": 119,
+            "role": "reduce",
+            "seconds": 17.270792417000052,
+            "tree": "772aee36fbc632739d1b9c85c6fe74bbdc871b0f219a910a246a8c96ac3ad800"
+          },
+          {
+            "arm": null,
+            "bits": 39,
+            "role": "reduce",
+            "seconds": 21.727033125000048,
+            "tree": "2a2375e6dd63997653770bec2b7921d9db3233f6caa6fe111ea5c7cb4676ee4d"
+          },
+          {
+            "arm": null,
+            "bits": 120,
+            "role": "reduce",
+            "seconds": 17.44056891599996,
+            "tree": "99c0930550e20d18fcf98cedddc0ea6fd6724289666af4525ee005af415f30c7"
+          }
+        ],
+        "tree": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886",
+        "wall_seconds": 375.368122708
+      },
+      "upstream": [
+        {
+          "base": {
+            "errors": [],
+            "executed": 120,
+            "failed": [
+              "forms_tests.tests.test_forms.FormsTestCase.test_datetime_clean_disabled_callable_initial_bound_field",
+              "forms_tests.tests.test_forms.FormsTestCase.test_datetime_clean_disabled_callable_initial_microseconds"
+            ],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                2,
+                false
+              ],
+              [
+                false,
+                true,
+                true,
+                2,
+                false
+              ],
+              [
+                true,
+                false,
+                true,
+                3,
+                false
+              ],
+              [
+                true,
+                true,
+                true,
+                3,
+                false
+              ]
+            ],
+            "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "seconds": 43.50735687500014,
+            "skipped": 0,
+            "tree": "a30ccd886ea5a7d5fb7d020d670b7812757c3de7d05e90c60153b796aa706671"
+          },
+          "proposal": {
+            "errors": [],
+            "executed": 120,
+            "failed": [],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                2,
+                false
+              ],
+              [
+                false,
+                true,
+                true,
+                2,
+                false
+              ],
+              [
+                true,
+                false,
+                true,
+                2,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                2,
+                true
+              ]
+            ],
+            "patch": "dac40a64e371ad895a80ab6c82ab19fc513a2ee80ba85353f26d0cd0235cfa4c",
+            "seconds": 27.552312040999823,
+            "skipped": 0,
+            "tree": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886"
+          },
+          "upstream": {
+            "errors": [],
+            "executed": 120,
+            "failed": [],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                1,
+                true
+              ]
+            ],
+            "patch": "d65e7d811798988a0422d3345e4427d701bd81b7d0158379086b932cc928a1d7",
+            "seconds": 32.96253554200007,
+            "skipped": 0,
+            "tree": "f9f18c0a841cb323361d60756d57e4bf0de3bf08845549e6326ea0df7da998f9"
+          }
+        }
+      ]
+    },
+    "initial_checks": [
+      {
+        "build_failure": false,
+        "cpu": 1.1109569999999902,
+        "errors": 0,
+        "executed": 15,
+        "failures": 0,
+        "log_digest": "95c71de230a96fafe6aba63a6f476fe849d30695fd97cde681a538d85bf28603",
+        "passed": true,
+        "seconds": 14.372075999999993,
+        "skipped": 0
+      },
+      {
+        "build_failure": false,
+        "cpu": 1.2066210000000108,
+        "errors": 0,
+        "executed": 15,
+        "failures": 0,
+        "log_digest": "513e1268575ed75a4159f51796a5755a6473dc6a6da90cf5175ce1f0762451fd",
+        "passed": true,
+        "seconds": 19.339858833999983,
+        "skipped": 0
+      }
+    ],
+    "revised": {
+      "gate": {
+        "base": {
+          "checks": {
+            "repeat validation": false
+          },
+          "error": null,
+          "passed": false,
+          "seconds": 1.4982947909998074,
+          "tree": "a30ccd886ea5a7d5fb7d020d670b7812757c3de7d05e90c60153b796aa706671"
+        },
+        "confirmations": [
+          {
+            "checks": {
+              "repeat validation": true
+            },
+            "error": null,
+            "passed": true,
+            "seconds": 1.6866021249998084,
+            "tree": "82644bfb19d985796ff46ead8d59e1385f9b089b68d8748040793b26cdd3743c"
+          },
+          {
+            "checks": {
+              "repeat validation": true
+            },
+            "error": null,
+            "passed": true,
+            "seconds": 1.2145959159997801,
+            "tree": "82644bfb19d985796ff46ead8d59e1385f9b089b68d8748040793b26cdd3743c"
+          }
+        ],
+        "gate": "712e7260668ca81200fb53e1b18f544e47bd9caaeb5fed269765250b25ded18b",
+        "inputs": [
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.3564375000000837,
+            "tree": "0d970e9f5d089b2005f14c065675ccfb0213145c6fa8fd05bfef5da87fe425e2"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 0.6636505829997077,
+            "tree": "0da987b0bade9404695bd11903520c6975209bbe7532cd9aa3f404ddfe45ad25"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 0.6105190829998719,
+            "tree": "100d0d40fa0e062bb4c3e577b22ec5f99fb28bebf6b025e399c7d7e2d92f59e6"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.493223209000007,
+            "tree": "10f1c73085a173ab06a1507237b4baf48191197acbc92f22da2b4bab8b3c3cce"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.5435591659997954,
+            "tree": "1d8082e23fbb5f9a367ee0d14ebbcc0082ea748472ce56d677b8cf5b3d1e684e"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.4057482500002152,
+            "tree": "670892f5b1e886e8aad88f67b7899c55088f0439ff9eb680e2a515efb9847561"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.4400544170002831,
+            "tree": "72c3f8c33c0f17a873e3c2ebd22344ac7cc8c44a1650c0aa9f43ca65dc7a1aa6"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.3410009160002119,
+            "tree": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.3533057499998904,
+            "tree": "949c66e5a36d17d63530503f9df30625edbc5274471a7d9d5c970dea9ab146c0"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.467099208000036,
+            "tree": "b176cab1938055112fe65834d17ca76d0cc54d97faff85d40c8cf0572b27c3c1"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.465397416000087,
+            "tree": "b7fd7864a820755aa1e6e4a1c5e31c3caa2d41af3556e820c6cfe1500d7e052f"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.337151791999986,
+            "tree": "b9efcd704760e7f450a175a1a1fc2affe09c34a5c1fbc7bb786ef6d0e2f139c5"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.288755124999625,
+            "tree": "bc16e48a64b93a8769892bc25a879eb04601fd712b7348db164c751182d949db"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.0888247090001641,
+            "tree": "e198427f2a267eec6d21de67b2d0c934a4061a0f31805e5b9323fc7ef8791eab"
+          },
+          {
+            "checks": {
+              "repeat validation": false
+            },
+            "error": null,
+            "passed": false,
+            "seconds": 1.2714678749998711,
+            "tree": "f5aae221fa4a19234142a8f3bd462d0c95b54595f49b1561fec78bd6f1b9de00"
+          }
+        ],
+        "new_over_failed_pool": true,
+        "passed": true,
+        "report": "ed17b0fbdaaaaecac8c257349cdcf37e762456ea8e940281ef86c37e7ad33bdc",
+        "status": "passed",
+        "task": "e6069ea68cf883f663c1ce3379d52460983369d64d63672ad919750b75cf0ea7",
+        "version": 1,
+        "votes": {}
+      },
+      "search": {
+        "attempts": 12,
+        "budget": 12,
+        "commands": 90,
+        "cross_run_required": true,
+        "donors": {
+          "1": [
+            "first-repair",
+            "previous/20241029_OpenHands-CodeAct-2.1-sonnet-20241022"
+          ],
+          "16777216": [
+            "previous/20240628_autocoderover-v20240620",
+            "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "17592186044416": [
+            "previous/20240509_amazon-q-developer-agent-20240430-dev",
+            "previous/20241016_composio_swekit",
+            "previous/20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+            "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "18446744073709551616": [
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "262144": [
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "288230376151711744": [
+            "previous/20240509_amazon-q-developer-agent-20240430-dev",
+            "previous/20240721_amazon-q-developer-agent-20240719-dev",
+            "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "4294967296": [
+            "previous/20240628_autocoderover-v20240620",
+            "previous/20241016_composio_swekit",
+            "previous/20241025_composio_swekit",
+            "previous/20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+            "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "549755813888": [
+            "previous/20240615_appmap-navie_gpt4o",
+            "previous/20240628_autocoderover-v20240620",
+            "previous/20240721_amazon-q-developer-agent-20240719-dev",
+            "previous/20241025_composio_swekit",
+            "previous/20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+            "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "68719476736": [
+            "previous/20240628_autocoderover-v20240620",
+            "previous/20240721_amazon-q-developer-agent-20240719-dev",
+            "previous/20241016_composio_swekit",
+            "previous/20241025_composio_swekit",
+            "previous/20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+            "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "8192": [
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ],
+          "8589934592": [
+            "previous/20240628_autocoderover-v20240620",
+            "previous/20241016_composio_swekit",
+            "previous/20241025_composio_swekit",
+            "previous/20241029_OpenHands-CodeAct-2.1-sonnet-20241022",
+            "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022",
+            "previous/20241202_amazon-q-developer-agent-20241202-dev"
+          ]
+        },
+        "first_hit": 1,
+        "id": "ed17b0fbdaaaaecac8c257349cdcf37e762456ea8e940281ef86c37e7ad33bdc",
+        "inputs": {
+          "first-repair": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886",
+          "previous/20240402_sweagent_claude3opus": "b7fd7864a820755aa1e6e4a1c5e31c3caa2d41af3556e820c6cfe1500d7e052f",
+          "previous/20240402_sweagent_gpt4": "b9efcd704760e7f450a175a1a1fc2affe09c34a5c1fbc7bb786ef6d0e2f139c5",
+          "previous/20240509_amazon-q-developer-agent-20240430-dev": "f5aae221fa4a19234142a8f3bd462d0c95b54595f49b1561fec78bd6f1b9de00",
+          "previous/20240615_appmap-navie_gpt4o": "0d970e9f5d089b2005f14c065675ccfb0213145c6fa8fd05bfef5da87fe425e2",
+          "previous/20240628_autocoderover-v20240620": "b176cab1938055112fe65834d17ca76d0cc54d97faff85d40c8cf0572b27c3c1",
+          "previous/20240721_amazon-q-developer-agent-20240719-dev": "1d8082e23fbb5f9a367ee0d14ebbcc0082ea748472ce56d677b8cf5b3d1e684e",
+          "previous/20241016_composio_swekit": "0da987b0bade9404695bd11903520c6975209bbe7532cd9aa3f404ddfe45ad25",
+          "previous/20241025_composio_swekit": "100d0d40fa0e062bb4c3e577b22ec5f99fb28bebf6b025e399c7d7e2d92f59e6",
+          "previous/20241028_agentless-1.5_gpt4o": "e198427f2a267eec6d21de67b2d0c934a4061a0f31805e5b9323fc7ef8791eab",
+          "previous/20241029_OpenHands-CodeAct-2.1-sonnet-20241022": "bc16e48a64b93a8769892bc25a879eb04601fd712b7348db164c751182d949db",
+          "previous/20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022": "10f1c73085a173ab06a1507237b4baf48191197acbc92f22da2b4bab8b3c3cce",
+          "previous/20241125_marscode-agent-dev": "670892f5b1e886e8aad88f67b7899c55088f0439ff9eb680e2a515efb9847561",
+          "previous/20241202_agentless-1.5_claude-3.5-sonnet-20241022": "949c66e5a36d17d63530503f9df30625edbc5274471a7d9d5c970dea9ab146c0",
+          "previous/20241202_amazon-q-developer-agent-20241202-dev": "72c3f8c33c0f17a873e3c2ebd22344ac7cc8c44a1650c0aa9f43ca65dc7a1aa6"
+        },
+        "names": [
+          "disabled",
+          "precision",
+          "clean",
+          "change",
+          "ordinary",
+          "required",
+          "file default",
+          "unchanged regression"
+        ],
+        "new_over_failed_pool": true,
+        "patch_sha256": "d873797a80317c6fdcd79044122016e2cf2f24d840fa993404123497e6161e41",
+        "residual": null,
+        "single_deletion_minimal": false,
+        "status": "recovered",
+        "trace": [
+          {
+            "arm": null,
+            "bits": 176,
+            "role": "base",
+            "seconds": 49.56767883300017,
+            "tree": "a30ccd886ea5a7d5fb7d020d670b7812757c3de7d05e90c60153b796aa706671"
+          },
+          {
+            "arm": null,
+            "bits": 103,
+            "role": "input",
+            "seconds": 53.73046070800001,
+            "tree": "b7fd7864a820755aa1e6e4a1c5e31c3caa2d41af3556e820c6cfe1500d7e052f"
+          },
+          {
+            "arm": null,
+            "bits": 103,
+            "role": "input",
+            "seconds": 59.24428741700012,
+            "tree": "b9efcd704760e7f450a175a1a1fc2affe09c34a5c1fbc7bb786ef6d0e2f139c5"
+          },
+          {
+            "arm": null,
+            "bits": 103,
+            "role": "input",
+            "seconds": 51.834162542000286,
+            "tree": "f5aae221fa4a19234142a8f3bd462d0c95b54595f49b1561fec78bd6f1b9de00"
+          },
+          {
+            "arm": null,
+            "bits": 111,
+            "role": "input",
+            "seconds": 51.566876749999665,
+            "tree": "0d970e9f5d089b2005f14c065675ccfb0213145c6fa8fd05bfef5da87fe425e2"
+          },
+          {
+            "arm": null,
+            "bits": 103,
+            "role": "input",
+            "seconds": 56.37962887499998,
+            "tree": "b176cab1938055112fe65834d17ca76d0cc54d97faff85d40c8cf0572b27c3c1"
+          },
+          {
+            "arm": null,
+            "bits": 0,
+            "role": "input",
+            "seconds": 55.25802758400005,
+            "tree": "1d8082e23fbb5f9a367ee0d14ebbcc0082ea748472ce56d677b8cf5b3d1e684e"
+          },
+          {
+            "arm": null,
+            "bits": 0,
+            "role": "input",
+            "seconds": 28.43878533399993,
+            "tree": "0da987b0bade9404695bd11903520c6975209bbe7532cd9aa3f404ddfe45ad25"
+          },
+          {
+            "arm": null,
+            "bits": 0,
+            "role": "input",
+            "seconds": 33.08031145799987,
+            "tree": "100d0d40fa0e062bb4c3e577b22ec5f99fb28bebf6b025e399c7d7e2d92f59e6"
+          },
+          {
+            "arm": null,
+            "bits": 80,
+            "role": "input",
+            "seconds": 73.1183698750001,
+            "tree": "e198427f2a267eec6d21de67b2d0c934a4061a0f31805e5b9323fc7ef8791eab"
+          },
+          {
+            "arm": null,
+            "bits": 127,
+            "role": "input",
+            "seconds": 81.43446133299994,
+            "tree": "bc16e48a64b93a8769892bc25a879eb04601fd712b7348db164c751182d949db"
+          },
+          {
+            "arm": null,
+            "bits": 63,
+            "role": "input",
+            "seconds": 91.14421395799991,
+            "tree": "10f1c73085a173ab06a1507237b4baf48191197acbc92f22da2b4bab8b3c3cce"
+          },
+          {
+            "arm": null,
+            "bits": 48,
+            "role": "input",
+            "seconds": 51.73048391700013,
+            "tree": "670892f5b1e886e8aad88f67b7899c55088f0439ff9eb680e2a515efb9847561"
+          },
+          {
+            "arm": null,
+            "bits": 103,
+            "role": "input",
+            "seconds": 17.698045083000125,
+            "tree": "949c66e5a36d17d63530503f9df30625edbc5274471a7d9d5c970dea9ab146c0"
+          },
+          {
+            "arm": null,
+            "bits": 127,
+            "role": "input",
+            "seconds": 10.279057416999876,
+            "tree": "72c3f8c33c0f17a873e3c2ebd22344ac7cc8c44a1650c0aa9f43ca65dc7a1aa6"
+          },
+          {
+            "arm": null,
+            "bits": 191,
+            "role": "input",
+            "seconds": 7.976949375000004,
+            "tree": "909f549cd35825a108fb3e6682a469fa8ac8a26d23b4ef6066ba08f794771886"
+          },
+          {
+            "arm": "link",
+            "bits": 255,
+            "role": "search",
+            "seconds": 8.390774417000102,
+            "tree": "adea6a3d741ae84935d8edbe2487e04f524b44f9244ddfeb566a5bd78202f57b"
+          },
+          {
+            "arm": null,
+            "bits": 247,
+            "role": "reduce",
+            "seconds": 7.208589208000376,
+            "tree": "b541e31cb0ef5a6d662f62df6aff4fe3a493e562e7ce38d13e64a7f6f21db4bd"
+          },
+          {
+            "arm": null,
+            "bits": 103,
+            "role": "reduce",
+            "seconds": 6.061901500000204,
+            "tree": "0e8a88d7a746055de1b4c262f88e140f55030fe8758326cd46e8854eddefa92b"
+          },
+          {
+            "arm": null,
+            "bits": 191,
+            "role": "reduce",
+            "seconds": 6.202033582999775,
+            "tree": "24d88125a6004e2916aaaad0d8f8c9d06741159d7cd690a60a0d32e06cf4e671"
+          },
+          {
+            "arm": null,
+            "bits": 103,
+            "role": "reduce",
+            "seconds": 5.637186166999982,
+            "tree": "eb71650ad56a374c5d0490e059f032cb3727fd43016f3148ea3f07c210fff7de"
+          },
+          {
+            "arm": null,
+            "bits": 27,
+            "role": "reduce",
+            "seconds": 5.654341208999995,
+            "tree": "b1e827d9b00e5db1ceb240643cd3f81590c315b3c9581c13e119c8a4b82795a9"
+          },
+          {
+            "arm": null,
+            "bits": 252,
+            "role": "reduce",
+            "seconds": 6.4772778749998,
+            "tree": "442689f1fc3dd28887edabcd96e01892efd2608d1afefed92ef4d0d4523dc970"
+          },
+          {
+            "arm": null,
+            "bits": 24,
+            "role": "reduce",
+            "seconds": 4.9261494169995785,
+            "tree": "c56c06a54d1c95837df5d8fe8f59d43866d622ef51eb136c202728ad63328dd8"
+          },
+          {
+            "arm": null,
+            "bits": 252,
+            "role": "reduce",
+            "seconds": 4.873236333000023,
+            "tree": "c2d4f14aae07a3fdced5656f480da356c50d4abf26d849a170f71d7b8cde8b4d"
+          },
+          {
+            "arm": null,
+            "bits": 123,
+            "role": "reduce",
+            "seconds": 4.700694000000112,
+            "tree": "a9894123567d0b9f51b17d06a2a4b8aec3178cca8c414abebda753800683cd28"
+          },
+          {
+            "arm": null,
+            "bits": 255,
+            "role": "reduce",
+            "seconds": 4.691455458999826,
+            "tree": "82644bfb19d985796ff46ead8d59e1385f9b089b68d8748040793b26cdd3743c"
+          },
+          {
+            "arm": null,
+            "bits": 247,
+            "role": "reduce",
+            "seconds": 4.609442666999712,
+            "tree": "4c3416d28eb0a2221c4ecd6b5fd931fe0eb0d134b8a47cb72c695a17b59c5327"
+          }
+        ],
+        "tree": "82644bfb19d985796ff46ead8d59e1385f9b089b68d8748040793b26cdd3743c",
+        "wall_seconds": 874.7298541670002
+      },
+      "upstream": [
+        {
+          "base": {
+            "errors": [],
+            "executed": 120,
+            "failed": [
+              "forms_tests.tests.test_forms.FormsTestCase.test_datetime_clean_disabled_callable_initial_bound_field",
+              "forms_tests.tests.test_forms.FormsTestCase.test_datetime_clean_disabled_callable_initial_microseconds"
+            ],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                2,
+                false
+              ],
+              [
+                false,
+                true,
+                true,
+                2,
+                false
+              ],
+              [
+                true,
+                false,
+                true,
+                3,
+                false
+              ],
+              [
+                true,
+                true,
+                true,
+                3,
+                false
+              ]
+            ],
+            "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "seconds": 2.2465284999998403,
+            "skipped": 0,
+            "tree": "a30ccd886ea5a7d5fb7d020d670b7812757c3de7d05e90c60153b796aa706671"
+          },
+          "proposal": {
+            "errors": [],
+            "executed": 120,
+            "failed": [],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                1,
+                true
+              ]
+            ],
+            "patch": "d873797a80317c6fdcd79044122016e2cf2f24d840fa993404123497e6161e41",
+            "seconds": 2.499445041999934,
+            "skipped": 0,
+            "tree": "82644bfb19d985796ff46ead8d59e1385f9b089b68d8748040793b26cdd3743c"
+          },
+          "upstream": {
+            "errors": [],
+            "executed": 120,
+            "failed": [],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                1,
+                true
+              ]
+            ],
+            "patch": "d65e7d811798988a0422d3345e4427d701bd81b7d0158379086b932cc928a1d7",
+            "seconds": 2.3354134999999587,
+            "skipped": 0,
+            "tree": "f9f18c0a841cb323361d60756d57e4bf0de3bf08845549e6326ea0df7da998f9"
+          }
+        },
+        {
+          "base": {
+            "errors": [],
+            "executed": 120,
+            "failed": [
+              "forms_tests.tests.test_forms.FormsTestCase.test_datetime_clean_disabled_callable_initial_bound_field",
+              "forms_tests.tests.test_forms.FormsTestCase.test_datetime_clean_disabled_callable_initial_microseconds"
+            ],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                2,
+                false
+              ],
+              [
+                false,
+                true,
+                true,
+                2,
+                false
+              ],
+              [
+                true,
+                false,
+                true,
+                3,
+                false
+              ],
+              [
+                true,
+                true,
+                true,
+                3,
+                false
+              ]
+            ],
+            "patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "seconds": 2.302724292000221,
+            "skipped": 0,
+            "tree": "a30ccd886ea5a7d5fb7d020d670b7812757c3de7d05e90c60153b796aa706671"
+          },
+          "proposal": {
+            "errors": [],
+            "executed": 120,
+            "failed": [],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                1,
+                true
+              ]
+            ],
+            "patch": "d873797a80317c6fdcd79044122016e2cf2f24d840fa993404123497e6161e41",
+            "seconds": 2.8073051669998677,
+            "skipped": 0,
+            "tree": "82644bfb19d985796ff46ead8d59e1385f9b089b68d8748040793b26cdd3743c"
+          },
+          "upstream": {
+            "errors": [],
+            "executed": 120,
+            "failed": [],
+            "files": [
+              [
+                false,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                false,
+                true,
+                1,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                1,
+                true
+              ]
+            ],
+            "patch": "d65e7d811798988a0422d3345e4427d701bd81b7d0158379086b932cc928a1d7",
+            "seconds": 2.1694759169999998,
+            "skipped": 0,
+            "tree": "f9f18c0a841cb323361d60756d57e4bf0de3bf08845549e6326ea0df7da998f9"
+          }
+        }
+      ]
+    }
+  }
+}
