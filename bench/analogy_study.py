@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import resource
+import subprocess
 import time
 
 from mosaic.workspace import digest
@@ -128,7 +130,18 @@ def execute(case, folder, control, trial, plan):
                 require(digest(get_tree(repo, case)) == trial["base"], "changed base")
                 apply_bytes(repo, data)
                 require(digest(get_tree(repo, case)) == key, "Git application")
-                raw = invoke(case, repo, {"names": names, "modules": CONFIG[case]["modules"]})
+                start = time.monotonic()
+                before = resource.getrusage(resource.RUSAGE_CHILDREN)
+                try:
+                    raw = invoke(case, repo, {"names": names, "modules": CONFIG[case]["modules"]})
+                except subprocess.TimeoutExpired as exc:
+                    after = resource.getrusage(resource.RUSAGE_CHILDREN)
+                    raw = {
+                        "error": "timeout",
+                        "timeout": exc.timeout,
+                        "seconds": time.monotonic() - start,
+                        "cpu": after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime,
+                    }
                 require(digest(get_tree(repo, case)) == key, "mutated source")
             atomic(path, {"tree": key, "phase": phase, "raw": raw})
         saved = read(path)
@@ -147,6 +160,8 @@ def execute(case, folder, control, trial, plan):
             "cpu": raw["cpu"],
             "digest": digest(raw),
         }
+        if "timeout" in raw:
+            row["timeout"] = raw["timeout"]
         evidence[tag] = row
         print(case, tag[:14], sum(observed.values()) if observed else None, len(tests), flush=True)
         return bool(observed and all(observed.values()))
