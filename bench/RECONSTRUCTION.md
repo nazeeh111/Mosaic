@@ -67,3 +67,24 @@ undo restores the unmodified host operation. This intervention tests
 one specific derivation. A different derivation may also exist. An empty
 or broken command, unexpected source identity or disagreement on the
 solution stops the run. A successful check only covers its stated domain.
+
+## Local verification record
+
+The [retained verdicts](results/reconstruction.jsonl) come from running
+the standalone checker with the recipes in `14e5014` on the original
+archives. The search engine did not run during this experiment. All 37
+input trees failed their respective gates. The three proposals each
+passed twice and matched their respective reference observations.
+All seven donor withdrawals failed. The Django forms comparisons also
+required the complete 120-test module to pass in both confirmations.
+
+| Case | Distinct inputs rejected | Withdrawals rejected | Reference observations per confirmation |
+| --- | ---: | ---: | ---: |
+| Django 14315 | 12 | 3 | 396 |
+| SymPy 19783 | 10 | 2 | 266 |
+| Django 14631 | 15 | 2 | 4 |
+
+The JSONL records contain observed preparation and execution wall times
+under concurrent local load. They exclude the original agents, the
+search and the downloads. No inference was performed. A Boolean false
+in `inputs` or `withdrawals` means that version did not pass the gate.
