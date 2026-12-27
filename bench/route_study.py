@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import math
@@ -26,14 +27,14 @@ def split(key):
     return int(hashlib.sha256(key.encode()).hexdigest(), 16) % 5
 
 
-def dataset():
+def dataset(raw=False):
     lock = json.loads(PIN.read_text())
     root = f"https://raw.githubusercontent.com/SWE-bench/experiments/{lock['revision']}/evaluation/verified"
     matrix = {}
     issues = None
     checks = {}
     for name, r in lock["models"].items():
-        raw = source(
+        payload = source(
             f"{root}/{name}/per_instance_details.json",
             r["data"],
             DATA / "modern" / (name + ".json"),
@@ -41,7 +42,7 @@ def dataset():
         text = source(
             f"{root}/{name}/metadata.yaml", r["meta"], DATA / "modern" / (name + ".yaml")
         ).decode()
-        records = json.loads(raw)
+        records = json.loads(payload)
         if issues is not None and set(records) != issues:
             raise ValueError("different issue coverage")
         issues = set(records)
@@ -58,6 +59,13 @@ def dataset():
             "calls": sum(r["api_calls"] for r in records.values()),
         }
 
+    if not raw:
+        for label, check in checks.items():
+            if (
+                check["aggregate"] is None
+                or abs(check["aggregate"] - check["instance_percent"]) > 0.05
+            ):
+                del matrix[label]
     inspected = {d["id"] for d in json.loads(LOCK.read_text())["tasks"].values()}
     inspected.update(f"astropy__astropy-{n}" for n in (12907, 13033, 13236))
     rows = []
@@ -200,7 +208,12 @@ def difference(rows, loss):
 
 
 def main():
-    rows, checks, excluded = dataset()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--raw", action="store_true", help="include the inconsistent column for audit"
+    )
+    args = parser.parse_args()
+    rows, checks, excluded = dataset(args.raw)
     print("Retained", len(rows), "issues. Excluded", len(excluded), flush=True)
     print(
         "Inconsistent metadata",
@@ -211,6 +224,7 @@ def main():
         "checks": checks,
         "excluded": excluded,
         "cases": len(rows),
+        "models": sorted(rows[0]["outcomes"]),
         "plans": {},
     }
     for loss in LOSSES:
@@ -245,7 +259,9 @@ def main():
             delta,
             flush=True,
         )
-        (DATA / "routing-results.json").write_text(json.dumps(result, sort_keys=True) + "\n")
+        (DATA / ("routing-results.json" if args.raw else "routing-clean.json")).write_text(
+            json.dumps(result, sort_keys=True) + "\n"
+        )
 
 
 if __name__ == "__main__":

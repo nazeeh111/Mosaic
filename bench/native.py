@@ -32,6 +32,8 @@ def python(case):
 def run(case, root, stage):
     script = HERE / ("probes.py" if stage == "probe" else "oracle.py")
     command = [python(case), "-I", "-B", str(script), case, str(root), str(DATA / "deps")]
+    if stage == "oracle":
+        command.extend(CASES[case])
     start = time.perf_counter()
     cpu = resource.getrusage(resource.RUSAGE_CHILDREN)
     try:
@@ -121,6 +123,7 @@ def calibrate(case):
         and not p["negative"]["errors"].get("load")
         and p["positive"].get("bits") == target
         and o["negative"].get("passed") is False
+        and o["negative"].get("executed", 0) > 0
         and o["positive"].get("passed") is True
     )
     return info

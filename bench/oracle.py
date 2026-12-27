@@ -108,9 +108,28 @@ def suite_for(case, root):
 
 
 def main():
-    case, directory, deps = sys.argv[1:]
+    case, directory, deps, *sources = sys.argv[1:]
     root = Path(directory).resolve()
     sys.path[:0] = [str(root), str(Path(deps).resolve())]
+    # An uncompilable submission cannot import its API. Record a build
+    # failure separately. Dependency and harness failures still abort.
+    for source in sources:
+        try:
+            compile((root / source).read_bytes(), source, "exec")
+        except SyntaxError as exc:
+            print(
+                json.dumps(
+                    {
+                        "passed": False,
+                        "executed": 0,
+                        "skipped": 0,
+                        "failed": [],
+                        "errors": ["build"],
+                        "log": f"{source}:{exc.lineno} {exc.msg}",
+                    }
+                )
+            )
+            return
     suite = suite_for(case, root)
     stream = io.StringIO()
     result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)

@@ -12,10 +12,11 @@ from pathlib import Path
 
 from . import __version__
 from .adapters import import_trace
-from .control import certify, drive, read_json, resume_point
+from .control import certify, drive, history_row, read_json, resume_point
 from .engine import recover, verify
 from .execution import capture, discover
 from .ledger import Ledger
+from .routing import read_history
 from .search import METHODS, fit
 from .workspace import Workspace, read_tree
 
@@ -66,6 +67,7 @@ def parser():
     run.add_argument(
         "--meter", choices=["codex"], help="record turn.completed usage from Codex JSONL"
     )
+    run.add_argument("--agent", help="stable local agent identifier for outcome history")
     run.add_argument("--timeout", type=float, default=900)
     run.add_argument("--interval", type=float, default=0.25)
     run.add_argument("--from-next", type=Path)
@@ -107,6 +109,19 @@ def parser():
     d = sub.add_parser("drive", help="run an explicit bounded agent plan, recovering between calls")
     d.add_argument("plan", type=Path)
     d.add_argument("--policy", type=Path)
+    d.add_argument(
+        "--history", type=Path, help="choose among the declared agents using previous attempts"
+    )
+    rate = sub.add_parser(
+        "history", help="grade priced attempts against a second contract and emit one JSONL row"
+    )
+    rate.add_argument("--gate", required=True, type=Path)
+    rate.add_argument("--family", required=True)
+    route = sub.add_parser(
+        "route", help="estimate a sequence from local history without invoking any agents"
+    )
+    route.add_argument("request", type=Path)
+    route.add_argument("--history", required=True, type=Path)
     return p
 
 
@@ -152,6 +167,7 @@ def dispatch(args, ledger):
             task=task,
             usd=args.usd,
             meter=args.meter,
+            agent=args.agent,
             inherit=args.inherit,
         )
         emit(outcome)
@@ -219,9 +235,14 @@ def dispatch(args, ledger):
         result = certify(ledger, args.report, read_json(args.gate), args.repeat)
         emit(result)
         return 0 if result["passed"] else 1
+    elif action == "history":
+        print(json.dumps(history_row(ledger, read_json(args.gate), args.family), allow_nan=False))
     elif action == "drive":
         result = drive(
-            ledger, read_json(args.plan), policy=read_json(args.policy) if args.policy else None
+            ledger,
+            read_json(args.plan),
+            policy=read_json(args.policy) if args.policy else None,
+            router=read_history(args.history) if args.history else None,
         )
         emit(result)
         return 0 if result["solved"] else 1
@@ -243,6 +264,9 @@ def main(argv=None):
                     args.timeout,
                 )
             )
+            return 0
+        if args.action == "route":
+            emit(read_history(args.history).advise(**read_json(args.request)))
             return 0
         if args.action == "learn":
             records = [read_json(p) for p in args.receipts]

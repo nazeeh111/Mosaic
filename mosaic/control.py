@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .engine import recover, verify
 from .execution import capture, evaluate
+from .routing import money
 from .search import feedback
 from .workspace import Workspace, _check_command, digest
 
@@ -37,12 +38,7 @@ def resume_point(ledger, card):
     return tree, task
 
 
-def certify(ledger, report_path, spec, repeat=2):
-    """Replay a sealed proposal, base and full input pool on a second contract."""
-    report = read_json(report_path)
-    ws = ledger.ws
-    if report["task"] != ws.key or report["winner"] is None or repeat < 1:
-        raise ValueError("expected a solution report for this task and a positive repeat count")
+def _gate(ws, spec):
     gate = Workspace(ws.repo, ws.state, ws.revision, spec)
     if gate.base != ws.base or gate.spec.get("requires", {}) != ws.spec.get("requires", {}):
         raise ValueError("gate must use the same editable paths and requirements")
@@ -50,6 +46,38 @@ def certify(ledger, report_path, spec, repeat=2):
         "probe"
     ):
         raise ValueError("provide a separate gate command")
+    return gate
+
+
+def history_row(ledger, spec, family):
+    """Grade each agent's first completed, priced attempt independently."""
+    ws = ledger.ws
+    gate = _gate(ws, spec)
+    negative = evaluate(gate, gate.base)
+    if negative["error"] or negative["passed"] == gate.target:
+        raise ValueError("gate must reject the base without errors")
+    terminals = {s["run"]: s["tree"] for s in ledger.snapshots() if s["label"] == "terminal"}
+    results = {}
+    for row in ledger.runs():
+        agent = row["agent"]
+        if agent in results or row["usd"] is None or row["run"] not in terminals:
+            continue
+        result = evaluate(gate, ledger.tree(terminals[row["run"]]))
+        if result["error"]:
+            raise ValueError("gate error on terminal snapshot, refusing to mislabel outcome")
+        results[agent] = {"passed": result["passed"] == gate.target, "usd": row["usd"]}
+    if not results:
+        raise ValueError("need priced terminal attempts to write a history row")
+    return {"task": ws.key, "family": family, "gate": gate.fingerprint(), "outcomes": results}
+
+
+def certify(ledger, report_path, spec, repeat=2):
+    """Replay a sealed proposal, base and full input pool on a second contract."""
+    report = read_json(report_path)
+    ws = ledger.ws
+    if report["task"] != ws.key or report["winner"] is None or repeat < 1:
+        raise ValueError("expected a solution report for this task and a positive repeat count")
+    gate = _gate(ws, spec)
     patch = Path(report_path).with_name("solution.patch").read_bytes()
     tree = gate.apply(patch)
     if digest(patch) != report["patch_sha256"] or digest(tree) != report["tree"]:
@@ -108,13 +136,25 @@ def _select(plan, used, missing, remaining):
     return min(options)[3] if options else None
 
 
-def drive(ledger, plan, *, policy=None):
+def drive(ledger, plan, *, policy=None, router=None):
     """Alternate recovery and explicit, prepaid-in-the-plan agent calls.
 
     Run IDs double as idempotency keys. Interrupted jobs require inspection.
     Reservation accounting controls scheduling, not vendor billing.
     """
     agents = plan["agents"]
+    options = plan.get("routing", {})
+    if options and router is None:
+        raise ValueError("a routing plan needs --history")
+    if router and ledger.ws.key in router.tasks:
+        raise ValueError("routing history contains this task")
+    if router and options.get("first") and options["first"] not in {a["name"] for a in agents}:
+        raise ValueError("starting agent must be in the approved plan")
+    if router:
+        horizon = options.get("attempts", 3)
+        if type(horizon) is not int or not 1 <= horizon <= 3:
+            raise ValueError("history-based plans support one to three attempts")
+        money(options.get("loss_usd", 2.0))
     budget = plan["reserve_usd"]
     if (
         not agents
@@ -125,6 +165,8 @@ def drive(ledger, plan, *, policy=None):
         raise ValueError("expected distinct agent names and a nonnegative reservation limit")
     for a in agents:
         _check_command(a["argv"])
+        if a.get("usd") is not None and money(a["usd"]) > a["reserve_usd"]:
+            raise ValueError("fixed price exceeds agent reservation")
         if (
             not a["name"].strip()
             or type(a["limit"]) is not int
@@ -138,12 +180,14 @@ def drive(ledger, plan, *, policy=None):
     used = {a["name"]: 0 for a in agents}
     costs = {a["name"]: a["reserve_usd"] for a in agents}
     reserved = 0.0
+    prior = {}
     for r in ledger.runs():
         if r["run"].startswith(prefix):
             if r["outcome"] is None or r["outcome"]["status"] == "interrupted":
                 raise ValueError(
                     "interrupted external run, inspect effects before editing the plan"
                 )
+            prior[r["agent"]] = r["usd"]
             used[r["agent"]] += 1
             reserved += costs[r["agent"]]
     history = []
@@ -155,7 +199,29 @@ def drive(ledger, plan, *, policy=None):
         history.append(step)
         if not result["residual"] or result["status"] == "inconclusive":
             break
-        agent = _select(agents, used, result["residual"]["missing"], budget - reserved)
+        if router is None:
+            agent = _select(agents, used, result["residual"]["missing"], budget - reserved)
+        else:
+            left = horizon - sum(used.values())
+            if left <= 0:
+                break
+            if not prior and options.get("first"):
+                selected = options["first"]
+            else:
+                failed = {k: (v if options.get("adapt_spend") else None) for k, v in prior.items()}
+                recommendation = router.advise(
+                    used,
+                    failed=failed,
+                    family=options.get("family"),
+                    loss_usd=options.get("loss_usd", 2),
+                    horizon=left,
+                    reserves=costs,
+                    remaining=max(0, budget - reserved),
+                    task=ledger.ws.key,
+                )
+                step["routing"] = recommendation
+                selected = recommendation["next"]
+            agent = next((a for a in agents if a["name"] == selected), None)
         if not agent:
             break
         tree, task = resume_point(ledger, out / "next.json")
@@ -163,12 +229,14 @@ def drive(ledger, plan, *, policy=None):
         run = f"{prefix}{sum(used.values()) + 1}"
         reserved += agent["reserve_usd"]
         used[name] += 1
+        prior[name] = agent.get("usd")
         step.update(agent=name, run=run)
         outcome = capture(
             ledger,
             run,
             agent["argv"],
             agent=name,
+            usd=agent.get("usd"),
             timeout=agent["timeout"],
             tree=tree,
             task=task,

@@ -127,3 +127,54 @@ raise SystemExit(7)
         code, r = cli("import", saved, "--prefix", "peer")
         self.assertEqual(len(self.log.snapshots()), 4)
         self.assertEqual(cli("inspect", "--evidence", "1")[1]["tree"], digest(tree()))
+
+    def test_route_learns_from_failed_agents_and_can_stop(self):
+        from mosaic.control import history_row
+        from mosaic.routing import Router
+
+        rows = [
+            {
+                "task": "previous",
+                "family": "f",
+                "outcomes": {
+                    "quick": {"passed": False, "usd": 0.03},
+                    "strong": {"passed": True, "usd": 0.20},
+                    "slow": {"passed": False, "usd": 0.10},
+                },
+            }
+        ]
+
+        def actor(name, amount, body):
+            return {
+                "name": name,
+                "reserve_usd": amount,
+                "usd": amount,
+                "timeout": 15,
+                "limit": 1,
+                "argv": [sys.executable, "-c", body],
+            }
+
+        plan = {
+            "agents": [
+                actor("slow", 0.1, "raise RuntimeError()"),
+                actor("quick", 0.03, "pass"),
+                actor(
+                    "strong",
+                    0.20,
+                    f"from pathlib import Path;Path('code_under_test.py').write_text({tree(1, 2)['code_under_test.py']!r})",
+                ),
+            ],
+            "routing": {"first": "quick", "loss_usd": 1, "attempts": 2},
+            "reserve_usd": 0.3,
+        }
+        outcome = drive(self.log, plan, router=Router(rows))
+        self.assertTrue(outcome["solved"])
+        self.assertEqual(outcome["calls"], {"quick": 1, "strong": 1, "slow": 0})
+        self.assertEqual(outcome["history"][1]["routing"]["next"], "strong")
+        emitted = history_row(self.log, GATE, "f")
+        self.assertEqual(
+            emitted["outcomes"],
+            {"quick": {"passed": False, "usd": 0.03}, "strong": {"passed": True, "usd": 0.20}},
+        )
+        with self.assertRaises(ValueError):
+            drive(self.log, plan, router=Router([emitted]))

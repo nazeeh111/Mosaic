@@ -62,3 +62,15 @@ and mark provider latency unavailable. Reported cost fields may be estimates.
 The exercise tests conditional reuse of 2026 model results. It cannot
 rank contemporary tools or establish that a counterfactual live run
 would have the same outcome.
+
+## Data audit amendment
+
+The first protocol run detected one irreconcilable outcome column.
+`20260226_mini-v2.0.0_gemini-3-pro-high` reports 69.6 percent in
+metadata while zero of 500 per-instance flags are true. Retain that
+12-arm run as a diagnostic only. For the corrected report, quarantine
+any column with an absent aggregate or whose issue rate disagrees by
+more than 0.05 percentage points, then repeat the same exclusions,
+folds, loss settings, and comparisons. Do not infer any individual
+label from the aggregate. This amendment follows inspection of the
+initial results. It is a data quality correction, not a new blind trial.

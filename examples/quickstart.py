@@ -128,7 +128,7 @@ def run(command, root):
     print(git("diff", "--", "pages.py"))
     print("Both workers failed. The exported patch passed 224 input pairs twice.")
     print("Recovery model calls", result["cost"]["recovery_model_calls"])
-    print("Results", folder)
+    return folder
 
 
 if __name__ == "__main__":
@@ -139,7 +139,7 @@ if __name__ == "__main__":
     command = ["mosaic"] if options.installed else [sys.executable, "-m", "mosaic"]
     if options.keep:
         options.keep.mkdir(parents=True, exist_ok=False)
-        run(command, options.keep.resolve())
+        print("Results", run(command, options.keep.resolve()))
     else:
         with tempfile.TemporaryDirectory(prefix="mosaic-demo-") as tmp:
             run(command, Path(tmp).resolve())

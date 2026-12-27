@@ -36,3 +36,13 @@ shared work from per-method charges. Count actual interpreter CPU, elapsed
 test time, planning and independent replay separately. Retain unknown model
 costs and generation latency as missing. Do not compare scores with official
 containerized runs. Run all gates locally, without an API.
+
+## Grader repair
+
+The original native oracle could not import three syntactically invalid
+agent submissions in Requests 1921 and SymPy 14531. Their invalid Python
+was reproducible with the built-in compiler. The revised gate compiles
+only declared source files in the target interpreter. It records a syntax
+failure as a build rejection with zero executed tests. Environment errors
+and timeouts remain indeterminate. Keep the submissions, methods, seed,
+budget, sealed candidate hashes and failing controls unchanged.
