@@ -52,3 +52,34 @@ If a generator produces more than 128 distinct additional programs,
 retain the first 128 in ascending tree digest order and explicitly
 withdraw any impossibility claim for that generator. Do not call
 these methods reproductions of another published repair system.
+
+## Second hypothesis after the counterexample
+
+A list representing a field test can be a valid input to the original
+query. Fields named `_negated` and `_connector` collide with options of
+the query constructor when moved to named arguments. The first
+recovery lost such filters in 40 SQLite comparisons. That result
+motivates the following development experiment. Use an alternative
+which can operate even if every submitted fix is wrong in the same
+way.
+
+Use the ten calibrated pools from the original twelve assignments.
+Count support by distinct implementations. Look for conditionals in
+the common base that multiple attempted repairs touched. Restrict the
+experiment to choices between assignments to local variables, including
+nested conditionals, with at least one shared assignment target. Keep
+either observed body and remove the conditional around it. Require the
+transformed syntax tree to be exactly that operation. Prefer broader
+support, then fewer indexing operations in the retained body and then
+the default branch. Test at most four distinct proposals, stopping at
+the first public success. Keep failures and abstentions. Use the
+original reserved tests twice on acceptance and repeat the extended
+query grid on 14140. Compare the same ordering without any localization
+from the attempted edits under the same budget. Report which alternatives
+would have produced the same answer. Include setup and validation costs.
+This is a post hoc test on known assignments. No new model inference.
+
+[Kali](https://people.csail.mit.edu/rinard/paper/issta15.pdf) already
+showed that removing behavior can pass weak tests. Deletion by itself
+does not establish correctness or novelty. This comparison asks whether
+the sites of unsuccessful edits help locate a simpler implementation.
