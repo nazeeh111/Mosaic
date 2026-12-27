@@ -66,3 +66,14 @@ values. It records incidental standard output from an archived debug
 edit separately. A public rejection can skip further comparisons during
 enumeration. Only an explicit failure counts as negative evidence.
 The machine-readable report is in `work/sept2/php/comparison.json`.
+
+### Setup correction before any search
+
+The [first launch](results/php-setup.json) stopped at the project loader
+on all three references. PHP returned canonical paths under `/private/var`
+and Python passed the temporary directory through its `/var` alias.
+The initial base-only smoke test used a path without that alias.
+Canonicalize the temporary directory before comparing source paths.
+Keep the loader check and all return-value checks unchanged. Use
+a fresh destination with `--root work/sept2/php-second` on both the run
+and evidence commands when retaining the original setup receipts.

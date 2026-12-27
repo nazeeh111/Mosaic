@@ -1,0 +1,74 @@
+{
+  "briannesbitt__carbon-3005": {
+    "base": "f29ac12e9fd931fddf38c3d06b203debacb41ccde3a39b8d5d8bdbbb8f936930",
+    "build_support_s": 20.018470291000995,
+    "calls": 82,
+    "case": "briannesbitt__carbon-3005",
+    "cause": "absolute path alias in reference loader",
+    "cpu": 0.4471280000000001,
+    "identity": "5955ffb115043da0d1141a60dc8e3a6d9b8529bc5e27d1c33e5eeed87f073fa3",
+    "mode": "ref-gate",
+    "recovery_model_calls": 0,
+    "reference_support": "all upstream PHP changes",
+    "reported_usd": 1.3096635000000005,
+    "runner": "eeda79048c9b2987fbde074250ca2b8d95f1887ad3214bccc539fedcfdbc4326",
+    "states": [
+      "093f732adf87c3975f39f7eadaf297eb9fe81ea7b654ba6dbc59bd5eb855c59c",
+      "748975289496f203e7251c5aa59eddc0926abb26a38def77e9a1786e448f4d5b",
+      "13fb93b22bbdf60bd6f4d39b9cb3a8135a91bfe3d4429b7d7dfdb1fe9135c85f"
+    ],
+    "status": "unknown",
+    "terminal": "13fb93b22bbdf60bd6f4d39b9cb3a8135a91bfe3d4429b7d7dfdb1fe9135c85f",
+    "trace_span_s": 321.9811451435089,
+    "tree": "46fc39c955e5888979c0df0e8e480bc5edd14da56d1bd386f555f4005f7577f0",
+    "wall": 10.17822491699917
+  },
+  "php-cs-fixer__php-cs-fixer-7663": {
+    "base": "ab97a94a9934a156d967691cf5a5b1ce51aaecb478a403aa1c76f84331b9794a",
+    "build_support_s": 11.207374541998433,
+    "calls": 72,
+    "case": "php-cs-fixer__php-cs-fixer-7663",
+    "cause": "absolute path alias in reference loader",
+    "cpu": 0.40374900000000036,
+    "identity": "4fd317270bcb6ca663534284c737f46dedc20ea28e8abc9f17ffe886c5d415ba",
+    "mode": "gate",
+    "recovery_model_calls": 0,
+    "reference_support": "all upstream PHP changes",
+    "reported_usd": 1.9919745000000009,
+    "runner": "eeda79048c9b2987fbde074250ca2b8d95f1887ad3214bccc539fedcfdbc4326",
+    "states": [
+      "8c72122174a1694f1cfc15e79a03ef6001cd4d195364f5fd85f0f8eb260fc7d5",
+      "77ef222c753c0e44644082d0d510e6ac037214b4a62f655ce1ad2604e1bc7120",
+      "f72a6772dfc2028c1de5fde3520498bff22c3003892c834488b463c9032538e7",
+      "2970ddd781d8f5dd1ec3014a9f69b5d3babe02a10ca091be1ad61b242cbaabc6"
+    ],
+    "status": "unknown",
+    "terminal": "2970ddd781d8f5dd1ec3014a9f69b5d3babe02a10ca091be1ad61b242cbaabc6",
+    "trace_span_s": 586.6584706306458,
+    "tree": "eb0ba170070d22e43b08dab9e87c2d329455e2c59f01315049bf4d51c9b720e7",
+    "wall": 9.009502749999228
+  },
+  "php-cs-fixer__php-cs-fixer-7875": {
+    "base": "201697b9e6152e18f55897f707e38dad11c30c90d6e1204dec943ef167ca0eb3",
+    "build_support_s": 6.869664249999914,
+    "calls": 56,
+    "case": "php-cs-fixer__php-cs-fixer-7875",
+    "cause": "absolute path alias in reference loader",
+    "cpu": 0.2868609999999998,
+    "identity": "554c76341a4d78b3ba974906c3836ba0f2873d295a1e5b6b2a22090b06694e95",
+    "mode": "gate",
+    "recovery_model_calls": 0,
+    "reference_support": "all upstream PHP changes",
+    "reported_usd": 0.8147324999999999,
+    "runner": "eeda79048c9b2987fbde074250ca2b8d95f1887ad3214bccc539fedcfdbc4326",
+    "states": [
+      "44acb418548dde76e8d482b5379fb0d586407480e95f34a8c29e29b3130e5452",
+      "a2c2f12023f9f22dff467dfee4d29afcf688c44960fb44f09b6cdc54c150bb9a"
+    ],
+    "status": "unknown",
+    "terminal": "a2c2f12023f9f22dff467dfee4d29afcf688c44960fb44f09b6cdc54c150bb9a",
+    "trace_span_s": 321.4938988685608,
+    "tree": "bc34972e428332b7e9e738c496cb785765321e821caf6664e6fd3157dbf7a741",
+    "wall": 6.499939167000775
+  }
+}

@@ -81,6 +81,8 @@ def prepare(case, folder):
             raise ValueError("runner fingerprint changed")
         cmd.append("php-cli")
     cmd.append("-n")
+    # Reflection canonicalizes /var to /private/var on macOS.
+    folder = folder.resolve()
     regular = folder / "base"
     reference = folder / "reference" if case == CARBON else regular
     for root in dict.fromkeys((regular, reference)):
