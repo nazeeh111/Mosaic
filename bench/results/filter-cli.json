@@ -1,0 +1,231 @@
+{
+  "answer": "7f376b47a0eb4985cae9804d267a1c11303603e92d342fa5547ccd20b49d51a5",
+  "archive_count": 12,
+  "attempt": {
+    "calls": 28,
+    "distinct": 8,
+    "events": 14,
+    "observed_span": 93.13373756408691,
+    "usd": null
+  },
+  "audited": true,
+  "base_commit": "45814af6197cfd8f4dc72ee43b90ecde305a1d5a",
+  "case": "django__django-14140",
+  "cli_seconds": {
+    "audit": [
+      10.72
+    ],
+    "certify": [
+      1826.19
+    ],
+    "ingest": [
+      9.58
+    ],
+    "init": [
+      8.9
+    ],
+    "recover": [
+      677.45
+    ],
+    "snapshot": [
+      10.77,
+      11.26,
+      11.0,
+      9.83,
+      11.64,
+      9.33,
+      11.98,
+      9.74,
+      8.13,
+      8.12,
+      8.04
+    ]
+  },
+  "cost": {
+    "profile_errors": 0,
+    "profiles": 1,
+    "recovery_model_calls": 0,
+    "test_processes": 13,
+    "test_wall_seconds": 664.4391826240098
+  },
+  "cross_run_required": false,
+  "decision": {
+    "arm": "simplify",
+    "edit": 4194304,
+    "missing": 10,
+    "voters": [
+      2,
+      16,
+      44,
+      64,
+      128,
+      256,
+      512,
+      31745
+    ]
+  },
+  "donors": {},
+  "files": 3526,
+  "gate": [
+    {
+      "count": 207,
+      "passed": 202,
+      "seconds": 150.44747166700108,
+      "tree": "40a15f7033f63acea7e810925964be95cf119b66b92f9f284af767b2fdba7233"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 140.20466162500088,
+      "tree": "170380239177ef7a5fd862754783191c3cf37edd82e27e9209bd1f7f947ee2d7"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 130.54865733299812,
+      "tree": "44c1c62f814c32beaec2e5c6413ed4bed853480ef8b1c274f32f73c370e9afa6"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 127.25479504100076,
+      "tree": "4ef28e97096c1dd1d36731c49e89b804ba0271284f8862b49f7c580e83c79693"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 139.07816554199962,
+      "tree": "4ef32f3ac4880b024f566eab50f8a1f10950b4fae3d7ff740355d39afce29873"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 179.81954379200033,
+      "tree": "5a78035c14b83d7152db016bb297e91077b6ae1601c09f252619585f7bfbfd97"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 166.64668266700028,
+      "tree": "ae3d186b48356e92a571037e8779e814e4ebe9f285c175c464a46c9d7630b547"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 181.24078804199962,
+      "tree": "e4356db9d53d2879770230212e359711116da78e847b2c5287cd09e6eb7155d2"
+    },
+    {
+      "count": 207,
+      "passed": 204,
+      "seconds": 194.25941495799634,
+      "tree": "f37d39b32c816466bd8dc45b328cda39d6ab9550aa39e7d7109895dea0be486c"
+    },
+    {
+      "count": 207,
+      "passed": 207,
+      "seconds": 191.42259495799954,
+      "tree": "7f376b47a0eb4985cae9804d267a1c11303603e92d342fa5547ccd20b49d51a5"
+    },
+    {
+      "count": 207,
+      "passed": 207,
+      "seconds": 207.5841724999991,
+      "tree": "7f376b47a0eb4985cae9804d267a1c11303603e92d342fa5547ccd20b49d51a5"
+    }
+  ],
+  "novel": true,
+  "patch": "d5021384bbe765cd2ef0b237d485944f0ff42c395c7a200bb0163e7a99bc88ae",
+  "recovery_s": 671.2631970829971,
+  "support": {
+    "end": 94,
+    "path": "django/db/models/query_utils.py",
+    "retain": "else",
+    "start": 88,
+    "support": [
+      2,
+      16,
+      44,
+      64,
+      128,
+      256,
+      512,
+      31745
+    ]
+  },
+  "tests": [
+    {
+      "count": 4,
+      "passed": 0,
+      "seconds": 32.31622233300004,
+      "tree": "40a15f7033f63acea7e810925964be95cf119b66b92f9f284af767b2fdba7233"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 47.94256845800555,
+      "tree": "ae3d186b48356e92a571037e8779e814e4ebe9f285c175c464a46c9d7630b547"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 45.006322250002995,
+      "tree": "44c1c62f814c32beaec2e5c6413ed4bed853480ef8b1c274f32f73c370e9afa6"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 50.85007808399678,
+      "tree": "4ef32f3ac4880b024f566eab50f8a1f10950b4fae3d7ff740355d39afce29873"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 56.84734108300472,
+      "tree": "e4356db9d53d2879770230212e359711116da78e847b2c5287cd09e6eb7155d2"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 44.11884687500424,
+      "tree": "f37d39b32c816466bd8dc45b328cda39d6ab9550aa39e7d7109895dea0be486c"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 67.31102029199974,
+      "tree": "4ef28e97096c1dd1d36731c49e89b804ba0271284f8862b49f7c580e83c79693"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 67.43095754199749,
+      "tree": "170380239177ef7a5fd862754783191c3cf37edd82e27e9209bd1f7f947ee2d7"
+    },
+    {
+      "count": 4,
+      "passed": 2,
+      "seconds": 55.35344016599993,
+      "tree": "5a78035c14b83d7152db016bb297e91077b6ae1601c09f252619585f7bfbfd97"
+    },
+    {
+      "count": 4,
+      "passed": 4,
+      "seconds": 50.92026299999998,
+      "tree": "7f376b47a0eb4985cae9804d267a1c11303603e92d342fa5547ccd20b49d51a5"
+    },
+    {
+      "count": 4,
+      "passed": 4,
+      "seconds": 51.62167504100216,
+      "tree": "7f376b47a0eb4985cae9804d267a1c11303603e92d342fa5547ccd20b49d51a5"
+    },
+    {
+      "count": 4,
+      "passed": 4,
+      "seconds": 51.198863375000656,
+      "tree": "7f376b47a0eb4985cae9804d267a1c11303603e92d342fa5547ccd20b49d51a5"
+    }
+  ],
+  "trace": "3595ec36b73ccc89c09869a1f812f236bd53af2ed23bc7076b36da491f15663b"
+}

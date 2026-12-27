@@ -297,3 +297,37 @@ original edits, its parent and its two line numbers. Older reports
 retain their own search space during offline audit. See the
 [Django comparison](../bench/ANALOGY.md) for a useful example and the
 limits of the evidence.
+
+## Using shared edit locations without copying a proposed fix
+
+Several attempts can be wrong about **what** to do at the same site.
+When `--coverage` is enabled, [this rule](../mosaic/branches.py)
+looks for Python conditionals touched by at least two distinct original
+versions. Both branches must contain assignments to simple names, with
+at least one shared target. Nested conditionals are allowed. The site
+must be inside a function with no explicit global or nonlocal declarations.
+The whole site can contain at most 8,192 characters.
+
+Try keeping one branch and removing its guard and the other branch.
+Keep the original lines and adjust indentation. Reparse and compare the
+result against the syntax tree produced by splicing in the chosen body.
+This rejects a rewrite that changes an embedded multiline string.
+It cannot detect semantic side effects from a removed condition or
+expression. Broader support, fewer subscripts and then keeping the
+default branch determine priority. Inspect at most four alternatives.
+
+To prioritize a `simplify` proposal, two fully evaluated versions that
+touched the site must each improve at least one base check. A test that
+passes on neither the base nor any fully observed input must visit the
+site on the base. One base profile suffices. Just as for assignment
+transfers, the static alternatives are also available to the ordinary
+finite search. A fallback proposal may lack this profile evidence.
+All proposals are subject to the ordinary contract and dependency checks.
+
+`branches` lists the source range and supporting version masks. Masks
+refer to edit sets in this report. A repeated snapshot adds no vote.
+The branch text came from the base, so a standalone simplification has
+empty `donors` and `cross_run_required` is false. The auditor reconstructs
+the supported locations, exact donor sets and whether one run's history
+contains all contributing edits. See [the Django case](../bench/CHALLENGES.md)
+for an example where simpler alternatives also worked on the initial tests.

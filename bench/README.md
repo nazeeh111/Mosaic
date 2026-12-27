@@ -25,6 +25,9 @@ of two Boltons fixes.
 
 [Twelve more Django issues](PARTIAL.md) yielded one adaptive answer on
 the original contract. It failed a [stronger database check](CHALLENGES.md).
+A [revised search](CHALLENGES.md#what-survived-the-stronger-tests)
+kept one existing branch. It passed two grids of 240 database
+comparisons each. A static ordering found the same repair.
 On a separate failed search, [on-demand profiling](LAZY.md#fresh-native-result)
 reduced the process count from 35 to 28 in fresh runs.
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import resource
 import subprocess
 import tempfile
@@ -16,10 +17,10 @@ from .analogy import proposals
 from .bounds import git_pairs, lines, recurring
 from .evidence import read, require, save
 from .lazy import materialize
-from .native import apply_bytes
+from .native import apply_bytes, python
 from .partial import CONFIG, ROOT, TASKS
 from .partition_study import checkout, get_tree, invoke, restore
-from .sources import DATA
+from .sources import DATA, apply
 from .study import atomic, patch
 
 CASES = ("13406", "14140")
@@ -156,9 +157,45 @@ def assess(case, folder, settings, plan):
     save(folder / "summary.json", {"plan": plan, "records": records, "recovery_model_calls": 0})
 
 
+def check_syntax(case, folder, trial):
+    """Diagnose missing grades without executing submitted programs."""
+    results = read(folder / "summary.json")
+    require(results["plan"]["source"] == digest(trial), "different inputs")
+    space = materialize(case, CONFIG[case], trial, ROOT, ROOT / (case + ".patch"))
+    targets = {trial["base"]: space.base}
+    for key, record in results["records"].items():
+        if record["trial"]["failed"] is None or "repeat" in record:
+            delta = (folder / (key + ".patch")).read_bytes()
+            require(digest(delta) == record["patch"], "changed patch")
+            targets[key] = apply(space.base, delta.decode())
+    require(all(key == digest(tree) for key, tree in targets.items()), "changed tree")
+    script = """
+import json, sys
+output = {}
+for key, tree in json.load(sys.stdin).items():
+    errors = []
+    for name, content in sorted(tree.items()):
+        try:
+            compile(content.encode(), name, 'exec', dont_inherit=True)
+        except SyntaxError as exc:
+            errors.append([name, exc.lineno, type(exc).__name__])
+    output[key] = errors
+print(json.dumps({'python': sys.version.split()[0], 'errors': output}))
+"""
+    start = time.monotonic()
+    raw = subprocess.check_output(
+        [python(case), "-IB", "-c", script], input=json.dumps(targets).encode(), timeout=120
+    )
+    record = json.loads(raw)
+    record.update(seconds=time.monotonic() - start, case=case, source=digest(results))
+    require(not record["errors"][trial["base"]], "base does not compile")
+    save(folder / "syntax.json", record)
+    print(case, record, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["prepare", "run"])
+    parser.add_argument("stage", choices=["prepare", "run", "syntax"])
     parser.add_argument("cases", nargs="*")
     args = parser.parse_args()
     TASKS.update(CONFIG)
@@ -178,6 +215,8 @@ def main():
         print(case, {k: len(v["proposals"]) for k, v in plan["methods"].items()}, flush=True)
         if args.stage == "run":
             assess(case, folder, control, plan)
+        elif args.stage == "syntax":
+            check_syntax(case, folder, trial)
 
 
 if __name__ == "__main__":

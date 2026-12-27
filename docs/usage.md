@@ -162,6 +162,12 @@ an input fixes one behavior and every input misses a related one. The
 Check `assignments` for the originating edits and `trace` for which
 test evidence prompted the move.
 
+Mosaic can also simplify a Python conditional that multiple failed
+versions edited. See `branches` for the supporting edits and `trace` for
+the decision. When a repair keeps only code from the base, it can have
+an empty `donors` map. The [filter example](../bench/CHALLENGES.md)
+shows why a separate acceptance check matters.
+
 Profiling is opt-in. The built-in adapter observes line events during each
 test on the current thread. Import-time code and other processes can be
 invisible. A profile error or a change in verdict discards that hint.

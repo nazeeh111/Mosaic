@@ -50,6 +50,19 @@ proposal passed all 74 mapped tests and matched 600 further comparisons
 twice. Both examples use `mosaic recover --coverage`. Coverage is optional
 and costs extra test processes. Uninstrumented checks decide acceptance.
 
+## When passing tests hide a bad repair
+
+Eight different patches for Django 14140 missed the same two checks.
+Mosaic's first repair passed all 205 mapped tests twice. Then a
+database check showed it could turn a filter that selected two rows
+into one that returned all four.
+
+All eight patches touched the same conditional. Keeping its existing
+default branch passed the 205 tests and two grids of 240 database
+comparisons each, twice. A simpler static search also found this patch.
+[Replay the submissions and compare the alternatives](bench/CHALLENGES.md#replay-the-twelve-submissions).
+This follow-up used a known failure to design the additional checks.
+
 ## Combine work from three agents
 
 Three failed archives from Gemini 3.5 Flash in mini-SWE-agent, Agentless
