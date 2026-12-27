@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 
+from .audit import audit
 from .engine import recover, verify
 from .execution import capture, evaluate
 from .routing import money
@@ -19,6 +20,9 @@ def read_json(path):
 
 def resume_point(ledger, card):
     """Require a fresh reproduction before an external command is started."""
+    audit(ledger, Path(card).with_name("report.json"))
+    if Path(card).name != "next.json":
+        raise ValueError("expected the recorded next.json")
     task = read_json(card)
     ws = ledger.ws
     patch = Path(card).with_name("witness.patch").read_bytes()
@@ -73,6 +77,7 @@ def history_row(ledger, spec, family):
 
 def certify(ledger, report_path, spec, repeat=2):
     """Replay a sealed proposal, base and full input pool on a second contract."""
+    audit(ledger, report_path)
     report = read_json(report_path)
     ws = ledger.ws
     if report["task"] != ws.key or report["winner"] is None or repeat < 1:

@@ -197,7 +197,7 @@ def recover(
     def measure(tree, role, patch=None):
         prior = (
             ledger.previous(digest(tree), fingerprint)
-            if reuse and role in ("search", "input")
+            if reuse and role in ("search", "input", "reduce")
             else None
         )
         if prior is not None and prior[1]["passed"] is not None:
@@ -211,6 +211,7 @@ def recover(
         return {
             "passed": rec["passed"],
             "evidence": seq,
+            "record_digest": digest(rec),
             "cached": cached,
             "error": rec["error"],
             "checks": rec["checks"],
@@ -247,6 +248,7 @@ def recover(
         budget=budget,
         seconds=seconds,
         policy=digest(policy) if policy else None,
+        policy_order=policy["order"] if policy else {},
         snapshots=[{**s, "mask": masks[s["tree"]]} for s in snaps],
         edits={str(b): asdict(e) for b, e in space.items.items()},
         wrappers={str(b): q for b, q in space.wrappers.items()},
@@ -300,30 +302,36 @@ def recover(
     if patch is not None:
         _write(out / ("solution.patch" if winner is not None else "witness.patch"), patch)
         if residual:
-            witness_row = next(row for row in result["trace"] if row["tree"] == result["tree"])
-            task = {
-                "goal": ws.spec["goal"],
-                "search_status": result["status"],
-                "evidence": [
-                    "mosaic",
-                    "--state",
-                    str(ledger.state),
-                    "inspect",
-                    "--evidence",
-                    str(witness_row["evidence"]),
-                ],
-                "base": ws.revision,
-                "task": ws.key,
-                "tree": result["tree"],
-                "patch_sha256": result["patch_sha256"],
-                "paths": ws.spec["paths"],
-                "requires": ws.spec.get("requires", {}),
-                **residual,
-                "check": ["mosaic", "--state", str(ledger.state), "verify", "--worktree", "."],
-            }
+            task = handoff(ledger, result)
             _write(out / "next.json", (canonical(task) + "\n").encode())
     _write(out / "report.json", (canonical(result) + "\n").encode())
     return result, out
+
+
+def handoff(ledger, result):
+    ws = ledger.ws
+    residual = result["residual"]
+    witness_row = next(row for row in result["trace"] if row["tree"] == result["tree"])
+    return {
+        "goal": ws.spec["goal"],
+        "search_status": result["status"],
+        "evidence": [
+            "mosaic",
+            "--state",
+            str(ledger.state),
+            "inspect",
+            "--evidence",
+            str(witness_row["evidence"]),
+        ],
+        "base": ws.revision,
+        "task": ws.key,
+        "tree": result["tree"],
+        "patch_sha256": result["patch_sha256"],
+        "paths": ws.spec["paths"],
+        "requires": ws.spec.get("requires", {}),
+        **residual,
+        "check": ["mosaic", "--state", str(ledger.state), "verify", "--worktree", "."],
+    }
 
 
 def verify(ledger, tree, repeat=1, *, patch=None):

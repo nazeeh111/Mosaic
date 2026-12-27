@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import __version__
 from .adapters import import_trace
+from .audit import audit
 from .control import certify, drive, history_row, read_json, resume_point
 from .engine import recover, verify
 from .execution import capture, discover
@@ -104,6 +105,10 @@ def parser():
     c.add_argument("report", type=Path)
     c.add_argument("--gate", required=True, type=Path)
     c.add_argument("--repeat", type=int, default=2)
+    audit_command = sub.add_parser(
+        "audit", help="verify patch, evidence and search decisions without running tests"
+    )
+    audit_command.add_argument("report", type=Path)
     learn = sub.add_parser("learn", help="fit an auditable search order from local gate receipts")
     learn.add_argument("receipts", nargs="+", type=Path)
     d = sub.add_parser("drive", help="run an explicit bounded agent plan, recovering between calls")
@@ -231,6 +236,8 @@ def dispatch(args, ledger):
         if any(r["error"] for r in result["runs"]):
             return 2
         return 0 if result["passed"] else 1
+    elif action == "audit":
+        emit(audit(ledger, args.report))
     elif action == "certify":
         result = certify(ledger, args.report, read_json(args.gate), args.repeat)
         emit(result)

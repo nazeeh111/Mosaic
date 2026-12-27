@@ -1,0 +1,146 @@
+"""Offline consistency checks. No candidate code or model calls."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .edits import Space, bits
+from .engine import handoff, solve
+from .workspace import digest
+
+
+def _require(condition, what):
+    if not condition:
+        raise ValueError(f"evidence mismatch: {what}")
+
+
+def audit(ledger, path):
+    """Check the ledger, derivation, replay decisions and exported bytes.
+
+    This detects drift or accidental corruption. Trust in the machine that
+    produced a local ledger is a separate question.
+    """
+    ws = ledger.ws
+    folder = Path(path).parent
+    report = json.loads(Path(path).read_bytes())
+    _require(folder.name == digest(report)[:20], "report ID")
+    _require(
+        (ws.key, ws.revision, ws.names) == (report["task"], report["base"], report["names"]), "task"
+    )
+    originals = []
+    recorded = {s["seq"]: s for s in ledger.snapshots()}
+    for snap in report["snapshots"]:
+        _require(
+            recorded.get(snap["seq"]) == {k: v for k, v in snap.items() if k != "mask"}, "origin"
+        )
+        originals.append(snap["tree"])
+    pool = list(dict.fromkeys(originals))
+    space = Space(ws.base, [ledger.tree(oid) for oid in pool], ws.spec.get("requires"))
+    masks = dict(zip(pool, space.originals))
+    _require(all(masks[s["tree"]] == s["mask"] for s in report["snapshots"]), "donor masks")
+    _require(report["edits"] == {str(b): vars(e) for b, e in space.items.items()}, "coordinates")
+
+    def check(obs, key):
+        result = ledger.db.execute(
+            "SELECT tree,fingerprint,record FROM evidence WHERE seq=?", (obs["evidence"],)
+        ).fetchone()
+        _require(
+            result and (result[0], result[1]) == (key, report["fingerprint"]), "evidence identity"
+        )
+        raw = json.loads(result[2])
+        _require(digest(raw) == obs["record_digest"], "record bytes")
+        _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
+        if raw["passed"] is not None:
+            _require(set(raw["checks"]) == set(ws.names), "check coverage")
+            passed = sum(1 << i for i, n in enumerate(ws.names) if raw["checks"][n])
+            _require(passed == raw["passed"], "verdict bits")
+
+    trace = report["trace"]
+    for row in trace:
+        check(row, row["tree"])
+        _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
+    # A time boundary depends on live scheduling. Replay pure decisions for
+    # count-bounded runs, including cache hits and any reduction attempts.
+    replayed = report.get("seconds") is None
+    if replayed:
+        stream = iter(trace)
+
+        def recorded_measure(tree, role):
+            item = next(stream, None)
+            _require(item and digest(tree) == item["tree"] and item["role"] == role, "search order")
+            return {"passed": item["passed"], "cached": item["cached"]}
+
+        replay = solve(
+            space,
+            ws.names,
+            recorded_measure,
+            budget=report["budget"],
+            method=report["method"],
+            seed=report["seed"],
+            policy=report["policy_order"],
+            reduce=report["reduce"],
+        )
+        _require(next(stream, None) is None, "unused observations")
+        for a, b in zip(trace, replay["trace"], strict=True):
+            _require((a["mask"], a["decision"]) == (b["mask"], b["decision"]), "decision")
+        if report["status"] != "unstable":
+            for name in (
+                "winner",
+                "residual",
+                "status",
+                "attempts",
+                "exhaustive",
+                "single_deletion_minimal",
+            ):
+                _require(replay.get(name) == report.get(name), name)
+    chosen = report["winner"]
+    if chosen is None and report["residual"]:
+        chosen = report["residual"]["witness"]
+    for row in report["confirmations"]:
+        expected = report.get("tree")
+        if expected:
+            check(row, expected)
+    if chosen is not None:
+        tree = space.render(chosen)
+        _require(digest(tree) == report["tree"], "selected tree")
+        name = "solution.patch" if report["winner"] is not None else "witness.patch"
+        payload = (folder / name).read_bytes()
+        _require(ws.patch(tree) == payload and digest(payload) == report["patch_sha256"], "patch")
+        verdict = next((r["passed"] for r in trace if r["tree"] == report["tree"]), None)
+        _require(
+            verdict is not None
+            and report["confirmations"]
+            and all(r["passed"] == verdict and not r["cached"] for r in report["confirmations"]),
+            "confirmation",
+        )
+        if report["winner"] is not None:
+            _require(verdict == ws.target, "incomplete solution")
+            if report["new_over_failed_pool"]:
+                _require(
+                    report["tree"] not in pool
+                    and set(pool) - {digest(ws.base)}
+                    <= {
+                        r["tree"]
+                        for r in trace
+                        if r["role"] == "input" and r["passed"] not in (None, ws.target)
+                    },
+                    "unsuccessful pool",
+                )
+        else:
+            card = json.loads((folder / "next.json").read_bytes())
+            _require(card == handoff(ledger, report), "handoff")
+        for b in bits(space.inputs(chosen)):
+            _require(
+                report["donors"][str(b)]
+                == sorted({s["run"] for s in report["snapshots"] if s["mask"] & b}),
+                "provenance",
+            )
+    return {
+        "id": folder.name,
+        "status": report["status"],
+        "observations": len(trace),
+        "decision_replay": replayed,
+        "consistent": True,
+        "task": ws.key,
+    }
