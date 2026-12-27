@@ -23,6 +23,11 @@ Django issues, more earlier submissions increased testing cost without
 adding an answer. [Pytest integration](PYTEST.md) is a controlled replay
 of two Boltons fixes.
 
+[Twelve more Django issues](PARTIAL.md) yielded one adaptive answer on
+the original contract. It failed a [stronger database check](CHALLENGES.md).
+On a separate failed search, [on-demand profiling](LAZY.md#fresh-native-result)
+reduced the process count from 35 to 28 in fresh runs.
+
 ## Historic agent submissions
 
 [Protocol](PROTOCOL.md) · [Eligibility and deviations](COHORT.md) ·

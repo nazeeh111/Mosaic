@@ -99,3 +99,38 @@ elapsed solve time. Report setup, grades and any resumptions separately.
 If resuming a search, omit its interrupted wall interval.
 The native [driver](lazy_live.py) uses the three public tests with
 SQLite. No model, oracle or reserved test participates in nomination.
+
+## Fresh native result
+
+[Four consecutive searches](results/lazy-live.json) reproduced the same
+trace, public outcomes and residual on Django 11885. All four used the
+entire one-proposal budget without a solution. There were no resumed
+intervals. Both policies tested the base, 17 inputs and one additional
+program. The difference was seven fewer instrumented processes per
+search.
+
+| Order | Policy | Profiles | Total test processes | Search seconds | Child CPU seconds |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | Eager | 16 | 35 | 2,212.78 | 73.39 |
+| 2 | On demand | 9 | 28 | 1,595.41 | 54.45 |
+| 3 | On demand | 9 | 28 | 1,614.51 | 56.59 |
+| 4 | Eager | 16 | 35 | 2,101.47 | 72.31 |
+
+Mean measured search time fell from 2,157.12 to 1,604.96 seconds
+(25.6%). Mean child CPU time fell from 72.85 to 55.52 seconds (23.8%).
+The 126 test processes include no new inference. The measured interval
+is the search itself. Setup, downloads, edit decomposition and checkout
+construction were outside it. No answer reached independent grading.
+The timing evidence is limited to this deliberately chosen case under
+variable load. After preparing the earlier exposure study, repeat with
+`python3 -B -m bench.lazy_live` on [21f3b10](https://github.com/nazeeh111/Mosaic/tree/21f3b10).
+
+[The supplementary replay](results/lazy-partial.json) over ten other
+calibrated issues reduced eligible profiles from 12 to 7 for both the
+first proposal or abstention and the full stream. Only two issues
+had complementary input pairs. All five saved calls were on 13195.
+The historical time associated with the profiles fell from 338.9 to
+211.2 seconds and from 22.5 to 13.4 CPU seconds. These are replay
+charges. The primary experiment still charges its original 120
+profiles. Use `python3 -B -m bench.lazy --partial` after reproducing
+[that study](PARTIAL.md).

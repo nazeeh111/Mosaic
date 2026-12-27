@@ -220,3 +220,22 @@ checks its identity before resuming. Use a new `--root` on both commands
 for an independent run. Both commands also accept `--repo` pointing
 to a repository with the pinned Git commit. This trial used a shallow
 fetch of that commit.
+
+## All follow-up assignments
+
+The [full record](results/analogy.jsonl) includes all twelve earlier
+assignments. Two retained their calibration failure. Eight of the
+remaining ten had no eligible structural transfer. The rule using
+evidence abstained on 16263. Structure alone attempted three candidates
+there. Two failed and the first reached the 600 second timeout.
+The initial driver stopped at that timeout without a completed record.
+The [amended runner](https://github.com/nazeeh111/Mosaic/tree/77ee5d5)
+retested the same sealed proposals and retained the repeated timeout as
+unknown. Charge at least 600 additional seconds for the initial stop.
+Its exact duration and CPU time are missing.
+
+Only the known 13406 example produced a new passing answer. No later
+case established generalization. The static comparison had a cap of
+four. The same winning expression also appears **fifth** if that order
+continues. The added coverage made it the first choice. This is an
+ordering difference within a shared vocabulary.

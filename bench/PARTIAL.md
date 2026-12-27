@@ -115,3 +115,109 @@ controls. For eligible cases run the same command with `run` in place
 of `calibrate` in that environment. The directory must be empty on an
 interpreter or dependency change because the original calibration ID
 does not include those details.
+
+## Outcome across all twelve assignments
+
+**Transfer 0/12, adaptive 1/12 on the registered tests.** The primary
+hypothesis was that line coverage could improve the adaptive result.
+It did not. The one new adaptive answer passed 205 mapped tests twice
+but later changed database rows on 40 of 240 additional checks.
+No new answer in this comparison survived that challenge. The archived
+score and the subsequent rejection answer different questions. One
+discordant pair cannot establish a reliable ranking.
+
+Of the twelve assigned tasks, ten passed calibration. Of 300 earlier
+archive entries considered on these ten, 112 were eligible. Together
+with ten September submissions, they yielded 110 distinct versions.
+Every input failed a full check on nine issues. One of the 14 versions
+on 16263 had an unavailable grade, leaving that pool incomplete. No
+test method was skipped on the ten calibrated cases.
+
+| Case | Older eligible | Distinct input versions | Public / full methods | New answers on the mapped tests |
+| --- | ---: | ---: | ---: | --- |
+| 11400 | 20 | 19 | 6 / 64 | None |
+| 11477 | — | — | — | Reference control failed |
+| 11820 | 12 | 13 | 2 / 63 | None |
+| 13195 | 19 | 18 | 5 / 413 | None |
+| 13212 | — | — | — | Reference control failed |
+| 13406 | 6 | 7 | 3 / 35 | None |
+| 13512 | 6 | 3 | 3 / 35 | None |
+| 14140 | 11 | 8 | 4 / 205 | Adaptive, proposal 1 |
+| 15022 | 5 | 6 | 3 / 63 | None |
+| 15563 | 8 | 9 | 2 / 31 | None |
+| 15629 | 12 | 13 | 2 / 122 | None |
+| 16263 | 13 | 14 | 3 / 103 | None, one input ungraded |
+
+Some descriptions match multiple Django methods. The 387, 203, 59 and
+117 full descriptions for 13195, 14140, 15022 and 15629 respectively
+expanded to the counts shown. The public target descriptions were
+one-to-one. The records preserve both sets of names.
+
+| Strategy | Tasks with proposals | New programs | Ordinary probes | Unknown probes | Profiles | Full grades | Wall seconds | Child CPU seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Adaptive | 10 | 73 | 193 | 19 | 0 | 122 | 12,724.1 | 686.1 |
+| Additive | 10 | 80 | 200 | 23 | 0 | 120 | 12,564.7 | 695.8 |
+| Consensus | 4 | 17 | 137 | 2 | 0 | 120 | 10,338.0 | 577.0 |
+| Crossover and mutation | 10 | 80 | 200 | 15 | 0 | 120 | 12,571.7 | 699.8 |
+| Paired | 10 | 80 | 200 | 15 | 0 | 120 | 12,848.6 | 699.6 |
+| Random | 10 | 80 | 200 | 27 | 0 | 120 | 12,019.3 | 676.5 |
+| Transfer | 2 | 3 | 123 | 1 | 120 | 120 | 14,415.8 | 797.6 |
+
+Wall seconds sum public runs, additional profiles, grading and planning.
+CPU covers test children. Every method pays for all its requests,
+including failed and common runs. These totals exclude downloads and
+checkout preparation. Adding the 32 calibration calls outside those
+totals adds 1,534.0 seconds and 76.6 CPU seconds to **each** strategy.
+The 72 calibration calls in all took 3,405.1 seconds and 171.5 CPU
+seconds. The other 40 are already counted in the table. Concurrent
+host load limits comparisons of wall time.
+
+The September attempts reported 711 model calls and a summed observed
+span of 3,499.9 seconds. No arm made additional model calls. Missing
+historical spending and duration prevent an all-in price or latency
+comparison. Reported provider zeros are not reliable dollar prices.
+
+### Supplementary results
+
+[The environment checks](results/partial-rechecks.jsonl) retain the
+unsuccessful 3.9 dependency attempt as well as both successful
+recalibrations. Both replacement environments reproduced partial
+successes, with 15 distinct inputs on 11477 and 14 on 13212. None of
+the seven strategies produced a public pass on either. The extra
+calibration runs cost 129.6, 301.0 and 290.5 seconds in file order.
+Their test CPU times were 5.5, 11.2 and 13.2 seconds. These separate
+trials leave the primary result unchanged.
+
+The [assignment experiment](ANALOGY.md) revisits 13406 after seeing
+the misses. It is the only case where the new assignment rule had a
+usable evidence split. The [follow-up checks](CHALLENGES.md) include
+the counterexample on 14140.
+
+### Reproduce
+
+For an offline check of all [primary records](results/partial.jsonl)
+run `python3 -B bench/verify_transfer.py --partial` from the repository
+root. This standard-library verifier rederives decisions, grades,
+search budgets and charges from the stored observations. A hexadecimal
+`passed` value encodes one Boolean per sorted method name in `public`
+or `full`. The low bit corresponds to the first name. A null result
+means no usable measurement. Packing checks an exact round trip.
+
+For new measurements use the [pinned dependency setup](README.md#reproduce)
+and `python3 -B -m bench.regression_states`. Use one absolute
+`MOSAIC_BENCH_DATA` directory and the [frozen source](https://github.com/nazeeh111/Mosaic/tree/9978222).
+Run `python3 -B -m bench.partial fetch` to obtain and check the inputs.
+Review submitted patches in `partial/review`, the September patches
+and the upstream test changes. Use a disposable, credential-free
+environment. With Python 3.11.15 set for `MOSAIC_BENCH_PYTHON`, run
+
+```sh
+python3 -B -m bench.partial run
+python3 -B -m bench.partial evidence
+```
+
+The original trial used two disjoint case lists on the same machine.
+On the current source run
+`python3 -B bench/verify_transfer.py --pack "$MOSAIC_BENCH_DATA/partial/study/summary.jsonl"`.
+Inspect the resulting `summary.compact.jsonl` and compare counts rather
+than expecting identical timings.

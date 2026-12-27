@@ -83,3 +83,33 @@ This is a post hoc test on known assignments. No new model inference.
 showed that removing behavior can pass weak tests. Deletion by itself
 does not establish correctness or novelty. This comparison asks whether
 the sites of unsuccessful edits help locate a simpler implementation.
+
+## Why the 205-test answer failed a stronger check
+
+[The SQLite fixture](query_conditions.py) used ordinary fields and two
+legal field names that double as query options. It first executed
+each direct filter against four stored records. It then compared a
+round trip through `deconstruct()` and four ways of combining the
+condition with an empty one. Twelve input forms, two connectors and
+two negation settings gave 48 starting queries and 240 comparisons.
+
+| Version | Database differences / 240 | Noncanonical representations / 48 |
+| --- | ---: | ---: |
+| Unmodified base | 100 | 36 |
+| September submission | 40 | 16 |
+| Original adaptive answer, twice | 40 | 16 |
+| Historical reference, twice | 0 | 0 |
+
+The base differences include 20 exceptions. The 40 differences for
+each of the other failing programs were concrete wrong row sets. The
+submission mishandled tuples. The adaptive answer mishandled lists.
+A direct condition for the field `_negated` selected rows 2 and 4.
+Reconstruction turned the field into an option and returned all four
+rows. The historical implementation preserved the filter. The added
+list cases were outside the original tests. These are repeated forms
+of one defect, not 40 independent issues.
+
+[The observations](results/conditions.json) include the direct row IDs
+and every difference. The initial six grid executions cost 242.0 wall
+seconds and 8.7 CPU seconds. Run `python3 -B -m bench.condition_check`
+after preparing the [partial study](PARTIAL.md#reproduce).
