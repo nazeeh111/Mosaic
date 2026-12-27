@@ -28,6 +28,24 @@ CLI, preserves the first failure, tests a combined repair and applies it in a
 temporary Git repository. A separate check exercises 224 input pairs. Add
 `--keep trial` to inspect the SQLite ledger, residual task, report and patch.
 
+## Recover a real Django patch
+
+Three failed archives from Gemini 3.5 Flash in mini-SWE-agent, Agentless
+and MarsCode contribute to the same fix. The demonstration downloads
+pinned public inputs into an ignored directory. The first command does
+not run any submitted code.
+
+```sh
+python3 -B -m bench.relay
+```
+
+Inspect the three `donor-*.patch` files. Run the printed verification
+command in a trusted, disposable environment. It imports separate peer
+bundles, rebuilds the patch, checks every donor independently and tests
+the output on 396 input combinations twice. This is a selected, known
+case. See [the replay record](bench/results/relay.json) and
+[execution boundaries](SECURITY.md).
+
 ## What has worked so far
 
 On ten selected real issues, seven pools had no individual patch that

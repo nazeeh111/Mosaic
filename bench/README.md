@@ -102,6 +102,26 @@ a measured speedup. The live search can ask different questions when its
 early feedback changes. Reproduce the replay with
 `python3 -B -m bench.deferred`.
 
+## Recovery across agent generations
+
+`python3 -B -m bench.relay` prepares a compact two-file checkout of Django
+14315 and three real failed paths to the answer. It uses the dated
+[mini-SWE-agent archive](https://github.com/SWE-bench/20260901_mini-v2.4.2_gemini-3-5-flash/tree/2f6637a2557da1f7b5f2b583ab7090a077bbeed2)
+and [Agentless and MarsCode submissions](https://github.com/SWE-bench/experiments/tree/203cc8fa5b8322983445b314da7038b8b6653d5f/evaluation/verified).
+The three independent stores export only source snapshots to the receiving
+ledger. The check contract is local. Review the patches before following
+the printed command.
+
+The first new proposal passed. Four more measurements reduced it to a
+patch matching the revised ten-issue trial's tree. The separate
+[behavioral gate](relay_gate.py) rejected each input and passed the output
+twice. The [record](results/relay.json) includes the recorded 31 API calls
+and 92.9-second trace span of the Gemini run. Peer bundles deliberately
+do not carry billing records. The other two runs lack these measurements.
+Gemini supplies the same edit as an older AppMap submission, down to the
+bytes. This is an integration test of a chosen combination, not a fourth
+issue or a prospective model comparison.
+
 ## Later public runs
 
 [Trajectory screen](RECENT.md) · [All counts and evaluations](results/trajectories.json)

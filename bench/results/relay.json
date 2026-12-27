@@ -1,0 +1,154 @@
+{
+  "inputs": {
+    "base": "2c2ff2359b700b40ed12b86b9338e6e017c80f65bf6e94e753fad9c2d489aa89",
+    "setup_seconds": 45.21401129199967,
+    "sources": [
+      {
+        "events": 2,
+        "patch": "941aa76bda75e550bb26fe8ac6cf23254c7e5e3640246e1c0502a4139ae669a9",
+        "reported_calls": 31,
+        "sha256": "b82f8fcd440744be580812641138f0c983f2d29ef8121b6d38e3fe5405b9dd8a",
+        "source": "20260901_mini-v2.4.2_gemini-3-5-flash",
+        "trace_span_s": 92.90392398834229,
+        "tree": "8276609734031cbc73b3a0de1367fb3ea33a2315310f62255e1c8229e6724a67"
+      },
+      {
+        "events": 1,
+        "patch": "49a9ff97b120fbb54774d84bfbfdfd68a375987b7ea60f45d7421552413b4a2f",
+        "reported_calls": null,
+        "sha256": "36e71807a34492f2e27303a9389ff14ce42c87972a5254309c37872eb478470e",
+        "source": "20241028_agentless-1.5_gpt4o",
+        "trace_span_s": null,
+        "tree": "0a79fdfc79ce36fb7682d6f8b205e1164c9d0fc787489653302e41666145f0ff"
+      },
+      {
+        "events": 1,
+        "patch": "1dd249869f015fba8cda0c73d56a3015293765647f1be15daa10370bfaacc45e",
+        "reported_calls": null,
+        "sha256": "3e0e178e92a41a6d35ee5a55210debff7994134983ad2f1c53ff4e071f0487e8",
+        "source": "20241125_marscode-agent-dev",
+        "trace_span_s": null,
+        "tree": "0fdb9f7b3b30465ca67a0a4e02109755b09e84c41e5f68c665115957d4ecbb43"
+      }
+    ],
+    "task": {
+      "archive": "099ae553b977a5539cbc66b4a50ee5d20641cf9a44653b4d096f4886b713c2f3",
+      "base": "187118203197801c6cb72dc8b06b714b23b6dd3d",
+      "diff": "7de87499868fcd38b948514b0d90a3cf9eb469e075c60701da9ab60483cd0b0d",
+      "id": "django__django-14315",
+      "repo": "django/django"
+    }
+  },
+  "result": {
+    "attempts": 5,
+    "budget": 12,
+    "cost": {
+      "agent_elapsed_seconds": 0,
+      "cache_hits": 0,
+      "deferred_commands": 0,
+      "observed_trace_span_seconds": 0,
+      "recorded_agent_usd": 0,
+      "recovery_model_calls": 0,
+      "resolutions": 0,
+      "retained_trials": 0,
+      "runs": 3,
+      "test_processes": 11,
+      "test_wall_seconds": 39.05178250100198,
+      "total_agent_usd": null,
+      "unpriced_runs": [
+        "peer0/20260901_mini-v2.4.2_gemini-3-5-flash",
+        "peer1/20241028_agentless-1.5_gpt4o",
+        "peer2/20241125_marscode-agent-dev"
+      ],
+      "usage": {}
+    },
+    "donors": {
+      "1": [
+        "peer2/20241125_marscode-agent-dev"
+      ],
+      "2": [
+        "peer0/20260901_mini-v2.4.2_gemini-3-5-flash"
+      ],
+      "8": [
+        "peer1/20241028_agentless-1.5_gpt4o"
+      ]
+    },
+    "first_hit": 1,
+    "gate": {
+      "base": {
+        "checks": {
+          "database-client-matrix": false
+        },
+        "error": null,
+        "passed": false,
+        "seconds": 3.012394833000144,
+        "tree": "2c2ff2359b700b40ed12b86b9338e6e017c80f65bf6e94e753fad9c2d489aa89"
+      },
+      "confirmations": [
+        {
+          "checks": {
+            "database-client-matrix": true
+          },
+          "error": null,
+          "passed": true,
+          "seconds": 2.9908192920001966,
+          "tree": "9e7ccc77c3781e2fc3ed149956665428e97f9a6ac24f3eb9fee4b651975e5696"
+        },
+        {
+          "checks": {
+            "database-client-matrix": true
+          },
+          "error": null,
+          "passed": true,
+          "seconds": 2.491136541999367,
+          "tree": "9e7ccc77c3781e2fc3ed149956665428e97f9a6ac24f3eb9fee4b651975e5696"
+        }
+      ],
+      "gate": "ad7a607e2e64d2f096192fcc8b0502dccdaeba632475a085145c974c3c6eec14",
+      "inputs": [
+        {
+          "checks": {
+            "database-client-matrix": false
+          },
+          "error": null,
+          "passed": false,
+          "seconds": 3.6259707079998407,
+          "tree": "0a79fdfc79ce36fb7682d6f8b205e1164c9d0fc787489653302e41666145f0ff"
+        },
+        {
+          "checks": {
+            "database-client-matrix": false
+          },
+          "error": null,
+          "passed": false,
+          "seconds": 3.572108207999918,
+          "tree": "0fdb9f7b3b30465ca67a0a4e02109755b09e84c41e5f68c665115957d4ecbb43"
+        },
+        {
+          "checks": {
+            "database-client-matrix": false
+          },
+          "error": null,
+          "passed": false,
+          "seconds": 3.1706608749991574,
+          "tree": "8276609734031cbc73b3a0de1367fb3ea33a2315310f62255e1c8229e6724a67"
+        }
+      ],
+      "new_over_failed_pool": true,
+      "passed": true,
+      "report": "e5e1e12443bec6096b005b6e87fffe4ee4b82be5518dbec6b0c259258543c7a6",
+      "status": "passed",
+      "task": "afb793413a1571e5b3e39caabd6f94051b8db10839ea73b2ba8f609162952020",
+      "version": 1,
+      "votes": {
+        "blind+conflict": {}
+      }
+    },
+    "patch_sha256": "155dc86407c8fdf20d4f4d4b566d3bd1140b78869f7db4dd29d94ec238fd646a",
+    "single_deletion_minimal": true,
+    "status": "recovered",
+    "tree": "9e7ccc77c3781e2fc3ed149956665428e97f9a6ac24f3eb9fee4b651975e5696",
+    "verified_seconds": 63.785260165999716,
+    "wall_seconds": 39.11612141600017
+  }
+}
