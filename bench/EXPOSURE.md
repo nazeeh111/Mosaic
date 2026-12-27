@@ -45,3 +45,20 @@ Related work includes [dynamic refinement for semantic history slicing](https://
 and [regression test selection during patch validation](https://arxiv.org/abs/2105.07311).
 Here the role of execution data is to choose which program to build,
 with full independent checks still required.
+
+### Follow-up on incomplete grades
+
+The first enlarged trial on 16560 had six ungraded submitted trees.
+Twelve other input trees, including the later Gemini submission, each
+failed at least one test. The coverage proposal passed all 74 mapped
+tests in two processes and matched all 600 extra comparisons. Keep that
+trial's incomplete-pool classification.
+
+Replay the six unavailable inputs, with the nominated patch as a
+setup control, twice from freshly extracted upstream test checkouts.
+Verify every Git application. Record launch and build errors separately.
+An exception counts toward a reproducible source failure only if
+the error category agrees across attempts, both candidate controls
+pass, and the traceback identifies one of the editable files. Inspect
+the actual cause as well. A timeout, missing dependency or inconsistent
+result leaves that attempt ungraded. No model calls or new search.
