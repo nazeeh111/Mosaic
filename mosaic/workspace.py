@@ -131,7 +131,17 @@ def _check_command(cmd):
 
 
 def validate_spec(spec):
-    allowed = {"version", "goal", "paths", "checks", "probe", "requires", "timeout", "epoch"}
+    allowed = {
+        "version",
+        "goal",
+        "paths",
+        "checks",
+        "probe",
+        "requires",
+        "timeout",
+        "epoch",
+        "defer",
+    }
     if not isinstance(spec, dict) or spec.get("version") != 1 or set(spec) - allowed:
         raise ValueError("expected a version 1 task with known fields")
     paths = spec.get("paths")
@@ -177,6 +187,13 @@ def validate_spec(spec):
         or len(set(names)) != len(names)
     ):
         raise ValueError("expected distinct, nonempty check names")
+    later = spec.get("defer", [])
+    if (
+        not isinstance(later, list)
+        or not all(isinstance(n, str) and n in spec.get("checks", {}) for n in later)
+        or len(set(later)) != len(later)
+    ):
+        raise ValueError("defer must name distinct individual check commands")
     return names
 
 

@@ -99,6 +99,33 @@ def labels(mask, names):
     return [name for i, name in enumerate(names) if mask & (1 << i)]
 
 
+def nearest(rows):
+    return min(rows, key=lambda m: (-rows[m].bit_count(), m.bit_count(), m))
+
+
+def refine(rows, unknown, names, exhaustive):
+    """Use upper/lower bounds to request only outcome-changing evidence.
+
+    rows contains optimistic pass sets. First verify a maximizer. A core
+    computed on known passes alone is a lower bound on the true minimum
+    core size. Its deletion witnesses already passed the required bits.
+    If no optimistic row could satisfy this core, the bound is attained.
+    Otherwise refine one possible counterexample and repeat.
+    """
+    if not unknown:
+        return diagnose(rows, names, exhaustive), None
+    best = nearest(rows)
+    if best in unknown:
+        return None, (best, "witness")
+    known = {m: r & ~unknown.get(m, 0) for m, r in rows.items()}
+    result = diagnose(known, names, exhaustive)
+    core = sum(1 << i for i, k in enumerate(names) if k in result["incompatible"])
+    opportunities = {m: rows[m] for m in unknown if rows[m] & core == core}
+    if opportunities:
+        return None, (nearest(opportunities), "core")
+    return result, None
+
+
 def diagnose(rows, names, exhaustive):
     """Two different certificates. A nearest tree may fail one of several
     mutually incompatible checks even if each can pass separately.
@@ -106,7 +133,7 @@ def diagnose(rows, names, exhaustive):
     if not rows:
         return None
     target = (1 << len(names)) - 1
-    best = min(rows, key=lambda m: (-rows[m].bit_count(), m.bit_count(), m))
+    best = nearest(rows)
     misses = [target ^ passed for passed in rows.values()]
     if 0 in misses:
         return None

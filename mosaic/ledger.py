@@ -157,7 +157,7 @@ class Ledger:
         ).fetchone()
         return (row[0], json.loads(row[1])) if row else None
 
-    def contradiction(self, oid, fingerprint, passed):
+    def contradiction(self, oid, fingerprint, passed, unknown=0):
         """Return one contrary completed measurement in the same environment."""
         if passed is None:
             return None
@@ -166,7 +166,10 @@ class Ledger:
             (oid, fingerprint),
         ):
             other = json.loads(data)
-            if other["passed"] is not None and other["passed"] != passed:
+            # Compare only obligations observed on both executions.
+            if other["passed"] is not None and (other["passed"] ^ passed) & ~(
+                unknown | other.get("unknown", 0)
+            ):
                 return {"evidence": seq, "record_digest": digest(other)}
         return None
 

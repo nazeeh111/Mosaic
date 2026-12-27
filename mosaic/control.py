@@ -151,7 +151,7 @@ def certify(ledger, report_path, spec, repeat=2):
         and gate.fingerprint() == fingerprint
         and ws.fingerprint() == report["fingerprint"]
         and not any(
-            ledger.contradiction(r["tree"], report["fingerprint"], r["passed"])
+            ledger.contradiction(r["tree"], report["fingerprint"], r["passed"], r.get("unknown", 0))
             for r in report["trace"]
             if r["role"] in ("base", "input") or r["tree"] == report["tree"]
         )

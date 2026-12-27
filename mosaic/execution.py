@@ -108,7 +108,7 @@ def _unique(pairs):
     return obj
 
 
-def evaluate(ws, tree, *, patch=None):
+def evaluate(ws, tree, *, patch=None, lazy=False):
     """Execute the contract. Absence of evidence never counts as a failure bit."""
     checks = ws.spec.get("checks", {})
     results = {}
@@ -118,8 +118,11 @@ def evaluate(ws, tree, *, patch=None):
     if patch is not None and ws.apply(patch) != tree:
         raise ValueError("exported patch changes a different tree")
     commands = [(None, ws.spec["probe"]["argv"])] if "probe" in ws.spec else []
-    commands.extend((n, checks[n]) for n in sorted(checks))
+    later = set(ws.spec.get("defer", ())) if lazy else set()
+    commands.extend((n, checks[n]) for n in sorted(checks, key=lambda n: (n in later, n)))
     for name, cmd in commands:
+        if name in later and False in results.values():
+            break
         with ws.checkout(tree) as root:
             info = execute(root, cmd, ws.spec.get("timeout", 30))
             info["check"] = name
@@ -149,9 +152,11 @@ def evaluate(ws, tree, *, patch=None):
             evidence.append(info)
         if error:
             break
-    passed = None if error else sum(1 << i for i, n in enumerate(ws.names) if results[n])
+    passed = None if error else sum(1 << i for i, n in enumerate(ws.names) if results.get(n))
+    unknown = 0 if error else sum(1 << i for i, n in enumerate(ws.names) if n not in results)
     return {
         "passed": passed,
+        "unknown": unknown,
         "error": error,
         "checks": results,
         "commands": evidence,

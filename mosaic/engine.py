@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from dataclasses import asdict
 
-from .diagnosis import diagnose
+from .diagnosis import refine
 from .edits import Edit, Space, bits
 from .execution import evaluate
 from .search import Planner
@@ -23,7 +23,7 @@ def remap(space, previous_edits, previous_trace, limit=256):
     translate = {old: index.get(e) for old, e in previous_edits.items()}
     eligible = []
     for row in previous_trace:
-        if row["role"] in {"base", "input"} or row["passed"] is None:
+        if row["role"] in {"base", "input", "resolve"} or row["passed"] is None:
             continue
         mapped = [translate[b] for b in bits(row["mask"])]
         if None in mapped:
@@ -85,7 +85,11 @@ def solve(
     target = (1 << len(names)) - 1
     planner = Planner(space, target, method, seed, policy)
     seen = set()
+    # The planner may rank an optimistic upper bound. A measurement
+    # with deferred bits must already contain a definite failure.
     rows = {}
+    unknown = {}
+    aliases = {}
     cache = {}
     trace = []
 
@@ -100,7 +104,13 @@ def solve(
             trace.append({"mask": mask, "tree": key, "role": role, "decision": why, **rec})
         value = cache[key]["passed"]
         if value is not None and space.valid(mask):
-            rows[mask] = value
+            skipped = cache[key].get("unknown", 0)
+            if skipped:
+                if mask == 0 or (value & skipped) or (value | skipped) >= target:
+                    raise ValueError("partial observation needs a known failure")
+                unknown[mask] = skipped
+                aliases.setdefault(key, []).append(mask)
+            rows[mask] = value | skipped
         return new and not cache[key].get("cached", False)
 
     visit(0, "base", {})
@@ -173,14 +183,47 @@ def solve(
             or (space.drop(winner, bit) in rows and rows[space.drop(winner, bit)] != target)
             for bit in bits(winner)
         )
+    residual = None
     exhaustive = planner.exhausted(rows)
-    if winner is None and exhaustive:
-        status = "exhausted"
+    while winner is None:
+        residual, query = refine(rows, unknown, names, exhaustive)
+        if query is None:
+            if exhaustive:
+                status = "exhausted"
+            break
+        if seconds is not None and time.monotonic() - start >= seconds:
+            exhaustive = False
+            status = "inconclusive"
+            break
+        mask, reason = query
+        tree = space.render(mask)
+        key = digest(tree)
+        complete = measure(tree, "resolve")
+        if complete.get("unknown", 0):
+            raise ValueError("resolution requires a full measurement")
+        trace.append(
+            {
+                "mask": mask,
+                "tree": key,
+                "role": "resolve",
+                "decision": {"reason": reason},
+                **complete,
+            }
+        )
+        for alternative in aliases[key]:
+            skipped = unknown.pop(alternative)
+            actual = complete["passed"]
+            if actual is None:
+                rows.pop(alternative)
+            elif (actual ^ rows[alternative]) & ~skipped:
+                raise ValueError("resolution contradicts a measured check")
+            else:
+                rows[alternative] = actual
+        exhaustive = planner.exhausted(rows)
     # A broken probe could mask a success. It cannot support a negative claim.
     errors = [r["tree"] for r in trace if r["passed"] is None]
     if winner is None and errors and not exhaustive:
         status = "inconclusive"
-    residual = diagnose(rows, names, exhaustive) if winner is None else None
     return {
         "status": status,
         "winner": winner,
@@ -268,15 +311,17 @@ def recover(
             seq, rec = prior
             cached = True
         else:
-            rec = evaluate(ws, tree, patch=patch)
+            rec = evaluate(ws, tree, patch=patch, lazy=role in ("input", "search", "reduce"))
             observations.append(rec)
             seq = ledger.measure(tree, fingerprint, rec)
             cached = False
-        conflict = ledger.contradiction(oid, fingerprint, rec["passed"])
+        unknown = rec.get("unknown", 0)
+        conflict = ledger.contradiction(oid, fingerprint, rec["passed"], unknown)
         return {
             "tree": oid,
             "passed": None if conflict else rec["passed"],
             "contradiction": conflict,
+            "unknown": unknown,
             "evidence": seq,
             "record_digest": digest(rec),
             "cached": cached,
@@ -332,7 +377,9 @@ def recover(
     if chosen is not None:
         tree = space.render(chosen)
         patch = ws.patch(tree)
-        expected = next(row["passed"] for row in result["trace"] if row["tree"] == digest(tree))
+        expected = next(
+            row["passed"] for row in reversed(result["trace"]) if row["tree"] == digest(tree)
+        )
         for _ in range(repeat):
             rec = measure(tree, "confirm", patch)
             result["confirmations"].append(rec)
@@ -365,6 +412,10 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    result["cost"]["deferred_commands"] = sum(
+        r.get("unknown", 0).bit_count() for r in result["trace"] if not r["cached"]
+    )
+    result["cost"]["resolutions"] = sum(r["role"] == "resolve" for r in result["trace"])
     result["cost"]["cache_hits"] = sum(row["cached"] for row in result["trace"])
     retained = sum(row["role"] == "retained" for row in result["trace"])
     result["cost"]["retained_trials"] = retained
@@ -386,7 +437,7 @@ def recover(
 def handoff(ledger, result):
     ws = ledger.ws
     residual = result["residual"]
-    witness_row = next(row for row in result["trace"] if row["tree"] == result["tree"])
+    witness_row = next(row for row in reversed(result["trace"]) if row["tree"] == result["tree"])
     return {
         "goal": ws.spec["goal"],
         "search_status": result["status"],

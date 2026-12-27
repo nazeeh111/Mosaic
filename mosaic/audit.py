@@ -44,18 +44,31 @@ def audit(ledger, path):
     def evidence(obs, key):
         raw = ledger.evidence(key, report["fingerprint"], obs)
         if raw["passed"] is not None:
-            _require(set(raw["checks"]) == set(ws.names), "check coverage")
-            passed = sum(1 << i for i, n in enumerate(ws.names) if raw["checks"][n])
+            unknown = raw.get("unknown", 0)
+            missing = {n for i, n in enumerate(ws.names) if unknown & (1 << i)}
+            _require(
+                missing <= set(ws.spec.get("defer", []))
+                and set(raw["checks"]) == set(ws.names) - missing,
+                "check coverage",
+            )
+            _require(
+                not unknown or (not unknown & ~ws.target and False in raw["checks"].values()),
+                "partial success",
+            )
+            passed = sum(1 << i for i, n in enumerate(ws.names) if raw["checks"].get(n))
             _require(passed == raw["passed"], "verdict bits")
 
         return raw
 
     def check(obs, key):
         raw = evidence(obs, key)
+        _require(raw.get("unknown", 0) == obs.get("unknown", 0), "deferred checks")
         if obs.get("contradiction"):
             prior = evidence(obs["contradiction"], key)
             _require(
-                None not in (prior["passed"], raw["passed"]) and prior["passed"] != raw["passed"],
+                None not in (prior["passed"], raw["passed"])
+                and (prior["passed"] ^ raw["passed"])
+                & ~(prior.get("unknown", 0) | raw.get("unknown", 0)),
                 "contradiction",
             )
             raw = {**raw, "passed": None, "error": "contradictory measurements"}
@@ -82,7 +95,11 @@ def audit(ledger, path):
         def recorded_measure(tree, role):
             item = next(stream, None)
             _require(item and digest(tree) == item["tree"] and item["role"] == role, "search order")
-            return {"passed": item["passed"], "cached": item["cached"]}
+            return {
+                "passed": item["passed"],
+                "cached": item["cached"],
+                "unknown": item.get("unknown", 0),
+            }
 
         replay = solve(
             space,
@@ -123,7 +140,9 @@ def audit(ledger, path):
         name = "solution.patch" if report["winner"] is not None else "witness.patch"
         payload = (folder / name).read_bytes()
         _require(ws.patch(tree) == payload and digest(payload) == report["patch_sha256"], "patch")
-        verdict = next((r["passed"] for r in trace if r["tree"] == report["tree"]), None)
+        chosen_row = next((r for r in reversed(trace) if r["tree"] == report["tree"]), None)
+        _require(chosen_row and not chosen_row.get("unknown"), "incomplete selected tree")
+        verdict = chosen_row["passed"]
         _require(
             verdict is not None
             and report["confirmations"]
