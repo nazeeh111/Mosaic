@@ -113,6 +113,15 @@ worker. It reuses reservations and run IDs for the same plan. If a run
 was interrupted, inspect the ledger and external effects before proceeding.
 Changing a plan changes its identity.
 
+A timeout still preserves the last readable snapshot. By default the
+harness attempts recovery and stops before launching another worker.
+Check `inspect_timeout` in the final history entry and review any external
+effects. Invoking the same plan again keeps that stop in force. If another
+attempt is safe even after a timeout, you can specify
+`"on_timeout": "continue"` in the original plan. All attempt and
+reservation limits still apply. Editing a plan creates a new budget
+and tracking identity.
+
 **Reservations are scheduling limits.** They do not limit a provider's
 actual bill. Use provider-side controls for hard limits. If a worker has a
 known fixed cost, set `usd` separately. Unknown costs remain unknown.

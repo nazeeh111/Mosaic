@@ -178,6 +178,32 @@ class Ledger:
                 return {"evidence": seq, "record_digest": digest(other)}
         return None
 
+    def disputed(self, report):
+        """Check all observations supporting a live diagnosis, including non-witnesses."""
+        fingerprint = report["fingerprint"]
+        if any(
+            self.contradiction(r["tree"], fingerprint, r["passed"], r.get("unknown", 0))
+            for r in report["trace"]
+        ):
+            return True
+        # An independent verification can find a better witness or disprove the
+        # claimed conflict without changing any existing snapshot.
+        residual = report["residual"]
+        best = len(residual["preserve"])
+        core = sum(1 << i for i, n in enumerate(self.ws.names) if n in residual["incompatible"])
+        last = max(r["evidence"] for r in report["confirmations"])
+        for oid, raw in self.db.execute(
+            "SELECT tree,record FROM evidence WHERE fingerprint=? AND seq>?", (fingerprint, last)
+        ):
+            passed = json.loads(raw)["passed"]
+            if (
+                passed is not None
+                and (passed.bit_count() > best or passed & core == core)
+                and self.ws.admissible(self.tree(oid))
+            ):
+                return True
+        return False
+
     def publish(self, report_id):
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO meta VALUES ('latest',?)", (report_id,))

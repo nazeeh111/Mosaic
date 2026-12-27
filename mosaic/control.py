@@ -23,15 +23,18 @@ def resume_point(ledger, card):
     path = Path(card).with_name("report.json")
     audit(ledger, path)
     report = read_json(path)
+    if not report.get("residual"):
+        raise ValueError("expected a recorded residual task")
     origins = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
 
     def fresh():
         if (
             not ledger.current(path.parent.name, origins)
             or report["fingerprint"] != ledger.ws.fingerprint()
+            or ledger.disputed(report)
         ):
             raise ValueError(
-                "handoff superseded by changed inputs or another search, recover again"
+                "handoff superseded by a new search, changed inputs or contrary evidence, recover again"
             )
 
     fresh()
@@ -72,7 +75,8 @@ def history_row(ledger, spec, family, *, repeats=False):
     """Grade the first priced attempt or all independent base attempts."""
     ws = ledger.ws
     gate = _gate(ws, spec)
-    negative = evaluate(gate, gate.base)
+    fingerprint = gate.fingerprint()
+    negative = evaluate(gate, gate.base, fingerprint=fingerprint)
     if negative["error"] or negative["passed"] == gate.target:
         raise ValueError("gate must reject the base without errors")
     terminals = {}
@@ -97,7 +101,7 @@ def history_row(ledger, spec, family, *, repeats=False):
         if outcome.get("terminal", oid) != oid:
             raise ValueError("terminal does not match worker outcome")
         tree = ledger.tree(oid)
-        result = evaluate(gate, tree)
+        result = evaluate(gate, tree, fingerprint=fingerprint)
         if result["error"]:
             raise ValueError("gate error on terminal snapshot, refusing to mislabel outcome")
         attempt = {
@@ -109,7 +113,8 @@ def history_row(ledger, spec, family, *, repeats=False):
             entry.setdefault("trials", []).append({**attempt, "seconds": money(outcome["elapsed"])})
     if not results:
         raise ValueError("need priced terminal attempts to write a history row")
-    return {"task": ws.key, "family": family, "gate": gate.fingerprint(), "outcomes": results}
+    gate.require_fingerprint(fingerprint)
+    return {"task": ws.key, "family": family, "gate": fingerprint, "outcomes": results}
 
 
 def certify(ledger, report_path, spec, repeat=2):
@@ -134,7 +139,7 @@ def certify(ledger, report_path, spec, repeat=2):
         raise ValueError("pool changed since recovery")
 
     def test(t):
-        result = evaluate(gate, t)
+        result = evaluate(gate, t, fingerprint=fingerprint)
         return {
             "tree": digest(t),
             "passed": None if result["error"] else result["passed"] == gate.target,
@@ -256,6 +261,9 @@ def drive(ledger, plan, *, policy=None, router=None):
     reserved = 0.0
     first_seconds = None
     prior = {}
+    timed_out = None
+    if plan.get("on_timeout", "stop") not in ("stop", "continue"):
+        raise ValueError("on_timeout must be stop or continue")
     for r in ledger.runs():
         if r["run"].startswith(prefix):
             if (
@@ -266,6 +274,8 @@ def drive(ledger, plan, *, policy=None, router=None):
                 raise ValueError(
                     "interrupted external run, inspect effects before editing the plan"
                 )
+            if r["outcome"].get("status") == "timeout":
+                timed_out = r["run"]
             if choice and not prior:
                 if r["agent"] != choice.first or not r["outcome"].get("independent"):
                     raise ValueError("the proposed first attempt differs from the recorded plan")
@@ -285,6 +295,9 @@ def drive(ledger, plan, *, policy=None, router=None):
         step = {"result": str(out), "status": result["status"]}
         history.append(step)
         if not result["residual"] or result["status"] == "inconclusive":
+            break
+        if timed_out and plan.get("on_timeout") != "continue":
+            step["inspect_timeout"] = timed_out
             break
         if router is None:
             agent = _select(agents, used, result["residual"]["missing"], budget - reserved)
@@ -343,6 +356,8 @@ def drive(ledger, plan, *, policy=None, router=None):
             meter=agent.get("meter"),
         )
         step["exit"] = outcome["exit"]
+        if outcome["status"] == "timeout":
+            timed_out = run
         if choice and sum(used.values()) == 1:
             first_seconds = outcome["elapsed"]
     return {

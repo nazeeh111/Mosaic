@@ -400,12 +400,16 @@ def recover(
             if role == "resolve":
                 source = partial[oid]
                 earlier = ledger.evidence(oid, fingerprint, source)
-                if ws.fingerprint() != fingerprint:
-                    raise ValueError("environment changed during deferred checks")
-                rec = evaluate(ws, tree, observed=earlier["checks"])
+                rec = evaluate(ws, tree, observed=earlier["checks"], fingerprint=fingerprint)
                 rec["extends"] = source
             else:
-                rec = evaluate(ws, tree, patch=patch, lazy=role in ("input", "search", "reduce"))
+                rec = evaluate(
+                    ws,
+                    tree,
+                    patch=patch,
+                    fingerprint=fingerprint,
+                    lazy=role in ("input", "search", "reduce"),
+                )
             observations.append(rec)
             seq = ledger.measure(tree, fingerprint, rec)
             cached = False
@@ -441,7 +445,7 @@ def recover(
             seq, rec = prior
             cached = True
         else:
-            rec = profile(ws, tree)
+            rec = profile(ws, tree, fingerprint=fingerprint)
             observations.append(rec)
             seq = ledger.measure(tree, identity, rec)
             cached = False
@@ -550,6 +554,7 @@ def recover(
     result["cost"]["retained_trials"] = retained
     if retained:
         result["carried_from"] = parent
+    ws.require_fingerprint(fingerprint)
     result["wall_seconds"] = time.monotonic() - start
     out = ledger.state / "results" / digest(result)[:20]
     out.mkdir(parents=True, exist_ok=False)
@@ -594,9 +599,10 @@ def verify(ledger, tree, repeat=1, *, patch=None):
         raise ValueError("positive repeat required")
     ws = ledger.ws
     results = []
+    fingerprint = ws.fingerprint()
     for _ in range(repeat):
-        record = evaluate(ws, tree, patch=patch)
-        ledger.measure(tree, ws.fingerprint(), record)
+        record = evaluate(ws, tree, patch=patch, fingerprint=fingerprint)
+        ledger.measure(tree, fingerprint, record)
         results.append(record)
     return {
         "tree": digest(tree),

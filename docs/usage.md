@@ -250,8 +250,19 @@ edit can prevent reuse. See `cost.retained_trials` and the
 
 Mosaic reruns the base and the final output. The cache key includes the
 commit and contract, interpreter, platform, PATH, and absolute file
-arguments. It cannot detect all changes in imported libraries or services.
-Choose a fresh run when the environment has drifted.
+arguments. Mosaic compares that identity before and after each command.
+A changed test input stops the run before the result enters the cache.
+It cannot detect every change inside an imported library or service, or
+a file changed and restored within one invocation. Set a new `epoch` for
+these dependencies.
+
+**Upgrading an older ledger.** Reports produced before the per-command
+identity checks remain available for offline audit. Their measurements
+will be recomputed before live reuse. Recover again to get a current
+handoff or certification. A new measurement that contradicts a different
+input, improves the witness or disproves a claimed conflict also retires
+the old handoff. Capture any new implementation as a snapshot before
+recovering.
 
 Set `R` to the printed result directory. To review a proposed solution, run
 

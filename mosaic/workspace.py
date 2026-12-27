@@ -338,8 +338,23 @@ class Workspace:
                         raise ValueError("environment files are not test inputs")
                     extra[arg] = digest(path.read_bytes())
         return digest(
-            [self.key, sys.executable, sys.version, sys.platform, os.getenv("PATH"), extra]
+            # Pre-v2 verifications could be labeled after their test inputs changed.
+            [
+                "checked-v2",
+                self.key,
+                sys.executable,
+                sys.version,
+                sys.platform,
+                os.getenv("PATH"),
+                extra,
+            ]
         )
+
+    def require_fingerprint(self, expected):
+        if self.fingerprint() != expected:
+            raise ValueError(
+                "test environment changed during measurement, rerun with stable inputs"
+            )
 
     def patch(self, tree):
         validate_tree(tree, self.base)

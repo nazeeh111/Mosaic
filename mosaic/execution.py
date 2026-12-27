@@ -118,7 +118,15 @@ def _unique(pairs):
     return obj
 
 
-def profile(ws, tree):
+def _checked(ws, identity, root, argv, **options):
+    """Compare against the same pinned environment on both sides of each command."""
+    ws.require_fingerprint(identity)
+    command = execute(root, argv, ws.spec.get("timeout", 30), **options)
+    ws.require_fingerprint(identity)
+    return command
+
+
+def profile(ws, tree, *, fingerprint=None):
     """Collect an optional hint. Ordinary measurements remain authoritative."""
     probe = ws.spec["probe"]
     request = canonical({"names": probe["names"], "paths": ws.spec["paths"]})
@@ -129,10 +137,11 @@ def profile(ws, tree):
     checks = {}
     hits = {}
     with ws.checkout(tree) as root:
-        command = execute(
+        command = _checked(
+            ws,
+            fingerprint or ws.fingerprint(),
             root,
             probe["argv"],
-            ws.spec.get("timeout", 30),
             env={"MOSAIC_COVERAGE": request},
             output_limit=4_000_000,
         )
@@ -178,9 +187,10 @@ def profile(ws, tree):
     }
 
 
-def evaluate(ws, tree, *, patch=None, lazy=False, observed=None):
+def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=None):
     """Execute the contract. Absence of evidence never counts as a failure bit."""
     checks = ws.spec.get("checks", {})
+    fingerprint = fingerprint or ws.fingerprint()
     results = dict(observed or {})
     evidence = []
     start = time.monotonic()
@@ -200,7 +210,7 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None):
         if name in later and False in results.values():
             break
         with ws.checkout(tree) as root:
-            info = execute(root, cmd, ws.spec.get("timeout", 30))
+            info = _checked(ws, fingerprint, root, cmd)
             info["check"] = name
             try:
                 if read_tree(root, ws.base) != tree:
