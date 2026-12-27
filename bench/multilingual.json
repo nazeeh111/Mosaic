@@ -314,5 +314,11 @@
   "labels": "9b5386afa009c23742dc99697af43322d6c5d98fbd7294bfd3a4991bd977ef71",
   "model": "20260902_mini-v2.4.6_gemini-3-5-flash",
   "predictions": "f59500bc9a1961d2fd0230f81a712f5f420dfbad88c48cbaedb4756207f4df36",
+  "reference": {
+    "fluent__fluentd-3641": "d26571c0d2d5c9e9baa771d650bbe3b0a228d754f80f19d78a4fe310d929f6be",
+    "google__gson-2311": "1085aa8644f4923398d820cac29819b244a2a24b834b209223282733e60e6e17",
+    "jekyll__jekyll-9141": "56c83bc3ad49c77ad444b3475955e63812d1bc189b583f6eb150c7ea4f02d93a",
+    "rubocop__rubocop-13560": "51d438e91e3082960effb525d41c89cf6d443c3ce404ff0a8ab7c4e32218a6b2"
+  },
   "task_repo": "6e08cbcd763c869abd7aae4bcb9e1b3991180777"
 }
