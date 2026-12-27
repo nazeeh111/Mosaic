@@ -14,7 +14,7 @@ from . import __version__
 from .adapters import import_trace
 from .control import certify, drive, read_json, resume_point
 from .engine import recover, verify
-from .execution import capture
+from .execution import capture, discover
 from .ledger import Ledger
 from .search import METHODS, fit
 from .workspace import Workspace, read_tree
@@ -32,6 +32,16 @@ def parser():
     )
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="action", required=True)
+    scan = sub.add_parser(
+        "discover", help="run reviewed unittest tests on a pinned copy and print a JSON task"
+    )
+    scan.add_argument("--repo", type=Path, default=Path.cwd())
+    scan.add_argument("--base", default="HEAD")
+    scan.add_argument("--path", action="append", required=True, dest="paths")
+    scan.add_argument("--goal", required=True)
+    scan.add_argument("--start", default="tests")
+    scan.add_argument("--pattern", default="test*.py")
+    scan.add_argument("--timeout", type=float, default=30)
     init = sub.add_parser("init", help="pin a Git commit and a reviewed JSON task")
     init.add_argument("task", type=Path)
     init.add_argument("--repo", type=Path, default=Path.cwd())
@@ -79,6 +89,7 @@ def parser():
     r.add_argument(
         "--reuse", action="store_true", help="reuse valid local observations for unchanged inputs"
     )
+    r.add_argument("--no-reduce", action="store_true", help="stop after the first passing proposal")
     r.add_argument("--policy", type=Path)
     v = sub.add_parser("verify", help="execute a contract against a patch or a worktree")
     v.add_argument("--repeat", type=int, default=1)
@@ -172,6 +183,7 @@ def dispatch(args, ledger):
         result, folder = recover(
             ledger,
             method=args.method,
+            reduce=not args.no_reduce,
             budget=args.budget,
             seed=args.seed,
             seconds=args.seconds,
@@ -185,6 +197,8 @@ def dispatch(args, ledger):
                 "directory": str(folder),
                 "new_over_failed_pool": result.get("new_over_failed_pool"),
                 "attempts": result["attempts"],
+                "first_hit": result.get("first_hit"),
+                "single_deletion_minimal": result.get("single_deletion_minimal"),
                 "cost": result["cost"],
                 "wall_seconds": result["wall_seconds"],
                 "residual": result["residual"],
@@ -217,6 +231,19 @@ def dispatch(args, ledger):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "discover":
+            emit(
+                discover(
+                    args.repo,
+                    args.base,
+                    args.paths,
+                    args.goal,
+                    args.start,
+                    args.pattern,
+                    args.timeout,
+                )
+            )
+            return 0
         if args.action == "learn":
             records = [read_json(p) for p in args.receipts]
             if not all(r.get("new_over_failed_pool") and r.get("passed") for r in records):

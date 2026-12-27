@@ -40,6 +40,10 @@ class Ledger:
             }
             self.ws = Workspace(root, self.state, meta["revision"], spec)
             path.touch(mode=0o600, exist_ok=False)
+            ignore = self.state / ".gitignore"
+            if self.state.name == ".mosaic" and not ignore.exists():
+                with ignore.open("x") as f:
+                    f.write("*\n")
             self.db = sqlite3.connect(path, timeout=30)
             with self.db:
                 self.db.executescript(_SCHEMA)

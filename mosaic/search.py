@@ -326,7 +326,9 @@ def feedback(report, passed):
     # Restrict feedback to tested nominations. A nominated but unmeasured
     # proposal never becomes a training negative.
     votes = {}
-    known = {r["mask"] for r in report["trace"] if r["passed"] is not None}
+    # A larger pre-reduction passing tree has no independent decision.
+    unknown = report.get("first_winner") if report.get("first_winner") != report["winner"] else None
+    known = {r["mask"] for r in report["trace"] if r["passed"] is not None and r["mask"] != unknown}
     for row in report["trace"]:
         why = row["decision"]
         if "nominations" in why:

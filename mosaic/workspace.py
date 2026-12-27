@@ -92,6 +92,8 @@ def resolve(repo, ref):
 
 
 def read_tree(root, paths):
+    if not root.is_dir():
+        raise ValueError("worktree directory does not exist")
     tree = {}
     for name in paths:
         if not path_ok(name):
@@ -253,6 +255,8 @@ class Workspace:
         extra = {}
         for cmd in commands:
             for arg in cmd:
+                if arg == "{unittest}":
+                    extra[arg] = digest(Path(__file__).with_name("unittest_probe.py").read_bytes())
                 if os.path.isabs(arg) and len(arg) < 1024 and Path(arg).is_file():
                     path = Path(arg)
                     if path.name.endswith(".env") or path.name.startswith(".env."):

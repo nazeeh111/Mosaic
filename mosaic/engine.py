@@ -13,7 +13,16 @@ from .workspace import canonical, digest
 
 
 def solve(
-    space, names, measure, *, budget=32, method="adaptive", seed=0, policy=None, seconds=None
+    space,
+    names,
+    measure,
+    *,
+    budget=32,
+    method="adaptive",
+    seed=0,
+    policy=None,
+    seconds=None,
+    reduce=False,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -74,6 +83,39 @@ def solve(
         if rows.get(mask) == target:
             winner = mask
             status = "recovered"
+    first_winner = winner
+    first_hit = attempts if winner is not None else None
+    minimal = None
+    if status == "recovered" and reduce:
+        # Prefer to remove the largest source changes. Restart after each
+        # successful deletion since interactions can make a prior test stale.
+        while True:
+            changed = False
+
+            def weight(bit):
+                edit = space.items[bit]
+                return edit.end - edit.start + len(edit.text or "")
+
+            for bit in sorted(bits(winner), key=weight, reverse=True):
+                smaller = winner ^ bit
+                if not space.valid(smaller):
+                    continue
+                if smaller not in seen:
+                    if attempts >= budget or (
+                        seconds is not None and time.monotonic() - start >= seconds
+                    ):
+                        break
+                    attempts += int(visit(smaller, "reduce", {"remove": bit, "from": winner}))
+                if rows.get(smaller) == target:
+                    winner = smaller
+                    changed = True
+                    break
+            if not changed:
+                break
+        minimal = all(
+            not space.valid(winner ^ bit) or (winner ^ bit in rows and rows[winner ^ bit] != target)
+            for bit in bits(winner)
+        )
     exhaustive = planner.exhausted(rows)
     if winner is None and exhaustive:
         status = "exhausted"
@@ -85,6 +127,9 @@ def solve(
     return {
         "status": status,
         "winner": winner,
+        "first_winner": first_winner,
+        "first_hit": first_hit,
+        "single_deletion_minimal": minimal,
         "attempts": attempts,
         "trace": trace,
         "elapsed": time.monotonic() - start,
@@ -133,6 +178,7 @@ def recover(
     method="adaptive",
     seed=0,
     reuse=False,
+    reduce=True,
     repeat=2,
     policy=None,
     seconds=None,
@@ -170,6 +216,8 @@ def recover(
             "duration": 0 if cached else rec["elapsed"],
         }
 
+    if policy and method != "adaptive":
+        raise ValueError("policies apply only to adaptive recovery")
     if policy and (policy["version"] != 1 or ws.key in policy["tasks"]):
         raise ValueError("bad policy version or training task reused for evaluation")
     result = solve(
@@ -178,6 +226,7 @@ def recover(
         measure,
         budget=budget,
         method=method,
+        reduce=reduce,
         seed=seed,
         policy=policy["order"] if policy else None,
         seconds=seconds,
@@ -192,6 +241,7 @@ def recover(
         base=ws.revision,
         names=ws.names,
         method=method,
+        reduce=reduce,
         seed=seed,
         budget=budget,
         seconds=seconds,
@@ -248,8 +298,18 @@ def recover(
     if patch is not None:
         _write(out / ("solution.patch" if winner is not None else "witness.patch"), patch)
         if residual:
+            witness_row = next(row for row in result["trace"] if row["tree"] == result["tree"])
             task = {
                 "goal": ws.spec["goal"],
+                "search_status": result["status"],
+                "evidence": [
+                    "mosaic",
+                    "--state",
+                    str(ledger.state),
+                    "inspect",
+                    "--evidence",
+                    str(witness_row["evidence"]),
+                ],
                 "base": ws.revision,
                 "task": ws.key,
                 "tree": result["tree"],

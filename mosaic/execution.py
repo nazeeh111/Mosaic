@@ -49,7 +49,14 @@ def execute(root, argv, timeout, *, env=None, observe=None, interval=0.25, meter
         "HOME": str(root),
     }
     proc_env.update(env or {})
-    argv = [sys.executable if a == "{python}" else a for a in argv]
+    argv = [
+        sys.executable
+        if a == "{python}"
+        else str(Path(__file__).with_name("unittest_probe.py"))
+        if a == "{unittest}"
+        else a
+        for a in argv
+    ]
     status = "exit"
     with tempfile.TemporaryFile(dir=home) as out, tempfile.TemporaryFile(dir=home) as err:
         try:
@@ -249,3 +256,38 @@ def capture(
     finally:
         ledger.finish_run(run, result)
     return result
+
+
+def discover(repo, base, paths, goal, start, pattern, timeout):
+    """Run discovery against the exact base and freeze its observed test IDs."""
+    from .workspace import Workspace, path_ok
+
+    if (start != "." and not path_ok(start)) or "/" in pattern or not pattern:
+        raise ValueError("expected a relative test directory and file pattern")
+    argv = ["{python}", "-I", "-B", "{unittest}", start, pattern]
+    spec = {
+        "version": 1,
+        "goal": goal,
+        "timeout": timeout,
+        "paths": paths,
+        "probe": {"argv": argv, "names": ["pending"]},
+    }
+    with tempfile.TemporaryDirectory(prefix="mosaic-scan-") as temp:
+        ws = Workspace(repo, Path(temp), base, spec)
+        with ws.checkout() as root:
+            reply = execute(root, argv, timeout)
+            if reply["exit"] != 0 or reply["truncated"] or reply["status"] != "exit":
+                raise ValueError(
+                    "discovery failed: " + (reply["stderr"][-1200:] or reply["status"])
+                )
+            if read_tree(root, paths) != ws.base:
+                raise ValueError("discovery modified a source file")
+            result = json.loads(reply["stdout"], object_pairs_hook=_unique)
+            if (
+                not isinstance(result, dict)
+                or not result
+                or any(type(v) is not bool for v in result.values())
+            ):
+                raise ValueError("expected a nonempty test map")
+            spec["probe"]["names"] = sorted(result)
+    return spec
