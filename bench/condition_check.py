@@ -35,8 +35,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", type=Path, help="additional separately nominated patch")
     p.add_argument("--root", type=Path, default=DATA / "conditions")
+    p.add_argument(
+        "--nested",
+        action="store_true",
+        help="compare the repeated alternatives on the child-count follow-up",
+    )
     args = p.parse_args()
-    dest = args.root
+    dest = args.root / "nested" if args.nested else args.root
+    script = SCRIPT.with_name("query_nested.py") if args.nested else SCRIPT
     dest.mkdir(exist_ok=True, parents=True)
     TASKS.update(CONFIG)
     folder = ROOT / "study" / CASE
@@ -60,12 +66,26 @@ def main():
     if args.input:
         alternate = args.input.read_bytes()
         targets.update({"revised": (alternate, None), "revised-repeat": (alternate, None)})
+    if args.nested:
+        data = DATA / "partial-bounds" / CASE
+        scores = read(data / "summary.json")
+        winners = [
+            k for k, v in scores["records"].items() if v.get("repeat", {}).get("failed") == []
+        ]
+        require(
+            len(winners) == 1 and winners[0] in scores["plan"]["methods"]["drop"]["proposals"],
+            "unexpected deletion results",
+        )
+        tree = winners[0]
+        payload = (data / (tree + ".patch")).read_bytes()
+        require(digest(payload) == scores["records"][tree]["patch"], "changed deletion candidate")
+        targets.update({"drop": (payload, tree), "drop-repeat": (payload, tree)})
     targets.update({"reference": (positive, None), "reference-repeat": (positive, None)})
     events = {}
     with checkout(CASE) as root:
         original = get_tree(root, CASE)
         for label, (delta, identity) in targets.items():
-            key = {"tree": identity, "script": digest(SCRIPT.read_bytes()), "delta": digest(delta)}
+            key = {"tree": identity, "script": digest(script.read_bytes()), "delta": digest(delta)}
             path = dest / (label + ".json")
             if not path.exists():
                 require(get_tree(root, CASE) == original, "changed checkout")
@@ -73,7 +93,7 @@ def main():
                     apply_bytes(root, delta)
                 tree = digest(get_tree(root, CASE))
                 require(not identity or identity == tree, "wrong version")
-                rows, timing = execute(CASE, root, SCRIPT)
+                rows, timing = execute(CASE, root, script)
                 require(digest(get_tree(root, CASE)) == tree, "mutated input")
                 restore(root, original)
                 atomic(path, {"identity": key, "tree": tree, "rows": rows, **timing})
@@ -105,6 +125,7 @@ def main():
         ("recovered", "repeat"),
         ("reference", "reference-repeat"),
         ("revised", "revised-repeat"),
+        ("drop", "drop-repeat"),
     ]:
         if first in events:
             require(events[first]["rows"] == events[second]["rows"], "unstable result")
