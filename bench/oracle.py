@@ -5,6 +5,7 @@ import importlib
 import io
 import json
 import sys
+import traceback
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -151,6 +152,21 @@ def suite_for(case, root):
     return tests
 
 
+def reject_build(detail):
+    print(
+        json.dumps(
+            {
+                "passed": False,
+                "executed": 0,
+                "skipped": 0,
+                "failed": [],
+                "errors": ["build"],
+                "log": detail,
+            }
+        )
+    )
+
+
 def main():
     case, directory, deps, *sources = sys.argv[1:]
     root = Path(directory).resolve()
@@ -161,23 +177,34 @@ def main():
         try:
             compile((root / source).read_bytes(), source, "exec")
         except SyntaxError as exc:
-            print(
-                json.dumps(
-                    {
-                        "passed": False,
-                        "executed": 0,
-                        "skipped": 0,
-                        "failed": [],
-                        "errors": ["build"],
-                        "log": f"{source}:{exc.lineno} {exc.msg}",
-                    }
-                )
-            )
+            reject_build(f"{source}:{exc.lineno} {exc.msg}")
             return
     stream = io.StringIO()
-    with redirect_stdout(sys.stderr):
-        suite = suite_for(case, root)
-        result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    try:
+        with redirect_stdout(sys.stderr):
+            suite = suite_for(case, root)
+            result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    except (ImportError, NameError, AttributeError) as exc:
+        # A reviewed submission can break the package at import, before
+        # a suite exists. Only record the known, reproducible failures if
+        # the stack includes an editable source in this checkout.
+        prefixes = {
+            "14631": ("cannot import name 'BoundField'", "cannot import name 'FileField'"),
+            "12406": ("name 'RadioSelect' is not defined",),
+            "14248": ("cannot import name 'MatrixSymbol' from 'sympy.core'",),
+            "16597": ("can't set attribute",),
+        }
+        locations = {root / name for name in sources}
+        affected = [
+            frame
+            for frame in traceback.extract_tb(exc.__traceback__)
+            if Path(frame.filename).resolve() in locations
+        ]
+        if not affected or not str(exc).startswith(prefixes.get(case, ())):
+            raise
+        last = affected[-1]
+        reject_build(f"{Path(last.filename).name}:{last.lineno} {type(exc).__name__}: {exc}")
+        return
     count = result.testsRun - len(result.skipped)
     print(
         json.dumps(

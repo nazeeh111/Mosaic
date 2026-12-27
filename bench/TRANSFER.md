@@ -67,3 +67,21 @@ exercising candidate code to stderr and reserves stdout for the structured
 result. Rerun 14631 from a clean measurement directory, compare the
 initial observations and report the aborted attempt separately. A change
 in check behavior would invalidate the comparison.
+
+## Package startup amendment
+
+A circular forms import, a missing name during form construction and
+other import-time failures can stop Python before the test runner builds
+a suite. Both 14631 and 12406 reached their sealed submissions but the
+original runner could not finish grading. After checking the affected
+input diffs and exceptions, allow only the identified failure signatures
+in the corresponding cases, and only when an editable source is on the
+stack. Report them as build rejections with zero executed tests.
+Unrecognized startup failures, grade infrastructure errors and timeouts
+remain unscored. Report the number of build rejections. The revised grader
+must also work on both controls. Its answers do not revise the selection.
+
+Use the frozen code for each case, overlay the repaired oracle and
+regate.py, and use a new evaluation directory. The replay must match the
+sealed search transcript for all methods before any independent grade is
+run. The recorded search costs remain those of the original computation.
