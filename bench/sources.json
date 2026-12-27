@@ -140,5 +140,35 @@
       "pred": "d4c9e871d4114e87518ba670b2874c3d9de373497447d4ab7caf55e41e27eddd",
       "result": "b7e19d75f9d93f40e6f598c9b6b0318fc9bf9d5cfbff3622170969463c297fd8"
     }
+  },
+  "transfer": {
+    "14631": {
+      "id": "django__django-14631",
+      "base": "84400d2e9db7c51fee4e9bb04c028f665b8e7624",
+      "repo": "django/django",
+      "archive": "0d0069541cf1f8810305ee830a5170afd34584da050b9ef9e38a310f5fefc282",
+      "statement": "599c89149830b7316e315903015fd4b2a2079b234fd3f57e0147891487d5acc2"
+    },
+    "12406": {
+      "id": "django__django-12406",
+      "base": "335c9c94acf263901fb023404408880245b0c4b4",
+      "repo": "django/django",
+      "archive": "985d1547adb2a112422064b6ee5ac91e5dc40b5d436c246b92eb9625b44ce3d3",
+      "statement": "884d76c847b22e9dcf2caf6080c5288c9e3b95189f7aab1c29826575ff1be7d9"
+    },
+    "14248": {
+      "id": "sympy__sympy-14248",
+      "base": "9986b38181cdd556a3f3411e553864f11912244e",
+      "repo": "sympy/sympy",
+      "archive": "1c0aec35806a63c3198334090f2baad4480d77dce2f17d23e6a18d704237af7e",
+      "statement": "e509ea99f385776c143b54907c68b58212168aa0b7e8aab2db266235159d342f"
+    },
+    "16597": {
+      "id": "sympy__sympy-16597",
+      "base": "6fd65310fa3167b9626c38a5487e171ca407d988",
+      "repo": "sympy/sympy",
+      "archive": "f456b3e24117a512a154f1c13f69c21532fb32d02ebe118e8ec0e2bcb42cac6d",
+      "statement": "517c1281284b9455d36fdf24f2fa4cd7bd56227ae2dd2c21dc7260ee31cc3610"
+    }
   }
 }

@@ -47,3 +47,12 @@ Record any discrepancy between scope and the actual reference patch.
 This study deliberately favors projects already set up on the machine.
 It cannot estimate average deployment success. Independent checks measure
 only the behavior exercised on pinned sources under a local runtime.
+
+## Public checks
+
+The first user message in each matching [September mini-SWE-agent
+archive](https://github.com/SWE-bench/20260901_mini-v2.4.2_gemini-3-5-flash/tree/2f6637a2557da1f7b5f2b583ab7090a077bbeed2/trajs)
+supplied the problem text. The statement digest covers the text following
+the PR description header up to the closing tag. The probe was checked
+against the base only. In table order above, the base passed 2/6, 3/5,
+2/7 and 3/6 named behaviors. The search will use only these probes.

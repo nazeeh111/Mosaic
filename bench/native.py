@@ -17,13 +17,24 @@ from pathlib import Path
 from mosaic.workspace import digest, git
 
 from .probes import NAMES
-from .sources import CASES, DATA, LOCK, prepare, unpack
+from .sources import CASES, DATA, HISTORICAL, manifest, prepare, unpack
 
 HERE = Path(__file__).resolve().parent
 
 
 def python(case):
-    legacy = case in ("1142", "1921", "14531", "17139", "17655", "13798", "15875", "18211")
+    legacy = case in (
+        "1142",
+        "1921",
+        "14531",
+        "17139",
+        "17655",
+        "13798",
+        "15875",
+        "18211",
+        "14248",
+        "16597",
+    )
     return os.environ.get(
         "MOSAIC_LEGACY_PYTHON" if legacy else "MOSAIC_BENCH_PYTHON", sys.executable
     )
@@ -105,7 +116,7 @@ def checkout(case, *, tests):
 
 
 def calibrate(case):
-    lock = json.loads(LOCK.read_text())
+    lock = manifest()
     prepare(lock, case)
     info = {}
     for tests, stage in [(False, "probe"), (True, "oracle")]:
@@ -149,4 +160,4 @@ def checked(case):
 if __name__ == "__main__":
     (DATA / "controls").mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ProcessPoolExecutor(3) as pool:
-        list(pool.map(checked, sys.argv[1:] or CASES))
+        list(pool.map(checked, sys.argv[1:] or HISTORICAL))

@@ -31,6 +31,28 @@ CASES = {
     "5414": ["requests/models.py"],
 }
 DEV = ("14315", "19783")
+HISTORICAL = tuple(CASES)
+TRANSFER = {
+    "14631": ["django/forms/forms.py", "django/forms/boundfield.py", "django/forms/fields.py"],
+    "12406": ["django/forms/models.py", "django/forms/widgets.py"],
+    "14248": [
+        "sympy/printing/str.py",
+        "sympy/printing/pretty/pretty.py",
+        "sympy/printing/latex.py",
+    ],
+    "16597": [
+        "sympy/core/assumptions.py",
+        "sympy/assumptions/ask.py",
+        "sympy/assumptions/handlers/ntheory.py",
+    ],
+}
+CASES.update(TRANSFER)
+
+
+def manifest():
+    lock = json.loads(LOCK.read_text())
+    lock["tasks"].update(lock["transfer"])
+    return lock
 
 
 def source(url, sha, path):
@@ -192,7 +214,7 @@ def build_pool(case, source_dir, pool):
 
 
 if __name__ == "__main__":
-    lock = json.loads(LOCK.read_text())
+    lock = manifest()
     for name, *_ in read_predictions(lock, download=True):
         print(f"Verified {name}", flush=True)
     for case in CASES:

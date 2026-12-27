@@ -19,7 +19,7 @@ from mosaic.workspace import _diff, canonical, digest
 
 from .native import HERE, apply_bytes, checkout, read, run
 from .probes import NAMES
-from .sources import CASES, DATA, LOCK, build_pool, candidates, prepare
+from .sources import CASES, DATA, HISTORICAL, build_pool, candidates, manifest, prepare
 
 
 def patch(base, tree):
@@ -182,7 +182,7 @@ class Measurements:
 
 
 def study(case, pool, args):
-    lock = json.loads(LOCK.read_text())
+    lock = manifest()
     prepare(lock, case)
     control = json.loads((DATA / "controls" / f"{case}.json").read_text())
     if not control["eligible"]:
@@ -264,12 +264,12 @@ def main():
     )
     p.add_argument("--policy", type=Path)
     args = p.parse_args()
-    cases = args.cases or list(CASES)
+    cases = args.cases or list(HISTORICAL)
     if len(set(cases)) != len(cases) or any(c not in CASES for c in cases):
         p.error("expected unique case numbers")
     if "trained" in args.methods and not args.policy:
         p.error("trained needs --policy")
-    pools = candidates(json.loads(LOCK.read_text()), cases)
+    pools = candidates(manifest(), cases)
     with concurrent.futures.ProcessPoolExecutor(args.jobs) as workers:
         jobs = [workers.submit(study, case, pools[case], args) for case in cases]
         for job in jobs:

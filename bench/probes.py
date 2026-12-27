@@ -13,6 +13,10 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 NAMES = {
+    "14631": ["disabled", "precision", "clean", "change", "ordinary", "required"],
+    "12406": ["required", "radio-class", "blank", "select", "optional-select"],
+    "14248": ["str", "str-product", "pretty", "pretty-product", "latex", "latex-product", "sum"],
+    "16597": ["finite", "infinite", "integer", "not-odd", "unknown", "odd"],
     "13798": ["custom", "thin-space", "times", "plain"],
     "15875": ["unknown", "nonzero", "cancellation", "real"],
     "18211": ["fallback", "linear", "finite"],
@@ -46,8 +50,127 @@ def django_setup():
 
 
 def checks(case):
-    if case in {"14315", "10999", "11206"}:
+    if case in {"14315", "10999", "11206", "14631", "12406"}:
         django_setup()
+    if case == "14631":
+        from datetime import datetime
+
+        from django import forms
+        from django.forms.boundfield import BoundField
+
+        def disabled():
+            values = iter(("visible", "changed"))
+
+            class Form(forms.Form):
+                title = forms.CharField(disabled=True, initial=lambda: next(values))
+
+            form = Form({})
+            original = form["title"].initial
+            return form.is_valid() and form.cleaned_data["title"] == original == "visible"
+
+        def precision():
+            class Form(forms.Form):
+                at = forms.DateTimeField(
+                    disabled=True, initial=datetime(2024, 1, 3, 12, 0, 9, 4782)  # noqa: DTZ001 - USE_TZ=False
+                )
+
+            form = Form({})
+            return form.is_valid() and form.cleaned_data["at"] == form["at"].initial
+
+        class Alternate(BoundField):
+            @property
+            def data(self):
+                return "custom"
+
+        class Field(forms.CharField):
+            def get_bound_field(self, form, field_name):
+                return Alternate(form, self, field_name)
+
+        class Custom(forms.Form):
+            title = Field(initial="custom")
+
+        class Ordinary(forms.Form):
+            title = forms.CharField(initial="initial")
+
+        def clean():
+            form = Custom({"title": "raw"})
+            return form.is_valid() and form.cleaned_data["title"] == "custom"
+
+        return [
+            disabled,
+            precision,
+            clean,
+            lambda: Custom({"title": "raw"}).changed_data == [],
+            lambda: Ordinary({"title": "changed"}).changed_data == ["title"],
+            lambda: not Ordinary({}).is_valid(),
+        ]
+    if case == "12406":
+        from django import forms
+        from django.db import models
+
+        class Team(models.Model):
+            class Meta:
+                app_label = "match"
+
+        class Player(models.Model):
+            home = models.ForeignKey(Team, on_delete=models.CASCADE, blank=False)
+            away = models.ForeignKey(Team, on_delete=models.CASCADE, blank=True)
+
+            class Meta:
+                app_label = "match"
+
+        def blanks(name, widget):
+            cls = forms.modelform_factory(Player, fields=[name], widgets={name: widget})
+            field = cls().fields[name]
+            field.queryset = Team.objects.none()
+            return [str(v) for v, _ in field.choices if str(v) == ""]
+
+        return [
+            lambda: not blanks("home", forms.RadioSelect()),
+            lambda: not blanks("home", forms.RadioSelect),
+            lambda: blanks("away", forms.RadioSelect()) == [""],
+            lambda: blanks("home", forms.Select()) == [""],
+            lambda: blanks("away", forms.Select()) == [""],
+        ]
+    if case == "14248":
+        import re
+
+        from sympy import MatrixSymbol, latex, pretty
+
+        x = MatrixSymbol("X", 3, 3)
+        y = MatrixSymbol("Y", 3, 3)
+
+        def minus(printer, product):
+            expr = x - x * y - y if product else x - y
+            text = re.sub(r"[\s*⋅·]", "", printer(expr))
+            parts = re.findall(r"[+-]?[XY]+", text)
+            expected = ["X", "-Y"] + (["-XY"] if product else [])
+            return "".join(parts) == text and sorted(p.lstrip("+") for p in parts) == sorted(
+                expected
+            )
+
+        return [
+            lambda: minus(str, False),
+            lambda: minus(str, True),
+            lambda: minus(pretty, False),
+            lambda: minus(pretty, True),
+            lambda: minus(latex, False),
+            lambda: minus(latex, True),
+            lambda: str(x + y).replace(" ", "") in ("X+Y", "Y+X"),
+        ]
+    if case == "16597":
+        from sympy import Symbol
+
+        k = Symbol("k", even=True)
+        unknown = Symbol("t")
+        return [
+            lambda: k.is_finite is True,
+            lambda: k.is_infinite is False,
+            lambda: k.is_integer is True,
+            lambda: k.is_odd is False,
+            lambda: unknown.is_finite is None,
+            lambda: Symbol("h", odd=True).is_finite is True,
+        ]
     if case == "14315":
         from django.db.backends.base.client import BaseDatabaseClient
         from django.db.backends.postgresql.client import DatabaseClient
