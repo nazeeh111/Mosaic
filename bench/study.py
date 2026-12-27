@@ -138,7 +138,6 @@ class Measurements:
                 raise ValueError("negative control passed")
             for tree in inputs.values():
                 self.observe(root, tree, "oracle")
-            all_failed = all(not self.tests[digest(t)]["passed"] for t in inputs.values())
         targets = sorted({r["solution"] for r in methods if r["solution"]})
         for key in targets:
             with checkout(self.case, tests=True) as root:
@@ -157,6 +156,11 @@ class Measurements:
                     rec["repeat"] = {k: v for k, v in repeat.items() if k != "tail"}
                     if not repeat.get("passed"):
                         raise ValueError("independent gate unstable")
+        return self.charge(inputs, methods)
+
+    def charge(self, inputs, methods):
+        """Derive costs and novelty for the specific pool available to each method."""
+        all_failed = all(not self.tests[digest(t)]["passed"] for t in inputs.values())
         for result in methods:
             key = result["solution"]
             result["accepted"] = bool(key and self.tests[key]["passed"])

@@ -11,6 +11,23 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 SYMPY = {
+    "13091": {
+        "core.tests.test_basic": ["test_equality"],
+        "core.tests.test_numbers": [
+            "test_comparisons_with_unknown_type",
+            "test_NumberSymbol_comparison",
+        ],
+    },
+    "15809": {"functions.elementary.tests.test_miscellaneous": ["test_Min", "test_Max"]},
+    "20438": {
+        "sets.tests.test_sets": [
+            "test_Eq",
+            "test_issue_19378",
+            "test_ProductSet",
+            "test_is_subset",
+            "test_is_superset",
+        ]
+    },
     "14248": {
         "printing.pretty.tests.test_pretty": [
             "test_MatrixSymbol_printing",
@@ -49,6 +66,14 @@ SYMPY = {
     "17655": {"geometry.tests.test_point": ["test_point", "test_point3D"]},
 }
 DJANGO = {
+    "12262": ["template_tests.test_custom"],
+    "14534": ["forms_tests.tests.test_forms"],
+    "15103": ["template_tests.filter_tests.test_json_script", "utils_tests.test_html"],
+    "16429": ["utils_tests.test_timesince"],
+    "16667": [
+        "forms_tests.field_tests.test_datefield",
+        "forms_tests.widget_tests.test_selectdatewidget",
+    ],
     "14631": ["forms_tests.tests.test_forms"],
     "12406": ["model_forms.test_modelchoicefield", "model_forms.tests"],
     "14315": ["backends.base.test_client", "dbshell.test_postgresql"],
@@ -113,7 +138,11 @@ def suite_for(case, root):
             SECRET_KEY="fixture",
             LANGUAGE_CODE="en-us",
             TIME_ZONE="UTC",
-            INSTALLED_APPS=["model_forms"] if case == "12406" else [],
+            INSTALLED_APPS={
+                "12406": ["model_forms"],
+                "12262": ["template_tests"],
+                "16667": ["forms_tests"],
+            }.get(case, []),
             TEMPLATES=[
                 {"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True}
             ],
@@ -130,6 +159,21 @@ def suite_for(case, root):
             tests.addTest(ModelChoiceFieldTests("test_choices_bool_empty_label"))
             tests.addTest(ModelFormBaseTest("test_blank_foreign_key_with_radio"))
             tests.addTest(ModelFormBaseTest("test_non_blank_foreign_key_with_radio"))
+            return tests
+        if case == "14534":
+            from forms_tests.tests.test_forms import FormsTestCase
+
+            for name in unittest.defaultTestLoader.getTestCaseNames(FormsTestCase):
+                if any(k in name for k in ("boundfield", "checkbox", "auto_id")):
+                    tests.addTest(FormsTestCase(name))
+            return tests
+        if case == "15103":
+            from utils_tests.test_html import TestUtilsHtml
+
+            suite = importlib.import_module(DJANGO[case][0])
+            tests.addTests(unittest.defaultTestLoader.loadTestsFromModule(suite))
+            tests.addTest(TestUtilsHtml("test_json_script"))
+            tests.addTest(TestUtilsHtml("test_json_script_without_id"))
             return tests
         if case == "14631":
             from forms_tests.tests.test_forms import FormsTestCase

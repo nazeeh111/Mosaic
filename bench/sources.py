@@ -101,7 +101,12 @@ def read_predictions(lock, download=False):
             raise ValueError("run python -m bench.sources first")
         raw = source(f"{folder}/all_preds.jsonl", hashes["pred"], preds)
         results = source(f"{folder}/results/results.json", hashes["result"], labels)
-        entries = [json.loads(line) for line in raw.split(b"\n") if line.strip()]
+        # One published .jsonl file is a single JSON array of predictions.
+        entries = (
+            json.loads(raw)
+            if raw.lstrip().startswith(b"[")
+            else [json.loads(line) for line in raw.split(b"\n") if line.strip()]
+        )
         counts = Counter(row["instance_id"] for row in entries)
         yield (
             name,

@@ -72,3 +72,36 @@ The eight base checkouts failed the following [public contracts](expansion_check
 | 13091 | 3/6 |
 | 15809 | 3/6 |
 | 20438 | 2/6 |
+
+## Calibration and replay
+
+One published prediction file used a JSON array in a file named
+`all_preds.jsonl`. Decode its array as rows with the same duplicate
+and eligibility rules. Two upstream suites needed their own Django
+test apps registered to load bundled templates. The initial missing
+fixtures were `inclusion.html` (12262) and
+`forms_tests/use_fieldset.html` (16667). Recalibrate both without changing
+any issue checks. The SymPy 13091 upstream fix passed the three upstream
+tests and failed the frozen reflected inequality example. Preserve that
+failed calibration. Its reference patch also spans files outside the
+editable set. No failed inputs were available for Django 16429.
+
+Use the [native environment](README.md) and interpreter variables.
+The first two commands only prepare files. Inspect the downloaded patches
+and upstream fixtures before any execution. The last command rederives
+verdicts, proposal charges and timings from the stored measurements.
+
+```sh
+python3 -B -m bench.deps
+python3 -B -m bench.expand fetch
+python3 -B -m bench.native 12262 14534 15103 16429 16667 13091 15809 20438
+python3 -B -m bench.expand run
+python3 -B -m bench.expand evidence
+```
+
+The review directory includes potentially eligible patches before Git
+application. Application failures are recorded and never run. The
+expanded pool shares a cache of content-addressed measurements with
+the smaller pool. Each policy is charged for every distinct query
+it would make alone. Both populations seal their decisions before
+the runner begins independent input checks.
