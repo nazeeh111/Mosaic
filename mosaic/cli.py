@@ -10,8 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import __version__
-from .adapters import import_trace
+from . import __version__, experience
+from .adapters import import_branch, import_trace
 from .audit import audit
 from .control import certify, drive, history_row, read_json, resume_point
 from .engine import recover, verify
@@ -64,10 +64,14 @@ def parser():
     group.add_argument("--worktree", type=Path)
     group.add_argument("--ref")
     archive = sub.add_parser(
-        "ingest", help="import a mini-SWE-agent trace or a SWE-bench JSONL prediction"
+        "ingest", help="import an agent archive, prediction or local Git branch"
     )
     archive.add_argument("run")
-    archive.add_argument("file", type=Path)
+    source = archive.add_mutually_exclusive_group(required=True)
+    source.add_argument("file", type=Path, nargs="?")
+    source.add_argument(
+        "--branch", metavar="REF", help="capture each first-parent commit after the pinned base"
+    )
     archive.add_argument("--instance", help="instance_id when reading predictions JSONL")
     archive.add_argument("--usd", type=float, help="known cost of the original run")
     cp = sub.add_parser("checkpoint", help="save an edit from inside a running agent")
@@ -109,6 +113,11 @@ def parser():
         action="store_true",
         help="try transfers using extra per-test line profiles from a compatible batch probe",
     )
+    r.add_argument(
+        "--propagate",
+        action="store_true",
+        help="try Python defaults in forwarding functions and returns under repeated guards",
+    )
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--repeat", type=int, default=2)
     r.add_argument(
@@ -116,6 +125,8 @@ def parser():
     )
     r.add_argument("--no-reduce", action="store_true", help="stop after the first passing proposal")
     r.add_argument("--policy", type=Path)
+    distill = sub.add_parser("distill", help="emit one code-free JSONL record from a failed search")
+    distill.add_argument("report", type=Path)
     v = sub.add_parser("verify", help="execute a contract against a patch or a worktree")
     v.add_argument("--repeat", type=int, default=1)
     opt = v.add_mutually_exclusive_group(required=True)
@@ -136,6 +147,19 @@ def parser():
     d = sub.add_parser("drive", help="run an explicit bounded agent plan, recovering between calls")
     d.add_argument("plan", type=Path)
     d.add_argument("--policy", type=Path)
+    for command in (r, d):
+        sources = command.add_mutually_exclusive_group()
+        sources.add_argument(
+            "--memory",
+            type=Path,
+            metavar="DIR",
+            help="use earlier preferences and record new evidence from unresolved tasks",
+        )
+        sources.add_argument(
+            "--experience",
+            type=Path,
+            help="rank local edits using distill JSONL from earlier failures",
+        )
     d.add_argument(
         "--history", type=Path, help="choose among the declared agents using previous attempts"
     )
@@ -164,6 +188,15 @@ def emit(obj):
 def dispatch(args, ledger):
     ws = ledger.ws
     action = args.action
+    if action == "recover" and (args.experience or args.memory) and args.method != "adaptive":
+        raise ValueError("experience applies only to adaptive recovery")
+    if action in ("recover", "drive"):
+        memory = experience.Memory(args.memory, ws) if args.memory else None
+        records = (
+            experience.read(args.experience)
+            if args.experience
+            else (memory.history or None if memory else None)
+        )
     if action == "init":
         emit({"base": ws.revision, "task": ws.key, "state": str(ledger.state), "checks": ws.names})
     elif action == "snapshot":
@@ -175,7 +208,12 @@ def dispatch(args, ledger):
             tree = read_tree(args.worktree or ws.repo, ws.base)
         emit({"tree": ledger.record(args.run, args.label, tree)})
     elif action == "ingest":
-        emit(import_trace(ledger, args.run, args.file, instance=args.instance, usd=args.usd))
+        if args.branch is not None:
+            if args.instance is not None:
+                raise ValueError("--instance applies only to prediction files")
+            emit(import_branch(ledger, args.run, args.branch, usd=args.usd))
+        else:
+            emit(import_trace(ledger, args.run, args.file, instance=args.instance, usd=args.usd))
     elif action == "run":
         tree, task = resume_point(ledger, args.from_next) if args.from_next else (None, None)
         argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
@@ -219,11 +257,15 @@ def dispatch(args, ledger):
         emit(ledger.export())
     elif action == "import":
         emit({"records": ledger.ingest(read_json(args.bundle), args.prefix, retest=args.retest)})
+    elif action == "distill":
+        print(json.dumps(experience.distill(ledger, args.report), sort_keys=True, allow_nan=False))
     elif action == "recover":
         result, folder = recover(
             ledger,
             method=args.method,
+            experience=records,
             coverage=args.coverage,
+            propagate=args.propagate,
             reduce=not args.no_reduce,
             budget=args.budget,
             seed=args.seed,
@@ -236,6 +278,7 @@ def dispatch(args, ledger):
             {
                 "status": result["status"],
                 "directory": str(folder),
+                **({"memory": memory.finish(ledger, folder)} if memory else {}),
                 "new_over_failed_pool": result.get("new_over_failed_pool"),
                 "attempts": result["attempts"],
                 "first_hit": result.get("first_hit"),
@@ -277,7 +320,10 @@ def dispatch(args, ledger):
             read_json(args.plan),
             policy=read_json(args.policy) if args.policy else None,
             router=read_history(args.history) if args.history else None,
+            experience=records,
         )
+        if memory:
+            result["memory"] = memory.finish(ledger, Path(result["history"][-1]["result"]))
         emit(result)
         return 0 if result["solved"] else 1
     return 0

@@ -279,6 +279,7 @@ class Space:
         expand=True,
         assignments=False,
         simplify=False,
+        propagate=False,
     ):
         self.base = base
         self.required = requires or {}
@@ -318,6 +319,19 @@ class Space:
                 self.branches[bit] = site
                 self.items[bit] = edit
                 index[edit] = bit
+        self.propagated = {}
+        if propagate and expand:
+            from .propagation import alternatives as extensions
+
+            for edit, site in extensions(self):
+                if edit in index:
+                    continue
+                bit = 1 << len(self.items)
+                self.propagated[bit] = site
+                self.items[bit] = edit
+                index[edit] = bit
+                if len(self.propagated) >= 16:
+                    break
         self.full = (1 << len(self.items)) - 1
         self.conflicts = {b: 0 for b in self.items}
         self.paths = defaultdict(int)
@@ -333,6 +347,9 @@ class Space:
         ]
         self.wrappers = self._wrappers()
         self.needs.extend(self.wrappers.items())
+        self.needs.extend(
+            (b, site["provider"]) for b, site in self.propagated.items() if "provider" in site
+        )
         self.hints = self._dependencies(snapshots)
         self._parses = {}
         for mask, tree in zip(self.originals, snapshots):
@@ -437,7 +454,7 @@ class Space:
 
     def inputs(self, mask):
         # Simplifications reuse base text. Supporting votes are not donor bytes.
-        result = mask & ~sum(self.branches)
+        result = mask & ~sum(self.branches) & ~sum(self.propagated)
         for b in bits(mask):
             rule = self.recipes.get(b) or self.swaps.get(b) or self.assignments.get(b, ())[:2]
             if rule:
