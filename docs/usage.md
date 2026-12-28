@@ -261,13 +261,16 @@ edits by source location and content, rerenders the combined tree and
 requires the recorded bytes and test fingerprint. These observations can
 guide a new search before it asks another question.
 
-A solution recovered by the last search can also survive a larger pool.
-If its edits still produce the same bytes, Mosaic can nominate it
-again at zero additional proposals, even with `--budget 0`. A passing input
-always takes precedence. The harness rechecks the final patch in fresh
+Mosaic keeps the latest confirmed recovery for each test environment.
+A cheaper search can end in a miss without losing that solution. If the
+edits still produce the same bytes in the current pool, `--reuse` can
+nominate it again at zero additional proposals, even with `--budget 0`.
+A passing input always takes precedence. The harness rechecks the final patch in fresh
 workspaces. A changed environment, contradictory observation or missing
 edit can prevent reuse. See `cost.retained_trials` and the
-`carried_from` report ID.
+`carried_from` report ID. A standalone `verify` pass has no reconstruction
+history and cannot supply this shortcut. Older ledgers start tracking
+recoveries as searches publish them. Mosaic does not scan past reports.
 
 Mosaic reruns the base and the final output. The cache key includes the
 commit and contract, interpreter, platform, PATH, and absolute file

@@ -231,12 +231,18 @@ class Ledger:
                 return True
         return False
 
-    def publish(self, report_id):
+    def publish(self, report_id, *, recovered_under=None):
+        # A later budget miss supersedes a live handoff. It must not
+        # erase the last confirmed reconstruction in this environment.
+        pointers = [("latest", report_id)]
+        if recovered_under is not None:
+            pointers.append(("recovered:" + recovered_under, report_id))
         with self.db:
-            self.db.execute("INSERT OR REPLACE INTO meta VALUES ('latest',?)", (report_id,))
+            self.db.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", pointers)
 
-    def latest(self):
-        row = self.db.execute("SELECT value FROM meta WHERE key='latest'").fetchone()
+    def latest(self, *, recovered_under=None):
+        key = "latest" if recovered_under is None else "recovered:" + recovered_under
+        row = self.db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
         return row[0] if row else None
 
     def current(self, report_id, snapshots):
