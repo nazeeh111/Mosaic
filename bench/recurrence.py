@@ -104,7 +104,7 @@ def collect(text):
     return pairs, whole, defaults, raises
 
 
-def screen(include_unconfirmed=False):
+def screen(include_unconfirmed=False, *, observe=None):
     start = time.monotonic()
     lock = manifest(expanded=True)
     _, roster, counts, _ = next(
@@ -151,6 +151,8 @@ def screen(include_unconfirmed=False):
             key = digest(value.encode())
             if key not in seen[case]:
                 seen[case].add(key)
+                if observe:
+                    observe(case, key, value)
                 for name, collection in zip(fields, items, strict=True):
                     per[name][case].update(collection)
     rows = {case: {"distinct": len(seen[case])} for case in order}

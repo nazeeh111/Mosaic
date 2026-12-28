@@ -34,6 +34,17 @@ result directory printed by `recover`. It rechecks the witness and finds
 No agent starts. For a chosen check the receipt shows the gains and
 losses of the closest example.
 
+## Recover an edit that disappeared before the first poll
+
+In a [Requests replay](bench/GUARDS.md), two scripted workers committed
+real submitted patches and switched back to the starting branch. Neither
+edit survived in the working files. Mosaic recovered both from the
+workers' private Git histories. With `--propagate`, its first proposal
+fixed HEAD requests while preserving empty POST and payload handling.
+It matched 252 comparisons twice. One original submission had passed
+the upstream test while failing 96 of those comparisons. A simpler
+repair given the right location also passed. This is a development case.
+
 ## Learn across two failed jobs
 
 Run `python3 examples/lineage.py`. In the first job, no agent can finish

@@ -51,6 +51,11 @@ line reuse across different issues. [Interface propagation](PROPAGATION.md)
 shows how a passing public result can be challenged and rerun on a
 stronger contract.
 
+[Narrowing a guard](GUARDS.md) compares 16 search decisions on a known
+Requests issue. One prior submission passed the upstream test but missed
+96 of 252 comparisons. The new rule and a single-source control with a
+known location matched every comparison twice.
+
 ## Historic agent submissions
 
 [Protocol](PROTOCOL.md) · [Eligibility and deviations](COHORT.md) ·

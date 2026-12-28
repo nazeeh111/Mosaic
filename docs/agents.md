@@ -63,7 +63,7 @@ Each run is local and may also be captured in a separate ledger and imported.
 ### Commits between samples
 
 A worker can commit an edit and switch away before the next poll.
-After the command ends, `run` and `drive` read the recent HEAD history
+After the command ends, `run` and `drive` read the recent [HEAD reflog](https://git-scm.com/docs/git-reflog)
 of the worker's temporary Git repository. A new version that only
 appeared in that history gets a `git-<commit>` label. The original
 working repository's reflog is never scanned. Recovery tests those
