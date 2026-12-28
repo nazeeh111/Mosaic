@@ -61,3 +61,32 @@ class FrozenScreen(unittest.TestCase):
             group = data["broader"]["rows"][task["id"]]
             entries = {k for row in group if row["matched"] for k in row["pair"]}
             self.assertEqual(task["sources"].keys(), entries)
+
+    def test_all_outcomes_and_costs_include_missing_trials(self):
+        from bench.verify_alignment import PUBLIC, read_gz, verify
+
+        rows = read_gz(PUBLIC)
+        counts, methods = verify(rows)
+        self.assertEqual((len(methods), counts["programs"], counts["unknown"]), (14, 86, 26))
+        self.assertEqual(sum(v["new"] for v in methods.values()), 0)
+        self.assertTrue(all(v["selected"] == 1 for v in methods.values()))
+        self.assertEqual(methods["v5"]["unknown"], 8)
+        for pair in rows.values():
+            methods = pair["public"]["methods"]
+            self.assertEqual(methods["v5"]["trace"], methods["expanded"]["trace"])
+        query = rows["11138"]["public"]["methods"]["v5"]
+        query["trace"].pop()
+        # A measurement shared with another policy can remain in the
+        # union. A policy may never remove a required control.
+        query["trace"].pop(0)
+        with self.assertRaises(ValueError):
+            verify(rows)
+
+    def test_unavailable_is_distinct_from_a_negative(self):
+        from bench.verify_alignment import PUBLIC, read_gz, verify
+
+        records = read_gz(PUBLIC)
+        key = next(iter(records["11265"]["exceptions"]))
+        records["11265"]["public"]["observations"][key]["bits"] = 0
+        with self.assertRaises(ValueError):
+            verify(records)

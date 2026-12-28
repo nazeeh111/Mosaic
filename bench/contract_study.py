@@ -128,6 +128,9 @@ def refine(parent, out):
         print(kind, result["status"], result["cost"]["test_processes"], flush=True)
         task = folder / "next.json"
         replay = out / (kind + "-reproduce.json")
+        if result["status"] == "inconclusive":
+            print(kind, "no executable handoff", flush=True)
+            continue
         if task.exists() and not replay.exists():
             atomic(replay, run(state, "reproduce", task))
 

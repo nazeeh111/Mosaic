@@ -310,7 +310,22 @@ class SparseGate(Project):
         report, folder = recover(child, budget=0, reuse=True)
         self.assertEqual(report["status"], "inconclusive")
         self.assertIsNone(report["winner"])
+        self.assertFalse((folder / "next.json").exists())
+        task = json.loads((folder / "recheck.json").read_bytes())
+        (unavailable,) = task["programs"]
+        code, info = run_cli(*unavailable["inspect"][1:])
+        self.assertEqual(code, 0)
+        self.assertTrue(info["error"])
+        self.assertEqual(info["tree"], unavailable["tree"])
+        code, outcome = run_cli(*unavailable["verify"][1:])
+        self.assertEqual(code, 2)
+        self.assertEqual(len(outcome["runs"]), 2)
+        self.assertTrue(all(row["error"] for row in outcome["runs"]))
         self.assertTrue(audit(child, folder / "report.json")["decision_replay"])
+        unavailable["verify"][-1] = "99"
+        (folder / "recheck.json").write_text(json.dumps(task))
+        with self.assertRaisesRegex(ValueError, "recheck"):
+            audit(child, folder / "report.json")
 
     def test_replay_all_commands_if_the_sparse_program_might_be_the_best(self):
         bad = {"code_under_test.py": "def f(): return (0,)\n"}
