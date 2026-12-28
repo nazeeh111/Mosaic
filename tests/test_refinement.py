@@ -15,7 +15,7 @@ from mosaic.audit import audit
 from mosaic.cli import main
 from mosaic.control import certify, reproduce
 from mosaic.engine import recover
-from mosaic.extension import rejection_cover
+from mosaic.extension import gate_names, rejection_cover
 from mosaic.ledger import Ledger
 
 COMMAND = ["{python}", "-c", "from code_under_test import f; raise SystemExit(int(f()[0] != 3))"]
@@ -153,6 +153,14 @@ class Refine(Project):
             checked = certify(task, folder / "report.json", fresh)
             self.assertTrue(checked["new_over_failed_pool"])
 
+    def test_public_probe_and_gate_can_use_the_same_name(self):
+        report, child = self.prepare()
+        receipt = certify(self.log, report, {**GATE, "checks": {"x": COMMAND}}, refine_to=child)
+        self.assertEqual(receipt["refinement"]["gate_names"], {"gate/x": "x"})
+        with Ledger(child) as task:
+            self.assertEqual(task.ws.spec["probe"], SPEC["probe"])
+            self.assertEqual(task.ws.spec["checks"], {"gate/x": COMMAND})
+
     def test_scope_compatibility(self):
         report, child = self.prepare()
         with self.assertRaisesRegex(ValueError, "repeat"):
@@ -170,6 +178,16 @@ class Refine(Project):
 
 
 class Covers(unittest.TestCase):
+    def test_name_collision_keeps_public_and_other_gate_labels_intact(self):
+        self.assertEqual(
+            gate_names(["bound", "gate/bound"], ["bound", "gate/gate/bound", "other"]),
+            {
+                "bound": "gate/gate/gate/bound",
+                "gate/gate/bound": "gate/gate/bound",
+                "other": "other",
+            },
+        )
+
     def test_exhaustive_small_tables(self):
         names = ["a", "b", "c", "d"]
         for misses in itertools.combinations(range(1, 16), 3):

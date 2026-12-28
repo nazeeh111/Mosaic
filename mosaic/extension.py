@@ -13,6 +13,19 @@ from .ledger import Ledger
 from .workspace import canonical, digest, expand, validate_spec
 
 
+def gate_names(public, checks):
+    """Preserve every public name and keep independent gate checks distinct."""
+    used = set(public)
+    mapped = {}
+    for name in sorted(checks):
+        target = name
+        while target in used or (target != name and target in checks):
+            target = "gate/" + target
+        used.add(target)
+        mapped[name] = target
+    return mapped
+
+
 def rejection_cover(table):
     """Hit each observed false positive using only individually runnable checks."""
     if not table:

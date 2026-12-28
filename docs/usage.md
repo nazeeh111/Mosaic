@@ -340,11 +340,13 @@ mosaic certify "$R/report.json" --gate acceptance.json --refine-to .mosaic/revis
 mosaic --state .mosaic/revised recover --reuse --budget 24
 ```
 
-Use individual gate commands with new names, the same checked-out files
+Use individual gate commands, the same checked-out files
 and environment epoch, at least two confirmations and an unused destination.
 The gate must reject the base. An accepted solution, an unavailable check
 or disagreeing measurements of the same program leave no new state. The
-original report stays intact.
+original report stays intact. If a gate name already exists in the task,
+Mosaic prefixes the new name with `gate/` until it is distinct. The
+receipt maps the new names back to the originals under `gate_names`.
 
 For every graded program that passed the public checks and failed the
 gate, Mosaic records the gate checks that rejected it. It selects commands

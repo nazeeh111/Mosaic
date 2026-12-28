@@ -10,7 +10,7 @@ from .audit import validated
 from .diagnosis import contrast, examples
 from .engine import recover
 from .execution import capture, evaluate
-from .extension import extend, rejection_cover, stronger
+from .extension import extend, gate_names, rejection_cover, stronger
 from .portfolio import Plan, money
 from .search import feedback
 from .workspace import Workspace, _check_command, digest, expand
@@ -172,7 +172,8 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
             raise ValueError("refinement requires the same checkout and epoch")
         if Path(refine_to).exists() or Path(refine_to).is_symlink():
             raise ValueError("refinement needs a new state directory")
-        stronger(ws.spec, spec["checks"])
+        mapping = gate_names(ws.names, spec["checks"])
+        stronger(ws.spec, {mapping[n]: cmd for n, cmd in spec["checks"].items()})
     fingerprint = gate.fingerprint()
     patch = Path(report_path).with_name("solution.patch").read_bytes()
     tree = gate.apply(patch)
@@ -251,9 +252,10 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
             if oid in public and not all(checks.values())
         }
         cover = rejection_cover(rejected)
-        extra = {n: spec["checks"][n] for n in cover["checks"]}
+        names = {mapping[n]: n for n in cover["checks"]}
+        extra = {key: spec["checks"][n] for key, n in names.items()}
         child = extend(ledger, report_path, extra, refine_to)
-        receipt["refinement"] = {**cover, **child}
+        receipt["refinement"] = {**cover, **child, "checks": list(names), "gate_names": names}
     return receipt
 
 
