@@ -81,3 +81,19 @@ class VisitorTests(unittest.TestCase):
         data["grid-combined"]["values"]["0/-1/0/str"] = "A"
         with self.assertRaisesRegex(ValueError, "difference"):
             verify(data)
+
+    def test_all_static_proposals_have_decisive_verdicts(self):
+        from bench.visitor_bounds import RESULT
+        from bench.visitor_bounds import verify as check_compositions
+
+        records = load(RESULT)
+        costs = check_compositions(records)
+        self.assertEqual(costs["union"]["calls"], 290)
+        self.assertEqual(costs["union"]["build_failures"], 246)
+        self.assertEqual(costs["repeat"]["calls"], 7)
+        self.assertEqual(sum(len(v["exceptions"]) for v in records["repeat"].values()), 13)
+        self.assertAlmostEqual(costs["union"]["seconds"], 4343.902)
+        key = next(iter(records["repeat"]))
+        records["study"]["extra"][key]["failures"] = 0
+        with self.assertRaisesRegex(ValueError, "unresolved test"):
+            check_compositions(records)

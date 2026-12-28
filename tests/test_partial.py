@@ -359,3 +359,35 @@ class PartialStudy(unittest.TestCase):
             self.assertEqual(
                 sum(len(v[stage]["versions"]) for v in report["rows"] if stage in v), expected
             )
+
+    def test_recovery_after_cheaper_miss_reproduces_identical_patch(self):
+        data = read("retention")
+        prior = read("query-cli")
+        self.assertEqual(data["base"], prior["base_commit"])
+        self.assertEqual(data["checks"], 3)
+        self.assertNotEqual(data["versions"]["current"], data["versions"]["original"])
+        self.assertEqual(data["retained"]["carried_from"], data["first"]["report"])
+        self.assertEqual(data["retained"]["trace"][-1], ["retained", prior["answer"], 7, True])
+        self.assertEqual(data["retained"]["attempts"], 0)
+        self.assertEqual(data["first_hit"]["attempts"], 0)
+        self.assertEqual(data["replan"]["attempts"], 1)
+        for name, calls in {
+            "first": 6,
+            "miss": 4,
+            "older": 3,
+            "retained": 3,
+            "replan": 4,
+            "first_hit": 3,
+        }.items():
+            trial = data[name]
+            success = name not in ("miss", "older")
+            self.assertEqual(trial["status"], "recovered" if success else "budget")
+            self.assertEqual(
+                trial["tree"], prior["answer"] if success else prior["gate"][1]["tree"]
+            )
+            self.assertEqual(trial["patch"] == prior["patch"], success)
+            self.assertEqual(trial["confirmations"], [7, 7] if success else [5, 5])
+            self.assertEqual(trial["cost"]["test_processes"], calls)
+            self.assertEqual(trial["cost"]["recovery_model_calls"], 0)
+            self.assertIsNone(trial["cost"]["total_agent_usd"])
+            self.assertGreaterEqual(trial["wall"], trial["cost"]["test_wall_seconds"])

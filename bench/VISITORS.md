@@ -222,6 +222,40 @@ scheduling delays. Prices of the archived submissions and total elapsed
 time for the original workers are unknown. This comparison cannot rank
 live harnesses by cost or speed.
 
+### All 290 static alternatives
+
+The [complete comparison](results/visitor-bounds.json.gz) started with
+the same base and ten failed submissions. It used the implementation
+at `c128c6b` and Git 2.54.0 (Apple Git-157). Of 90 ordered pairs, 70
+merged cleanly, leaving 35 new distinct trees. Eight recurring token
+edits yielded 255 more. The only new recurrent line combination was
+also in the token set.
+
+| Method | New programs | Build failures | Ran all twelve | Passed | Test wall s | Child CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Git pairs | 35 | 6 | 29 | 0 | 2,106.1 | 107.0 |
+| Repeated tokens | 255 | 240 | 15 | 0 | 2,237.8 | 126.2 |
+| Repeated lines, included above | 1 | 0 | 1 | 0 | 54.7 | 3.1 |
+| Distinct union | 290 | 246 | 44 | 0 | 4,343.9 | 233.2 |
+
+The base failed eleven tests. The historical repair passed all twelve.
+Together the controls cost another 132.2 wall seconds and 6.9 CPU
+seconds. Generation took 31.2 wall seconds across the three methods.
+Every executable proposal had at least two failed assertions. Seven
+also raised exceptions. On fresh Git checkouts those seven repeated
+the same failed and errored tests, with thirteen `TypeError` exceptions
+in total. The extra diagnostics took 75.3 seconds of preparation and
+548.0 seconds of testing (24.3 child CPU seconds). The diagnostic runner
+adds exception class names to the oracle's output. It leaves its
+assertions, exit conditions and original scores intact.
+
+The combined visitor program did not occur in any static set. This
+rules out these particular compositions on **this exposed task**.
+The static methods received the full gate for every buildable program.
+The visitor operator benefited from development on the issue. Neither
+comparison estimates performance on new tasks. The high number of
+build failures is a reason to screen syntax before spending test time.
+
 ## Reproduce
 
 The [compressed observations](results/visitors.json.gz) contain all 94
@@ -231,6 +265,7 @@ From the repository root run
 
 ```sh
 python3 -B -m bench.verify_visitors
+python3 -B -m bench.visitor_bounds
 python3 -B -m unittest discover -s tests -p test_visitors.py -v
 ```
 
@@ -262,3 +297,14 @@ code. The retry checks the earlier rejection. Selection and comparison
 scripts run separately. The historical discovery observed the initial
 grid before developing the numeric case. The commands above reproduce
 the frozen proposals, not that chronology.
+
+For the static comparison, run the command in the earlier
+[comparison plan](#a-wider-test-of-simpler-alternatives) with a fresh
+data directory prepared for the transfer study. Use the frozen generator
+at `c128c6b`. To repeat the seven diagnostics and archive the comparison
+using the current tools, run
+
+```sh
+python3 -B -m bench.visitor_bounds --repeat-errors "$MOSAIC_BENCH_DATA/bounds-transfer"
+python3 -B -m bench.visitor_bounds --pack "$MOSAIC_BENCH_DATA/bounds-transfer" --file work/my-bounds.json.gz
+```

@@ -1,0 +1,249 @@
+{
+  "base": "84609b3205905097d7d3038d32e6101f012c0619",
+  "checks": 3,
+  "first": {
+    "attempts": 1,
+    "carried_from": null,
+    "confirmations": [
+      7,
+      7
+    ],
+    "cost": {
+      "cache_hits": 0,
+      "profiles": 1,
+      "recovery_model_calls": 0,
+      "test_processes": 6,
+      "test_wall_seconds": 347.2978725820003,
+      "total_agent_usd": null
+    },
+    "patch": "9c409eca6a4d33691e64224523c889f2b5cf78cc9c836ed9281c8a7d096cdfab",
+    "report": "505a443ae53150d3e607",
+    "status": "recovered",
+    "trace": [
+      [
+        "base",
+        "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5",
+        4,
+        false
+      ],
+      [
+        "input",
+        "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+        5,
+        false
+      ],
+      [
+        "search",
+        "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+        7,
+        false
+      ]
+    ],
+    "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+    "wall": 369.12721237499954
+  },
+  "first_hit": {
+    "attempts": 0,
+    "carried_from": null,
+    "confirmations": [
+      7,
+      7
+    ],
+    "cost": {
+      "cache_hits": 2,
+      "profiles": 1,
+      "recovery_model_calls": 0,
+      "test_processes": 3,
+      "test_wall_seconds": 231.18202554199888,
+      "total_agent_usd": null
+    },
+    "patch": "9c409eca6a4d33691e64224523c889f2b5cf78cc9c836ed9281c8a7d096cdfab",
+    "report": "593f31f3f946ae543199",
+    "status": "recovered",
+    "trace": [
+      [
+        "base",
+        "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5",
+        4,
+        false
+      ],
+      [
+        "input",
+        "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+        5,
+        true
+      ],
+      [
+        "search",
+        "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+        7,
+        true
+      ]
+    ],
+    "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+    "wall": 254.72322750000058
+  },
+  "miss": {
+    "attempts": 0,
+    "carried_from": null,
+    "confirmations": [
+      5,
+      5
+    ],
+    "cost": {
+      "cache_hits": 0,
+      "profiles": 0,
+      "recovery_model_calls": 0,
+      "test_processes": 4,
+      "test_wall_seconds": 221.3460463750007,
+      "total_agent_usd": null
+    },
+    "patch": "702e5db2d204ec618c8acc2be94f68652efc338f488b97cd300d672411cb7fe9",
+    "report": "a0042249e0e0b6e080f6",
+    "status": "budget",
+    "trace": [
+      [
+        "base",
+        "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5",
+        4,
+        false
+      ],
+      [
+        "input",
+        "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+        5,
+        false
+      ]
+    ],
+    "tree": "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+    "wall": 241.443074625
+  },
+  "older": {
+    "attempts": 0,
+    "carried_from": null,
+    "confirmations": [
+      5,
+      5
+    ],
+    "cost": {
+      "cache_hits": 1,
+      "profiles": 0,
+      "recovery_model_calls": 0,
+      "test_processes": 3,
+      "test_wall_seconds": 170.52825754100104,
+      "total_agent_usd": null
+    },
+    "patch": "702e5db2d204ec618c8acc2be94f68652efc338f488b97cd300d672411cb7fe9",
+    "report": "c931af58c07ee7cd3ccb",
+    "status": "budget",
+    "trace": [
+      [
+        "base",
+        "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5",
+        4,
+        false
+      ],
+      [
+        "input",
+        "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+        5,
+        true
+      ]
+    ],
+    "tree": "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+    "wall": 191.31250495800032
+  },
+  "replan": {
+    "attempts": 1,
+    "carried_from": null,
+    "confirmations": [
+      7,
+      7
+    ],
+    "cost": {
+      "cache_hits": 2,
+      "profiles": 1,
+      "recovery_model_calls": 0,
+      "test_processes": 4,
+      "test_wall_seconds": 229.85262324999894,
+      "total_agent_usd": null
+    },
+    "patch": "9c409eca6a4d33691e64224523c889f2b5cf78cc9c836ed9281c8a7d096cdfab",
+    "report": "c8eb1e577975326a9a57",
+    "status": "recovered",
+    "trace": [
+      [
+        "base",
+        "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5",
+        4,
+        false
+      ],
+      [
+        "input",
+        "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+        5,
+        true
+      ],
+      [
+        "search",
+        "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+        7,
+        true
+      ],
+      [
+        "reduce",
+        "c8e6d0de55658e24afb3e2b72519cf0eaf7ea7cd4300981cb0b64cfcdaff31e7",
+        4,
+        false
+      ]
+    ],
+    "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+    "wall": 254.75369412500095
+  },
+  "retained": {
+    "attempts": 0,
+    "carried_from": "505a443ae53150d3e607",
+    "confirmations": [
+      7,
+      7
+    ],
+    "cost": {
+      "cache_hits": 2,
+      "profiles": 0,
+      "recovery_model_calls": 0,
+      "test_processes": 3,
+      "test_wall_seconds": 169.84564045800016,
+      "total_agent_usd": null
+    },
+    "patch": "9c409eca6a4d33691e64224523c889f2b5cf78cc9c836ed9281c8a7d096cdfab",
+    "report": "b628d66504b124cc5907",
+    "status": "recovered",
+    "trace": [
+      [
+        "base",
+        "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5",
+        4,
+        false
+      ],
+      [
+        "input",
+        "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d",
+        5,
+        true
+      ],
+      [
+        "retained",
+        "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+        7,
+        true
+      ]
+    ],
+    "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+    "wall": 193.25367716600067
+  },
+  "task": "3b11998c9a8d8f4e4550cab15199c1e3c60ec0754ef22f1ffb0b6b2a0c1867fe",
+  "versions": {
+    "current": "4a2b2aefefb8d1b9cb178f6111b0ac02c692ef244072e11b104f6be280fcbb5f",
+    "original": "f28130b703e5be6ed5ecf1ba9c9e0e4cbc6ae440187ba006b1e450a895b35043"
+  }
+}

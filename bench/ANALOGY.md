@@ -239,3 +239,53 @@ case established generalization. The static comparison had a cap of
 four. The same winning expression also appears **fifth** if that order
 continues. The added coverage made it the first choice. This is an
 ordering difference within a shared vocabulary.
+
+## Can a cheaper retry lose a verified answer?
+
+[Replay on Django 13406](results/retention.json) · [Runner](retention.py)
+
+Using the same frozen commit and archived submission as the CLI
+experiment, we imported only the source snapshots into a fresh state.
+The first recovery had one proposal. A separate zero-budget recovery
+with reuse off examined only the inputs and published a miss. We copied
+that same closed ledger for each subsequent CLI command. Every run used
+coverage mode, reran the base, confirmed the selected program twice
+in fresh workspaces and passed offline audit.
+
+| Command | Proposal cap | Outcome | Fresh test processes | CLI wall s |
+| --- | ---: | --- | ---: | ---: |
+| First recovery | 1 | Repair | 6 | 369.1 |
+| Cheaper retry, reuse off | 0 | Miss | 4 | 241.4 |
+| Earlier version with reuse | 0 | Miss | 3 | 191.3 |
+| Retained answer with reuse | 0 | Repair | 3 | 193.3 |
+| Earlier version with reuse | 1 | Repair | 4 | 254.8 |
+| Earlier version with reuse, reduction off | 1 | Repair | 3 | 254.7 |
+
+The earlier version (`0c5b67c`) could still rediscover the cache entry
+when permitted to search. With its usual reduction step it spent a new
+query trying to simplify the answer. We added the last comparison
+after seeing that cost. Turning off reduction matched the new command
+count. The retained version (`7ebbc6e`) found the confirmed derivation
+directly with zero proposals and no profile lookup. Every successful
+arm reproduced the [same patch](results/query-cli.json), which passed
+all three public checks twice. The prior 37-check gate is separate.
+This retry did not run it again. These are six single observations on
+a shared host, with no model calls. Agent prices remain unknown.
+The result concerns preservation of work, not a new repair or a
+latency estimate.
+
+After completing the CLI experiment above, use clean source trees at
+the two commits. From the repository root run
+
+```sh
+mkdir -p work/old-source work/retained-source
+git archive 0c5b67c mosaic | tar -xf - -C work/old-source
+git archive 7ebbc6e mosaic | tar -xf - -C work/retained-source
+python3 -B -m bench.retention --state "$MOSAIC_BENCH_DATA/query-recovery/state" \
+  --original work/old-source --current work/retained-source --out work/retry
+```
+
+The runner refuses an existing destination. Its source digests cover
+all Python modules in each tested Mosaic package. Timings and report
+IDs will differ. Compare the tree and patch digests, roles, outcomes
+and process counts.
