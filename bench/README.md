@@ -8,7 +8,10 @@ In [five further Django cases](REBASE.md), every one of 56 distinct
 submitted programs failed the independent tests. Two three-way merge
 methods recovered the same new patch for one issue on their first
 proposal. Changing the merge base added planning time without another
-success. The adaptive search missed it.
+success. The adaptive search missed it. A [development follow-up](PROJECTIONS.md)
+recovered two more programs using smaller pieces of the submitted code.
+A wider check found seven excluded submissions containing the first
+repair. The three repairs matched 22 additional observations twice.
 
 The following experiments answer different questions. Search consumes
 zero model calls. Routing replays priced model attempts. The controlled

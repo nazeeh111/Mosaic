@@ -148,6 +148,12 @@ this test for enabling alternate merge bases by default. The default
 adaptive method found no new repair. Additive search, crossover and
 seeded random search recovered the same program with more proposals.
 
+A separate reader recounted the records. On the successful case both
+merge methods used the **same repository pivot**, endpoints and rank.
+None of the ten proposals that actually used an alternate pivot passed.
+Seven submitted programs on 14155 passed the public suite. The chosen
+program failed the two independent representation methods.
+
 The [public decisions](results/fresh-search.json.gz) were published in
 `2ef3376` before the [independent grades](results/fresh-grades.json.gz).
 The ten methods used the same 56 distinct inputs. Of 150 original
@@ -171,8 +177,10 @@ methods. One fixed the initial creation of an error list. Another fixed
 the list created on a validation exception, but also altered initialization.
 Combining only the relevant edits gave a different tree (`9c5d050b`)
 from every input and the upstream source. It passed all 75 tests on two
-fresh Git applications. This is a test-scoped recovery. Further checks
-on unusual error classes could still reject it.
+fresh Git applications. This is a test-scoped recovery. The 25 excluded slots on this issue included 19
+reported successes and six out-of-scope changes. Seven reported successes
+already contained the identical file. The [additional comparisons](PROJECTIONS.md#additional-checks-and-the-wider-roster)
+cover that distinction and tests with custom error classes.
 
 ### Work charged to each policy
 
@@ -195,7 +203,10 @@ includes negative controls and every distinct input. Shared programs
 were measured once and charged to each requesting policy. The table
 counts a rejected nomination as rejected even if another input lacked
 a public verdict. Ten of 238 distinct public measurements were unavailable,
-two on 14155 and eight on 15916. All ten remain charged. The raw
+two on 14155 and eight on 15916. All ten remain charged. The gate groups failed assertions and
+runtime errors by affected test method. The [supplementary archive](results/projections.json.gz)
+also preserves the runner counts of failures and errors, which may
+include multiple subtests per method. The raw
 observations distinguish an exception inside a named behavior from a
 process that produced no valid result.
 
