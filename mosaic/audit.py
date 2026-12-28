@@ -100,10 +100,11 @@ def validated(ledger, path):
         assignments=extended,
         simplify=simplify,
         propagate="propagated" in report,
-        scoped=report.get("propagation_version") == 3,
+        scoped=report.get("propagation_version") in (3, 4),
+        project=report.get("propagation_version") == 4,
     )
     if "propagated" in report:
-        _require(report.get("propagation_version", 1) in (1, 2, 3), "propagation version")
+        _require(report.get("propagation_version", 1) in (1, 2, 3, 4), "propagation version")
         _require(
             report["propagated"] == {str(b): site for b, site in space.propagated.items()},
             "propagation origins",
@@ -246,7 +247,7 @@ def validated(ledger, path):
             memory=memory,
             replay_poll=poll,
             preferences=advice,
-            partial_propagation=report.get("propagation_version") in (2, 3),
+            partial_propagation=report.get("propagation_version") in (2, 3, 4),
             coverage=recorded_coverage if "profiles" in report else None,
             eager_profiles=report.get("profile_plan", "eager") == "eager",
             paired_bounds=report.get("diagnosis", "v1") != "v1",

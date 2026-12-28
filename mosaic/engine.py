@@ -198,7 +198,12 @@ def solve(
                 winner = mask
                 status = "recovered"
                 break
-    if method == "adaptive" and space.propagated and winner is None and attempts < budget:
+    if (
+        method == "adaptive"
+        and (space.propagated or space.project)
+        and winner is None
+        and attempts < budget
+    ):
         for mask, why in propagation_proposals(
             space, rows, unknown, target, partial=partial_propagation
         ):
@@ -633,7 +638,7 @@ def recover(
                 )
     result["cost"] = _account(ledger, snaps, observations)
     if propagate:
-        result["propagation_version"] = 3
+        result["propagation_version"] = 4
         result["propagated"] = {str(b): site for b, site in space.propagated.items()}
     if experience is not None:
         result["experience"] = experience

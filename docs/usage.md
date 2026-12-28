@@ -141,7 +141,7 @@ copying. It does not restrict what a process can read elsewhere.
 ### Follow a change through a Python interface
 
 Use `mosaic recover --propagate --budget 12` or set `"propagate": true`
-in a `drive` plan. Two distinct input versions must support a site. When
+in a `drive` plan. Several operations use two distinct input versions. When
 a check has never passed, adaptive search can try a default observed on
 a called function in a matching forwarding wrapper. It can also replace a
 raise with a simple return already present under the same guard later
@@ -149,6 +149,16 @@ in the function. When two guards at one location have complementary
 results, Mosaic can also combine their categories. If the guarded line
 is a default assignment followed by a conditional overwrite, it can
 protect only the default and let the later calculation run.
+The same option can try an identical keyword at two calls when different
+programs show complementary gains. If a check has no observed pass, it
+can also try keeping a proposed conversion without its condition, with
+support from another attempted change of the same variable. An insertion
+can overwrite a field that another edit in the same program populated.
+A changed read of that field can prompt a trial without the overwrite.
+That last rule can use just one donor. These operations are hypotheses.
+Check the `keyword`, `lift` and `overwrite` decisions in the trace and
+inspect the resulting patch for behavior your tests did not cover.
+
 Inspect `propagated` in the report for the affected locations and source
 versions. The [Requests study](../bench/GUARDS.md) tests this case.
 

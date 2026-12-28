@@ -191,6 +191,10 @@ def alternatives(space, *, scoped=True):
         from .guard_scope import alternatives as guards
 
         yield from guards(space, modules, edits)
+    if space.project:
+        from .projection import conversions
+
+        yield from conversions(space, modules)
 
 
 def _explicit(space, mask, site):
@@ -225,6 +229,10 @@ def proposals(space, rows, incomplete, target, *, partial=True):
     missing = target
     for m in evidence:
         missing &= ~(rows[m] | incomplete.get(m, 0))
+    if space.project:
+        from .projection import project
+
+        yield from project(space, rows, incomplete, target, missing)
     for b, site in space.propagated.items():
         supporters = sorted(evidence.intersection(site["support"]))
         if len(supporters) < 2:
@@ -237,6 +245,21 @@ def proposals(space, rows, incomplete, target, *, partial=True):
                 yield b, {"arm": "scope", "edit": b, **proof}
             continue
         if not missing:
+            continue
+        if site["kind"] == "lift":
+            parent = site["anchor"]
+            choice = space.overlay(parent, b)
+            if parent in supporters and space.valid(choice) and space.parses(choice):
+                yield (
+                    choice,
+                    {
+                        "arm": "lift",
+                        "anchor": parent,
+                        "edit": b,
+                        "voters": supporters,
+                        "missing": missing,
+                    },
+                )
             continue
         if site["kind"] == "guard":
             parents = [0]

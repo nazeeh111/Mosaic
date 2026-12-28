@@ -62,3 +62,26 @@ and two identically named fields may serve unrelated objects. Keep these
 operations experimental until measured. A developer must review a patch
 before accepting it. A separate issue is whether projects supply any
 evidence for such rules often enough to justify maintenance.
+
+### One-proposal product replay
+
+The initial experiment above left 15916 without a guided nomination.
+The changed read was a prefix insertion like `view.` in front of an
+existing field name. Looking only for a complete field expression in
+the inserted text missed it. Check the reconstructed syntax at changed
+lines instead. Preserve the original miss. For the first two operations,
+limit keywords to the same call name and conversions to corroboration
+in the same function. A peer vote for a conversion is distinct from
+bytes actually contributed.
+
+For this development test, import every eligible original from 14608,
+15741 and 15916 through a new local Git state. We already know the
+earlier public and independent outcomes. The first two cases are
+positive controls. The third tests the changed extraction. Use
+`recover --propagate --budget 1 --no-reduce`, with two fresh full public
+confirmations. Require all input measurements to match their sealed
+values, replay the offline audit and grade new answers in two fresh
+checkouts on the previous gate. Retain failed attempts. Cases with
+a selected input (14155) or a missing interface name (14725) remain in
+the original five-case experiment but do not test this implementation
+change.
