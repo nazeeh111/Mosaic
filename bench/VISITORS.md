@@ -52,3 +52,41 @@ identifying the expected result. No model calls during search.
   historic pools for structural matches. Record abstentions. The narrow
   experiment belongs outside the default planner unless justified by
   evidence of useful transfer.
+## Stronger check after first selection
+
+The first selected candidate (`439951d7`) passed seven public checks.
+It failed one of twelve upstream tests. The normalizer in the public
+test ignored spaces. The pretty printer's reducer suppresses the whole
+separator before an already negative term. Two consecutive negative
+products need a space between them. All the mapped assertions, including
+this failure, are now development inputs. The earlier extraction missed
+one wrapper for a structured token. The four-change candidate from that
+version is retained as a withdrawal in the first experiment.
+
+Try one further repair. For a structured reducer, look in the class
+for a constructor placing a token before an object and returning a
+tagged value. Derive the padding from the original delimiter. Add only
+the leading padding when a noninitial value carries the corresponding
+tag. Retain the candidate selected earlier and its failed verdict. Charge
+that first selection and the new one separately. Check the withdrawal of
+each change. Include a simple alternative which replaces each specialized
+visitor with a direct call to a less specific sibling.
+
+### Additional validation before executing the revision
+
+Build 96 expressions from six templates, four signed coefficients and
+four contexts. Include left and right grouping and noncommuting matrix
+products. Print plain text, ASCII pretty, Unicode pretty and LaTeX.
+Reconstruct products and sums from the characters using a small independent
+parser. Compare the result against ordered monomials computed directly
+from the input templates. Count unsupported syntax and disagreements as
+failures. Report remaining explicit unit factors and adjacent conflicting
+signs as separate style defects. Compare exact output against the historical
+reference separately. A difference need not be a semantic error.
+
+Test the base, the two contributing submissions, both generated candidates
+and the historical implementation. Repeat the revised candidate and the
+reference. Also check the original files' three broader printer test
+modules, recording missing requirements, unstable controls and exclusions.
+Keep all outcomes. No hidden model calls, hand-edited answer patches or
+claims about issues that did not activate the rule.
