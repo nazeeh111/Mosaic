@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from . import __version__, experience
-from .adapters import import_trace
+from .adapters import import_branch, import_trace
 from .audit import audit
 from .control import certify, drive, history_row, read_json, resume_point
 from .engine import recover, verify
@@ -64,10 +64,14 @@ def parser():
     group.add_argument("--worktree", type=Path)
     group.add_argument("--ref")
     archive = sub.add_parser(
-        "ingest", help="import a mini-SWE-agent trace or a SWE-bench JSONL prediction"
+        "ingest", help="import an agent archive, prediction or local Git branch"
     )
     archive.add_argument("run")
-    archive.add_argument("file", type=Path)
+    source = archive.add_mutually_exclusive_group(required=True)
+    source.add_argument("file", type=Path, nargs="?")
+    source.add_argument(
+        "--branch", metavar="REF", help="capture each first-parent commit after the pinned base"
+    )
     archive.add_argument("--instance", help="instance_id when reading predictions JSONL")
     archive.add_argument("--usd", type=float, help="known cost of the original run")
     cp = sub.add_parser("checkpoint", help="save an edit from inside a running agent")
@@ -204,7 +208,12 @@ def dispatch(args, ledger):
             tree = read_tree(args.worktree or ws.repo, ws.base)
         emit({"tree": ledger.record(args.run, args.label, tree)})
     elif action == "ingest":
-        emit(import_trace(ledger, args.run, args.file, instance=args.instance, usd=args.usd))
+        if args.branch is not None:
+            if args.instance is not None:
+                raise ValueError("--instance applies only to prediction files")
+            emit(import_branch(ledger, args.run, args.branch, usd=args.usd))
+        else:
+            emit(import_trace(ledger, args.run, args.file, instance=args.instance, usd=args.usd))
     elif action == "run":
         tree, task = resume_point(ledger, args.from_next) if args.from_next else (None, None)
         argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv

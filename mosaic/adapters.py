@@ -10,7 +10,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
-from .workspace import canonical, digest
+from .workspace import Workspace, canonical, digest, git, resolve
 
 
 def codex_usage(stream):
@@ -173,6 +173,48 @@ def import_trace(ledger, run, path, *, instance=None, usd=None):
     if not snapshots:
         raise ValueError("no applicable in-scope Git diff, verify base and editable files")
     summary.update(input_digest=digest(raw), rejected=rejected, accepted=len(snapshots))
+    return _store(ledger, run, usd, summary, snapshots)
+
+
+def import_branch(ledger, run, ref, *, usd=None):
+    """Record scoped text at each first-parent commit, including reversions."""
+    if not run.strip() or usd is not None and (usd < 0 or not math.isfinite(usd)):
+        raise ValueError("expected a nonempty run ID and nonnegative cost")
+    ws = ledger.ws
+    tip = resolve(ws.repo, ref)
+    chain = git(ws.repo, "rev-list", "--first-parent", "--max-count=129", tip).decode().splitlines()
+    if ws.revision not in chain:
+        raise ValueError("task base must be on the first-parent chain within 128 commits")
+    commits = list(reversed(chain[: chain.index(ws.revision)]))
+    if not commits:
+        raise ValueError("expected at least one commit newer than the task base")
+    spec = {**ws.spec, "support": []}
+    snapshots = []
+    distinct = {}
+    size = 0
+    for commit in commits:
+        # Only read the permitted paths. Keep dependencies and tests pinned
+        # to the original task even if the agent committed its own checks.
+        tree = Workspace(ws.repo, ws.state, commit, spec).base
+        oid = digest(tree)
+        if oid not in distinct:
+            size += sum(len((text or "").encode()) for text in tree.values())
+            if size > 128_000_000:
+                raise ValueError("distinct branch inputs exceed 128 MB")
+            distinct[oid] = tree
+        snapshots.append(("terminal" if commit == tip else "git-" + commit, distinct[oid]))
+    summary = {
+        "source": "git",
+        "base": ws.revision,
+        "commits": commits,
+        "terminal": digest(snapshots[-1][1]),
+        "accepted": len(commits),
+        "distinct": len(distinct),
+    }
+    return _store(ledger, run, usd, summary, snapshots)
+
+
+def _store(ledger, run, usd, summary, snapshots):
     # Preserve all accepted events and the origin in one transaction.
     now = time.time()
     with ledger.db:
