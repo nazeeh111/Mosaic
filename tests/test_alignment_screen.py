@@ -90,3 +90,30 @@ class FrozenScreen(unittest.TestCase):
         records["11265"]["public"]["observations"][key]["bits"] = 0
         with self.assertRaises(ValueError):
             verify(records)
+
+
+class IndependentGrades(unittest.TestCase):
+    def test_calibration_and_rejections(self):
+        from bench.verify_alignment_gate import OUTPUT, PUBLIC, check, read_gz
+
+        results, arms, costs, old = check(read_gz(OUTPUT), read_gz(PUBLIC))
+        self.assertEqual((costs["executions"], old["executions"]), (33, 3))
+        self.assertEqual(sum(r["failed"] for r in results.values()), 15)
+        self.assertEqual(sum(r["passes"] for r in results.values()), 0)
+        self.assertEqual(results["11138"]["unknown"], 5)
+        self.assertEqual(results["11292"]["repeated"], [False])
+        self.assertTrue(all((r["rejected"], r["invalid_control"]) == (1, 1) for r in arms.values()))
+
+    def test_wrong_repeat_or_skip_is_rejected(self):
+        from bench.verify_alignment_gate import OUTPUT, PUBLIC, check, read_gz
+
+        for scenario in ("repeat", "skip"):
+            data = read_gz(OUTPUT)
+            if scenario == "repeat":
+                key = next(k for k in data["cases"]["11292"] if k.startswith("repeat-"))
+                data["cases"]["11292"][key]["tree"] = "0" * 64
+            else:
+                classes = data["cases"]["11138"]["positive"]["class_skips"]
+                next(iter(classes.values())).pop()
+            with self.subTest(scenario=scenario), self.assertRaises(ValueError):
+                check(data, read_gz(PUBLIC))

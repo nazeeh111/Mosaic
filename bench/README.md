@@ -27,6 +27,11 @@ reproduced two gains and a loss on pinned packages. Every accepted
 patch restored the exact upstream file. One required edits from three
 worker histories.
 
+On a [four-issue follow-up](ALIGNMENT.md#upstream-verdicts), 14
+policies delivered zero accepted solutions. One public success failed
+on a real management command that overrode the default hook. One task
+had invalid controls. See the sealed traces, grading attempts and costs.
+
 The following experiments answer different questions. Search consumes
 zero model calls. Routing replays priced model attempts. The controlled
 experiments run local deterministic repair programs. No numbers here are
