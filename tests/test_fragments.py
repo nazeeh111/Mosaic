@@ -161,7 +161,8 @@ class CapturedFiles(unittest.TestCase):
         receipt = self.command("recover", "--budget", "1", "--reuse", "--no-reduce")
         self.assertEqual((receipt["status"], receipt["attempts"]), ("recovered", 1))
         path = Path(receipt["directory"]) / "report.json"
-        self.assertTrue(self.command("audit", path)["decision_replay"])
+        summary = self.command("audit", path)
+        self.assertTrue(summary["decision_replay"])
         report = json.loads(path.read_bytes())
         self.assertNotEqual(report["tree"], pair["tree"])
         self.assertEqual([t["role"] for t in report["trace"]], ["base", "input", "input", "search"])
@@ -170,6 +171,11 @@ class CapturedFiles(unittest.TestCase):
         )
         self.assertFalse(report["cross_run_required"])
         proof = self.command("certify", path, "--gate", gate)
+        self.assertEqual(proof["contributors"], summary["contributors"])
+        self.assertEqual(
+            proof["contributors"],
+            {"by_run": {"both": list(report["donors"])}, "minimum_cardinality": True},
+        )
         self.assertTrue(proof["new_over_failed_pool"])
         self.assertEqual({c["tree"] for c in proof["inputs"]}, {red["tree"], blue["tree"]})
         self.assertTrue(all(c["passed"] is False for c in proof["inputs"]))

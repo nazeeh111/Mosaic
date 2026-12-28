@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 
 from . import experience
-from .diagnosis import labels, refine
+from .diagnosis import contributors, labels, refine
 from .edits import bits
 from .engine import checked_profile, handoff, recall, solve
 from .fragments import assemble
@@ -344,4 +344,6 @@ def validated(ledger, path):
         "consistent": True,
         "task": ws.key,
     }
+    if chosen is not None:
+        summary["contributors"] = contributors(sources)
     return summary, report, space, card
