@@ -230,7 +230,11 @@ def assess(case, pool, row, root, *, expanded=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path)
-    parser.add_argument(
+    panel = parser.add_mutually_exclusive_group()
+    panel.add_argument(
+        "--transfer", action="store_true", help="use the prospective four-case pools"
+    )
+    panel.add_argument(
         "--expanded",
         action="store_true",
         help="use the larger pools for named calibrated expansion cases",
@@ -247,15 +251,16 @@ def main():
         cases = args.cases
         root = args.root or DATA / "bounds-expanded"
     else:
-        studies = (HERE / "results" / "production.jsonl").read_bytes().splitlines()
+        cohort = "transfer" if args.transfer else "production"
+        studies = (HERE / "results" / (cohort + ".jsonl")).read_bytes().splitlines()
         rows = {r["instance"].split("-")[-1]: r for r in map(json.loads, studies)}
-        cases = args.cases or HISTORICAL
-        root = args.root or DATA / "bounds"
+        cases = args.cases or (tuple(rows) if args.transfer else HISTORICAL)
+        root = args.root or DATA / ("bounds-transfer" if args.transfer else "bounds")
     if not cases or len(cases) != len(set(cases)) or not set(cases) <= set(rows):
         parser.error("expected unique calibrated case numbers in this cohort")
     pools = candidates(manifest(expanded=args.expanded), cases)
     results = [assess(c, pools[c], rows[c], root, expanded=args.expanded) for c in cases]
-    if set(cases) == set(HISTORICAL) or args.expanded:
+    if set(cases) == set(HISTORICAL) or args.expanded or args.transfer:
         save(root / "bounds.jsonl", results, lines=True)
 
 

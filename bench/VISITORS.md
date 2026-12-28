@@ -122,3 +122,20 @@ tree error. The compatibility follow-up may translate the historical
 parser's representation of the Boolean literal False only in those
 four tests, after observing the same error in an unmodified execution.
 Keep compatibility results separate from native outcomes.
+
+## A wider test of simpler alternatives
+
+After the visitor trials, a static count on the same ten SymPy submissions
+found 35 new clean Git merges, 255 new combinations of repeated token
+edits and one new combination of repeated line edits. Deduplicating
+across methods leaves 290 programs. Run the [existing comparison](BOUNDS.md)
+on all 290. Give each program the full twelve upstream tests. Confirm
+any pass in a fresh checkout. A program that does not build counts as a
+failed build. An unexplained runner error stays unknown. These methods
+receive more chances and more test information than the original search.
+This is a retrospective availability comparison, with no claim of
+reproducing another paper's system.
+
+Run `python3 -B -m bench.bounds --transfer 14248` using the pinned inputs
+and the same environment. Review the historical patches first and use an
+isolated environment. The trial starts from the four-case study's pool.
