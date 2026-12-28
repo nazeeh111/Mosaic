@@ -118,3 +118,23 @@ fixture or output protocol error is unavailable. Preserve these distinctions
 in the released data. No archive candidate, reference implementation,
 or upstream test result was inspected in developing these checks beyond
 the source exposure described above.
+
+### Independent method mapping
+
+We sealed ten search policies in `2511c06` and ran the driver from
+`dbcc818`. We saw public results for some submissions and the upstream
+test diff headers before selecting the grading scope. The separate
+dataset mapping was inaccessible from this environment. To define a
+reproducible native gate from the pinned pull requests, use every
+directly defined test method in each class containing a method with an
+added line. [The names](fresh-methods.json) were fixed before measuring
+candidate outcomes on that gate. The set includes fourteen touched
+methods and 150 others across five issues. It can differ from the tests
+in SWE-bench. The gate omits inherited methods, tests outside those
+classes and the rest of the project. We do not claim an official score.
+
+Require each changed method to execute and at least one changed method
+to fail on the base. Always retain skips. An error before a method can
+run counts as unavailable. The control and gate records are kept apart
+from public search. Each case must have a published decision for every
+arm before any candidate is submitted to these tests.
