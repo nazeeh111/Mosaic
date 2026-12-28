@@ -85,3 +85,33 @@ checkouts on the previous gate. Retain failed attempts. Cases with
 a selected input (14155) or a missing interface name (14725) remain in
 the original five-case experiment but do not test this implementation
 change.
+
+### Separate behavior challenge
+
+An independent agent was asked to write additional examples using
+only the three issue descriptions and untouched base APIs. The agent
+reported no access to the proposed implementations, reference behavior
+or existing tests. Its driver reproduced 22 observations twice on the
+bases. The submitted file digest was
+`91321e6b91dccddb368c17bc8992f4b8f24ef7d3335ab8b63604cc81fce8a0b8`.
+The [published driver](fixtures/django_observe.py) has the same parsed
+syntax tree after formatting and lint comments. This is a separate
+reader in the same project. No independent laboratory has replicated
+the work.
+
+The CLI has now produced three different-from-input answers, each on
+the first proposal, passing 75, 32 and nine upstream methods twice.
+Capture exact outputs from the base, answer and historical implementation
+in separate processes. Repeat the answer and the historical control
+after new Git applications. Compare full records, including exception
+types, escaped text, callback order and validation results. Report
+discrepancies before considering any further changes. Repeating the same
+poor result does not make it correct. Never count a difference from the
+historical version alone as proof of a behavioral failure.
+
+Also check how often the recovered source already occurs **outside**
+the eligible failure pool. Attempt to apply the target file from every
+prediction in the 30 archives for each case, including reported successes.
+Compare byte identity and Python syntax trees. Retain missing and
+unusable inputs. These checks can find a match in a submitted file.
+They cannot exclude a match in unseen worker history.
