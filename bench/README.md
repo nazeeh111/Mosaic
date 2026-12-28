@@ -36,6 +36,13 @@ can justify the next task with fewer measurements. On 14 real issue
 tables, the new procedure used 1.34% fewer simulated commands. One
 SymPy issue accounted for nearly all the savings.
 
+[Learning from unresolved runs](EXPERIENCE.md) compares cross-task
+preferences against nine alternatives on controlled defects. The
+[archive screen](RECURRENCE.md) finds little opportunity for exact
+line reuse across different issues. [Interface propagation](PROPAGATION.md)
+shows how a passing public result can be challenged and rerun on a
+stronger contract.
+
 ## Historic agent submissions
 
 [Protocol](PROTOCOL.md) · [Eligibility and deviations](COHORT.md) ·
@@ -261,6 +268,13 @@ package import. The [amendment](TRANSFER.md) details the grader repairs.
 An interrupted SymPy run resumed with 100 observations. All 103 probe
 trees, nine search transcripts and answer choices in the final SymPy
 case were checked against the frozen search before grading again.
+
+A later [SymPy 14248 reconstruction](VISITORS.md) used structural
+information from two failed submissions. The first proposal passed
+seven public checks and failed an upstream assertion. The revised
+versions are development results. The [offline checker](verify_visitors.py)
+recounts the original rejection, all ablations and the wider grids.
+Run `python3 -B -m bench.verify_visitors`.
 
 ### Why preserve the previous failure?
 

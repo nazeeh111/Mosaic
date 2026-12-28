@@ -41,7 +41,9 @@ changes, and a separate check exercises 112 cases twice.
 or [use a private memory directory](docs/agents.md#learn-from-an-unresolved-run).
 On 172 controlled failed pools, the memory-assisted search recovered
 101 patches, the previous search 90 and a line-frequency baseline 99.
-The baseline cost less. The faults recur on the same functions.
+The baseline cost less. The faults recur on the same functions. In a [separate archive
+screen](bench/RECURRENCE.md), only three of 444 eligible issues shared
+a whole-line change with another issue in the same repository.
 [See all costs, misses and regressions](bench/EXPERIENCE.md).
 
 ## When every attempt misses the same behavior
@@ -119,6 +121,12 @@ eight. All methods also missed four further issues. A later Django
 follow-up passed 120 upstream tests twice after a missing file-upload
 case was added to the contract. In a separate controlled experiment,
 keeping intermediate edits raised recoveries from 21 to 65 out of 116 failed pools.
+
+A [SymPy printer experiment](bench/VISITORS.md#results-on-sympy-14248)
+combined ideas from two failed patches. After two revisions, the
+generated patch matched all 1,128 reference outputs twice. The task
+informed the design and no other tested issue triggered this rule.
+It remains outside the default search.
 
 See [the measurements and misses](bench/README.md) for budgets, competing
 strategies, later counterexamples and a replay of priced agent decisions

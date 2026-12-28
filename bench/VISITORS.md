@@ -139,3 +139,126 @@ reproducing another paper's system.
 Run `python3 -B -m bench.bounds --transfer 14248` using the pinned inputs
 and the same environment. Review the historical patches first and use an
 isolated environment. The trial starts from the four-case study's pool.
+
+## Results on SymPy 14248
+
+Two unsuccessful submissions had complementary information. An
+Agentless patch recognized when a product starts with a negative unit
+but tried to handle it while adding terms. A MarsCode patch separated
+the sign from an already printed term. The generator moved the product
+rule to a specialized child visitor. It reused the sign-aware loop for
+both text formats. The structured output used a reducer suggested by
+one submission in a calling convention already present in the base.
+
+The final Git patch (`65d48d61`) differs from every input and from the
+upstream implementation. Its three candidate selections and every
+intervention used zero model calls at execution time. **The operator was
+developed after looking at the task.** Two later revisions used diagnostic
+feedback. This experiment demonstrates a reconstruction mechanism, not
+an autonomous discovery on a fresh issue. It remains an experiment
+outside the default CLI. None of the other thirteen archived issue pools
+activated the initial rule.
+
+### Validation
+
+| Version | Seven public checks | Twelve mapped tests | Differences / 384 | Differences / 744 |
+| --- | ---: | ---: | ---: | ---: |
+| Base | 2 | 1 | 214 | 548 |
+| Child rule alone | 4 | 9 | — | — |
+| Parent rules alone | 3 | 1 | — | — |
+| First selection | 7 | 11 | 86 | — |
+| Spacing retry | 7 | 12 twice | 34 | 168 |
+| Numeric branch only, added to retry | 7 | 12 twice | 10 | — |
+| Prefix test only, added to retry | 7 | 12 twice | 24 | — |
+| Combined revision | 7 | 12 twice | 0 twice | 0 twice |
+
+Differences compare exact output to the historical repair. A dash means
+the version did not run that grid. The first grid contains 96 expressions
+in four formats. The second contains 720 renderings of signed products
+and 24 matrix indexing outputs. An independent parser recovered the
+expected ordered products for all 1,104 expression outputs of the final
+revision. The indexing checks compare output only. The original base
+also preserved the polynomial meaning of the 1,104 expressions. This
+is a formatting defect. For instance, the first spacing retry sometimes
+printed `-D + -3*A*B`, while the reference printed `-D -3*A*B`.
+
+Removing any one of the five operations lost at least one public check
+and failed the mapped suite, both on the initial selection and the spacing
+retry. Omitting either contributing input and rerunning extraction caused
+abstention. This is necessity within that recipe. A different rule could
+still succeed. Delegating to the related general handlers triggered
+recursion on all seven public checks. The [original nine methods](TRANSFER.md)
+all failed on this pool under their earlier twelve-proposal budgets.
+
+In the three full printer test modules, the final patch and reference
+both passed 309 tests twice. Three tests marked as expected failures
+were excluded. Four raised `ValueError` on the base, reference and
+final program. Python 3.9 rejected the old parser's construction of the
+Boolean literal `False` as an identifier. A [separate adapter](visitor_compat.py)
+reproduced the error first, changed only that syntax node in memory and
+then passed the four tests on both the reference and final patch, twice.
+The native result remains **309 passes, four errors and three exclusions**.
+
+### Charges
+
+| Recorded work | Executions | Wall seconds | Child CPU seconds |
+| --- | ---: | ---: | ---: |
+| Base and input probes and gates, reused from original study | 22 | 1,401.5 | 68.6 |
+| Three selected candidates and their checks, subset of next row | 8 | 311.7 | 24.0 |
+| All selections, probes, withdrawals, controls and gate repeats | 40 | 1,342.2 | 110.3 |
+| First rendering grid | 12 | 463.7 | 29.5 |
+| Wider rendering grid | 6 | 447.6 | 22.8 |
+| Broader module checks | 10 | 1,219.7 | 60.7 |
+| Four-test compatibility check | 6 | 361.4 | 20.0 |
+
+The 40 observations cover 18 trees, including the base. They used
+1,539.3 seconds including checkout preparation. Fourteen distinct new
+diagnostics in addition to the three selections tested rival explanations.
+A reused tree counts once per stage. Setup and generation took another
+35.1 and 91.3 wall seconds. The separate 14-issue scan took 133.9 seconds.
+One interrupted process resumed from complete observations. Time lost
+to the interruption is unknown. Timings include substantial host
+scheduling delays. Prices of the archived submissions and total elapsed
+time for the original workers are unknown. This comparison cannot rank
+live harnesses by cost or speed.
+
+## Reproduce
+
+The [compressed observations](results/visitors.json.gz) contain all 94
+records, including program identities, every rendering, named outcomes
+and timings. The offline checker imports neither Mosaic nor SymPy.
+From the repository root run
+
+```sh
+python3 -B -m bench.verify_visitors
+python3 -B -m unittest discover -s tests -p test_visitors.py -v
+```
+
+For fresh trials use the [historical preparation](README.md#reproduce)
+and inspect all ten archived patches and the pinned test changes.
+The generator used CPython 3.14.7. The tested checkout used Python 3.9.6
+at `MOSAIC_LEGACY_PYTHON`. Review each generated patch before execution.
+Use a disposable, credential-free environment. With one absolute data
+directory, the stages are
+
+```sh
+python3 -B -m bench.visitor_study scan
+python3 -B -m bench.visitor_study prepare
+python3 -B -m bench.visitor_study public
+python3 -B -m bench.visitor_study gate
+python3 -B -m bench.visitor_retry prepare
+python3 -B -m bench.visitor_retry run
+python3 -B -m bench.visitor_finish prepare
+python3 -B -m bench.visitor_finish run
+for mode in grid wide modules compat
+do
+  python3 -B -m bench.visitor_check "$mode" --finish
+done
+python3 -B -m bench.verify_visitors --pack "$MOSAIC_BENCH_DATA/visitor/trial" --file work/my-replay.json.gz
+```
+
+The generator reads the source, never evaluation outputs as replacement
+code. The retry checks the earlier rejection. Selection and comparison
+scripts run separately. The historical discovery observed the initial
+grid before developing the numeric case. The commands above reproduce
+the frozen proposals, not that chronology.
