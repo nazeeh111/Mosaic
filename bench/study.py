@@ -78,7 +78,9 @@ class Measurements:
         storage[key] = record
         return record
 
-    def search(self, root, inputs, method, budget, seed, policy=None, reduce=False):
+    def search(
+        self, root, inputs, method, budget, seed, policy=None, reduce=False, *, propagate=False
+    ):
         elapsed_checks = 0.0
 
         def measure(tree, role):
@@ -89,7 +91,9 @@ class Measurements:
             return {"passed": rec["bits"], "duration": rec["seconds"], "cpu": rec["cpu"]}
 
         start = time.perf_counter()
-        space = Space(self.base, list(inputs.values()), expand=method != "no-inverse")
+        space = Space(
+            self.base, list(inputs.values()), expand=method != "no-inverse", propagate=propagate
+        )
         algorithm = "adaptive" if method in ("no-inverse", "trained") else method
         result = solve(
             space,

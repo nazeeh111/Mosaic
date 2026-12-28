@@ -109,6 +109,11 @@ def parser():
         action="store_true",
         help="try transfers using extra per-test line profiles from a compatible batch probe",
     )
+    r.add_argument(
+        "--propagate",
+        action="store_true",
+        help="try Python defaults in forwarding functions and returns under repeated guards",
+    )
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--repeat", type=int, default=2)
     r.add_argument(
@@ -235,6 +240,7 @@ def dispatch(args, ledger):
             method=args.method,
             experience=experience.read(args.experience) if args.experience else None,
             coverage=args.coverage,
+            propagate=args.propagate,
             reduce=not args.no_reduce,
             budget=args.budget,
             seed=args.seed,

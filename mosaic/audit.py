@@ -45,7 +45,13 @@ def audit(ledger, path):
         ws.spec.get("requires"),
         assignments=extended,
         simplify=simplify,
+        propagate="propagated" in report,
     )
+    if "propagated" in report:
+        _require(
+            report["propagated"] == {str(b): site for b, site in space.propagated.items()},
+            "propagation origins",
+        )
     if simplify:
         _require(
             report.get("branches") == {str(bit): site for bit, site in space.branches.items()},

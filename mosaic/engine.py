@@ -13,6 +13,7 @@ from .diagnosis import refine
 from .edits import Edit, Space, bits
 from .execution import evaluate, profile
 from .influence import on_demand, proposals
+from .propagation import proposals as propagation_proposals
 from .search import Planner
 from .workspace import canonical, digest
 
@@ -168,6 +169,17 @@ def solve(
             if step is None:
                 break
             mask, why = step
+            attempts += int(visit(mask, "search", why))
+            if rows.get(mask) == target:
+                winner = mask
+                status = "recovered"
+                break
+    if method == "adaptive" and space.propagated and winner is None and attempts < budget:
+        for mask, why in propagation_proposals(space, rows, unknown, target):
+            if attempts >= budget or (seconds is not None and time.monotonic() - start >= seconds):
+                break
+            if mask in seen or digest(space.render(mask)) in cache:
+                continue
             attempts += int(visit(mask, "search", why))
             if rows.get(mask) == target:
                 winner = mask
@@ -385,11 +397,14 @@ def recover(
     seconds=None,
     coverage=False,
     experience=None,
+    propagate=False,
 ):
     if repeat < 1:
         raise ValueError("at least one fresh confirmation required")
     start = time.monotonic()
     ws = ledger.ws
+    if type(propagate) is not bool:
+        raise ValueError("propagate must be a boolean")
     fingerprint = ws.fingerprint()
     snaps = ledger.snapshots()
     unique = list(dict.fromkeys(s["tree"] for s in snaps))
@@ -399,6 +414,7 @@ def recover(
         ws.spec.get("requires"),
         assignments=coverage,
         simplify=coverage,
+        propagate=propagate,
     )
     observations = []
     partial = {}
@@ -566,6 +582,8 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if propagate:
+        result["propagated"] = {str(b): site for b, site in space.propagated.items()}
     if experience is not None:
         result["experience"] = experience
         result["cost"]["experience_matches"] = len(advice)
