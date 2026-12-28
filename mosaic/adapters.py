@@ -78,7 +78,12 @@ def _mini(data, paths, *, fragments=None, excerpts=None):
     for msg in messages:
         report = msg.get("extra") or {}
         raw = report.get("raw_output")
-        if msg.get("role") == "tool" and report.get("returncode") == 0 and isinstance(raw, str):
+        if (
+            msg.get("role") == "tool"
+            and type(report.get("returncode")) is int
+            and report["returncode"] == 0
+            and isinstance(raw, str)
+        ):
             header, newline, _ = raw[:1024].partition("\n")
             if newline and re.fullmatch(
                 r"/[^:\r\n]*/\.(?:bashrc|bash_profile|profile): line \d+: [^\r\n]+: No such file or directory",
@@ -87,10 +92,18 @@ def _mini(data, paths, *, fragments=None, excerpts=None):
                 warnings[header] += 1
     normalized = []
 
-    def payload(text, label):
+    def payload(text, label, lines=None):
         if isinstance(text, str) and warnings:
             header, sep, rest = text.partition("\n")
-            if sep and warnings[header] >= 2 and rest.startswith("diff --git "):
+            if (
+                sep
+                and warnings[header] >= 2
+                and (
+                    rest.startswith("diff --git ")
+                    if lines is None
+                    else rest.endswith("\n") and rest.count("\n") == lines
+                )
+            ):
                 normalized.append(label)
                 return rest
         return text
@@ -128,7 +141,9 @@ def _mini(data, paths, *, fragments=None, excerpts=None):
             command = calls.pop(msg.get("tool_call_id"), None)
             if excerpts is not None and (window := selection(command, paths)):
                 if type(extra.get("returncode")) is int and extra["returncode"] == 0:
-                    excerpts.append((f"lines-{i}", window, extra.get("raw_output")))
+                    label = f"lines-{i}"
+                    text = payload(extra.get("raw_output"), label, window[2] - window[1] + 1)
+                    excerpts.append((label, window, text))
                 continue
             scope = _diff_scope(command, paths)
             if not scope or (len(scope) < len(paths) and fragments is None):
@@ -169,7 +184,7 @@ def import_trace(ledger, run, path, *, instance=None, usd=None, fragments=False,
     displays = []
     if instance:
         if fragments or excerpts:
-            raise ValueError("fragments require a mini-SWE-agent trajectory")
+            raise ValueError("fragments and excerpts require a mini-SWE-agent trajectory")
         # Some published all_preds.jsonl archives hold a single JSON array.
         rows = (
             json.loads(raw)

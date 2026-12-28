@@ -1,0 +1,1125 @@
+{
+  "apache__druid-14092": {
+    "base": "4fffee17761286996a8c43154b72db4bcaafb16d",
+    "files": {
+      "server/src/main/java/org/apache/druid/client/coordinator/CoordinatorClient.java": "2cf382196810a3f08f49f5f259fbb074e3e40897bbd314697b95bffb01001f9e",
+      "server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java": "2a2e031bbd276147831b46924a6988c5d49a5ecbc9c198c143c6c78b22d01712"
+    },
+    "paths": [
+      "server/src/main/java/org/apache/druid/client/coordinator/CoordinatorClient.java",
+      "server/src/main/java/org/apache/druid/discovery/DruidLeaderClient.java"
+    ],
+    "repo": "apache/druid",
+    "stage": "multilingual",
+    "trace": "2f1e76e1c6a6366c03ad42057cdc885cf90939014457689863a8d55615b7fb66"
+  },
+  "apache__lucene-13704": {
+    "base": "ce4f56e74ad1087df8bdc019fc09d1b40438e8b3",
+    "files": {
+      "lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java": "dde6c6120287580ab4a958107e079d0cc4e717d88b4478d7666040e5448ab1cc"
+    },
+    "paths": [
+      "lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java"
+    ],
+    "repo": "apache/lucene",
+    "stage": "multilingual",
+    "trace": "4b12b9329bdf3b9be1e077615133798ed5c25d3801b373cb130912c76043c9db"
+  },
+  "astral-sh__ruff-15309": {
+    "base": "75a24bbc67aa31b825b6326cfb6e6afdf3ca90d5",
+    "files": {
+      "crates/ruff_linter/src/rules/pyflakes/fixes.rs": "f9bdb1bb9993d661a1d5f695f0cc6bd49172e095fd055c2e65194032068d6b55"
+    },
+    "paths": [
+      "crates/ruff_linter/src/rules/pyflakes/fixes.rs"
+    ],
+    "repo": "astral-sh/ruff",
+    "stage": "multilingual",
+    "trace": "c4c6b203e8c475ff6c4c44f511243b1cd58dd0bd8162e61e0accc41e5139c515"
+  },
+  "axios__axios-6539": {
+    "base": "c6cce43cd94489f655f4488c5a50ecaf781c94f2",
+    "files": {
+      "lib/adapters/http.js": "20fca24ad827e51563aaf3462c2a42d96c472401a3fd067a52c0cd6a41f32f85"
+    },
+    "paths": [
+      "lib/adapters/http.js"
+    ],
+    "repo": "axios/axios",
+    "stage": "multilingual",
+    "trace": "4a060d8ac1790863e33f854103fdf6bb57cfce288d70cc7a1e8fb41331dfdc94"
+  },
+  "babel__babel-15445": {
+    "base": "49e4855c10d8f76faf477f2ceb5ecbdbe2c849a3",
+    "files": {
+      "packages/babel-generator/src/source-map.ts": "01e1c9b9fbdd4bbf2a67d88338fe982fd3b3299d3993c7084943de3fc6abd08e"
+    },
+    "paths": [
+      "packages/babel-generator/src/source-map.ts"
+    ],
+    "repo": "babel/babel",
+    "stage": "multilingual",
+    "trace": "fce668d79cc31f438629fa25fe9197a43b944f98706ffe3e891334d6e9d3e058"
+  },
+  "babel__babel-15649": {
+    "paths": [
+      "packages/babel-traverse/src/scope/lib/renamer.ts"
+    ],
+    "stage": "multilingual",
+    "trace": "efacf6f898f17c1736b7212933c5a1fcbd87e0a05df94bb5a1ebd3c807b415cd"
+  },
+  "briannesbitt__carbon-3005": {
+    "base": "640940f4a9303e458fc29341821395460f32b3b5",
+    "files": {
+      "src/Carbon/CarbonInterval.php": "e631be163a4ab1ef0e515eba8a995673800c50f875e30a0f8333d656c79c1430"
+    },
+    "paths": [
+      "src/Carbon/CarbonInterval.php"
+    ],
+    "repo": "briannesbitt/carbon",
+    "stage": "multilingual",
+    "trace": "0d7a09a890a0f8dbafd9ffc907fba8f7c6ea8d969a8f70c96f88eed2614c9a04"
+  },
+  "briannesbitt__carbon-3041": {
+    "base": "b3d0d94a1aab70d5580742659ae45177cec5ebcb",
+    "files": {
+      "src/Carbon/CarbonPeriod.php": "5737ad0f9f6a429a74488334d35db02a7f366609c13cd51e6d5c13deef1436e0"
+    },
+    "paths": [
+      "src/Carbon/CarbonPeriod.php"
+    ],
+    "repo": "briannesbitt/carbon",
+    "stage": "multilingual",
+    "trace": "5fae7fc3617803beb748edf5469497019626d8cf127245862e906e6673ff6bf8"
+  },
+  "caddyserver__caddy-4943": {
+    "base": "7f6a328b4744bbdd5ee07c5eccb3f897390ff982",
+    "files": {
+      "modules/logging/filters.go": "61e1e6c19863474e8a6aed0ddbcf5ec398e564ac6eb0e27c0209feb69820aca1"
+    },
+    "paths": [
+      "modules/logging/filters.go"
+    ],
+    "repo": "caddyserver/caddy",
+    "stage": "multilingual",
+    "trace": "893eb9bbcfaaa6d0aaac459e7b43c65d2e9ed82644da86dd0fb74c9d687090b6"
+  },
+  "caddyserver__caddy-5404": {
+    "base": "960150bb034dc9a549ee7289b1a4eb4abafeb30a",
+    "files": {
+      "caddyconfig/caddyfile/lexer.go": "a8d5ccef26c0089490a9f9fa17908dd64e7e718fd3aa9a2e70c832ef63b315ff"
+    },
+    "paths": [
+      "caddyconfig/caddyfile/lexer.go"
+    ],
+    "repo": "caddyserver/caddy",
+    "stage": "multilingual",
+    "trace": "222cc48253d8588fe3c003b91dbc613d74395ab8562d8607c80a2a02799018d4"
+  },
+  "caddyserver__caddy-5761": {
+    "base": "0a6d3333b2c92553e66c93c14d3258a790aac639",
+    "files": {
+      "caddyconfig/caddyfile/lexer.go": "2ae9025f011611a4b45987b27ea4e6fff534df9b861e51a7e118bfb48093389a"
+    },
+    "paths": [
+      "caddyconfig/caddyfile/lexer.go"
+    ],
+    "repo": "caddyserver/caddy",
+    "stage": "multilingual",
+    "trace": "63f08ba1fd7824f0c7d51a4dab7a15c7c2d0db4a6af74d99c00bade8cf5e94ad"
+  },
+  "caddyserver__caddy-6051": {
+    "base": "4181c79a8130a59c40c76437e15265452422ccb1",
+    "files": {
+      "caddyconfig/caddyfile/lexer.go": "eefc1518ee37ce4f8e26e6b59b0ec40e3cdf0394b2f5d6f6b5da3a2fa97ec338"
+    },
+    "paths": [
+      "caddyconfig/caddyfile/lexer.go"
+    ],
+    "repo": "caddyserver/caddy",
+    "stage": "multilingual",
+    "trace": "6857ab0d51dd043e0698d401ac010b2db112d10c09f28523357c67db53bc30ee"
+  },
+  "caddyserver__caddy-6115": {
+    "base": "4512be49a9fa55270e9afa632be9ff6c9560c455",
+    "files": {
+      "modules/caddyhttp/reverseproxy/selectionpolicies.go": "f6fd61c7b36ca17a24eb3bfc766a34a62fb361500a2a5d67fe1ae153a4afa08e"
+    },
+    "paths": [
+      "modules/caddyhttp/reverseproxy/selectionpolicies.go"
+    ],
+    "repo": "caddyserver/caddy",
+    "stage": "multilingual",
+    "trace": "354d91c0419229137881ff262dd3068e80f4bea196f7966d416122440a2e4ef7"
+  },
+  "caddyserver__caddy-6411": {
+    "base": "59cbb2c83a03b6fe352ae0b5d05581d9148a4d24",
+    "files": {
+      "replacer.go": "d0e8287e79cf6cf912947757d8f304e698d791487fd874b044ff6906c76f3885"
+    },
+    "paths": [
+      "replacer.go"
+    ],
+    "repo": "caddyserver/caddy",
+    "stage": "multilingual",
+    "trace": "2b576c97e74a681fb7d41f05fe6496cc3524b2c7a184eab2aceffc1c818efef6"
+  },
+  "django__django-10973": {
+    "paths": [
+      "django/db/backends/postgresql/client.py"
+    ],
+    "stage": "python",
+    "trace": "e74760148abe27d27dea63823d9da25e6285553c25a32d5eada644c1a092dae5"
+  },
+  "django__django-10999": {
+    "base": "36300ef336e3f130a0dadc1143163ff3d23dc843",
+    "files": {
+      "django/utils/dateparse.py": "d4a35e4e0a013e765814cae3eb43f44ea95714a5111b94e4f72a6f119a242d58"
+    },
+    "paths": [
+      "django/utils/dateparse.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "442a7c774937fd6f09b8308b7e16137790587d73d7aaae84fdc8a221109cb446"
+  },
+  "django__django-11206": {
+    "base": "571ab44e8a8936014c22e7eebe4948d9611fd7ce",
+    "files": {
+      "django/utils/numberformat.py": "c1a69c36faa5ccb972ff4cb9d2d2e1560f16006a285fa54a8719125a013daf20"
+    },
+    "paths": [
+      "django/utils/numberformat.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "4bfea240d04ec3ead1c68390659e106bb1eeea1f291a502dbe4a014322c332ad"
+  },
+  "django__django-12262": {
+    "base": "69331bb851c34f05bc77e9fc24020fe6908b9cd5",
+    "files": {
+      "django/template/library.py": "8b054636d8e5247967833862fb0e7cee31867921242c3ace98d0cf0ddec2ede8"
+    },
+    "paths": [
+      "django/template/library.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "71ba55e284950afa05b083e24c39823c6cd3c8e8f4cdacc8e48167c8c149dc76"
+  },
+  "django__django-13794": {
+    "base": "fe886eee36be8022f34cfe59aa61ff1c21fe01d9",
+    "files": {
+      "django/template/defaultfilters.py": "4227ef1515e3584f1909aa5932911f37227eba350fe570f9cbfd6968313f0df9"
+    },
+    "paths": [
+      "django/template/defaultfilters.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "599ed9c9684b13065d3a75feb4f96076d7c89e2b3101abe9cfda0b5b13dddf59"
+  },
+  "django__django-14011": {
+    "base": "e4430f22c8e3d29ce5d9d0263fba57121938d06d",
+    "files": {
+      "django/core/servers/basehttp.py": "9c0c817fdaafbc400a5e22b95887770aa13705230e5f12ee6b448f1fd144fe65"
+    },
+    "paths": [
+      "django/core/servers/basehttp.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "37c9f4d067325012cb53498d921c5378d19f7e033e8bc3c189d7649050448747"
+  },
+  "django__django-14315": {
+    "paths": [
+      "django/db/backends/base/client.py"
+    ],
+    "stage": "python",
+    "trace": "b82f8fcd440744be580812641138f0c983f2d29ef8121b6d38e3fe5405b9dd8a"
+  },
+  "django__django-14534": {
+    "base": "910ecd1b8df7678f45c3d507dde6bcb1faafa243",
+    "files": {
+      "django/forms/boundfield.py": "ff64b902b218a17f1efa92777d89df0631a94d5b96c2102d13027dd974ed487c"
+    },
+    "paths": [
+      "django/forms/boundfield.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "5dfaf719edd39be38cbd73cdd387af48ef703b1d2717ac885f1f6cf7757dc3c9"
+  },
+  "django__django-14771": {
+    "base": "4884a87e022056eda10534c13d74e49b8cdda632",
+    "files": {
+      "django/utils/autoreload.py": "1fd87f922e27f7614ec62fe602500b6bfd9e17ec82a68bdf40533ec8b611c401"
+    },
+    "paths": [
+      "django/utils/autoreload.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "7dfc79d8356e38732bf3d225a516a7b209976b3c7c55b1efcb06820a2f89897a"
+  },
+  "django__django-14792": {
+    "base": "d89f976bddb49fb168334960acc8979c3de991fa",
+    "files": {
+      "django/db/backends/mysql/operations.py": "8109d8de24a360e0a818dcd692b42f1089fce3ba19f968370d7fcfc64b28abcc",
+      "django/db/backends/oracle/operations.py": "f3da2493ffd66ba73299fc3c8161165ae1331b6ac79a31a17c53bce38149dbb7",
+      "django/db/backends/postgresql/operations.py": "677a8b49722ee71003e4244ed01568637dd74a63c7e6c25f7dff5696c450b4c8"
+    },
+    "paths": [
+      "django/db/backends/mysql/operations.py",
+      "django/db/backends/oracle/operations.py",
+      "django/db/backends/postgresql/operations.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "331325e8bb683de5fa2b35b2ede193ac9f7e24fe985361c4861fa5da77f6a800"
+  },
+  "django__django-15098": {
+    "base": "2c7846d992ca512d36a73f518205015c88ed088c",
+    "files": {
+      "django/utils/translation/trans_real.py": "6a388dddcc993fd56fbf8d9331eeec067b00ceeabfeaed3e72f5bb7ec748a036"
+    },
+    "paths": [
+      "django/utils/translation/trans_real.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "a4291d2359c08f107b98c1dfc6211750301731d024369e6ae724aa9b206bdcd9"
+  },
+  "django__django-15103": {
+    "base": "dd528cb2cefc0db8b91a7ff0a2bc87305b976597",
+    "files": {
+      "django/template/defaultfilters.py": "21b462f88fb0efcb2016d9b366adc0e445cf38a2868c33d3795fa7a55861612e",
+      "django/utils/html.py": "7ef6ccf364b2edd8fe43d8edc1cfafa47d592a73510c31a297197953845f227d"
+    },
+    "paths": [
+      "django/template/defaultfilters.py",
+      "django/utils/html.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "7536a378f614bde9c8a86e17cb211bfb521bffd6cc45c1bd6a5fad3208a5d1e0"
+  },
+  "django__django-15973": {
+    "base": "2480554dc4ada4ecf3f6a08e318735a2e50783f3",
+    "files": {
+      "django/db/backends/base/schema.py": "a1d41f7bd0bdbade336bb6d046d7c03247a93cd26214c2440fb4f3ec504c7a07",
+      "django/db/backends/sqlite3/schema.py": "1b778ddc43d29d3b15b663b998a8d12ac90719a18eea347a1a580d96c04f900f"
+    },
+    "paths": [
+      "django/db/backends/base/schema.py",
+      "django/db/backends/sqlite3/schema.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "50a24b4d71e047dbd60d51281f248e16736b61e6a1ee7470efb3411c97e4140b"
+  },
+  "django__django-16429": {
+    "base": "6c86495bcee22eac19d7fb040b2988b830707cbd",
+    "files": {
+      "django/utils/timesince.py": "b63237e1e36ca9bb593559ed80ff4032fb84d22b7fc3ceba090eaffff645b359"
+    },
+    "paths": [
+      "django/utils/timesince.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "7a0312808ebeed63a708ec450e68e9b8d18c66156951632bb593a007ca569efa"
+  },
+  "django__django-16502": {
+    "base": "246eb4836a6fb967880f838aa0d22ecfdca8b6f1",
+    "files": {
+      "django/core/servers/basehttp.py": "8847d0326086a00d42962f22d596cd9f4524d8eb1ef08436da52c317905cbd76"
+    },
+    "paths": [
+      "django/core/servers/basehttp.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "f233e4ec2636354b842dedfd6c1a9a3523d74e2a27afa9cd18d7f5cff985724f"
+  },
+  "django__django-16667": {
+    "base": "02c356f2f3945b8075735d485c3cf48cad991011",
+    "files": {
+      "django/forms/widgets.py": "6886d96bcf5bfb371d40e92f45c10185da5c6002f60ad19bc73e0a40e095170e"
+    },
+    "paths": [
+      "django/forms/widgets.py"
+    ],
+    "repo": "django/django",
+    "stage": "python",
+    "trace": "9d7c77f79acc650a56a7a5b24d73d043c195c635ee62e3e25b33b126c02377cb"
+  },
+  "fastlane__fastlane-19765": {
+    "base": "eaf77b0c319da3f18fc256aa79698aa239e58ef3",
+    "files": {
+      "fastlane/lib/fastlane/actions/download_dsyms.rb": "7158da0733dc2d269eec15cdac2413e48bec53959b387f7e7b6cc657cfddd224"
+    },
+    "paths": [
+      "fastlane/lib/fastlane/actions/download_dsyms.rb"
+    ],
+    "repo": "fastlane/fastlane",
+    "stage": "multilingual",
+    "trace": "cff8fedda35f4427ac5b468c3525daf5b6da2d06b836e8e478b638b0b938a68f"
+  },
+  "fastlane__fastlane-20642": {
+    "paths": [
+      "frameit/lib/frameit/device.rb"
+    ],
+    "stage": "multilingual",
+    "trace": "7f6c330dd0238ab1bb6c24b98ea2375decf1c1f84dc87b363e533414ef0c57c1"
+  },
+  "fluent__fluentd-3466": {
+    "base": "d2867c02472185f610a49cff1cf39c491df1039b",
+    "files": {
+      "lib/fluent/plugin/in_tail.rb": "4ea83835f32bff6e8b49153a904bebed2c449eb1848c7aa09f12a2197e5dcdcf"
+    },
+    "paths": [
+      "lib/fluent/plugin/in_tail.rb"
+    ],
+    "repo": "fluent/fluentd",
+    "stage": "multilingual",
+    "trace": "c7ba5a4296877bc03cf51dd59572360eb182833d052b87f2e29e04ed3e8fe98d"
+  },
+  "fluent__fluentd-3640": {
+    "base": "8ced42ce86edf5a5c73e009cfd093e6c3fcc7e2d",
+    "files": {
+      "lib/fluent/plugin_helper/retry_state.rb": "50739ccb93d06e1f3bbae72c54b4058c1e0fae6cc153382e309095e2c8a6c72e"
+    },
+    "paths": [
+      "lib/fluent/plugin_helper/retry_state.rb"
+    ],
+    "repo": "fluent/fluentd",
+    "stage": "multilingual",
+    "trace": "e1e583b634dc758a047f92d67544d05faeacdc8738e864df8ae3da38790c1ecc"
+  },
+  "fluent__fluentd-3641": {
+    "base": "296f02180749bee4c22605474cd95194b04012d8",
+    "files": {
+      "lib/fluent/rpc.rb": "67c6627c50e02a627e62ff1f03c95075a10baa5d2a7c98c928c5e773682a629f"
+    },
+    "paths": [
+      "lib/fluent/rpc.rb"
+    ],
+    "repo": "fluent/fluentd",
+    "stage": "multilingual",
+    "trace": "6378f8e053df073e25327d5d47abb4b48ca6d3521a59983f121accdb1e7b394d"
+  },
+  "fluent__fluentd-4311": {
+    "base": "fcbcb567c93f8aff3e817371c18dc98b2a5094ff",
+    "files": {
+      "lib/fluent/log.rb": "9b951765bdf381f060794946bb803a2e90f83c177c5dcdb06b7d1eca56fcf5d4"
+    },
+    "paths": [
+      "lib/fluent/log.rb"
+    ],
+    "repo": "fluent/fluentd",
+    "stage": "multilingual",
+    "trace": "f962409e5b33c22e39d47992db6a37a9849d5225f33ef681995a02f0e32bde42"
+  },
+  "fmtlib__fmt-2310": {
+    "base": "7612f18dc8e0112e64e0845a1ebe9da6cfb8a123",
+    "files": {
+      "include/fmt/format.h": "ff7349ac13fc78dca367b3b2718c2e97894b6d36fee45e7de4a1ea88692e9e68"
+    },
+    "paths": [
+      "include/fmt/format.h"
+    ],
+    "repo": "fmtlib/fmt",
+    "stage": "multilingual",
+    "trace": "987b7da797825b439bbd3a731a0f0931b0c202a4ee01c91be1e90b3bcf8ed4af"
+  },
+  "fmtlib__fmt-3158": {
+    "base": "80f8d34427d40ec5e7ce3b10ededc46bd4bd5759",
+    "files": {
+      "include/fmt/core.h": "7cc114c38bd75bf9ab844952a59ea0777ff50dbd3cf5dce131579c5da857a5c6",
+      "include/fmt/ranges.h": "91818bdf139aad4163a7cb8d58e0c3fb1fd1f20043a85e15440c52a813faea67"
+    },
+    "paths": [
+      "include/fmt/core.h",
+      "include/fmt/ranges.h"
+    ],
+    "repo": "fmtlib/fmt",
+    "stage": "multilingual",
+    "trace": "ce27991bcc99e5c0f81bc0fc4fe583e0c816d4c3a056707001987306479a352a"
+  },
+  "fmtlib__fmt-3750": {
+    "base": "5471a2426c432503bdadeab0c03df387bea97463",
+    "files": {
+      "include/fmt/format.h": "5f3dd904d12f8c004be1cc32b16a29cfc5b689fdc27028318755daebec6edcd9"
+    },
+    "paths": [
+      "include/fmt/format.h"
+    ],
+    "repo": "fmtlib/fmt",
+    "stage": "multilingual",
+    "trace": "731ba3d2dcd8776e2d841d2058056c83ac55812119f8891ed294ed77614757c8"
+  },
+  "fmtlib__fmt-3863": {
+    "base": "dfe5b12c08dfa803fe5a275b380991df25f4b52d",
+    "files": {
+      "include/fmt/base.h": "aef363200656cbc094c2989439978429e5ecbeb8bf1d8b298e1abe88f8cee7e6",
+      "include/fmt/ranges.h": "1ee688e552394ea8698d0ba1e3b5113c2b648108e73cca7c284a0628ab6096cf"
+    },
+    "paths": [
+      "include/fmt/base.h",
+      "include/fmt/ranges.h"
+    ],
+    "repo": "fmtlib/fmt",
+    "stage": "multilingual",
+    "trace": "985b3c253e78e9ab386558ee85f6c7ac6aee42543e2c5ceb1e494ee7cd19a882"
+  },
+  "gin-gonic__gin-2755": {
+    "base": "f2bbdfe9f26d84cb994f381050692a9e4553bf75",
+    "files": {
+      "tree.go": "48a5efe64c82afdd99e20d9d33225bf1b03ff0989aedd885d93e95c8ae17db72"
+    },
+    "paths": [
+      "tree.go"
+    ],
+    "repo": "gin-gonic/gin",
+    "stage": "multilingual",
+    "trace": "9f032bec07aa4bafe6635903b5d66060cd4311f9fa1761ffac09ba7f85148c42"
+  },
+  "gin-gonic__gin-3227": {
+    "base": "51aea73ba0f125f6cacc3b4b695efdf21d9c634f",
+    "files": {
+      "gin.go": "4498e6c7eea2f68e2b2cff8f85ab1248a1f301748557ff6e9ced1abd821ef8af"
+    },
+    "paths": [
+      "gin.go"
+    ],
+    "repo": "gin-gonic/gin",
+    "stage": "multilingual",
+    "trace": "5aaf3a688fbfac18c437aa5bf84fd5e54b7963296bd700f4014c76610eead47d"
+  },
+  "gin-gonic__gin-3820": {
+    "base": "9f598a31aafb92d675f38f1c8371e4ac76f858bf",
+    "files": {
+      "binding/form_mapping.go": "3c7ab6ebddb1d651294510d6d6b9c8213a9a6617beb4a85b29908f934d8fd690"
+    },
+    "paths": [
+      "binding/form_mapping.go"
+    ],
+    "repo": "gin-gonic/gin",
+    "stage": "multilingual",
+    "trace": "2dc999b0d6a07d78afbd33a0ad004ad10bde91617cedcf611f3dcc5c94e1c993"
+  },
+  "google__gson-2311": {
+    "base": "9f26679e7a96f0bb9952c326b2d9f79ef03ea9f5",
+    "files": {
+      "gson/src/main/java/com/google/gson/JsonPrimitive.java": "1a9930736f4d87c0c5ae48338063e5509f409010836f04c3d8fcfb99183b4e68"
+    },
+    "paths": [
+      "gson/src/main/java/com/google/gson/JsonPrimitive.java"
+    ],
+    "repo": "google/gson",
+    "stage": "multilingual",
+    "trace": "31e8d097793c4d72e828f958ea5cee216189959f8aca3711846eb280e5cc5c43"
+  },
+  "hashicorp__terraform-34900": {
+    "base": "f2e4cb411ed6dfd36fd4f9960a74d8f29c7b8882",
+    "files": {
+      "internal/terraform/marks.go": "c1dfde2622afc2180da252e03ab23b8172d6f9f13886674c844501f8c0fc5194",
+      "internal/terraform/node_resource_abstract_instance.go": "ee49dc51cb2954282edb1ba7e7bf2c3639535419d61e32fd7f36a19d65309109"
+    },
+    "paths": [
+      "internal/terraform/marks.go",
+      "internal/terraform/node_resource_abstract_instance.go"
+    ],
+    "repo": "hashicorp/terraform",
+    "stage": "multilingual",
+    "trace": "5dcafba0705fdf54e6721590bb5949f0e1ab67060feacf7d23ac55ab53ffaef5"
+  },
+  "hashicorp__terraform-35543": {
+    "base": "24833a2b062126a71ef30a86a6d1fc3823afdfdb",
+    "files": {
+      "internal/terraform/context_validate.go": "28aa8b900bc3542b570ad77ae3e22830333ac42995aefc8398b3c47ed0de6343",
+      "internal/terraform/node_resource_validate.go": "51c86d80df17b3e688b2c3d293fe34a6f4bb9e099aac6c5d7c98a8e4ca514e7b"
+    },
+    "paths": [
+      "internal/terraform/context_validate.go",
+      "internal/terraform/node_resource_validate.go"
+    ],
+    "repo": "hashicorp/terraform",
+    "stage": "multilingual",
+    "trace": "a42936b302e6fa75f493dfda68978c52f32769d34689b8d164882e95a0a02239"
+  },
+  "jekyll__jekyll-8761": {
+    "base": "310459370ad8bb9c0b574735dcca4868a5f05803",
+    "files": {
+      "lib/jekyll/document.rb": "f26fb22bdec25dcd97e05d5cab212b9ab3463d5e01b46052863a0e42a1c8fa4a",
+      "lib/jekyll/drops/document_drop.rb": "5ead16b67d230181e08dd1d4cc4501add527c49b05337b32a49ea348d1a3a241"
+    },
+    "paths": [
+      "lib/jekyll/document.rb",
+      "lib/jekyll/drops/document_drop.rb"
+    ],
+    "repo": "jekyll/jekyll",
+    "stage": "multilingual",
+    "trace": "d3aa4cc2845655c4cff256659ef85984a0bfdb660ea372a30f387fd78eefac65"
+  },
+  "jekyll__jekyll-8771": {
+    "base": "d45fb9647761c8c208865f71cedb9f2f0dc26f1d",
+    "files": {
+      "lib/jekyll/readers/data_reader.rb": "e6bb9f7fd08877dac95150caca91ca3823181637c34f6314773373cda1786c3e",
+      "lib/jekyll/regenerator.rb": "4bfacb1b80fd733756c48263c3aa014e39bc36058c955377b972fe9aefc3dc42"
+    },
+    "paths": [
+      "lib/jekyll/readers/data_reader.rb",
+      "lib/jekyll/regenerator.rb"
+    ],
+    "repo": "jekyll/jekyll",
+    "stage": "multilingual",
+    "trace": "2d03897a8846a5e5f3c9096934fe16212f4a7267beed2839b8ac413cc4a13c08"
+  },
+  "jekyll__jekyll-9141": {
+    "base": "bb851e235dfbe1f197388aea3e7f0eeb1b50c4e3",
+    "files": {
+      "lib/jekyll/commands/doctor.rb": "ffca819740b374175bf0d1df417cceb6c91b853bd37d3c14e9f9ab328890d545"
+    },
+    "paths": [
+      "lib/jekyll/commands/doctor.rb"
+    ],
+    "repo": "jekyll/jekyll",
+    "stage": "multilingual",
+    "trace": "8f517600acf50b7a59d1e0e7cad04b5b0df95763d3ccbd221254a50ede2c2645"
+  },
+  "jordansissel__fpm-1829": {
+    "base": "c7e7b187316a0969c90706b04db35e78b0e2fc09",
+    "files": {
+      "lib/fpm/package/deb.rb": "19f94b74ff42fc02219fe113ec8b334ce6fec67f1f2343bd77d29aa546bc81fd"
+    },
+    "paths": [
+      "lib/fpm/package/deb.rb"
+    ],
+    "repo": "jordansissel/fpm",
+    "stage": "multilingual",
+    "trace": "fd8c038dcfd40716028b6f0424e779317f5b33e034be08a8373e478c442ec327"
+  },
+  "jqlang__jq-2728": {
+    "base": "87e3dfddb80015bd71259a4a295ca73bed398bd2",
+    "files": {
+      "src/main.c": "8f1c29df9f15c5b2e97f7eceb4af301bc74f5fc2826edf1e458789955f30b010"
+    },
+    "paths": [
+      "src/main.c"
+    ],
+    "repo": "jqlang/jq",
+    "stage": "multilingual",
+    "trace": "1d30c0153511d97f592cc5511173a8b391ea818ae66925eb6ca8d48083772c78"
+  },
+  "mrdoob__three.js-25687": {
+    "base": "114134e195a451fdbaa8d2e9492d869d5c853814",
+    "files": {
+      "src/core/Object3D.js": "a948bc8f92458ba504ce8fbe84b3995b66d3b97392fd7a42d34487d8e8122a34",
+      "src/loaders/ObjectLoader.js": "e2092f5051ee94f29e5e68b7d59472bb59834f4e08db5c4d25933ef7b75c78cf"
+    },
+    "paths": [
+      "src/core/Object3D.js",
+      "src/loaders/ObjectLoader.js"
+    ],
+    "repo": "mrdoob/three.js",
+    "stage": "multilingual",
+    "trace": "78631bcbdfab52799e0595eed9102159514925e91072145a44b0968dee39aaf8"
+  },
+  "php-cs-fixer__php-cs-fixer-7635": {
+    "base": "826207ac6996fc1cf433e18476cf898e33c4aa06",
+    "files": {
+      "src/Fixer/Import/FullyQualifiedStrictTypesFixer.php": "30f51c3dcd2f6e9f28ef40f5f59d03c0939b4692e8c44e18a6fef2d2ede0f494"
+    },
+    "paths": [
+      "src/Fixer/Import/FullyQualifiedStrictTypesFixer.php"
+    ],
+    "repo": "php-cs-fixer/php-cs-fixer",
+    "stage": "multilingual",
+    "trace": "a4e4a0a85e82ba7194fdee996987502bc821aefd2e87a45bc6dab4c969b5efe2"
+  },
+  "php-cs-fixer__php-cs-fixer-7663": {
+    "paths": [
+      "src/Fixer/Whitespace/StatementIndentationFixer.php"
+    ],
+    "stage": "multilingual",
+    "trace": "5f24518b43b6533e994bf7deec68700429f91a2f1c0672aa678f72cfae63c019"
+  },
+  "php-cs-fixer__php-cs-fixer-7875": {
+    "base": "18d9e42f276f65ba45da02597191ce555bf23cd0",
+    "files": {
+      "src/Fixer/Whitespace/StatementIndentationFixer.php": "7e29fd1c95220eac3ae706cb5a27f623b6f79a02f7d53bfb205fcb338a218372"
+    },
+    "paths": [
+      "src/Fixer/Whitespace/StatementIndentationFixer.php"
+    ],
+    "repo": "php-cs-fixer/php-cs-fixer",
+    "stage": "multilingual",
+    "trace": "fc360fc7bd7e78e8ca465f33d2a0bf143002aaf9b04731871360ca80ea7c5fc5"
+  },
+  "php-cs-fixer__php-cs-fixer-7998": {
+    "paths": [
+      "src/Fixer/Casing/ConstantCaseFixer.php"
+    ],
+    "stage": "multilingual",
+    "trace": "7150d296e86ce8404d013d3f4a2b9797fb2de80d9aec235747f67ec2c4e8be7c"
+  },
+  "phpoffice__phpspreadsheet-3469": {
+    "base": "e4a770eae9e1751314296ca4342b3c6271c9ba13",
+    "files": {
+      "src/PhpSpreadsheet/Style/Style.php": "0afcd386fdb35b198d1423cc72620e3b625cbd697d3122745893642b0648e230"
+    },
+    "paths": [
+      "src/PhpSpreadsheet/Style/Style.php"
+    ],
+    "repo": "phpoffice/phpspreadsheet",
+    "stage": "multilingual",
+    "trace": "d4146ca641e564a07efe75a431158f159bbaa5c6886421610d314aa49cc92eee"
+  },
+  "phpoffice__phpspreadsheet-3570": {
+    "base": "40203ff6cb18c9fff9f605ba78f21ce95fd04d6c",
+    "files": {
+      "src/PhpSpreadsheet/Calculation/LookupRef/LookupBase.php": "31c1b873d33f66643d8862095fe0c69b9b4cf21e8c9ae8e4e5f4777fea04b581"
+    },
+    "paths": [
+      "src/PhpSpreadsheet/Calculation/LookupRef/LookupBase.php"
+    ],
+    "repo": "phpoffice/phpspreadsheet",
+    "stage": "multilingual",
+    "trace": "c288521aa585024cc1076a8554e8b13584615a595e9b7cb162fdf6a8f99ad51a"
+  },
+  "phpoffice__phpspreadsheet-3659": {
+    "base": "37a8a56299d3098032e3f8e1c2790607e226952e",
+    "files": {
+      "src/PhpSpreadsheet/Calculation/Engine/Operands/StructuredReference.php": "b1d99d105ebb718ddb337bcd6229c16883bd48bbed4abad8076ddae36e341f07"
+    },
+    "paths": [
+      "src/PhpSpreadsheet/Calculation/Engine/Operands/StructuredReference.php"
+    ],
+    "repo": "phpoffice/phpspreadsheet",
+    "stage": "multilingual",
+    "trace": "41930ec61db04f5c39917561304973f4c41f537d7bccc28042c5e6d5d00e1729"
+  },
+  "projectlombok__lombok-3052": {
+    "base": "ff7b1fbb438dbb378f9e0f725ed5f80fa7b82f55",
+    "files": {
+      "src/core/lombok/javac/handlers/HandleBuilder.java": "e77aac07420986eb39d213bc50abeaebd5866d95c9c9270e97945f892ba05ac0",
+      "src/core/lombok/javac/handlers/JavacHandlerUtil.java": "49674a8e9bdb809fba42b262848365b08d744b94a05c5f53c245b3f1b7198086"
+    },
+    "paths": [
+      "src/core/lombok/javac/handlers/HandleBuilder.java",
+      "src/core/lombok/javac/handlers/JavacHandlerUtil.java"
+    ],
+    "repo": "projectlombok/lombok",
+    "stage": "multilingual",
+    "trace": "d0de8619060cbd4afde9b6cdecf9fe72e50168a2a9b01fcecdfe085cca5a783f"
+  },
+  "projectlombok__lombok-3215": {
+    "base": "f090e50d0d5d75c121b6170927b1e776160eb37d",
+    "files": {
+      "src/core/lombok/eclipse/handlers/HandleSuperBuilder.java": "8f0ed029d99f74dd7f6a240e2eb6abbcaeb187df291020324c608d97b5b7d3c1",
+      "src/core/lombok/javac/handlers/HandleSuperBuilder.java": "cddee3a8961e2a961a3b07bde73b424054e6e20992a159491020398fae49ed9e"
+    },
+    "paths": [
+      "src/core/lombok/eclipse/handlers/HandleSuperBuilder.java",
+      "src/core/lombok/javac/handlers/HandleSuperBuilder.java"
+    ],
+    "repo": "projectlombok/lombok",
+    "stage": "multilingual",
+    "trace": "10bfafbf884abf6b64ec5195ae15b0987488c1156bc02bb5f3790bf8dca9d350"
+  },
+  "projectlombok__lombok-3326": {
+    "paths": [
+      "src/core/lombok/javac/handlers/HandleUtilityClass.java",
+      "src/stubs/com/sun/tools/javac/code/Symbol.java"
+    ],
+    "stage": "multilingual",
+    "trace": "2a8e58092e072d20b0a8f17bb93305d4376075c4ea2ccb4a5c5f0197d581b074"
+  },
+  "projectlombok__lombok-3371": {
+    "base": "13642eb896ae6dbbaebab6df3c3758296102ead8",
+    "files": {
+      "src/core/lombok/eclipse/handlers/HandleNonNull.java": "37839d8004b372545250e3dedec858fe245745f497b5703087a70c802ca05eee",
+      "src/core/lombok/javac/handlers/HandleNonNull.java": "5d91a2c906aab192950a127899553c66bedda89fde0679108cd59fe6baf1f3f7"
+    },
+    "paths": [
+      "src/core/lombok/eclipse/handlers/HandleNonNull.java",
+      "src/core/lombok/javac/handlers/HandleNonNull.java"
+    ],
+    "repo": "projectlombok/lombok",
+    "stage": "multilingual",
+    "trace": "93564b3cd6018c18bee06dc42227720fb57556daa72efcc606809df72fb5e4a4"
+  },
+  "projectlombok__lombok-3674": {
+    "base": "c61a404b410bd482fcd6a48d303fb483932214d0",
+    "files": {
+      "src/core/lombok/eclipse/handlers/HandleStandardException.java": "598606516408786e01a2f85287c7d647df8c5638587380b7d6972a8163576779",
+      "src/core/lombok/javac/handlers/HandleStandardException.java": "837e4f63fb2cf688201a280580ea8eaa9106aacb4d16729f4d6f04124307e0a1"
+    },
+    "paths": [
+      "src/core/lombok/eclipse/handlers/HandleStandardException.java",
+      "src/core/lombok/javac/handlers/HandleStandardException.java"
+    ],
+    "repo": "projectlombok/lombok",
+    "stage": "multilingual",
+    "trace": "e70524fcb281f9e29bb6fe4e7e3c8d7be870483e6c20135186b281a725dca1ea"
+  },
+  "prometheus__prometheus-10633": {
+    "paths": [
+      "discovery/puppetdb/resources.go"
+    ],
+    "stage": "multilingual",
+    "trace": "6bc597cc4024d48dc1ed3dd1d2c03799e0c2b23e834d175abe18475fcbd7d7ce"
+  },
+  "prometheus__prometheus-11859": {
+    "base": "5ec1b4baaf01dae0b22567db53886c83b74e0e76",
+    "files": {
+      "tsdb/head_wal.go": "c97b97a56e3f2a6f9074af7c1a4ccffb286b4e0f8549757978d94702959f93d3"
+    },
+    "paths": [
+      "tsdb/head_wal.go"
+    ],
+    "repo": "prometheus/prometheus",
+    "stage": "multilingual",
+    "trace": "92538957b78b68d804ac21c3bc1037682e80aec92746da6569eb908480973634"
+  },
+  "prometheus__prometheus-15142": {
+    "base": "16bba78f1549cfd7909b61ebd7c55c822c86630b",
+    "files": {
+      "tsdb/head_append.go": "dfeeb001cf36c28b3b4eaac3d4690509b91d0b1f738258c3b7044bd00c378baa"
+    },
+    "paths": [
+      "tsdb/head_append.go"
+    ],
+    "repo": "prometheus/prometheus",
+    "stage": "multilingual",
+    "trace": "850c723318a31108e3f8e41e93cc3475656a33deb025e243c1b46a75be8774b9"
+  },
+  "psf__requests-1142": {
+    "base": "22623bd8c265b78b161542663ee980738441c307",
+    "files": {
+      "requests/models.py": "d9214453d8c7844deb50d985c79b89a30bacab6b3ffbd4079bcb81f7709da0b3"
+    },
+    "paths": [
+      "requests/models.py"
+    ],
+    "repo": "psf/requests",
+    "stage": "python",
+    "trace": "0547fc4c04015adb494b9ea7be4cc4fdb1be70fc4edb5582c98a9269955ab565"
+  },
+  "psf__requests-1921": {
+    "base": "3c88e520da24ae6f736929a750876e7654accc3d",
+    "files": {
+      "requests/models.py": "91153287286b3bc2018f8739e40dbaaee4c23cf5d7ca95b6ac661e0ac2ca9c33"
+    },
+    "paths": [
+      "requests/models.py"
+    ],
+    "repo": "psf/requests",
+    "stage": "python",
+    "trace": "88c487ffe918e351413b1b83276f4b02695ebf58befe0fbeeb91824eba63ec3b"
+  },
+  "psf__requests-5414": {
+    "base": "39d0fdd9096f7dceccbc8f82e1eda7dd64717a8e",
+    "files": {
+      "requests/models.py": "c51202c76971a02910dd004688a4586ee1973ae3c354bf856a2c4575ebd1a888"
+    },
+    "paths": [
+      "requests/models.py"
+    ],
+    "repo": "psf/requests",
+    "stage": "python",
+    "trace": "5997a011ec251114332428a5dad90355a80bde4d0f265fdbaaf5c30c4499ec98"
+  },
+  "pytest-dev__pytest-10356": {
+    "base": "3c1534944cbd34e8a41bc9e76818018fadefc9a1",
+    "files": {
+      "src/_pytest/mark/structures.py": "a62590ae817bb336c158d5a2121774eb58d3be8d3b36343e09b3ebc05cc7e340"
+    },
+    "paths": [
+      "src/_pytest/mark/structures.py"
+    ],
+    "repo": "pytest-dev/pytest",
+    "stage": "python",
+    "trace": "838217b70196497085908e4c8eeca6c81d2c9df1d49ae8f958c186fff2c69467"
+  },
+  "pytest-dev__pytest-5840": {
+    "base": "73c5b7f4b11a81e971f7d1bb18072e06a87060f4",
+    "files": {
+      "src/_pytest/pathlib.py": "9290a9d4477d3c0d0aeb9b81a321a91e3b8ab60319cd896e5706faef38f0aa14"
+    },
+    "paths": [
+      "src/_pytest/pathlib.py"
+    ],
+    "repo": "pytest-dev/pytest",
+    "stage": "python",
+    "trace": "dc755ebc3475908b696ea0db10600b96bbe5de1af80f818b1562c46d98cd99b9"
+  },
+  "pytest-dev__pytest-7205": {
+    "paths": [
+      "src/_pytest/setuponly.py"
+    ],
+    "stage": "python",
+    "trace": "35e377e4472d68c012af443a7cb50c8cf52a12b71246f27e2b115523ca4757a4"
+  },
+  "redis__redis-11279": {
+    "base": "eedb8b172474dd7776d9bbb0f2954a1394027289",
+    "files": {
+      "src/acl.c": "cab276c6a5eb81a8541316a596fb6a1880868520cc01a0b0862929d2bf6a1c45"
+    },
+    "paths": [
+      "src/acl.c"
+    ],
+    "repo": "redis/redis",
+    "stage": "multilingual",
+    "trace": "e0df92aa572e0e30bd5f29a811e5ef702d93ffa3408dd4b096beb95d5994d80f"
+  },
+  "redis__redis-11734": {
+    "base": "45d3310694406fb0f338f7c639cda9754edb88f8",
+    "files": {
+      "src/bitops.c": "31fd3f6cc07ce07bfbb63cc8ff4a3522dc36848fed89a2ec188aaf4d211a0fb6"
+    },
+    "paths": [
+      "src/bitops.c"
+    ],
+    "repo": "redis/redis",
+    "stage": "multilingual",
+    "trace": "6f5e314a3172da9a5322777766719d1ac1b22062edb1099f46044d8950ca6147"
+  },
+  "redis__redis-13338": {
+    "base": "94b9072e44af0bae8cfe2de5cfa4af7b8e399759",
+    "files": {
+      "src/t_stream.c": "5257f2d4df89d83febd7f85459e60d2c67caa7927f1be7a38889516506c4153c"
+    },
+    "paths": [
+      "src/t_stream.c"
+    ],
+    "repo": "redis/redis",
+    "stage": "multilingual",
+    "trace": "b6201868e6c24192df60b88e91861be1e4fa4ba596b1e62da0aa424a277ae57d"
+  },
+  "rubocop__rubocop-13560": {
+    "paths": [
+      "lib/rubocop/cop/style/file_null.rb"
+    ],
+    "stage": "multilingual",
+    "trace": "c819ffd7360f80bfecf69fe0c9e60cf6747f5eedfac8b10fbafaea1056f3581a"
+  },
+  "sharkdp__bat-2650": {
+    "base": "e2bf85e749d87459e3fced697af5cd9cc96eeb8c",
+    "files": {
+      "src/syntax_mapping.rs": "6a2bfbe13aa5649a804519e8dcb459f48ad043515a5f469652454e3a0b135c49"
+    },
+    "paths": [
+      "src/syntax_mapping.rs"
+    ],
+    "repo": "sharkdp/bat",
+    "stage": "multilingual",
+    "trace": "eaff67b25c90acbbacf1046cfb7de4f91292c96c170ca71f5f088a8856336fa9"
+  },
+  "sympy__sympy-13091": {
+    "base": "d1320814eda6549996190618a21eaf212cfd4d1e",
+    "files": {
+      "sympy/core/basic.py": "b466e6cdee6c4b9b33dcc3a2d96ddc16ee0cdf093aa18b7944de3a49380a1d78",
+      "sympy/core/expr.py": "6a55832c1c79a4920259589608045debbfb5482059d5d9cf55d5ffbae58229b5",
+      "sympy/core/numbers.py": "47543f72daf99c36fc0c3078a8a0ff31a97ba3bb47a3e8c2078455b0a37fb484"
+    },
+    "paths": [
+      "sympy/core/basic.py",
+      "sympy/core/expr.py",
+      "sympy/core/numbers.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "fd6fdc4c66d24ebe8e7f6e3cbd2490a3649892ab74e45fb0d2107f7e5b490eac"
+  },
+  "sympy__sympy-13798": {
+    "base": "7121bdf1facdd90d05b6994b4c2e5b2865a4638a",
+    "files": {
+      "sympy/printing/latex.py": "86b9a9633ed2f617bebdce99d007f0c2ae7ecc1d7af26b394970d7dd4c1bcd30"
+    },
+    "paths": [
+      "sympy/printing/latex.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "d227f832b93459fad5f9f9ace7333b010879f22122b6cf02d967715902a8898f"
+  },
+  "sympy__sympy-14531": {
+    "base": "205da797006360fc629110937e39a19c9561313e",
+    "files": {
+      "sympy/printing/str.py": "67a22b2fc36911b5c4c25310d780e2de34d5237eba212857e4c222b98833ddeb"
+    },
+    "paths": [
+      "sympy/printing/str.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "db6ea0d1c35c84022187f3c559e557297df611e257a940fbfbbb4062ac1ad1aa"
+  },
+  "sympy__sympy-15809": {
+    "base": "28d913d3cead6c5646307ffa6540b21d65059dfd",
+    "files": {
+      "sympy/functions/elementary/miscellaneous.py": "4e64417a112cfdca0bac221b3bf1a0bb093b8a2faee89326de2d4f17a59d8111"
+    },
+    "paths": [
+      "sympy/functions/elementary/miscellaneous.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "450a253bd08834b5988f87d6abcc0876acbf13810d0c38d720da8b31fc34fb5c"
+  },
+  "sympy__sympy-15875": {
+    "base": "b506169ad727ee39cb3d60c8b3ff5e315d443d8e",
+    "files": {
+      "sympy/core/add.py": "ddd2493ea1aae6cc2fb7fe0ab47b0ef3e9a18b9eb7a766bb8b45e24981937b48"
+    },
+    "paths": [
+      "sympy/core/add.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "930f5a5dd33b8ad6f2d3e5bd7f39d0746b21ae9ae11c06886bcc9bf7da94078a"
+  },
+  "sympy__sympy-17139": {
+    "base": "1d3327b8e90a186df6972991963a5ae87053259d",
+    "files": {
+      "sympy/simplify/fu.py": "7bb98c24d3df3c03cd881104706108012ede4eee631771fd65f438d8d7ffc7ff"
+    },
+    "paths": [
+      "sympy/simplify/fu.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "f09fa32250e013a427d8cdfe570dd6a7d6f7c652606cb3355203e5484358a8d0"
+  },
+  "sympy__sympy-17655": {
+    "base": "f5e965947af2410ded92cfad987aaf45262ea434",
+    "files": {
+      "sympy/geometry/point.py": "8d534dab03cae5e2025487fd0eff54869639b4f15a9ccdb720749feeb5bc3f9b"
+    },
+    "paths": [
+      "sympy/geometry/point.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "78fed59091d18df17f67bae94e30697fa4482eae88dc548520a0c5925ec7d328"
+  },
+  "sympy__sympy-18211": {
+    "base": "b4f1aa3540fe68d078d76e78ba59d022dd6df39f",
+    "files": {
+      "sympy/core/relational.py": "c017d0e64eaa8918a0be8499030342bc1d8e8cf60f6efb91a99a790a94151ecf"
+    },
+    "paths": [
+      "sympy/core/relational.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "07bf6af4313466924c5b61862a32e61a0385b4f8dc11fbe436e7a897264e4f68"
+  },
+  "sympy__sympy-18763": {
+    "base": "70381f282f2d9d039da860e391fe51649df2779d",
+    "files": {
+      "sympy/printing/latex.py": "688d33b62198cd6cd5735e5903b265f0c0341a3f69d3845476d9e710a41cff60"
+    },
+    "paths": [
+      "sympy/printing/latex.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "574985846997b9da825565c83994e381b8777b6d976e5a3094f3368bbbb8e947"
+  },
+  "sympy__sympy-19495": {
+    "base": "25fbcce5b1a4c7e3956e6062930f4a44ce95a632",
+    "files": {
+      "sympy/sets/conditionset.py": "3b942f9441e606df1024aca875272c7b751d8f3a318d11384b42bb1964b8ab43"
+    },
+    "paths": [
+      "sympy/sets/conditionset.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "fb448369a7e93f7a39af5d04cd1a3d01feb2413eb9c74a0f3653634d25805f83"
+  },
+  "sympy__sympy-19783": {
+    "base": "586a43201d0357e92e8c93548d69a9f42bf548f4",
+    "files": {
+      "sympy/physics/quantum/operator.py": "6c206a76349f8dea117a238d26b35d6a4c9d5e7407584ffb35a025fb20b051b7"
+    },
+    "paths": [
+      "sympy/physics/quantum/operator.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "7ccecc46c62469ba32e2a7c05d863a7859a721ba66d42bffa96536afed715f05"
+  },
+  "sympy__sympy-20438": {
+    "base": "33b47e4bd60e2302e42616141e76285038b724d6",
+    "files": {
+      "sympy/core/relational.py": "6ca916fb6dfd3f859a1ba9ce016e9a43bed469d03a8c97efa4a04d9a787e2c54",
+      "sympy/sets/handlers/comparison.py": "e02ffc6b73f11b516e8733a509e8e0de6c086473220a6138287d5e4f2fff4cab",
+      "sympy/sets/handlers/issubset.py": "e82c1bd2623c96ef402500a5ab553fc6b42673b04a031f1062f1f7a61ee21cc9",
+      "sympy/sets/sets.py": "b1c00b48ec8c9ef6d6a356a51deb3fc8d38ed4c1daec6be7a1f0a07db90bbf49"
+    },
+    "paths": [
+      "sympy/core/relational.py",
+      "sympy/sets/handlers/comparison.py",
+      "sympy/sets/handlers/issubset.py",
+      "sympy/sets/sets.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "1d6af07c03aa1176cfb95877be0e83b5be1b106e96bf755ba30172c6e1400acc"
+  },
+  "sympy__sympy-20916": {
+    "paths": [
+      "sympy/printing/conventions.py"
+    ],
+    "stage": "python",
+    "trace": "259c35ea9737b95e6a17fc8edbcbad3fa03ffc2c27e726d17e4521f8bc210765"
+  },
+  "sympy__sympy-21596": {
+    "base": "110997fe18b9f7d5ba7d22f624d156a29bf40759",
+    "files": {
+      "sympy/sets/handlers/intersection.py": "98f2824c49994345f8553febd88c30bafcba5b7ba9982f04b9f44abe979ae2aa"
+    },
+    "paths": [
+      "sympy/sets/handlers/intersection.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "6fbc53c03f1c8fde849a9cf09d035e045949bde960667bf42574d74d60ba11ce"
+  },
+  "sympy__sympy-21930": {
+    "base": "de446c6d85f633271dfec1452f6f28ea783e293f",
+    "files": {
+      "sympy/printing/latex.py": "94b875d3706a15bd391e641775230bd8dae34478cc47cce91721a4fe7ab7d7ba"
+    },
+    "paths": [
+      "sympy/printing/latex.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "38047f9196254c29ef36484b16e063b73d86d66b421ef66ab35ccebaa4b9e92f"
+  },
+  "sympy__sympy-22080": {
+    "base": "3f8c8c2377cb8e0daaf8073e8d03ac7d87580813",
+    "files": {
+      "sympy/printing/pycode.py": "87b3b55341cfe26d214daa7a86366f71678f754f8adb75efca8243e57904aa5e"
+    },
+    "paths": [
+      "sympy/printing/pycode.py"
+    ],
+    "repo": "sympy/sympy",
+    "stage": "python",
+    "trace": "74c27d931f7c67222f4a6506ec6b2e72dc7a680dc4c8687c072bc2e902dc6a0a"
+  },
+  "sympy__sympy-23950": {
+    "paths": [
+      "sympy/sets/contains.py"
+    ],
+    "stage": "python",
+    "trace": "820289588d7d6bbe188a3979a4f7f47aa4fd4c4d9f7c892eaccb84bc74d3bece"
+  }
+}
