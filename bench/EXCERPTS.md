@@ -67,3 +67,28 @@ ever wrote these bytes. Keep the original input gate separate.
   recovered tree and the printed span. Never execute worker scripts.
   Report recorded generation charges, recovery and verification separately.
   The experiment uses no new model calls.
+
+## Amendment before counting anchored matches
+
+Keep the original, unmodified-output rule as the primary screen at
+`dab8140`. Start with each trajectory's submitted modification paths.
+A preliminary line-count check identified 218 matching display requests
+on Python and 297 on the multilingual traces. Only one multilingual
+output had the requested line count. Of the 290 with one extra line,
+273 started with the same shell startup error about a missing file.
+Run a supplementary screen using the existing Git diff importer's
+corroboration rule. Remove exactly one such first line if it occurs
+on at least two successful tool messages in that episode and removal
+leaves exactly the requested lines. Require all the same independent
+anchors. Do not remove other leading or trailing text. Report the
+counts separately. SymPy 19495 has no such extra line.
+
+Pin each displayed source needed for either screen before checking
+whether a changed display occurs. Look at complete diffs and individual
+file diffs for comparison. Call a projection additional only if the
+observed file differs from the base and its complete and partial file
+versions. A projection can be different because the unchanged file
+prefix or suffix is an assumption. Check quoted displays and anchored
+projections independently, including all reported additions. Neither
+failed anchoring nor a command outside this limited syntax establishes
+absence of an earlier edit.
