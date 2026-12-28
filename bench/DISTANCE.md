@@ -85,3 +85,32 @@ deterministic programs performing local repair, without language models.
   Require independent reconstruction of every proposed source and test
   verdict before relying on the totals. Keep the default Boolean
   workflow unchanged.
+
+## Installed command check after observing the study
+
+We selected two improvements where the restored file needs several
+workers' edits. For More Itertools batches use 27815 (the assistance of
+three workers is required by the recorded operations). For Humanize use
+27819, the only win against the default on that function with no one
+worker able to supply all the required edits. Include the first reverse
+result from dateutil, 27805. The selection is deliberate. This is an
+integration test of known cases, outside the estimate above.
+
+Build and install the package, generate four local branches per case
+from the exact controlled workers and replay the commits through the
+installed CLI. Use a scoped Git project with the original package code
+and tests at the [pinned releases](field_cli.py), replacing only the
+target function with the generated faulty source. Humanize needs a
+version-only module normally generated during packaging. Retain ordinary
+branch tips and intermediate commits. Compare distance, adaptive and
+additive with the same eight-proposal budget and no reduction. Capture
+command times, audit the decisions, and apply every exported answer with
+Git. Run each unsuccessful task's reproduction.
+
+For acceptance require all 64 other inputs and the upstream test group
+on each case. Run the stock tests from each supplied package with pytest
+and require the expected test count without skips. Check the negative
+base and every original input independently. Require two confirmations
+of each new answer. No private test data belongs in the repair
+contract. These are seeded restorations, unrelated to a live agent's
+likelihood of producing these exact mistakes.
