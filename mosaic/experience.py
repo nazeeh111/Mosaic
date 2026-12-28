@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
@@ -97,6 +98,10 @@ def receipt(space, trace, task, report):
     return {**data, "digest": digest(data)}
 
 
+class KnownSolution(ValueError):
+    """The task is already solved in the current evidence environment."""
+
+
 def distill(ledger, path):
     """Learn only from a current, uncontradicted miss, without running code."""
     from .audit import audit
@@ -108,6 +113,8 @@ def distill(ledger, path):
         or not report["residual"]
     ):
         raise ValueError("distillation requires a stable unresolved search")
+    if ledger.observed_success(report["fingerprint"]):
+        raise KnownSolution("an admissible solution was already observed for this task")
     origins = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
     if (
         not ledger.current(info["id"], origins)
@@ -237,6 +244,26 @@ def queries(trace):
     return sum(r["decision"].get("arm") == "experience" and not r["cached"] for r in trace)
 
 
+@contextlib.contextmanager
+def _writer(directory):
+    # The lock lives across publications. A process exit releases the OS
+    # lock, so interruption never requires deleting a stale reservation.
+    path = directory / ".mosaic-writer.lock"
+    if path.is_symlink() or path.exists() and not path.is_file():
+        raise ValueError("expected a regular memory lock")
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    with os.fdopen(os.open(path, flags, 0o600), "r+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 class Memory:
     """An opt-in local directory. Never overwrite a source's first observation."""
 
@@ -245,15 +272,19 @@ class Memory:
         if self.folder.is_symlink() or self.folder.exists() and not self.folder.is_dir():
             raise ValueError("memory must be a directory, not a file or link")
         self.source = digest(ws.base)
-        self.size = 0
+        rows, _ = self._inventory()
+        self.history = [r for r in rows if r["source"] != self.source and r["task"] != ws.key]
+
+    def _inventory(self):
+        size = 0
         rows = []
         for path in sorted(self.folder.glob("*.mosaic.json")):
             if not re.fullmatch(r"[0-9a-f]{64}\.mosaic\.json", path.name):
                 continue
             if path.is_symlink() or not path.is_file():
                 raise ValueError("expected a regular memory record")
-            self.size += path.stat().st_size
-            if self.size > 4_000_000:
+            size += path.stat().st_size
+            if size > 4_000_000:
                 raise ValueError("memory exceeds 4 MB")
             (row,) = read(path)
             if not isinstance(row, dict) or row.get("source") != path.name[:64]:
@@ -261,36 +292,44 @@ class Memory:
             rows.append(row)
         if rows:
             _counts(rows)
-        self.history = [r for r in rows if r["source"] != self.source and r["task"] != ws.key]
+        return rows, size
 
     def finish(self, ledger, folder):
         report = ledger.report(folder.name)
         result = {"prior_sources": len(self.history), "saved": False}
         if not report["residual"] or report["status"] == "inconclusive":
             return result
-        record = distill(ledger, folder / "report.json")
+        try:
+            record = distill(ledger, folder / "report.json")
+        except KnownSolution:
+            return {**result, "known_solution": True}
         if not record["votes"]:
             return result
         if record["source"] != self.source:
             raise ValueError("source changed during learning")
         data = (canonical(record) + "\n").encode()
         dest = self.folder / (self.source + ".mosaic.json")
-        if dest.exists():
-            return {**result, "kept_first": True}
-        if len(self.history) >= 4096 or self.size + len(data) > 4_000_000:
-            return {**result, "full": True}
         self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.folder.is_symlink():
             raise ValueError("memory directory changed")
-        # A reader sees a complete record even if a second writer wins the race.
-        with tempfile.NamedTemporaryFile(dir=self.folder) as pending:
-            pending.write(data)
-            pending.flush()
-            os.fsync(pending.fileno())
-            try:
-                os.link(pending.name, dest)
-            except FileExistsError:
+        # The search can take hours. Use the inventory at publication,
+        # not the source list that the search used for its suggestions.
+        with _writer(self.folder):
+            rows, size = self._inventory()
+            if dest.exists():
                 return {**result, "kept_first": True}
-        if dest.read_bytes() != data:
-            raise ValueError("memory readback mismatch")
+            if len(rows) >= 4096 or size + len(data) > 4_000_000:
+                return {**result, "full": True}
+            _counts([*rows, record])
+            fd, temporary = tempfile.mkstemp(dir=self.folder)
+            try:
+                with os.fdopen(fd, "wb") as pending:
+                    pending.write(data)
+                    pending.flush()
+                    os.fsync(pending.fileno())
+                os.link(temporary, dest)
+            finally:
+                os.unlink(temporary)
+            if dest.read_bytes() != data:
+                raise ValueError("memory readback mismatch")
         return {**result, "saved": True, "votes": len(record["votes"])}

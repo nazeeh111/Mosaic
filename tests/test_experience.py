@@ -211,3 +211,67 @@ class ExperienceWorkflow(Project):
         ):
             distill(source, report)
         self.assertEqual((self.repo / "numbers.py").read_text(), text_space.base["numbers.py"])
+
+
+class MemoryReview(Project):
+    def test_smaller_retry_does_not_teach_from_a_known_solution(self):
+        from test_engine import tree
+
+        from mosaic.engine import verify
+
+        for earlier in (True, False):
+            state = self.root / ("earlier" if earlier else "later")
+            log = self.create(state, self.ws.spec)
+            log.record("left", "input", tree(1))
+            log.record("right", "input", tree(0, 2))
+            if earlier:
+                answer, _ = recover(log, budget=1)
+                self.assertEqual(answer["status"], "recovered")
+            result, folder = recover(log, budget=0)
+            self.assertEqual(result["status"], "budget")
+            if not earlier:
+                self.assertTrue(verify(log, tree(1, 2))["passed"])
+            with self.assertRaises(ValueError):
+                distill(log, folder / "report.json")
+            self.assertTrue(audit(log, folder / "report.json")["consistent"])
+            memory = Memory(self.root / "book", log.ws)
+            self.assertTrue(memory.finish(log, folder)["known_solution"])
+            self.assertFalse(memory.folder.exists())
+
+    def test_two_writers_do_not_overfill_memory(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from types import SimpleNamespace
+
+        path = self.root / "book"
+        path.mkdir()
+        records = [lesson(example(f"# prior-{i}\n")) for i in range(2)]
+        prior = lesson(example("# starter\n"))
+        space = max(len(canonical(row).encode()) for row in records) + 10
+        seed = path / (prior["source"] + ".mosaic.json")
+        original = canonical(prior).ljust(4_000_000 - space)
+        seed.write_text(original)
+        barrier = Barrier(2)
+
+        def simulated_log(row):
+            return SimpleNamespace(
+                ws=SimpleNamespace(base=row.base, key=digest(row.base)),
+                report=lambda _: {"status": "budget", "residual": {"missing": ["one"]}},
+            )
+
+        pairs = [(simulated_log(example(f"# prior-{i}\n")), row) for i, row in enumerate(records)]
+        authors = [Memory(path, log.ws) for log, _ in pairs]
+
+        def derive(log, _path):
+            barrier.wait(timeout=10)
+            return next(r for l, r in pairs if l is log)
+
+        def finish(i):
+            return authors[i].finish(pairs[i][0], self.root)
+
+        with patch("mosaic.experience.distill", side_effect=derive), ThreadPoolExecutor(2) as pool:
+            outcomes = list(pool.map(finish, range(2)))
+        self.assertEqual(sum(r["saved"] for r in outcomes), 1)
+        self.assertEqual(sum(bool(r.get("full")) for r in outcomes), 1)
+        self.assertEqual(len(Memory(path, self.ws).history), 2)
+        self.assertEqual(seed.read_text(), original)

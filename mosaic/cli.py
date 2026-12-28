@@ -184,6 +184,8 @@ def emit(obj):
 def dispatch(args, ledger):
     ws = ledger.ws
     action = args.action
+    if action == "recover" and (args.experience or args.memory) and args.method != "adaptive":
+        raise ValueError("experience applies only to adaptive recovery")
     if action in ("recover", "drive"):
         memory = experience.Memory(args.memory, ws) if args.memory else None
         records = (
