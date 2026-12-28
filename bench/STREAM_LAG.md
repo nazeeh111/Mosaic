@@ -45,3 +45,31 @@ The other two multi-state cases are Go projects, currently unscored.
 * If the tested code cannot express a repair, use the same executable
   evidence to diagnose the minimum remaining behavior. Any intervention
   after unsealing the verification data is a separate development study.
+
+## Driver checkpoint
+
+The trajectory reports 38 API calls, about $1.50 and a 410.86 second
+span between recorded events. Both edited implementations applied.
+The three source edits give eight compatible programs including the
+base. These are structural counts before scoring.
+
+The base checkout compiled but the host would not bind a private
+socket. The [native fixture](fixtures/stream_driver.c) runs before
+listener initialization and uses pipes only. It delegates each command
+to Redis's own command implementations. It has no network listener.
+The base failed the upstream Tcl regression. Five of the eight public
+observations failed and all 76 separate scenarios ran. These are base
+checks. Candidate and reference evaluation is still in progress.
+
+The [comparison](stream_replay.py) requires the existing
+[trajectory](multilingual.json), a trusted Redis source build, a C
+compiler, Make and Tcl. Run in a disposable environment. Review
+source and diffs before compiling. Preserve the output folder if a
+measurement is interrupted.
+
+```sh
+python3 -B -m bench.multilingual
+python3 -B -m bench.stream_replay --fetch
+python3 -B -m bench.stream_replay --compile
+python3 -B -m bench.stream_replay
+```
