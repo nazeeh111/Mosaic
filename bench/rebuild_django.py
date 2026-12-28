@@ -89,17 +89,17 @@ def archive(data, studies):
             yield c, name, index, ok
 
 
-def audit(data, out=None):
-    recipes = read(HERE / "fresh-recipes.json")
+def rebuild_pool(data, cases):
+    """Reapply the full 30-entry roster. Verify eligible inputs against the sealed measurements."""
     public = json.loads(gzip.decompress((HERE / "results/fresh-search.json.gz").read_bytes()))
-    studies = {c: read(HERE / "fresh.json")[c] for c in recipes}
+    studies = {c: read(HERE / "fresh.json")[c] for c in cases}
     base = {}
     for c, t in studies.items():
         payload = verified(data / "upstream" / (c + ".tar.gz"), t["archive"])
         base[c] = unpack(payload, t["paths"])
         require(identity(base[c]) == public[c]["public"]["base"], "different base")
-    results = {c: {} for c in recipes}
-    sources = {c: {} for c in recipes}
+    results = {c: {} for c in cases}
+    sources = {c: {} for c in cases}
     for c, name, entries, success in archive(data, studies):
         row = public[c]["identity"]["pool"][name]
         entry = {"reported_success": success, "eligible": "tree" in row}
@@ -121,12 +121,19 @@ def audit(data, out=None):
                 sources[c][key] = value
         else:
             require(not entry["eligible"], "missing original")
+    for c in cases:
+        require(set(public[c]["public"]["inputs"]) == sources[c].keys(), "pool changed")
+    return base, sources, results
+
+
+def audit(data, out=None):
+    recipes = read(HERE / "fresh-recipes.json")
+    base, sources, results = rebuild_pool(data, recipes)
     if out:
         out.mkdir(parents=True, exist_ok=False)
     report = {}
     for c, recipe in recipes.items():
         pool = sources[c]
-        require(set(public[c]["public"]["inputs"]) == pool.keys(), "pool changed")
         answer = reconstruct(base[c], pool, recipe["instructions"])
         difference = export(base[c], answer)
         key = identity(answer)
