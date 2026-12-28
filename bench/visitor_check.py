@@ -15,6 +15,7 @@ from .sources import DATA
 from .study import atomic, patch
 from .visitor_grid import score
 from .visitor_study import CASE, inputs
+from .visitor_wide import score as wide_score
 
 
 def versions(folder):
@@ -40,13 +41,35 @@ def versions(folder):
     return versions
 
 
-def measure(folder, stage):
+def extended(folder, stage):
+    available = versions(folder)
+    plan = read(folder / "final-plan.json")
+    require(digest(plan) == read(folder / "final-selection.json")["plan"], "unsealed final plan")
+    for label, item in plan["proposals"].items():
+        if label != "combined" and stage != "grid":
+            continue
+        delta = (folder / (item["tree"] + ".patch")).read_bytes()
+        require(digest(delta) == item["patch"], "wrong final tree")
+        available[label] = (delta, item["tree"])
+    available["combined-repeat"] = available["combined"]
+    if stage in ("wide", "compat"):
+        return {
+            k: v
+            for k, v in available.items()
+            if k
+            in ("base", "reference", "reference-repeat", "revised", "combined", "combined-repeat")
+        }
+    return available
+
+
+def measure(folder, stage, finish=False):
     script = HERE / ("visitor_" + stage + ".py")
-    for label, (delta, tree) in versions(folder).items():
+    inventory = extended(folder, stage) if finish else versions(folder)
+    for label, (delta, tree) in inventory.items():
         name = folder / (stage + "-" + label + ".json")
         identifier = {"script": digest(script.read_bytes()), "patch": digest(delta)}
         if not name.exists():
-            with checkout(CASE, tests=stage == "modules") as root:
+            with checkout(CASE, tests=stage in ("modules", "compat")) as root:
                 if delta:
                     apply_bytes(root, delta)
                 before = digest(sources(root, CASE))
@@ -60,8 +83,9 @@ def measure(folder, stage):
             "different measurement",
         )
         values = data["values"]
-        if stage == "grid":
-            result = {k: len(v) for k, v in score(values).items()}
+        if stage in ("grid", "wide"):
+            evaluate = score if stage == "grid" else wide_score
+            result = {k: len(v) for k, v in evaluate(values).items()}
         else:
             result = {k: sum(v == k for v in values.values()) for k in set(values.values())}
         print(stage, label, len(values), result, round(data["seconds"], 2), flush=True)
@@ -69,10 +93,11 @@ def measure(folder, stage):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=["grid", "modules"])
+    p.add_argument("stage", choices=["grid", "modules", "wide", "compat"])
     p.add_argument("--out", type=Path, default=DATA / "visitor" / "trial")
+    p.add_argument("--finish", action="store_true", help="include the post-selection trials")
     args = p.parse_args()
-    measure(args.out, args.stage)
+    measure(args.out, args.stage, args.finish or args.stage in ("wide", "compat"))
 
 
 if __name__ == "__main__":
