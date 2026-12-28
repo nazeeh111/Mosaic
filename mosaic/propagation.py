@@ -176,7 +176,7 @@ def _guards(space, modules, edits):
                     )
 
 
-def alternatives(space):
+def alternatives(space, *, scoped=True):
     if len(set(space.originals)) < 2:
         return
     modules = {
@@ -187,6 +187,10 @@ def alternatives(space):
     ]
     yield from _defaults(space, modules, edits)
     yield from _guards(space, modules, edits)
+    if scoped:
+        from .guard_scope import alternatives as guards
+
+        yield from guards(space, modules, edits)
 
 
 def _explicit(space, mask, site):
@@ -221,11 +225,18 @@ def proposals(space, rows, incomplete, target, *, partial=True):
     missing = target
     for m in evidence:
         missing &= ~(rows[m] | incomplete.get(m, 0))
-    if not missing:
-        return
     for b, site in space.propagated.items():
         supporters = sorted(evidence.intersection(site["support"]))
         if len(supporters) < 2:
+            continue
+        if site["kind"] == "scope":
+            from .guard_scope import complementary
+
+            proof = complementary(site, supporters, rows, incomplete)
+            if proof and space.valid(b) and space.parses(b):
+                yield b, {"arm": "scope", "edit": b, **proof}
+            continue
+        if not missing:
             continue
         if site["kind"] == "guard":
             parents = [0]
