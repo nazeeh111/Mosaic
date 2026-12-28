@@ -132,8 +132,8 @@ def confirm(case, base, tree):
         return result
 
 
-def assess(case, pool, row, root):
-    pin = manifest()
+def assess(case, pool, row, root, *, expanded=False):
+    pin = manifest(expanded=expanded)
     prepare(pin, case)
     folder = root / case
     folder.mkdir(parents=True, exist_ok=True)
@@ -229,18 +229,34 @@ def assess(case, pool, row, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=DATA / "bounds")
+    parser.add_argument("--root", type=Path)
+    parser.add_argument(
+        "--expanded",
+        action="store_true",
+        help="use the larger pools for named calibrated expansion cases",
+    )
     parser.add_argument("cases", nargs="*")
     args = parser.parse_args()
-    cases = args.cases or HISTORICAL
-    if len(cases) != len(set(cases)) or not set(cases) <= set(HISTORICAL):
-        parser.error("expected unique historical case numbers")
-    studies = (HERE / "results" / "production.jsonl").read_bytes().splitlines()
-    rows = {r["instance"].split("-")[-1]: r for r in map(json.loads, studies)}
-    pools = candidates(manifest(), cases)
-    results = [assess(c, pools[c], rows[c], args.root) for c in cases]
-    if set(cases) == set(HISTORICAL):
-        save(args.root / "bounds.jsonl", results, lines=True)
+    if args.expanded:
+        studies = (HERE / "results" / "expansion.jsonl").read_bytes().splitlines()
+        rows = {
+            r["case"]: {**r["expanded"], "pool": r["pool"]}
+            for r in map(json.loads, studies)
+            if r["status"] == "scored"
+        }
+        cases = args.cases
+        root = args.root or DATA / "bounds-expanded"
+    else:
+        studies = (HERE / "results" / "production.jsonl").read_bytes().splitlines()
+        rows = {r["instance"].split("-")[-1]: r for r in map(json.loads, studies)}
+        cases = args.cases or HISTORICAL
+        root = args.root or DATA / "bounds"
+    if not cases or len(cases) != len(set(cases)) or not set(cases) <= set(rows):
+        parser.error("expected unique calibrated case numbers in this cohort")
+    pools = candidates(manifest(expanded=args.expanded), cases)
+    results = [assess(c, pools[c], rows[c], root, expanded=args.expanded) for c in cases]
+    if set(cases) == set(HISTORICAL) or args.expanded:
+        save(root / "bounds.jsonl", results, lines=True)
 
 
 if __name__ == "__main__":
