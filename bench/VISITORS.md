@@ -90,3 +90,35 @@ reference. Also check the original files' three broader printer test
 modules, recording missing requirements, unstable controls and exclusions.
 Keep all outcomes. No hidden model calls, hand-edited answer patches or
 claims about issues that did not activate the rule.
+## One last development trial after comparing all four formats
+
+The spacing retry passed all twelve original checks twice and preserved
+the value of every expression in the 384-output grid. Ten pretty forms
+still contained adjacent plus and minus signs. All occurred with a
+negative coefficient other than minus one. There were 34 exact differences
+from the historical output, including 24 extra parentheses in strings.
+Keep the previous results. The grid is now development feedback.
+
+Complete two omitted cases in the same transfer. Use the second numeric
+guard in the failed parent, with its coefficient, separator and type
+import, at the analogous child visitor. For a structured part, try the
+second donor's textual prefix test alongside the base's negative tag.
+Record both changes separately and together. Do not select on the basis
+of a wider check's results.
+
+Check the nominated combination on a new set of signed products,
+including sums on both sides, noncommuting order and coefficients
+from minus seven to seven. Use distinct single-letter matrix names so
+that evaluation does not introduce powers. Test plain, ASCII pretty,
+Unicode pretty and LaTeX forms. Check polynomial meaning independently
+and compare exact agreement with the reference. Retain unsupported and
+noncanonical outputs. Also check plain and nested matrix indexing.
+These tests exercise the mechanisms we chose, not general symbolic
+printer correctness. The original test failures and all subsequent
+development costs count.
+
+Four wider tests failed on the unmodified program with a Python syntax
+tree error. The compatibility follow-up may translate the historical
+parser's representation of the Boolean literal False only in those
+four tests, after observing the same error in an unmodified execution.
+Keep compatibility results separate from native outcomes.
