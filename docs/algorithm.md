@@ -262,7 +262,7 @@ For an unresolved search the following procedure can certify a result
 without filling the entire matrix.
 
 1. Find the tree that would be best if all its missing measurements
-   passed. If it has unmeasured checks, run them and repeat. When the
+   passed. If it has unmeasured checks, request evidence and repeat. When the
    best possible tree has a complete row, it is an actual maximizer.
 2. Seek a minimum conflict on the lower table **L**. If no upper
    row **U** could satisfy it, it is already proved. Its deletion
@@ -284,13 +284,21 @@ prove that A always fails would require another execution. B already
 failed on both programs. Naming B proves a minimum conflict immediately.
 The next worker still needs to fix **both** A and B on the base and keep
 C passing. See [the replay](../bench/CERTIFICATES.md) for the size of the
-effect and where it vanished. Reports identify the new decision procedure
-as `bounds-v2`. Old reports retain the earlier decision order during audit.
+effect and where it vanished. Reports marked `bounds-v2` resolve a
+chosen row in full. Audit retains that behavior for those records.
 
-Each repeat resolves at least one partial tree or discards it after an
+Reports marked `selective-v3` can request just one command. When the
+nearest program could change, try the unmeasured check with the highest
+observed failure rate, adding one failure and one success to each count.
+Ties use contract order. When challenging a conflict, choose among its
+missing checks. If a program would still be nearest after failing all
+its remaining checks, the witness will need every one of them. Finish
+it in one step. See [the comparison](../bench/CELLS.md) for the
+counterexamples to ranking checks by failure frequency.
+
+Each repeat measures at least one new check or discards a tree after an
 indeterminate result. A discarded tree cannot support an exhaustion
-claim. All complete rows store a link to any earlier evidence they
-extend. Each command runs in a fresh copy. Independent acceptance always
+claim. Each new observation links to the earlier evidence it extends. Each command runs in a fresh copy. Independent acceptance always
 checks its full contract.
 
 Consider a two-check problem. Tree A passed one and failed two. Tree B

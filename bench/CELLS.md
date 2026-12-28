@@ -69,3 +69,74 @@ If the basic principle survives these checks, test the actual CLI with
 the earlier three live tasks and test orders. Preserve every miss and
 charge confirmations. Use a separate comparison to check whether varying
 the choice of which deferred test to run warrants a product change.
+
+## What changed
+
+[The four simulations](results/cells.json) agree on which searches
+solved the task. Each miss produced a fully measured nearest program,
+a conflict of minimum size under an independent exhaustive check on
+the complete table, and a measured witness for each one-check deletion.
+Each row below aggregates related replays. The 3,300 real-issue rows
+come from **14 issues**, not 3,300 independent problems.
+
+| Panel | Replays | Misses | All tests | Row | Ordered | Frequency | Targeted |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Real issue traces | 3,300 | 1,504 | 313,036 | 261,447 | 236,194 | 230,438 | 230,438 |
+| Larger Django gates | 10 | 10 | 16,175 | 2,628 | 2,628 | 2,628 | 2,628 |
+| Controlled functions | 8,640 | 4,700 | 7,837,248 | 5,616,781 | 4,659,942 | 4,502,995 | 4,502,995 |
+
+The primary reduction is 31,009 simulated commands, **11.86%**. Six
+issues improved. SymPy 14248 contributed 29,446 of the savings. Omitting
+it leaves 99,619 versus 98,056 commands, a 1.57% reduction. Among all
+3,300 replays, 1,216 improved on row completion and none used more tests.
+Against ordered execution 689 improved and **nine regressed**. For
+example, the adaptive Requests 1142 trace with only the first check
+early used three more commands. On the controlled panel targeted beat
+ordered in 3,772 replays and lost 99. Frequency and targeted tied on
+command count in every replay on every panel. These data give no
+evidence of an average gain from restricting the choice to members of
+a conflict.
+
+The larger panel kept 119 versions. The original controls for 11477 and
+13212 were unscored, and 16263 lacked a complete verdict on one input.
+All four methods already reached the lower bound of 1,101 extra checks.
+The real issue traces needed 44,312 beyond the initial 186,126, against
+a lower bound of 42,708. The controlled panel needed 2,065,729 against
+2,053,288. An oracle finding failures first might reach the lower bound.
+A real scheduler might have to do more work to find them or to prove a
+conflict.
+
+### Costs and limits
+
+| Panel | Row CPU s | Ordered CPU s | Frequency CPU s | Targeted CPU s |
+| --- | ---: | ---: | ---: | ---: |
+| Real issue traces | 0.152 | 0.299 | 0.361 | 0.355 |
+| Larger Django gates | 0.001 | 0.005 | 0.058 | 0.059 |
+| Controlled functions | 0.839 | 25.097 | 28.533 | 28.420 |
+
+These values measure the replay decision loops on a shared host. The
+[records](results/cells.json) include elapsed time. They exclude loading
+the tables and checking the answer against the complete table. The
+simulator executed no test subprocesses and called no model. A saving
+in simulated commands need not save time. The controlled panel consumed
+substantially more scheduling CPU. A batch runner may offer no savings
+at all. The production scheduler can finish a mandatory witness at once.
+An independent replay using that implementation matched the targeted
+totals on all fourteen real issues.
+
+### Reproduce the simulations
+
+From the repository root, use a fresh output directory.
+
+```sh
+python3 -B -m bench.cells --out work/cells-new
+python3 -B -m unittest discover -s tests -p test_selective.py -v
+```
+
+The three output files correspond to the three keys in
+[the archive](results/cells.json). Compare `orders` for a digest of the
+program, conflict, optimality flag and sequence of requested commands
+for each policy. Compare the per-case counts, first losses and listed
+omissions directly. CPU and elapsed times vary. The fast tests reproduce
+the two real panels and check the controlled totals. The full simulation
+also replays the 8,640 controlled traces.

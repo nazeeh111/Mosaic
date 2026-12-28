@@ -98,9 +98,12 @@ fresh confirmations, explicit verification and certification still run
 the whole contract. An early failure can defer later commands. Mosaic
 records missing observations separately and runs them if needed to
 establish the nearest witness or its incompatibility. The trace records
-those extra measurements under `resolve`. The tree budget counts candidates,
-so checking a different behavior on an existing tree takes time but does
-not spend another candidate. Partial feedback can change search order.
+those extra measurements under `resolve`. A `decision.check` names a
+single requested command. Without that field the runner tries the rest
+of the row. A candidate can stay partially measured when the other tests
+can no longer change the answer. Additional checks on the same tree take
+time without consuming another candidate. Partial feedback can change
+search order.
 
 Optional `requires` declares hard dependencies between **changed paths**.
 For example, `{"src/load.js":["src/save.js"]}` requires an edit to
