@@ -128,7 +128,10 @@ def validated(ledger, path):
             unknown = raw.get("unknown", 0)
             missing = {n for i, n in enumerate(ws.names) if unknown & (1 << i)}
             _require(
-                missing <= set(ws.spec.get("defer", []))
+                (
+                    missing <= set(ws.spec.get("defer", []))
+                    or raw.get("inherited", {}).get("unavailable")
+                )
                 and set(raw["checks"]) == set(ws.names) - missing,
                 "check coverage",
             )
@@ -234,6 +237,7 @@ def validated(ledger, path):
                 "cached": item["cached"],
                 "unknown": item.get("unknown", 0),
                 "distance": item.get("distance"),
+                "inherited": item.get("inherited", {}),
             }
 
         used = set()

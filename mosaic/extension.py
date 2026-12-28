@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import tempfile
+import time
 from pathlib import Path
 
 from .audit import validated
@@ -70,10 +71,30 @@ def stronger(spec, extra):
     return combined
 
 
-def rejection(names, event, parent, position):
-    checks = event["checks"]
-    if event["passed"] is None or False not in checks.values() or not checks.keys() <= set(names):
+def rejection(names, event, parent, position, proof=None):
+    # Discard all output from a failed probe. Independent commands can
+    # still reject those bytes, never fill in the missing public answers.
+    if event.get("contradiction"):
+        return None
+    checks = {} if event["passed"] is None else event["checks"].copy()
+    origin = {"report": parent, "position": position}
+    if proof is not None and event["tree"] in proof["columns"]:
+        extra = proof["columns"][event["tree"]]
+        if (
+            not extra
+            or set(extra) != set(proof["added"])
+            or checks.keys() & extra.keys()
+            or not all(type(v) is bool for v in extra.values())
+        ):
+            raise ValueError("inconsistent gate projection")
+        checks.update(extra)
+        origin["gate"] = digest(proof)
+    if False not in checks.values():
+        return None
+    if not checks.keys() <= set(names):
         raise ValueError("only measured failures can cross a contract change")
+    if event["passed"] is None or event.get("inherited", {}).get("unavailable"):
+        origin["unavailable"] = True
     return {
         "checks": checks,
         "passed": sum(1 << i for i, n in enumerate(names) if checks.get(n)),
@@ -81,7 +102,7 @@ def rejection(names, event, parent, position):
         "error": None,
         "commands": [],
         "elapsed": 0,
-        "inherited": {"report": parent, "position": position},
+        "inherited": origin,
     }
 
 
@@ -104,11 +125,19 @@ def validate_inherited(ledger, oid, record):
     ):
         raise ValueError("inherited evidence has a different source or contract")
     event = report["trace"][position]
-    if event["tree"] != oid or rejection(ws.names, event, origin["report"], position) != record:
+    proof = data.get("gate")
+    if proof is not None and (
+        proof["added"] != data["added"] or proof["report"] != origin["report"]
+    ):
+        raise ValueError("inherited gate differs from its source")
+    if (
+        event["tree"] != oid
+        or rejection(ws.names, event, origin["report"], position, proof) != record
+    ):
         raise ValueError("inherited evidence differs from its source")
 
 
-def extend(ledger, report_path, extra, destination):
+def extend(ledger, report_path, extra, destination, *, gate=None):
     """Create a separate task. The caller still has to opt in to --reuse."""
     dest = Path(destination).absolute()
     if dest.exists() or dest.is_symlink():
@@ -116,6 +145,16 @@ def extend(ledger, report_path, extra, destination):
     spec = stronger(ledger.ws.spec, extra)
     _, report, _, _ = validated(ledger, report_path)
     parent = digest(report)
+    proof = None
+    if gate is not None:
+        observer, identity, columns = gate
+        proof = {
+            "report": parent,
+            "fingerprint": identity,
+            "added": extra,
+            "columns": columns,
+            "joined": time.time(),
+        }
     if report["status"] in {
         "unstable",
         "broken_base",
@@ -125,6 +164,8 @@ def extend(ledger, report_path, extra, destination):
     snapshots = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
 
     def current():
+        if gate is not None:
+            observer.require_fingerprint(identity)
         if (
             not ledger.current(parent[:20], snapshots)
             or report["fingerprint"] != ledger.ws.fingerprint()
@@ -146,7 +187,11 @@ def extend(ledger, report_path, extra, destination):
             with child.db:
                 child.db.execute(
                     "INSERT INTO meta VALUES ('basis',?)",
-                    (canonical({"report": report, "spec": ws.spec, "added": extra}),),
+                    (
+                        canonical(
+                            {"report": report, "spec": ws.spec, "added": extra, "gate": proof}
+                        ),
+                    ),
                 )
                 child.db.executemany(
                     "INSERT INTO runs VALUES (?,?,?,?,?,?)", ledger.db.execute("SELECT * FROM runs")
@@ -162,24 +207,27 @@ def extend(ledger, report_path, extra, destination):
                     )
                 for oid, i in rows.items():
                     event = report["trace"][i]
-                    if event["role"] == "base" or event["passed"] is None:
+                    if event["role"] == "base":
+                        continue
+                    raw = rejection(child.ws.names, event, parent, i, proof)
+                    if raw is None:
                         continue
                     if ledger.contradiction(
                         oid, report["fingerprint"], event["passed"], event.get("unknown", 0)
                     ):
                         raise ValueError("contradictory source measurements")
-                    if False not in event["checks"].values():
-                        continue
-                    raw = rejection(child.ws.names, event, parent, i)
                     child._put(ledger.tree(oid))
                     (observed,) = ledger.db.execute(
                         "SELECT at FROM evidence WHERE seq=?", (event["evidence"],)
                     ).fetchone()
+                    if "gate" in raw["inherited"]:
+                        observed = proof["joined"]
                     child.db.execute(
                         "INSERT INTO evidence(tree,fingerprint,at,record) VALUES(?,?,?,?)",
                         (oid, fingerprint, observed, canonical(raw)),
                     )
                     exported += 1
+            child.ws.require_fingerprint(fingerprint)
             key = child.ws.key
         current()
         dest.mkdir(mode=0o700)
@@ -190,4 +238,10 @@ def extend(ledger, report_path, extra, destination):
         pending.touch(mode=0o600, exist_ok=False)
         shutil.copyfile(staging / "mosaic.sqlite3", pending)
         pending.rename(dest / "mosaic.sqlite3")
-    return {"state": str(dest), "task": key, "source": parent, "inherited_rejections": exported}
+    return {
+        "state": str(dest),
+        "task": key,
+        "source": parent,
+        "inherited_rejections": exported,
+        **({"gate_projection": digest(proof)} if proof is not None else {}),
+    }

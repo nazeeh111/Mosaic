@@ -247,3 +247,76 @@ class AlignedReplacements(unittest.TestCase):
         self.assertFalse(Space(base, versions, propagate=True).propagated)
         versions[0] = {"target": "a=0\nb=1\n", "extra": "a"}
         self.assertFalse(Space(base, versions, propagate=True).propagated)
+
+
+class SparseGate(Project):
+    def rejected(self, programs, total=False):
+        for i, candidate in enumerate(programs):
+            self.log.record(str(i), "end", candidate)
+        parent, folder = recover(self.log, budget=0)
+        self.assertIsNotNone(parent["winner"])
+        self.assertTrue(parent["invalid_observations"])
+        path = self.root / "strengthened"
+        # A different checker can reject a well-formed but wrong return
+        # even when tuple unpacking stops the original probe.
+        extra = {
+            "size": [
+                "{python}",
+                "-c",
+                "from code_under_test import f; assert len(f()) == " + ("4" if total else "5"),
+            ]
+        }
+        result = certify(
+            self.log, folder / "report.json", {**GATE, "checks": extra}, refine_to=path
+        )
+        self.assertEqual(result["status"], "rejected")
+        self.assertEqual(result["refinement"]["checks"], ["size"])
+        return self.enterContext(Ledger(path)), result["refinement"]
+
+    def test_a_crash_contributes_only_its_independent_rejection(self):
+        bad = {"code_under_test.py": "def f(): return (1, 4, 3, 2)\n"}
+        child, receipt = self.rejected([tree(1, 2), bad])
+        self.assertEqual(receipt["inherited_rejections"], 2)
+        report, folder = recover(child, budget=0, reuse=True)
+        self.assertEqual(report["cost"]["cache_hits"], 2)
+        self.assertEqual(report["cost"]["test_processes"], 6)
+        self.assertEqual(report["residual"]["missing"], ["size"])
+        self.assertEqual(report["residual"]["incompatible"], ["size"])
+        self.assertTrue(report["residual"]["core_minimum_cardinality"])
+        (partial,) = [x for x in report["trace"] if x.get("unknown")]
+        self.assertEqual(partial["checks"], {"size": False})
+        self.assertEqual(partial["unknown"], 7)
+        self.assertEqual(partial["inherited"]["gate"], receipt["gate_projection"])
+        proof = audit(child, folder / "report.json")
+        self.assertTrue(proof["decision_replay"])
+        self.assertEqual(reproduce(child, folder / "next.json")["missing"], ["size"])
+        # An unobserved public verdict cannot grant a pass. With no
+        # reuse, the same failed probe must remain inconclusive.
+        cold, _ = recover(child, budget=0, reuse=False)
+        self.assertEqual(cold["status"], "inconclusive")
+        basis = json.loads(
+            child.db.execute("SELECT value FROM meta WHERE key='basis'").fetchone()[0]
+        )
+        basis["gate"]["columns"][partial["tree"]]["size"] = True
+        with child.db:
+            child.db.execute("UPDATE meta SET value=? WHERE key='basis'", (json.dumps(basis),))
+        with self.assertRaisesRegex(ValueError, "inherited"):
+            audit(child, folder / "report.json")
+
+    def test_positive_gate_alone_cannot_resolve_a_broken_public_check(self):
+        bad = {"code_under_test.py": "def f(): return (1, 4, 3, 2)\n"}
+        child, receipt = self.rejected([tree(1, 2), bad], total=True)
+        self.assertEqual(receipt["inherited_rejections"], 1)
+        report, folder = recover(child, budget=0, reuse=True)
+        self.assertEqual(report["status"], "inconclusive")
+        self.assertIsNone(report["winner"])
+        self.assertTrue(audit(child, folder / "report.json")["decision_replay"])
+
+    def test_replay_all_commands_if_the_sparse_program_might_be_the_best(self):
+        bad = {"code_under_test.py": "def f(): return (0,)\n"}
+        # The unknown row has fewer edits than the observed public pass.
+        child, _ = self.rejected([tree(1, 2), bad])
+        report, folder = recover(child, budget=0, reuse=True)
+        self.assertEqual(report["status"], "inconclusive")
+        self.assertTrue(any(r["role"] == "retry" for r in report["trace"]))
+        self.assertTrue(audit(child, folder / "report.json")["decision_replay"])

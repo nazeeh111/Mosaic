@@ -33,7 +33,7 @@ def remap(space, previous_edits, previous_trace, limit=256):
     translate = {old: index.get(e) for old, e in previous_edits.items()}
     eligible = []
     for row in previous_trace:
-        if row["role"] in {"base", "input", "resolve"} or row["passed"] is None:
+        if row["role"] in {"base", "input", "resolve", "retry"} or row["passed"] is None:
             continue
         mapped = [translate[b] for b in bits(row["mask"])]
         if None in mapped:
@@ -352,10 +352,14 @@ def solve(
         tree = space.render(mask)
         key = digest(tree)
         decision = {"reason": reason}
-        name = next_check(rows, unknown, mask, reason, names) if selective else None
+        # The old public probe may have crashed before a later gate
+        # rejected this program. Its bits are unknown as a block.
+        retry = cache[key].get("inherited", {}).get("unavailable", False)
+        name = next_check(rows, unknown, mask, reason, names) if selective and not retry else None
         remaining = 0
+        role = "retry" if retry else "resolve"
         if name is None:
-            result = measure(tree, "resolve")
+            result = measure(tree, role)
         else:
             decision["check"] = name
             remaining = unknown[mask] ^ (1 << names.index(name))
@@ -367,7 +371,7 @@ def solve(
             {
                 "mask": mask,
                 "tree": key,
-                "role": "resolve",
+                "role": role,
                 "decision": decision,
                 **result,
             }
@@ -701,7 +705,7 @@ def recover(
     result["cost"]["resumed_commands"] = sum(
         len(r["commands"]) for r in observations if "extends" in r
     )
-    result["cost"]["resolutions"] = sum(r["role"] == "resolve" for r in result["trace"])
+    result["cost"]["resolutions"] = sum(r["role"] in ("resolve", "retry") for r in result["trace"])
     result["cost"]["inherited_rejections"] = sum("inherited" in row for row in result["trace"])
     result["cost"]["cache_hits"] = sum(row["cached"] for row in result["trace"])
     retained = sum(row["role"] == "retained" for row in result["trace"])

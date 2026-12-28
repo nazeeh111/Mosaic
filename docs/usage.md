@@ -401,7 +401,16 @@ stores the parent report and checks the source of every inherited verdict.
 `cost.inherited_rejections` counts the imported failures used by this
 search. With no `--reuse`, the child measures its own rows from scratch.
 
-An old pass must earn a fresh verdict. The base and the final exported
+When `certify --refine-to` promotes a check, the new state also keeps
+its measured column for the graded programs. A public pass that this
+check rejected can now supply a failure. If a public probe crashed,
+its entire result remains unknown. A separate, promoted check can still
+reject those exact bytes. When those unknowns could change the choice
+of witness or the conflict, Mosaic retries the full program. An unresolved
+retry cannot supply a negative conclusion. Without `--reuse` the child
+executes its own checks.
+
+No pass transfers to the new task. The base and final exported
 patch still run in full. Once used in search, the additional command can
 no longer serve as an independent certification gate. Reserve other
 checks for final review. The [RuboCop example](../bench/CROSS_LANGUAGE.md)

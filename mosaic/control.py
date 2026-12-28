@@ -290,7 +290,12 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
         cover = rejection_cover(rejected)
         names = {mapping[n]: n for n in cover["checks"]}
         extra = {key: spec["checks"][n] for key, n in names.items()}
-        child = extend(ledger, report_path, extra, refine_to)
+        # Project only promoted commands. A receipt is never itself
+        # executable input, and no passing tree can cross this boundary.
+        columns = {
+            oid: {key: checks[n] for key, n in names.items()} for oid, checks in observed.items()
+        }
+        child = extend(ledger, report_path, extra, refine_to, gate=(gate, fingerprint, columns))
         receipt["refinement"] = {**cover, **child, "checks": list(names), "gate_names": names}
     return receipt
 
