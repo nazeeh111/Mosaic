@@ -172,9 +172,11 @@ def certify(ledger, report_path, spec, repeat=2):
         or digest(tree) != report["tree"]
     ):
         raise ValueError("solution bytes differ from the report")
-    pool = {s["tree"] for s in report["snapshots"]}
-    originals = sorted({s["tree"] for s in report["snapshots"] if "fragment" not in s})
-    if pool != {s["tree"] for s in ledger.snapshots()}:
+    # Even an identical file imported by another run changes the source
+    # attribution. Check the complete sequence before and after grading.
+    pool = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
+    originals = sorted({s["tree"] for s in pool if "fragment" not in s})
+    if pool != ledger.snapshots():
         raise ValueError("pool changed since recovery")
 
     def test(t):
@@ -199,7 +201,7 @@ def certify(ledger, report_path, spec, repeat=2):
             for r in report["trace"]
             if r["role"] in ("base", "input") or r["tree"] == report["tree"]
         )
-        and pool == {s["tree"] for s in ledger.snapshots()}
+        and pool == ledger.snapshots()
     )
     passed = complete and negative["passed"] is False and all(r["passed"] for r in outcomes)
     new = bool(

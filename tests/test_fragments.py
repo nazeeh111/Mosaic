@@ -1,4 +1,6 @@
+import contextlib
 import copy
+import io
 import json
 import tempfile
 import unittest
@@ -131,12 +133,62 @@ class CapturedFiles(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "origin"):
             audit(self.log, folder / "report.json")
 
+    def command(self, *argv, exit_code=0):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["--state", str(self.log.state), *map(str, argv)]), exit_code)
+        return json.loads(out.getvalue())
+
+    def test_cli_observed_files_do_not_count_as_passing_inputs(self):
+        first = self.root / "red.patch"
+        second = self.root / "blue.patch"
+        both = self.root / "both.patch"
+        first.write_text(self.diff("a", "1\n"))
+        second.write_text(self.diff("b", "2\n"))
+        both.write_bytes(first.read_bytes() + second.read_bytes())
+        gate = self.root / "gate.json"
+        gate.write_text(json.dumps(GATE))
+
+        # Both fragments would match a fully observed program if the
+        # missing files were filled in from the base. The latter even passes.
+        red = self.command("snapshot", "red", "--patch", first)
+        blue = self.command("snapshot", "blue", "--patch", second)
+        partial = self.command("snapshot", "copy", "--patch", first, "--fragment")
+        pair = self.command("snapshot", "both", "--patch", both, "--fragment")
+        self.assertNotEqual(partial, red)
+        miss = self.command("recover", "--budget", "0", exit_code=1)
+        self.assertEqual(miss["status"], "budget")
+        receipt = self.command("recover", "--budget", "1", "--reuse", "--no-reduce")
+        self.assertEqual((receipt["status"], receipt["attempts"]), ("recovered", 1))
+        path = Path(receipt["directory"]) / "report.json"
+        self.assertTrue(self.command("audit", path)["decision_replay"])
+        report = json.loads(path.read_bytes())
+        self.assertNotEqual(report["tree"], pair["tree"])
+        self.assertEqual([t["role"] for t in report["trace"]], ["base", "input", "input", "search"])
+        self.assertEqual(
+            sorted(report["donors"].values()), [["blue", "both"], ["both", "copy", "red"]]
+        )
+        self.assertFalse(report["cross_run_required"])
+        proof = self.command("certify", path, "--gate", gate)
+        self.assertTrue(proof["new_over_failed_pool"])
+        self.assertEqual({c["tree"] for c in proof["inputs"]}, {red["tree"], blue["tree"]})
+        self.assertTrue(all(c["passed"] is False for c in proof["inputs"]))
+
+        self.command("snapshot", "new-copy", "--patch", first, "--fragment")
+        self.assertTrue(self.command("audit", path)["consistent"])
+        with self.assertRaisesRegex(ValueError, "pool changed"):
+            certify(self.log, path, GATE)
+        self.command("snapshot", "complete", "--patch", both)
+        selected = self.command("recover", "--budget", "0", "--reuse")
+        self.assertEqual(selected["status"], "selected")
+        path = Path(selected["directory"]) / "report.json"
+        self.assertFalse(self.command("certify", path, "--gate", gate)["new_over_failed_pool"])
+
     def test_manual_patch_and_corrupt_object_ids(self):
         indexed = self.diff("a", "1\n")
         path = self.root / "suggestion.patch"
         path.write_text(indexed)
-        args = ["--state", str(self.log.state)]
-        self.assertEqual(main([*args, "snapshot", "bot", "--fragment", "--patch", str(path)]), 0)
+        self.command("snapshot", "bot", "--fragment", "--patch", path)
         (snap,) = self.log.snapshots()
         self.assertEqual(self.log.observation(snap), {"a": "1\n"})
         self.assertEqual(snap["fragment"]["patch"], digest(path.read_bytes()))
