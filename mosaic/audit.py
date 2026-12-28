@@ -84,11 +84,11 @@ def validated(ledger, path):
         report.get("diagnosis", "v1") in ("v1", "bounds-v2", "selective-v3"), "diagnosis version"
     )
     _require(report.get("handoff_version", 1) in (1, 2), "handoff version")
-    recorded = {s["seq"]: s for s in ledger.snapshots()}
-    for snap in report["snapshots"]:
-        _require(
-            recorded.get(snap["seq"]) == {k: v for k, v in snap.items() if k != "mask"}, "origin"
-        )
+    origins = ledger.snapshots()[: len(report["snapshots"])]
+    _require(
+        origins == [{k: v for k, v in snap.items() if k != "mask"} for snap in report["snapshots"]],
+        "origin",
+    )
     simplify = report.get("profile_plan") == "on-demand-v3"
     extended = simplify or report.get("profile_plan") == "on-demand-v2"
     space, masks, pool = assemble(
@@ -173,7 +173,6 @@ def validated(ledger, path):
         _require(
             report["cost"]["experience_queries"] == experience.queries(trace), "experience queries"
         )
-    origins = [recorded[s["seq"]] for s in report["snapshots"]]
     memory = recall(ledger, report.get("carried_from"), space, report["fingerprint"], origins)
     for row in trace:
         if row["role"] == "retained":
