@@ -302,9 +302,12 @@ usual CI and merge process. Mosaic never applies it to your source checkout.
 
 `audit` reads the original result folder and the same ledger. It checks
 content identifiers, origin records, decisions, candidate bytes and
-confirmations without launching code. A time-limited search can check
-static evidence only. Keep the original folder name. Local records detect
-unintentional drift and assume a trusted machine.
+confirmations without launching code. For a timed run it replays the
+point where the search stopped. It cannot independently measure the
+original elapsed time. Older timed reports lack that stopping point.
+Their audits check the evidence for the handoff and return
+`decision_replay: false`. Keep the original folder name. Local records
+detect unintentional drift and assume a trusted machine.
 
 ## 4. Add a counterexample without losing earlier work
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import math
 import time
 from dataclasses import asdict
 
@@ -94,16 +95,35 @@ def solve(
     partial_propagation=True,
     paired_bounds=True,
     selective=None,
+    replay_poll=None,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
     measure(tree, role) returns {'passed': bitset or None, ...}. The bitset
     indexes names, and None indicates a broken or missing observation.
     """
-    if budget < 0 or (seconds is not None and seconds <= 0):
-        raise ValueError("negative budget or nonpositive time limit")
+    if budget < 0 or (seconds is not None and (not math.isfinite(seconds) or seconds <= 0)):
+        raise ValueError("negative budget or invalid time limit")
     start = time.monotonic()
     target = (1 << len(names)) - 1
+    polls = 0
+    timed = seconds is not None or replay_poll is not None
+    cutoff = None
+
+    def expired():
+        # With a monotonic clock, one integer describes the entire sequence
+        # of scheduling decisions. Audit can substitute it for the clock.
+        nonlocal polls, cutoff
+        if not timed:
+            return False
+        if cutoff is None:
+            polls += 1
+            if polls == replay_poll or (
+                seconds is not None and time.monotonic() - start >= seconds
+            ):
+                cutoff = polls
+        return cutoff is not None
+
     planner = Planner(space, target, method, seed, policy)
     seen = set()
     # The planner may rank an optimistic upper bound. A measurement
@@ -141,6 +161,7 @@ def solve(
             "trace": trace,
             "attempts": 0,
             "elapsed": time.monotonic() - start,
+            **({"deadline_poll": cutoff} if timed else {}),
             "winner": None,
             "residual": None,
             "exhaustive": False,
@@ -165,7 +186,7 @@ def solve(
         # Reserve at least half of a multi-query budget (rounded down)
         # for the regular planner. Prior votes never contribute pass bits.
         for _ in range(min(8, (budget + 1) // 2)):
-            if seconds is not None and time.monotonic() - start >= seconds:
+            if expired():
                 break
             complete = {m: v for m, v in rows.items() if m not in unknown}
             step = lessons.propose(planner, complete, seen, preferences)
@@ -181,7 +202,7 @@ def solve(
         for mask, why in propagation_proposals(
             space, rows, unknown, target, partial=partial_propagation
         ):
-            if attempts >= budget or (seconds is not None and time.monotonic() - start >= seconds):
+            if attempts >= budget or expired():
                 break
             if mask in seen or digest(space.render(mask)) in cache:
                 continue
@@ -198,7 +219,7 @@ def solve(
         )[:32]
 
         def observe(mask):
-            if seconds is not None and time.monotonic() - start >= seconds:
+            if expired():
                 return None
             return coverage(space.render(mask), rows[mask])
 
@@ -218,7 +239,7 @@ def solve(
                 branch_proposals(space, rows, unknown, target, observe),
             )
         for mask, why in stream:
-            if attempts >= budget or (seconds is not None and time.monotonic() - start >= seconds):
+            if attempts >= budget or expired():
                 break
             if mask in seen or digest(space.render(mask)) in cache:
                 continue
@@ -231,7 +252,7 @@ def solve(
             if attempts >= budget:
                 break
     while winner is None and attempts < budget:
-        if seconds is not None and time.monotonic() - start >= seconds:
+        if expired():
             status = "time_limit"
             break
         step = planner.choose(rows, seen)
@@ -261,9 +282,7 @@ def solve(
                 if not space.valid(smaller):
                     continue
                 if smaller not in seen:
-                    if attempts >= budget or (
-                        seconds is not None and time.monotonic() - start >= seconds
-                    ):
+                    if attempts >= budget or (expired()):
                         break
                     attempts += int(visit(smaller, "reduce", {"remove": bit, "from": winner}))
                 if rows.get(smaller) == target:
@@ -287,7 +306,7 @@ def solve(
             if exhaustive:
                 status = "exhausted"
             break
-        if seconds is not None and time.monotonic() - start >= seconds:
+        if expired():
             exhaustive = False
             status = "inconclusive"
             break
@@ -339,6 +358,7 @@ def solve(
         "attempts": attempts,
         "trace": trace,
         "elapsed": time.monotonic() - start,
+        **({"deadline_poll": cutoff} if timed else {}),
         "exhaustive": exhaustive,
         "residual": residual,
         "universe": len(planner.universe) if planner.complete else None,
