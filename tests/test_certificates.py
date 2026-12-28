@@ -117,3 +117,62 @@ class Certificates(unittest.TestCase):
             self.assertEqual(total["more"], 0)
             self.assertEqual(total["compact_commands"], total["original_commands"])
             self.assertEqual(total["runs"], total["equal"] + total["fewer"])
+
+    def test_live_commands_charge_actual_work_and_preserve_measured_witnesses(self):
+        data = json.loads((RESULTS / "certificate-live.json").read_text())
+        expected = {"1142": (28, 26), "5414": (34, 32), "14248": (91, 79)}
+        self.assertEqual(set(data), set(expected))
+        originals = {}
+        for name in ("production", "transfer"):
+            for line in (RESULTS / (name + ".jsonl")).read_bytes().splitlines():
+                r = json.loads(line)
+                originals[r["instance"].split("-")[-1]] = r
+        for case, record in data.items():
+            archived = originals[case]
+            keys = {
+                archived["base"],
+                *(v["tree"] for v in archived["pool"].values() if "tree" in v),
+            }
+            measured = {p["tree"]: p["bits"] for p in archived["probes"] if p["tree"] in keys}
+            self.assertEqual(set(measured), keys)
+            self.assertEqual(record["table"], measured)
+            names = record["names"]
+            full = (1 << len(names)) - 1
+            a, b = expected[case]
+            self.assertEqual(
+                [r["arm"] for r in record["trials"]], ["original", "both", "both", "original"]
+            )
+            self.assertEqual(len({r["witness"] for r in record["trials"]}), 1)
+            for cost, row in zip((a, b, b, a), record["trials"], strict=True):
+                self.assertEqual(row["cost"]["test_processes"], cost)
+                self.assertEqual(row["cost"]["recovery_model_calls"], 0)
+                self.assertIsNone(row["cost"]["total_agent_usd"])
+                self.assertEqual({r[1] for r in row["rows"]}, keys)
+                charged = 0
+                earlier = {}
+                for role, tree, score, unknown in row["rows"]:
+                    self.assertEqual(score, measured[tree] & ~unknown)
+                    if role == "resolve":
+                        charged += earlier[tree].bit_count()
+                    else:
+                        charged += len(names) - unknown.bit_count()
+                    earlier[tree] = unknown
+                self.assertEqual(charged, cost)
+                for _, tree, score, unknown in row["rows"][-2:]:
+                    self.assertEqual(tree, row["witness"])
+                    self.assertEqual(
+                        score.bit_count(), max(r.bit_count() for r in measured.values())
+                    )
+                    self.assertEqual(unknown, 0)
+                residual = row["residual"]
+                core = sum(1 << names.index(key) for key in residual["incompatible"])
+                self.assertTrue(all(core & ~r for r in measured.values()))
+                self.assertTrue(residual["core_minimum_cardinality"])
+                self.assertEqual(
+                    core.bit_count(),
+                    min(
+                        mask.bit_count()
+                        for mask in range(1, full + 1)
+                        if all(mask & ~v for v in measured.values())
+                    ),
+                )
