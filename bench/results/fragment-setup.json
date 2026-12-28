@@ -1,0 +1,434 @@
+{
+  "controls-v2": {
+    "chars-base": {
+      "amend": {
+        "checks": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 2.2129400000000006,
+          "wall": 59.78208695899957
+        },
+        "log": "16cdd214fafa7c8448e8324475fed7d2b747efc18c03efb0e77612e79306a161",
+        "status": 0
+      },
+      "build": {
+        "cumulative": {
+          "cpu": 2.188638,
+          "wall": 59.02087120900251
+        },
+        "log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": 0
+      },
+      "gate": {
+        "cumulative": {
+          "cpu": 2.228225,
+          "wall": 59.955466209001315
+        },
+        "log": "1adab74163c12721afc145cf09c94064d9e913a607153c3be94bef691c107696",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 2.20341,
+          "wall": 59.75813183400169
+        },
+        "log": "16cdd214fafa7c8448e8324475fed7d2b747efc18c03efb0e77612e79306a161",
+        "status": 0
+      }
+    },
+    "chars-reference": {
+      "amend": {
+        "checks": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 2.049810000000001,
+          "wall": 49.2486850000023
+        },
+        "log": "16cdd214fafa7c8448e8324475fed7d2b747efc18c03efb0e77612e79306a161",
+        "status": 0
+      },
+      "build": {
+        "cumulative": {
+          "cpu": 2.0281540000000007,
+          "wall": 48.92554508300236
+        },
+        "log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": 0
+      },
+      "gate": {
+        "cumulative": {
+          "cpu": 2.063981,
+          "wall": 49.300527082999906
+        },
+        "log": "1adab74163c12721afc145cf09c94064d9e913a607153c3be94bef691c107696",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 2.0407919999999997,
+          "wall": 49.23397399999885
+        },
+        "log": "16cdd214fafa7c8448e8324475fed7d2b747efc18c03efb0e77612e79306a161",
+        "status": 0
+      }
+    },
+    "data-base": {
+      "gate": {
+        "cumulative": {
+          "cpu": 0.7661699999999998,
+          "wall": 10.115534542001114
+        },
+        "log": "b1038fcab217e8faac1f16f0c9b0114d60189f40312250a689ae5c26e7fe7705",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 0.4208469999999999,
+          "wall": 4.2464168750011595
+        },
+        "log": "73efc0da780a79d93743ed8f0b020313fb087eb9a5b28d98e4b5ebb45f4ad706",
+        "status": 0
+      }
+    },
+    "data-reference": {
+      "gate": {
+        "cumulative": {
+          "cpu": 0.5921729999999998,
+          "wall": 12.186887040999864
+        },
+        "log": "b1038fcab217e8faac1f16f0c9b0114d60189f40312250a689ae5c26e7fe7705",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 0.2552079999999999,
+          "wall": 6.895218083001964
+        },
+        "log": "73efc0da780a79d93743ed8f0b020313fb087eb9a5b28d98e4b5ebb45f4ad706",
+        "status": 0
+      }
+    },
+    "names-base": {
+      "gate": {
+        "cumulative": {
+          "cpu": 0.09086300000000014,
+          "wall": 1.5752881250009523
+        },
+        "log": "206b3efbde0a535a0c9c443f727d2ea40cdb04cd2ed45d5f53aaf294fa537d1b",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 0.04794300000000007,
+          "wall": 0.6869000830010918
+        },
+        "log": "d5d502016f001065e8730a5fedf8f8b8a6cf6b6983f1b79a88d64dbed5e317d0",
+        "status": 0
+      }
+    },
+    "names-reference": {
+      "gate": {
+        "cumulative": {
+          "cpu": 0.12328300000000003,
+          "wall": 6.370874000000185
+        },
+        "log": "206b3efbde0a535a0c9c443f727d2ea40cdb04cd2ed45d5f53aaf294fa537d1b",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          false,
+          false,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 0.08599900000000016,
+          "wall": 5.3579560830003174
+        },
+        "log": "d5d502016f001065e8730a5fedf8f8b8a6cf6b6983f1b79a88d64dbed5e317d0",
+        "status": 0
+      }
+    },
+    "nested-base": {
+      "build": {
+        "cumulative": {
+          "cpu": 1.6834460000000018,
+          "wall": 37.59793575000003
+        },
+        "log": "aed83654c42d99d064a782e9cf3c0672e390b06a814deb33ce762e77889f651d",
+        "status": 0
+      },
+      "gate": {
+        "cumulative": {
+          "cpu": 1.7006479999999993,
+          "wall": 38.081096041998535
+        },
+        "log": "8e3ead13561c07d68d3a92e58289b7b07ec9b794ec08c97080c074dd65427edb",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          false,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 1.692508000000002,
+          "wall": 38.06863420899754
+        },
+        "log": "5dd7fbc290222eed0baf374a80622d7e501e113051d964089f00b0a471a24f34",
+        "status": 0
+      }
+    },
+    "nested-reference": {
+      "build": {
+        "cumulative": {
+          "cpu": 1.5690090000000012,
+          "wall": 34.04597891699814
+        },
+        "log": "aed83654c42d99d064a782e9cf3c0672e390b06a814deb33ce762e77889f651d",
+        "status": 0
+      },
+      "gate": {
+        "cumulative": {
+          "cpu": 1.5873100000000004,
+          "wall": 34.298939000000246
+        },
+        "log": "8e3ead13561c07d68d3a92e58289b7b07ec9b794ec08c97080c074dd65427edb",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          false,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 1.5783980000000035,
+          "wall": 34.28733391700007
+        },
+        "log": "5dd7fbc290222eed0baf374a80622d7e501e113051d964089f00b0a471a24f34",
+        "status": 0
+      }
+    },
+    "ranges-base": {
+      "build": {
+        "cumulative": {
+          "cpu": 2.6532500000000008,
+          "wall": 74.36379566600226
+        },
+        "log": "20ef891826feb48ad3d4bd7b16f90d3063b0f29fa91ca56d6344e2d3ed82890c",
+        "status": 1
+      }
+    },
+    "ranges-reference": {
+      "build": {
+        "cumulative": {
+          "cpu": 1.917848000000001,
+          "wall": 42.36833687500257
+        },
+        "log": "20ef891826feb48ad3d4bd7b16f90d3063b0f29fa91ca56d6344e2d3ed82890c",
+        "status": 1
+      }
+    }
+  },
+  "controls-v3": {
+    "chars-reference": {
+      "amend": {
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 1.6699919999999997,
+          "wall": 36.32885545799945
+        },
+        "log": "4f1b1f49452021f655885b44ffec441a27386156b04ba99886ff4a50459e3d46",
+        "status": 0
+      },
+      "build": {
+        "cumulative": {
+          "cpu": 1.652253,
+          "wall": 36.04175466699962
+        },
+        "log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+        "status": 0
+      },
+      "gate": {
+        "cumulative": {
+          "cpu": 1.680809,
+          "wall": 36.343793000000005
+        },
+        "log": "b6792e11be73effafaeb22b647cb02d6b1916603d19e6a2a191d78cd2d94c46e",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 1.6630340000000001,
+          "wall": 36.31335570800002
+        },
+        "log": "278279bc84a4f5d314d2fa0062df6976533842000344166fde5e51bf297d57c2",
+        "status": 0
+      }
+    },
+    "data-reference": {
+      "gate": {
+        "cumulative": {
+          "cpu": 0.5275150000000001,
+          "wall": 8.950371333998191
+        },
+        "log": "0f92457b0c06be1accb2bcb37e3d8be88f875404c7939cca4500854d85948e60",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 0.27511699999999994,
+          "wall": 4.097022750000178
+        },
+        "log": "912b299674587f37984ec4ee51a7c31d17025760ef87b5bc8926dac2cc1cde3a",
+        "status": 0
+      }
+    },
+    "names-reference": {
+      "gate": {
+        "cumulative": {
+          "cpu": 0.10266000000000008,
+          "wall": 0.3806971670019266
+        },
+        "log": "a6838f679410de8bb532bfa40b323724bb91e34a3badfb33c1b58319cbc17d52",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 0.06586000000000003,
+          "wall": 0.27717137500076205
+        },
+        "log": "912b299674587f37984ec4ee51a7c31d17025760ef87b5bc8926dac2cc1cde3a",
+        "status": 0
+      }
+    },
+    "nested-reference": {
+      "build": {
+        "cumulative": {
+          "cpu": 1.6508440000000002,
+          "wall": 37.95969979199799
+        },
+        "log": "aed83654c42d99d064a782e9cf3c0672e390b06a814deb33ce762e77889f651d",
+        "status": 0
+      },
+      "gate": {
+        "cumulative": {
+          "cpu": 1.6661510000000002,
+          "wall": 38.28032191699822
+        },
+        "log": "91330beec230d7292b411a2708e5c496c6b42c4b0edfbabba84419baa6ea3cbe",
+        "status": 0
+      },
+      "probe": {
+        "checks": [
+          true,
+          true,
+          true
+        ],
+        "cumulative": {
+          "cpu": 1.659847,
+          "wall": 38.252712541998335
+        },
+        "log": "e741ec5bf74b0b52380fe358694479e438f03f090e747f9de40b2c69cf28f976",
+        "status": 0
+      }
+    },
+    "ranges-reference": {
+      "build": {
+        "cumulative": {
+          "cpu": 1.519914,
+          "wall": 30.9275482080011
+        },
+        "log": "dd78742f81f93fdc02a30289cd482cb84d1ddbca1ab54373c05c03b267f66700",
+        "status": 1
+      }
+    }
+  },
+  "v1": {
+    "cpu": null,
+    "log": "51064c7c10229f1f84eccccb44bb34c49d0bec4a2c7967b693dcff3cac79309c",
+    "wall": null
+  }
+}

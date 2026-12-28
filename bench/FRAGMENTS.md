@@ -54,3 +54,54 @@ failed setups and unsupported cases. This is a selected, historical study.
   unrecorded intermediate trees. Account for setup and import, checks,
   generation, search, failures and repeat costs. Retain unknown timing
   and pricing explicitly. A structural gain cannot establish a recovery.
+
+## Calibration before candidate execution
+
+The [archive screen](fragment_screen.py) found 36 partial outputs in
+13 of 56 trajectories. Git reproduced every one. We checked each file
+against both object ID prefixes in the archived diff. Seven episodes
+supplied 12 versions absent from the base and the same worker's complete
+observations. The Jekyll cases supplied one and four, fmt supplied zero
+and two, Terraform supplied two and Lombok supplied three. The other
+43 episodes supplied no eligible partial event. One complete diff from
+Lombok 3674 was rejected. The [records](results/fragment-screen.json)
+include every episode, earlier recorded costs, both import times where
+there was a partial diff and the original error label.
+
+We inspected submitted source changes before candidate execution. Initial
+control trials found two distinct problems. Apple Clang 21 rejected old
+fmt headers in C++23 constant evaluation. A temporary setup script ran
+Git inside a parent repository and the changes did not land, despite
+a zero exit status. A byte comparison exposed the missing change. The
+revised controls apply in an isolated directory with Git discovery
+stopped at its parent and check the new file ID for every hunk group.
+[Setup receipts](results/fragment-setup.json) preserve the initial
+untimed log digest, the second attempt (all its reference rows are
+invalid) and the corrected reference executions. They are separate
+from the timed comparison.
+
+* Both Jekyll controls now discriminate. Use Ruby 2.6.10, the real
+  document, drop, data reader and regenerator code for the relevant
+  tasks, a minimal Liquid interface and filesystem fixtures. Build a
+  fresh reader and regenerator for each simulated build. The 8771
+  reference adds its own DataHash and DataEntry helpers to track
+  access from a page. The independent checks exercise 20 file names
+  and 24 build sequences including unrelated changes.
+* **Both fmt assignments remain unscored on the original contract.**
+  On 3158 even the upstream control cannot compile the transformed
+  range example on this host. On 3863 the literal issue example expects
+  bare text for `s`. The upstream test instead expects surrounding
+  quotation marks. The reference fails two public checks on the
+  original interpretation. Keep those failures. Before any candidate
+  run, add separate diagnostic comparisons with header-only C++17.
+  On 3158 follow the upstream nested-character vector regression,
+  checking 35 other formats and inputs against the reference. On 3863
+  adopt the upstream quotes, checking 108 other outputs on vectors and
+  lists. These diagnostic results do not replace the two primary cases.
+* Run all ten methods under the limits above. For each method keep
+  ordered tree identities and measured planning cost. The file-only
+  baseline applies entire observed files to measured anchors. Unranked
+  uses the same edits with that step disabled. An explicit C++ error
+  in a candidate header rejects the program. Other execution problems
+  remain unknown. Check every public answer twice, including selections.
+  Grade only after writing the public decisions to disk.

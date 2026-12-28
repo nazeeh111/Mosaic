@@ -14,26 +14,41 @@
   "fmtlib__fmt-3158": {
     "base": "80f8d34427d40ec5e7ce3b10ededc46bd4bd5759",
     "documents": {
+      "gold.patch": "3801e073c48baa16573903620c40840967cd55cc9efb7e90258aa5b0a542bb00",
       "problem_statement.md": "cd4c4081a3bd6237d1755fce60ae3513831b64e29b15e588311e99c0ae11acc9",
-      "task.yaml": "e6d83e6d7d1ed5b8c4b9818fb3aca18cc15ef29b3e0fe15a34eef7728ac5a209"
+      "task.yaml": "e6d83e6d7d1ed5b8c4b9818fb3aca18cc15ef29b3e0fe15a34eef7728ac5a209",
+      "test.patch": "dd768202c53ca779ff9ab209974be3af6ec9927882469f738caaec4b50e5195c",
+      "tests.json": "ad38bbf9544241be33817894369cd7a92f8c4d9c20a028af9b48daf09e9b94d0"
     },
     "files": {
       "include/fmt/core.h": "7cc114c38bd75bf9ab844952a59ea0777ff50dbd3cf5dce131579c5da857a5c6",
       "include/fmt/ranges.h": "91818bdf139aad4163a7cb8d58e0c3fb1fd1f20043a85e15440c52a813faea67"
     },
-    "repo": "fmtlib/fmt"
+    "repo": "fmtlib/fmt",
+    "support": {
+      "include/fmt/format-inl.h": "104f333eec7a45feb03e8edd68dd1dfc083b44b4bcfa5d99b5b0ddb284707d00",
+      "include/fmt/format.h": "9292f7abcd8da7629de1eeb69ff181a23b0ccf156bc1821b1839ed81417de76d"
+    }
   },
   "fmtlib__fmt-3863": {
     "base": "dfe5b12c08dfa803fe5a275b380991df25f4b52d",
     "documents": {
+      "gold.patch": "c402ee9902b4ae9df3f13f0c2d9560da35e7f39befe29d044248335b950960ac",
       "problem_statement.md": "3f0b61f8878f6a4b403974594b4925dae662eda80fbf8e3330103a38cba396fe",
-      "task.yaml": "43071d4ab0c793d026ec362ad3828ed75b0e919fe0ed7a726417f8e7b5cf4608"
+      "task.yaml": "43071d4ab0c793d026ec362ad3828ed75b0e919fe0ed7a726417f8e7b5cf4608",
+      "test.patch": "05046cda006cee75fba27a4601c76edf4a107b28e9091455dd2417a9019bd900",
+      "tests.json": "b95782813fe8e16d0ba206df619a450b3317ece9fa99627b3a626793788f4631"
     },
     "files": {
       "include/fmt/base.h": "aef363200656cbc094c2989439978429e5ecbeb8bf1d8b298e1abe88f8cee7e6",
       "include/fmt/ranges.h": "1ee688e552394ea8698d0ba1e3b5113c2b648108e73cca7c284a0628ab6096cf"
     },
-    "repo": "fmtlib/fmt"
+    "repo": "fmtlib/fmt",
+    "support": {
+      "include/fmt/core.h": "b2b6692145b11c7c2774db106078c97575a47d18e80c7783c68566475325ebb4",
+      "include/fmt/format-inl.h": "8d203090e953a4002a303aa747c8006e2edba05a6980b3305126e8958670ef5e",
+      "include/fmt/format.h": "151e39a7ce05ec3b0e0930999fc3fda00f987d24aa99d907b163c788a3c38ca3"
+    }
   },
   "hashicorp__terraform-34900": {
     "base": "f2e4cb411ed6dfd36fd4f9960a74d8f29c7b8882",
@@ -62,20 +77,29 @@
   "jekyll__jekyll-8761": {
     "base": "310459370ad8bb9c0b574735dcca4868a5f05803",
     "documents": {
+      "gold.patch": "446c5a43994ba007677787999ef1c427bb8bf0d1152706425fea519054e2df83",
       "problem_statement.md": "95e0d9517b1e5bde4c156f146c98dac0db872365589de8bcdb612f55d66ac1be",
-      "task.yaml": "8d666ffa38ba4a02cb59cb31511c37db77f35fc7074b8800f843bf83c13e70e4"
+      "task.yaml": "8d666ffa38ba4a02cb59cb31511c37db77f35fc7074b8800f843bf83c13e70e4",
+      "test.patch": "89caa6cee1a2c3f2aed9f9b4c8481892df2f82ee27f4b5d1feab942acac4acbc",
+      "tests.json": "f8dfc453f4de0beb3f36024242291b1713be8d753d1d20bdce6fe7d422f91d88"
     },
     "files": {
       "lib/jekyll/document.rb": "f26fb22bdec25dcd97e05d5cab212b9ab3463d5e01b46052863a0e42a1c8fa4a",
       "lib/jekyll/drops/document_drop.rb": "5ead16b67d230181e08dd1d4cc4501add527c49b05337b32a49ea348d1a3a241"
     },
-    "repo": "jekyll/jekyll"
+    "repo": "jekyll/jekyll",
+    "support": {
+      "lib/jekyll/drops/drop.rb": "7503e670e50106ed43991c007fc79845c45ae1a1e814c73f8adf1c07d2337beb"
+    }
   },
   "jekyll__jekyll-8771": {
     "base": "d45fb9647761c8c208865f71cedb9f2f0dc26f1d",
     "documents": {
+      "gold.patch": "d84a19b597069a6cb757d78b018dddea8b4566a789763513a334536b014f2384",
       "problem_statement.md": "cbddf99168be47d6985ebf3b8bcc66694a6a65fb886c32056cafaa34952038ad",
-      "task.yaml": "f23508225547dbae5afab480640c916182f59c2371f98fa9030e1b8c533a09fa"
+      "task.yaml": "f23508225547dbae5afab480640c916182f59c2371f98fa9030e1b8c533a09fa",
+      "test.patch": "685bd158aaf1ebe50c8f74bba3bb8e7fe615225afbea54077c3c74834904f19c",
+      "tests.json": "c8b78f86dc8d48439c57bb6ca242d993af8850beb6d6d88f8f5a998889718a85"
     },
     "files": {
       "lib/jekyll/readers/data_reader.rb": "e6bb9f7fd08877dac95150caca91ca3823181637c34f6314773373cda1786c3e",
