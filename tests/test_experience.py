@@ -12,7 +12,7 @@ from mosaic.audit import audit
 from mosaic.cli import main
 from mosaic.edits import Space
 from mosaic.engine import recover, solve
-from mosaic.experience import distill, preferences, receipt, signatures
+from mosaic.experience import Memory, distill, preferences, receipt, signatures
 from mosaic.workspace import canonical, digest, git
 
 
@@ -107,7 +107,18 @@ class ExperienceWorkflow(Project):
             status = main(["--state", str(state), *map(str, args)])
         return status, output.getvalue(), errors.getvalue()
 
-    def test_cli_independent_repositories_and_offline_replay(self):
+    def test_malformed_memory_is_rejected_before_search(self):
+        folder = self.root / "preferences"
+        folder.mkdir()
+        bad = folder / ("0" * 64 + ".mosaic.json")
+        bad.write_text('{"source":"' + "0" * 64 + '"}')
+        with self.assertRaisesRegex(ValueError, "damaged"):
+            Memory(folder, self.ws)
+        self.assertIsNone(self.log.latest())
+        with self.assertRaisesRegex(ValueError, "directory"):
+            Memory(bad, self.ws)
+
+    def test_cli_across_revisions_and_offline_replay(self):
         def stage(name, text, test):
             for filename, data in {**text, "check.py": test}.items():
                 (self.repo / filename).write_text(data)
@@ -140,7 +151,21 @@ class ExperienceWorkflow(Project):
             text_space.base,
             header + "print(json.dumps(dict(x=x==1,y=y==1,z=z==0,w=w==1)))\n",
         )
-        old, folder = recover(source, budget=0)
+        folder_book = self.root / "memory"
+        code_status, output, errors = self.command(
+            source.state, "recover", "--budget", 0, "--memory", folder_book
+        )
+        self.assertEqual(code_status, 1, errors)
+        summary = json.loads(output)
+        self.assertTrue(summary["memory"]["saved"])
+        folder = source.state / "results" / source.latest()
+        old = source.report(source.latest())
+        (item,) = folder_book.glob("*.mosaic.json")
+        before = item.read_bytes()
+        bank = Memory(folder_book, source.ws)
+        self.assertFalse(bank.history)
+        self.assertTrue(bank.finish(source, folder)["kept_first"])
+        self.assertEqual(item.read_bytes(), before)
         report = folder / "report.json"
         self.assertIsNone(old["winner"])
         status, line, errors = self.command(source.state, "distill", report)
@@ -148,6 +173,7 @@ class ExperienceWorkflow(Project):
         self.assertEqual(len(line.splitlines()), 1)
         self.assertNotIn("numbers.py", line)
         self.assertEqual(len(json.loads(line)["votes"]), 3)
+        self.assertEqual(json.loads(line), json.loads(before))
         book = self.root / "memory.jsonl"
         book.write_text(line)
         with self.assertRaises(ValueError):
@@ -168,6 +194,12 @@ class ExperienceWorkflow(Project):
             dest.ws.apply((dest.state / "results" / dest.latest() / "solution.patch").read_bytes()),
             code(1, 1, 0, 0, header="# shifted\n"),
         )
+        status, cold, err = self.command(
+            dest.state, "recover", "--memory", folder_book, "--budget", 1
+        )
+        self.assertEqual(status, 0, err)
+        self.assertEqual(json.loads(cold)["memory"], {"prior_sources": 1, "saved": False})
+        self.assertEqual(before, item.read_bytes())
         book.write_text("unavailable\n")
         latest = dest.state / "results" / dest.latest() / "report.json"
         self.assertTrue(audit(dest, latest)["decision_replay"])

@@ -144,7 +144,14 @@ def parser():
     d.add_argument("plan", type=Path)
     d.add_argument("--policy", type=Path)
     for command in (r, d):
-        command.add_argument(
+        sources = command.add_mutually_exclusive_group()
+        sources.add_argument(
+            "--memory",
+            type=Path,
+            metavar="DIR",
+            help="use earlier preferences and record new evidence from unresolved tasks",
+        )
+        sources.add_argument(
             "--experience",
             type=Path,
             help="rank local edits using distill JSONL from earlier failures",
@@ -177,6 +184,13 @@ def emit(obj):
 def dispatch(args, ledger):
     ws = ledger.ws
     action = args.action
+    if action in ("recover", "drive"):
+        memory = experience.Memory(args.memory, ws) if args.memory else None
+        records = (
+            experience.read(args.experience)
+            if args.experience
+            else (memory.history or None if memory else None)
+        )
     if action == "init":
         emit({"base": ws.revision, "task": ws.key, "state": str(ledger.state), "checks": ws.names})
     elif action == "snapshot":
@@ -238,7 +252,7 @@ def dispatch(args, ledger):
         result, folder = recover(
             ledger,
             method=args.method,
-            experience=experience.read(args.experience) if args.experience else None,
+            experience=records,
             coverage=args.coverage,
             propagate=args.propagate,
             reduce=not args.no_reduce,
@@ -253,6 +267,7 @@ def dispatch(args, ledger):
             {
                 "status": result["status"],
                 "directory": str(folder),
+                **({"memory": memory.finish(ledger, folder)} if memory else {}),
                 "new_over_failed_pool": result.get("new_over_failed_pool"),
                 "attempts": result["attempts"],
                 "first_hit": result.get("first_hit"),
@@ -294,8 +309,10 @@ def dispatch(args, ledger):
             read_json(args.plan),
             policy=read_json(args.policy) if args.policy else None,
             router=read_history(args.history) if args.history else None,
-            experience=experience.read(args.experience) if args.experience else None,
+            experience=records,
         )
+        if memory:
+            result["memory"] = memory.finish(ledger, Path(result["history"][-1]["result"]))
         emit(result)
         return 0 if result["solved"] else 1
     return 0

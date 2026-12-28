@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from .edits import Space, bits
-from .workspace import digest
+from .workspace import canonical, digest
 
 
 def signatures(space):
@@ -133,8 +135,7 @@ def read(path):
     return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
 
-def preferences(space, records, task=None):
-    """Only aggregate non-conflicting votes about edits that exist locally."""
+def _counts(records, task=None, current=None):
 
     def fingerprint(v):
         return isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)
@@ -143,7 +144,6 @@ def preferences(space, records, task=None):
     counts = defaultdict(lambda: [0, 0])
     if not isinstance(records, list) or not records or len(records) > 4096:
         raise ValueError("expected 1 to 4096 experience records")
-    current = digest(space.base)
     for row in records:
         if (
             not isinstance(row, dict)
@@ -174,6 +174,12 @@ def preferences(space, records, task=None):
             ):
                 raise ValueError("invalid experience vote")
             counts[key][int(value[0] < 0)] += 1
+    return counts
+
+
+def preferences(space, records, task=None):
+    """Rank only current edits. Ties provide no preference."""
+    counts = _counts(records, task, digest(space.base))
     result = {}
     for b, key, orientation, _ in signatures(space):
         wins, losses = counts[key]
@@ -229,3 +235,62 @@ def propose(planner, rows, seen, advice):
 
 def queries(trace):
     return sum(r["decision"].get("arm") == "experience" and not r["cached"] for r in trace)
+
+
+class Memory:
+    """An opt-in local directory. Never overwrite a source's first observation."""
+
+    def __init__(self, folder, ws):
+        self.folder = Path(folder)
+        if self.folder.is_symlink() or self.folder.exists() and not self.folder.is_dir():
+            raise ValueError("memory must be a directory, not a file or link")
+        self.source = digest(ws.base)
+        self.size = 0
+        rows = []
+        for path in sorted(self.folder.glob("*.mosaic.json")):
+            if not re.fullmatch(r"[0-9a-f]{64}\.mosaic\.json", path.name):
+                continue
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("expected a regular memory record")
+            self.size += path.stat().st_size
+            if self.size > 4_000_000:
+                raise ValueError("memory exceeds 4 MB")
+            (row,) = read(path)
+            if not isinstance(row, dict) or row.get("source") != path.name[:64]:
+                raise ValueError("memory record does not match its filename")
+            rows.append(row)
+        if rows:
+            _counts(rows)
+        self.history = [r for r in rows if r["source"] != self.source and r["task"] != ws.key]
+
+    def finish(self, ledger, folder):
+        report = ledger.report(folder.name)
+        result = {"prior_sources": len(self.history), "saved": False}
+        if not report["residual"] or report["status"] == "inconclusive":
+            return result
+        record = distill(ledger, folder / "report.json")
+        if not record["votes"]:
+            return result
+        if record["source"] != self.source:
+            raise ValueError("source changed during learning")
+        data = (canonical(record) + "\n").encode()
+        dest = self.folder / (self.source + ".mosaic.json")
+        if dest.exists():
+            return {**result, "kept_first": True}
+        if len(self.history) >= 4096 or self.size + len(data) > 4_000_000:
+            return {**result, "full": True}
+        self.folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self.folder.is_symlink():
+            raise ValueError("memory directory changed")
+        # A reader sees a complete record even if a second writer wins the race.
+        with tempfile.NamedTemporaryFile(dir=self.folder) as pending:
+            pending.write(data)
+            pending.flush()
+            os.fsync(pending.fileno())
+            try:
+                os.link(pending.name, dest)
+            except FileExistsError:
+                return {**result, "kept_first": True}
+        if dest.read_bytes() != data:
+            raise ValueError("memory readback mismatch")
+        return {**result, "saved": True, "votes": len(record["votes"])}
