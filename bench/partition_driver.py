@@ -115,8 +115,11 @@ def run_suite(request, suite, profile, before=None):
     if before:
         before(selected)
 
+    started = set()
+
     class Results(unittest.TextTestResult):
         def startTest(self, test):
+            started.add(test.id())
             if profile is not None:
                 self.active = profile.test(
                     sorted(found).index(test.id()) if "coverage" in request else test.id()
@@ -133,11 +136,24 @@ def run_suite(request, suite, profile, before=None):
     result = unittest.TextTestRunner(stream=stream, verbosity=2, resultclass=Results).run(
         unittest.TestSuite(selected)
     )
-    if result.testsRun != len(selected) or result.unexpectedSuccesses or result.expectedFailures:
+    if result.testsRun != len(started) or result.unexpectedSuccesses or result.expectedFailures:
         raise ValueError(stream.getvalue()[-1000:])
     failures = {getattr(t, "test_case", t).id() for t, _ in result.failures + result.errors}
-    skipped = {t.id() for t, _ in result.skipped}
-    if not (failures | skipped) <= found.keys():
+    skipped = set()
+    classes = {}
+    for test, _ in result.skipped:
+        name = test.id()
+        if name in started:
+            skipped.add(name)
+            continue
+        # unittest reports SkipTest from setUpClass once for the class.
+        # Never infer an individual result merely from an absent method.
+        members = sorted(key for key in found if name == f"setUpClass ({key.rpartition('.')[0]})")
+        if not members or started.intersection(members) or skipped.intersection(members):
+            raise ValueError("unmapped or partial class skip")
+        classes[name] = members
+        skipped.update(members)
+    if not failures <= started or started | skipped != found.keys() or failures & skipped:
         raise ValueError(stream.getvalue()[-1000:])
     output = {
         "labels": found,
@@ -146,6 +162,8 @@ def run_suite(request, suite, profile, before=None):
         "tail": stream.getvalue()[-16000:] if failures else "",
         "passed": {k: k not in failures for k in found if k not in skipped},
     }
+    if classes:
+        output["class_skips"] = classes
     if profile is not None:
         output["profile"] = profile.data
     return output
