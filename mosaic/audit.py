@@ -9,7 +9,7 @@ from pathlib import Path
 from . import experience
 from .diagnosis import contributors, labels, refine
 from .edits import bits
-from .engine import checked_profile, handoff, recall, solve
+from .engine import checked_profile, handoff, recall, recheck, solve
 from .fragments import assemble
 from .workspace import digest
 
@@ -83,7 +83,7 @@ def validated(ledger, path):
     _require(
         report.get("diagnosis", "v1") in ("v1", "bounds-v2", "selective-v3"), "diagnosis version"
     )
-    _require(report.get("handoff_version", 1) in (1, 2), "handoff version")
+    _require(report.get("handoff_version", 1) in (1, 2, 3), "handoff version")
     origins = ledger.snapshots()[: len(report["snapshots"])]
     _require(
         origins == [{k: v for k, v in snap.items() if k != "mask"} for snap in report["snapshots"]],
@@ -288,6 +288,17 @@ def validated(ledger, path):
         _require((report["status"] == "exhausted") == report["exhaustive"], "search scope")
         _legacy_residual(report, space)
     card = None
+    diagnostic = report.get("handoff_version") == 3
+    if diagnostic:
+        _require(report["status"] in ("broken_base", "unstable", "inconclusive"), "recheck status")
+        _require(not (folder / "next.json").exists(), "unexpected handoff")
+        wanted = recheck(ledger, report)
+        if wanted:
+            _require(json.loads((folder / "recheck.json").read_bytes()) == wanted, "recheck")
+            for row in wanted["programs"]:
+                ledger.tree(row["tree"])
+        else:
+            _require(not (folder / "recheck.json").exists(), "unexpected recheck")
     chosen = report["winner"]
     if chosen is None and report["residual"]:
         chosen = report["residual"]["witness"]
@@ -326,7 +337,7 @@ def validated(ledger, path):
                     },
                     "unsuccessful pool",
                 )
-        else:
+        elif not diagnostic:
             card = json.loads((folder / "next.json").read_bytes())
             _require(card == handoff(ledger, report, space), "handoff")
         # Check exact attribution, including the absence of donors for base-only

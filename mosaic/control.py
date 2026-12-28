@@ -37,10 +37,10 @@ def _replay(ledger, card, check=None, *, pair=False):
         raise ValueError("expected the recorded next.json")
     path = Path(card).with_name("report.json")
     _, report, space, task = validated(ledger, path)
-    if not task:
-        raise ValueError("expected a recorded residual task")
     if report["status"] == "inconclusive":
         raise ValueError("inconclusive search, resolve probe errors before retrying")
+    if not task:
+        raise ValueError("expected a recorded residual task")
     origins = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
 
     def fresh():

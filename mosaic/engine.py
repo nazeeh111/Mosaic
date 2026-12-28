@@ -712,7 +712,9 @@ def recover(
     result["cost"]["retained_trials"] = retained
     if retained:
         result["carried_from"] = parent
-    if result["residual"] and result["status"] != "inconclusive":
+    if result["status"] in ("broken_base", "unstable", "inconclusive"):
+        result["handoff_version"] = 3
+    elif result["residual"]:
         result["handoff_version"] = 2
     ws.require_fingerprint(fingerprint)
     result["wall_seconds"] = time.monotonic() - start
@@ -720,14 +722,41 @@ def recover(
     out.mkdir(parents=True, exist_ok=False)
     if patch is not None:
         _write(out / ("solution.patch" if winner is not None else "witness.patch"), patch)
-        if residual:
+        if residual and result["status"] != "inconclusive":
             task = handoff(ledger, result, space)
             _write(out / "next.json", (canonical(task) + "\n").encode())
+    if result.get("handoff_version") == 3 and (task := recheck(ledger, result)):
+        _write(out / "recheck.json", (canonical(task) + "\n").encode())
     _write(out / "report.json", (canonical(result) + "\n").encode())
     ledger.publish(
         out.name, recovered_under=fingerprint if result["status"] == "recovered" else None
     )
     return result, out
+
+
+def recheck(ledger, report):
+    """Give unavailable measurements a replay route, never an agent handoff."""
+    commands = ["mosaic", "--state", str(ledger.state)]
+    tasks = {}
+    events = [r for r in report["trace"] if r["passed"] is None]
+    if report["status"] == "unstable":
+        events.extend(report["confirmations"][-1:])
+    for row in events:
+        oid = row["tree"]
+        tasks[oid] = {
+            "tree": oid,
+            "evidence": row["evidence"],
+            "inspect": [*commands, "inspect", "--evidence", str(row["evidence"])],
+            "verify": [*commands, "verify", "--tree", oid, "--repeat", "2"],
+        }
+    if tasks:
+        return {
+            "task": report["task"],
+            "report": digest(report),
+            "status": report["status"],
+            "programs": list(tasks.values()),
+        }
+    return None
 
 
 def handoff(ledger, result, space=None):

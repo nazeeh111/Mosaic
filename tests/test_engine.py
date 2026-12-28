@@ -162,6 +162,10 @@ raise SystemExit(3)
             )
             report, out = recover(log)
             self.assertEqual(report["status"], "broken_base")
+            recheck = json.loads((out / "recheck.json").read_bytes())
+            (problem,) = recheck["programs"]
+            self.assertEqual(problem["tree"], digest(log.ws.base))
+            self.assertEqual(problem["verify"][-4:], ["--tree", problem["tree"], "--repeat", "2"])
             self.assertIsNone(report["residual"])
             self.assertFalse((out / "next.json").exists())
 

@@ -418,7 +418,28 @@ shows why a new check can change a solution into a small executable task.
 
 ## 5. Handle an unsuccessful search
 
-`next.json` gives the witness tree, behaviors to fix, behaviors to preserve,
+Check `status` before starting a worker. An inconclusive search can
+have a provisional witness and still lack a sound handoff. When a command
+fails to return a verdict, the base is broken or a confirmation changes
+the verdict, look for `recheck.json`. Its `programs` list contains the
+evidence number, tree identity and two command arrays for each affected
+program. Inspect the diagnostic and rerun **only the recorded bytes**
+with the current checker.
+
+```sh
+mosaic inspect --evidence EVIDENCE_NUMBER
+mosaic verify --tree TREE_ID --repeat 2
+```
+
+The receipt uses the same state path. Verification appends measurements
+and never edits the recorded report. Run recovery again after diagnosing
+the cause. A deadline can also leave no measurement to retry. Increase
+the time allowance in that case. On earlier releases a provisional
+`next.json` may still be present after an inconclusive run. Mosaic
+refuses to launch a worker from it.
+
+For a stable unsuccessful search, `next.json` gives the witness tree,
+behaviors to fix, behaviors to preserve,
 a set that was never jointly satisfied, and runnable commands. Its scope
 matters. `observed` means the current evidence alone supports the finding.
 `enumerated` covers the finite compatible combinations under this

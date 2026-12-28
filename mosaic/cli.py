@@ -148,11 +148,14 @@ def parser():
         action="store_true",
         help="recheck and show a minimal recorded change and its losses",
     )
-    v = sub.add_parser("verify", help="execute a contract against a patch or a worktree")
+    v = sub.add_parser(
+        "verify", help="execute a contract against a patch, a worktree or a recorded program"
+    )
     v.add_argument("--repeat", type=int, default=1)
     opt = v.add_mutually_exclusive_group(required=True)
     opt.add_argument("--patch", type=Path)
     opt.add_argument("--worktree", type=Path)
+    opt.add_argument("--tree", help="rerun editable bytes stored under this full tree ID")
     c = sub.add_parser(
         "certify", help="replay the base, pool and solution against a second contract"
     )
@@ -327,6 +330,11 @@ def dispatch(args, ledger):
             {
                 "status": result["status"],
                 "directory": str(folder),
+                **(
+                    {"recheck": str(folder / "recheck.json")}
+                    if (folder / "recheck.json").is_file()
+                    else {}
+                ),
                 **({"memory": memory.finish(ledger, folder)} if memory else {}),
                 "new_over_failed_pool": result.get("new_over_failed_pool"),
                 "attempts": result["attempts"],
@@ -342,7 +350,10 @@ def dispatch(args, ledger):
         return 0 if result["winner"] is not None or result["status"] == "already_passes" else 1
     elif action == "verify":
         patch = args.patch.read_bytes() if args.patch else None
-        tree = ws.apply(patch) if patch is not None else read_tree(args.worktree, ws.base)
+        if args.tree is not None:
+            tree = ledger.tree(args.tree)
+        else:
+            tree = ws.apply(patch) if patch is not None else read_tree(args.worktree, ws.base)
         result = verify(ledger, tree, args.repeat)
         emit(result)
         if any(r["error"] for r in result["runs"]):
