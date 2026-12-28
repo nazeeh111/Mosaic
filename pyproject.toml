@@ -26,7 +26,7 @@ mosaic = "mosaic.cli:main"
 [tool.uv.build-backend]
 module-name = "mosaic"
 module-root = ""
-source-include = ["bench/**", "docs/**", "tests/**", "examples/**", "CONTRIBUTING.md", "SECURITY.md"]
+source-include = ["bench/**", "docs/**", "tests/**", "examples/**", "CONTRIBUTING.md", "CONTINUE.md", "SECURITY.md"]
 source-exclude = ["**/__pycache__/**", "**/*.pyc"]
 
 [tool.ruff]

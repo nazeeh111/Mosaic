@@ -1,0 +1,87 @@
+# Continuing Mosaic
+
+Mosaic keeps the work from a failed coding job, tests proposed repairs
+without a model, and leaves an executable task when recovery misses.
+Use this guide to reproduce the measured behavior or pick up an experiment.
+
+## Start from a clean checkout
+
+Use Python 3.11+ and Git. For the optional adapter, install
+`python3 -m pip install '.[pytest]'` in a virtual environment.
+Run the following commands in the repository root.
+
+```sh
+python3 -B -m unittest discover -s tests -v
+python3 -B examples/quickstart.py
+python3 -B examples/lineage.py --keep lineage-trial
+python3 -B -m bench.verify_experience --summary
+python3 -B bench/check_guards.py
+python3 -B -m bench.witness_examples
+```
+
+Use a new directory for each `--keep` run. The examples create their
+own temporary Git projects. The three evidence checks above use the
+committed measurements offline. A [native reproduction](bench/README.md#reproduce)
+also requires pinned external inputs, interpreters and sometimes
+substantial build time. Follow [execution boundaries](SECURITY.md).
+Inspect the code before running any submitted programs.
+
+For a live project, read [the task guide](docs/usage.md) and
+[worker integrations](docs/agents.md). Commit the tests and identify
+editable paths before importing attempts. Preserve the ledger and its
+`results` directory locally when resuming a job. Check `mosaic inspect`
+and audit its last report before another search or worker launch.
+A task ledger may contain private or discarded code. It does not belong
+in a GitHub issue or a public repository.
+
+## What is established
+
+| Question | Evidence | Decision for the next experiment |
+| --- | --- | --- |
+| Can a contribution disappear between samples? | [Worker tests](tests/test_worker_commits.py) and [Requests 1142](bench/GUARDS.md) recover private Git commits after branch switches. [Gson](bench/CROSS_LANGUAGE.md) has a real abandoned fix. | Measure intermediate implementations separately from terminal selection. A replayed sequence is not the original command history. |
+| Can two failed versions suggest a third? | [Requests](bench/GUARDS.md), [Django and SymPy](bench/PROPAGATION.md) include limits, negative controls, equal budgets and simpler interventions. | Keep Python propagation opt-in. A repair can pass a weak contract and still be wrong. |
+| Can one unresolved task help the next? | [Controlled comparison](bench/EXPERIENCE.md) recovered 101 of 172 failed pools. Adaptive recovered 90. Prior line frequency recovered 99 at lower cost. [Archive coverage](bench/RECURRENCE.md) was sparse. | Keep memory local and optional. Test generalization without exact recurring lines. Charge learning time and report regressions. |
+| What task is justified after a miss? | [Bounded diagnosis](docs/algorithm.md#the-smallest-justified-next-task), [example selection](bench/HANDOFF.md) and [selective tests](bench/CELLS.md). | Use `mosaic reproduce` for a fresh check. Separate an observed minimum from an enumerated one. A skipped test is unknown. |
+| When is another agent worth running? | [Priced routing](bench/ROUTING.md) and [repeat decisions](bench/PORTFOLIO.md) use historical trials. | Keep agent spending explicit. Unknown prices stay unknown. Routing and code recovery answer different questions. |
+
+At `6932e7e`, the local Python 3.13 run with the pytest adapter completed
+218 tests. The wheel and source archive matched the checkout. Each
+installed demo ran three times on Python 3.11, 3.13 and 3.14. The
+[installation receipts](bench/results/installed-6932e7e.json) identify the
+exact builds. These refer to one source revision. Rerun the commands
+on a newer checkout before drawing conclusions about that version.
+
+## Active research
+
+* [Five further Django issues](bench/REBASE.md) test using a different
+  failed attempt as the merge base. Check the protocol and sealed
+  decisions before grading. Preserve the original case list.
+* [Redis stream lag](bench/STREAM_LAG.md) tests a priced two-state C
+  trajectory. The source and trajectory were pinned and both states
+  imported. A socket-based launch was unavailable locally. The next
+  test uses a private standard-input driver linked to the source, with
+  no listener. Do not count a build or a structural match as a recovery.
+* Cross-task ranking needs broader testing. A development pilot using
+  public single-edit wins on other functions recovered 66 of 137
+  reachable development cases, versus 67 with a direct ranking.
+  This exploratory result is a reason to leave the default unchanged.
+  A next question is whether a numeric measure of partial progress
+  helps when many programs fail exactly the same checks. Such a hint
+  must never change the pass criteria.
+
+## Change and verification boundaries
+
+The [evaluation contract](bench/PROTOCOL.md) distinguishes selection,
+a new verified repair, an invalid test environment and an unsuccessful
+search. Save negative measurements and pin the method before evaluation.
+After a failed acceptance test, preserve its original result. If the
+failure becomes a public check, use `mosaic extend` and retain fresh
+checks for certification. Reuse a completed measurement only when its
+identity and evidence match. If an interrupted worker might have
+produced a side effect, inspect it before any retry.
+
+Releases should be built from clean source, tested after installation
+and identified by commit. Public evidence includes pins, reproducible
+commands and reduced measurements. Raw third-party traces, machine
+credentials, private ledgers, build workspaces and installed dependencies
+are intentionally absent.

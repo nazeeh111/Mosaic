@@ -1,0 +1,142 @@
+{
+  "commit": "6932e7ef8a4b13dec8daddc4c1078c9d4b2aa980",
+  "hashes": {
+    "mosaic_recovery-0.1.0-py3-none-any.whl": "8617c225264a888dcf9c1d4c7d9862f021f29d41d3609169041e6d058e17cbdb",
+    "mosaic_recovery-0.1.0.tar.gz": "bc194b56dc6fc9825c0fed63a89e6c389d9fa9c04569c840caea86ad3e03e1d3"
+  },
+  "tracked_files_checked": 322,
+  "demos": {
+    "3.11.15": [
+      {
+        "demo": "quickstart",
+        "repeat": 1,
+        "seconds": 170.06218837500091,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 1,
+        "seconds": 312.07127708400003,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      },
+      {
+        "demo": "quickstart",
+        "repeat": 2,
+        "seconds": 188.5868895420008,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 2,
+        "seconds": 314.51985958300065,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      },
+      {
+        "demo": "quickstart",
+        "repeat": 3,
+        "seconds": 177.82387579199894,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 3,
+        "seconds": 345.14302145799957,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      }
+    ],
+    "3.13.2": [
+      {
+        "demo": "quickstart",
+        "repeat": 1,
+        "seconds": 220.25660891700136,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 1,
+        "seconds": 374.4383385839992,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      },
+      {
+        "demo": "quickstart",
+        "repeat": 2,
+        "seconds": 208.86400770799992,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 2,
+        "seconds": 290.8543118329999,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      },
+      {
+        "demo": "quickstart",
+        "repeat": 3,
+        "seconds": 134.11520699999892,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 3,
+        "seconds": 297.0060207080005,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      }
+    ],
+    "3.14.7": [
+      {
+        "demo": "quickstart",
+        "repeat": 1,
+        "seconds": 217.21712750000006,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 1,
+        "seconds": 257.6433316670009,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      },
+      {
+        "demo": "quickstart",
+        "repeat": 2,
+        "seconds": 114.47667375000128,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 2,
+        "seconds": 266.56584833300076,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      },
+      {
+        "demo": "quickstart",
+        "repeat": 3,
+        "seconds": 155.47476237500086,
+        "output_sha": "1d0cdd03781a9e0e2619aa7699dedb615a8a681d77999a867a4f977eefc806ab",
+        "exit": 0
+      },
+      {
+        "demo": "lineage",
+        "repeat": 3,
+        "seconds": 225.16448412499813,
+        "output_sha": "3ae5c6d6915459c52fe077752b0e225285a12421eb99c4aa2944f366151adf8a",
+        "exit": 0
+      }
+    ]
+  }
+}

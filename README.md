@@ -12,6 +12,8 @@ Mosaic is an experimental, local harness for trusted projects. It writes
 patches and evidence to a private task directory. Your checkout stays as it
 was. Run untrusted code inside your own isolated environment.
 
+[Continue development and reproduce the evidence](CONTINUE.md)
+
 ## Try it offline
 
 With Git and Python 3.11 or later, run
