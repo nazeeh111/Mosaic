@@ -28,6 +28,12 @@ CLI, preserves the first failure, tests a combined repair and applies it in a
 temporary Git repository. A separate check exercises 224 input pairs. Add
 `--keep trial` to inspect the SQLite ledger, residual task, report and patch.
 
+After a miss, run `mosaic reproduce "$R/next.json"` with `R` set to the
+result directory printed by `recover`. It rechecks the witness and finds
+[earlier programs that passed missing checks](docs/usage.md#5-handle-an-unsuccessful-search).
+No agent starts. For a chosen check the receipt shows the gains and
+losses of the closest example.
+
 ## Learn across two failed jobs
 
 Run `python3 examples/lineage.py`. In the first job, no agent can finish

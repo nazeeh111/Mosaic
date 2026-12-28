@@ -96,6 +96,10 @@ def run(root, command):
             assert first["status"] == "exhausted" and first["residual"]["missing"] == ["status"]
             assert first["memory"]["votes"] == 3
             assert mosaic("audit", Path(first["directory"]) / "report.json")["consistent"]
+            receipt = mosaic("reproduce", Path(first["directory"]) / "next.json")
+            assert receipt["contrast"]["check"] == "status"
+            assert receipt["contrast"]["status"] == "not_observed"
+            assert not receipt["checks"]["status"] and receipt["scope"] == "enumerated"
             print(
                 "In release one all eight combinations failed. The only remaining check is status."
             )

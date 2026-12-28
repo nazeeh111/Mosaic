@@ -193,3 +193,91 @@ def refine(rows, unknown, names, exhaustive, *, compact=True, match=True):
 def diagnose(rows, names, exhaustive):
     """A nearest tree and a separate set of jointly incompatible checks."""
     return refine(rows, {}, names, exhaustive)[0]
+
+
+def _eligible(trace, valid):
+    # A resolution supersedes the earlier partial observation of those bytes.
+    latest = {r["tree"]: r for r in trace}
+    return (r for r in latest.values() if r["passed"] is not None and valid(r["mask"]))
+
+
+def examples(trace, names, task, valid):
+    """Cover every demonstrated missing behavior with few recorded programs."""
+    missing = set(task["missing"])
+    wanted = sum(1 << i for i, name in enumerate(names) if name in missing)
+    rows = sorted(
+        _eligible(trace, valid),
+        key=lambda r: (
+            -r["passed"].bit_count(),
+            (task["witness"] ^ r["mask"]).bit_count(),
+            r["mask"],
+        ),
+    )
+    # Transpose the evidence. Each behavior needs at least one of the
+    # trees that actually passed it. Skipped checks supply no edges.
+    providers = {}
+    for i, row in enumerate(rows):
+        for b in bits(row["passed"] & wanted):
+            providers[b] = providers.get(b, 0) | (1 << i)
+    if not providers:
+        return {"by_tree": {}, "minimum_cardinality": True}
+    cover, proved = _conflict(list(providers.values()), compact=True)
+    by_tree = {}
+    for b in bits(cover):
+        row = rows[b.bit_length() - 1]
+        by_tree[row["tree"]] = labels(wanted & row["passed"], names)
+        wanted &= ~row["passed"]
+    return {"by_tree": by_tree, "minimum_cardinality": proved}
+
+
+def contrast(trace, names, task, valid, check=None):
+    """Bound the cost of a missing behavior among admissible measured trees.
+
+    Optimistically fill skipped checks to bound the loss from below.
+    A measured gain with every skipped check counted as lost gives an
+    upper bound and a concrete example. Neither step executes a proposal.
+    """
+    if check is None:
+        check = next(n for n in task["missing"] if n in task["incompatible"])
+    if check not in task["missing"]:
+        raise ValueError("choose a missing check from next.json")
+    focus = 1 << names.index(check)
+    preserved = set(task["preserve"])
+    keep = sum(1 << i for i, name in enumerate(names) if name in preserved)
+    possible = []
+    known = []
+    for row in _eligible(trace, valid):
+        passed = row["passed"]
+        unknown = row.get("unknown", 0)
+        if (passed | unknown) & focus:
+            possible.append((keep & ~(passed | unknown)).bit_count())
+        if passed & focus:
+            known.append(row)
+
+    def rank(row):
+        return (
+            (keep & ~row["passed"]).bit_count(),
+            (keep & row.get("unknown", 0)).bit_count(),
+            (task["witness"] ^ row["mask"]).bit_count(),
+            row["mask"],
+        )
+
+    best = min(known, key=rank, default=None)
+    example = None
+    if best is not None:
+        gain, unknown = best["passed"], best.get("unknown", 0)
+        example = {
+            "tree": best["tree"],
+            "mask": best["mask"],
+            "evidence": best["evidence"],
+            "gains": labels(gain & ~keep, names),
+            "losses": labels(keep & ~(gain | unknown), names),
+            "unmeasured": labels(keep & unknown, names),
+        }
+    return {
+        "check": check,
+        "status": "observed" if known else "unmeasured" if possible else "not_observed",
+        "lower": min(possible, default=None),
+        "upper": rank(best)[0] if best is not None else None,
+        "alternative": example,
+    }

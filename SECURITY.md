@@ -39,6 +39,13 @@ editable source inside the worker directory. Review bundles and reports
 before sharing them. Review absolute file arguments used in cache
 fingerprints. Never put keys or private data into a task or example.
 
+Keep memory directories and JSON Lines exports private too. They
+contain digests and directions. Someone who can guess lines may be
+able to confirm a match. Reports can include the records used for
+ranking. Only accept preferences from sources you trust. A digest
+cannot authenticate the author. `audit` checks the recorded derivation.
+`reproduce` runs the configured tests again with the witness code.
+
 Run CI on isolated hosts with read-only credentials. Never evaluate an
 untrusted pull request with privileged tokens. Follow the
 [GitHub Actions secure use guidance](https://docs.github.com/en/actions/reference/security/secure-use).

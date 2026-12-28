@@ -179,9 +179,9 @@ class Ledger:
         return None
 
     def observed_success(self, fingerprint):
-        """A cheaper retry cannot erase a known pass under the same contract."""
+        """Locate an admissible pass even if a cheaper retry missed it."""
         observations = self.db.execute(
-            "SELECT tree,record FROM evidence WHERE fingerprint=?", (fingerprint,)
+            "SELECT tree,record FROM evidence WHERE fingerprint=? ORDER BY seq DESC", (fingerprint,)
         )
         for oid, raw in observations:
             event = json.loads(raw)
@@ -190,8 +190,8 @@ class Ledger:
                 and not event.get("unknown")
                 and self.ws.admissible(self.tree(oid))
             ):
-                return True
-        return False
+                return oid
+        return None
 
     def disputed(self, report):
         """Check all observations supporting a live diagnosis, including non-witnesses."""

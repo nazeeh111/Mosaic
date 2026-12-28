@@ -76,6 +76,40 @@ edits. A successful deletion restarts reduction. A single-deletion minimum
 is local to the permitted removals and wrapper pairs. A smaller distant
 solution may exist.
 
+## Reusing failed comparisons
+
+Two programs differing by one edit offer evidence about its effect.
+If one gains a check and loses none, give that side a vote. Require
+complete measurements, admissible edits and no other change on the
+same line. Opposite directions in separate contexts on one task cancel.
+The [memory](../mosaic/experience.py) identifies a pair by the path
+and both full line contents, in sorted order. This lets an edit shift
+position or reverse direction. Blank, ambiguous or multi-line changes
+are excluded. Only a distinct task with a different editable base can
+contribute. Matching the signature requires a local edit.
+
+For each match, subtract opposing votes from supporting votes and divide
+by their total. A contrary strict comparison in the current task vetoes
+the preference. Rank by the sum over selected edits, breaking ties in
+favor of fewer edits. Try at most eight guided proposals and at most
+half the budget rounded up. Current tests decide every outcome.
+[The experiment](../bench/EXPERIENCE.md) records regressions as well as
+improvements. [The archive screen](../bench/RECURRENCE.md) explains why
+this option is most promising for repeated work on the same code.
+
+## Following an interface change
+
+With `--propagate` two distinct versions can point at a missing edit.
+The [Python rules](../mosaic/propagation.py) try a new default on a
+matching forwarding function or reuse a later return under a repeated
+guard. At most 16 new edits enter the vocabulary. A wrapper edit
+requires a compatible implementation of the called function. Location
+votes for a guard are recorded separately from source contributions.
+Reusing a return in the base can therefore have zero donated bytes.
+Neither a name match nor a repeated condition guarantees equivalent
+semantics. [A stronger check](../bench/PROPAGATION.md) rejected one
+of the first two solutions and exposed a second useful proposal.
+
 ## Transferring edits with per-test coverage
 
 With `--coverage`, a separate pass can use the same base and failed
@@ -155,6 +189,44 @@ complete traversal of the bounded vocabulary and valid evidence for every
 admissible mask. The enumerator caps results at 4,096 masks and separately
 limits work. A time limit, empty queue or failed command cannot establish
 exhaustion.
+
+## What would a fix cost?
+
+The [contrast](../mosaic/diagnosis.py) compares a missing behavior with
+the checks the witness preserves. Its scope is the admissible programs
+measured in this report. For each tree use the latest observation,
+including any resolution of skipped checks. A broken observation
+cannot supply an alternative.
+
+* **Lower bound.** Give every skipped check a pass. Among programs
+  that could gain the missing behavior, count the fewest preserved
+  checks that must fail. If none could gain it, both bounds are null.
+* **Upper bound.** Give every skipped check a failure. Among programs
+  that actually gained the behavior, choose the fewest possible losses
+  under this pessimistic assumption. Break ties by fewer unmeasured
+  preserved checks, fewer edit differences from the witness and mask.
+  If no gain was measured, this bound is null.
+
+Changing a skipped check from failure to pass can only add eligible
+programs or lower their loss. These two extremes therefore bound the
+minimum in every completion of the table. Equal finite bounds prove
+the count and provide an example attaining it. The receipt keeps the
+measured losses and skipped checks separate. It never assigns a result
+to a skipped check. This statement about the recorded alternatives
+places no cost constraint on an unseen repair.
+
+## A small set of examples
+
+The first missing check may have no example, even when another missing
+check does. For every missing behavior with an actual pass, collect the
+IDs of all programs demonstrating it. A set of programs intersects every
+one of those lists exactly when it demonstrates all the available
+behaviors collectively. Reuse the conflict solver on this transposed
+table. Assign each behavior once to a selected program that passed it.
+If the proof ends early, withhold the minimum flag unless a matching
+lower bound is available. The [replay](../bench/HANDOFF.md) compares
+the results to direct enumeration. An example set has no implication
+about whether its edits can be combined.
 
 ## Which checks can wait?
 

@@ -6,8 +6,9 @@ import json
 import math
 from pathlib import Path
 
-from .audit import audit
-from .engine import recover, verify
+from .audit import audit, validated
+from .diagnosis import contrast, examples
+from .engine import recover
 from .execution import capture, evaluate
 from .portfolio import Plan, money
 from .search import feedback
@@ -20,11 +21,24 @@ def read_json(path):
 
 def resume_point(ledger, card):
     """Require a fresh reproduction before an external command is started."""
+    tree, task, receipt = _replay(ledger, card)
+    return tree, {**task, "examples": receipt["examples"]}
+
+
+def reproduce(ledger, card, check=None):
+    """Replay the witness without dispatching a worker or editing the checkout."""
+    return _replay(ledger, card, check)[2]
+
+
+def _replay(ledger, card, check=None):
+    if Path(card).name != "next.json":
+        raise ValueError("expected the recorded next.json")
     path = Path(card).with_name("report.json")
-    audit(ledger, path)
-    report = read_json(path)
-    if not report.get("residual"):
+    _, report, space, task = validated(ledger, path)
+    if not task:
         raise ValueError("expected a recorded residual task")
+    if report["status"] == "inconclusive":
+        raise ValueError("inconclusive search, resolve probe errors before retrying")
     origins = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
 
     def fresh():
@@ -38,17 +52,21 @@ def resume_point(ledger, card):
             )
 
     fresh()
-    if Path(card).name != "next.json":
-        raise ValueError("expected the recorded next.json")
-    task = read_json(card)
+    if oid := ledger.observed_success(report["fingerprint"]):
+        raise ValueError(f"previous pass found, inspect --tree {oid} and verify before retrying")
     ws = ledger.ws
+    choice = task.get("contrast")
+    if check is not None or choice is None:
+        choice = contrast(report["trace"], ws.names, task, space.valid, check)
+    demonstrated = examples(report["trace"], ws.names, task, space.valid)
     patch = Path(card).with_name("witness.patch").read_bytes()
     if task["task"] != ws.key or task["patch_sha256"] != digest(patch):
         raise ValueError("handoff identity mismatch")
     tree = ws.apply(patch)
     if digest(tree) != task["tree"]:
         raise ValueError("handoff tree mismatch")
-    record = verify(ledger, tree)["runs"][0]
+    record = evaluate(ws, tree, fingerprint=report["fingerprint"])
+    seq = ledger.measure(tree, report["fingerprint"], record)
     current = record["checks"]
     if (
         record["error"]
@@ -58,7 +76,27 @@ def resume_point(ledger, card):
     ):
         raise ValueError("handoff no longer reproduces, recover again")
     fresh()
-    return tree, task
+    return (
+        tree,
+        task,
+        {
+            "status": "reproduced",
+            "task": ws.key,
+            "report": path.parent.name,
+            "scope": task["scope"],
+            "tree": task["tree"],
+            "missing": task["missing"],
+            "preserve": task["preserve"],
+            "incompatible": task["incompatible"],
+            "contrast": choice,
+            "examples": demonstrated,
+            "evidence": seq,
+            "checks": current,
+            "test_processes": len(record["commands"]),
+            "test_wall_seconds": record["elapsed"],
+            "recovery_model_calls": 0,
+        },
+    )
 
 
 def _gate(ws, spec):

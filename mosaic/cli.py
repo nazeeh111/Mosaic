@@ -13,7 +13,7 @@ from pathlib import Path
 from . import __version__, experience
 from .adapters import import_branch, import_trace
 from .audit import audit
-from .control import certify, drive, history_row, read_json, resume_point
+from .control import certify, drive, history_row, read_json, reproduce, resume_point
 from .engine import recover, verify
 from .execution import capture, checkpoint, discover
 from .extension import extend
@@ -127,6 +127,11 @@ def parser():
     r.add_argument("--policy", type=Path)
     distill = sub.add_parser("distill", help="emit one code-free JSONL record from a failed search")
     distill.add_argument("report", type=Path)
+    replay = sub.add_parser(
+        "reproduce", help="recheck a failed witness and show the closest recorded alternative"
+    )
+    replay.add_argument("card", type=Path, metavar="next.json")
+    replay.add_argument("--check", help="focus on a named missing behavior")
     v = sub.add_parser("verify", help="execute a contract against a patch or a worktree")
     v.add_argument("--repeat", type=int, default=1)
     opt = v.add_mutually_exclusive_group(required=True)
@@ -259,6 +264,8 @@ def dispatch(args, ledger):
         emit({"records": ledger.ingest(read_json(args.bundle), args.prefix, retest=args.retest)})
     elif action == "distill":
         print(json.dumps(experience.distill(ledger, args.report), sort_keys=True, allow_nan=False))
+    elif action == "reproduce":
+        emit(reproduce(ledger, args.card, args.check))
     elif action == "recover":
         result, folder = recover(
             ledger,

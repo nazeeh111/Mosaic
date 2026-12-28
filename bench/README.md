@@ -36,6 +36,11 @@ can justify the next task with fewer measurements. On 14 real issue
 tables, the new procedure used 1.34% fewer simulated commands. One
 SymPy issue accounted for nearly all the savings.
 
+[Examples for the next worker](HANDOFF.md) checks how many measured
+programs a developer must inspect to see every demonstrated gain. In 18
+of 32 historical misses at least one example existed. A greedy selection
+matched the verified minimum on both panels.
+
 [Learning from unresolved runs](EXPERIENCE.md) compares cross-task
 preferences against nine alternatives on controlled defects. The
 [archive screen](RECURRENCE.md) finds little opportunity for exact

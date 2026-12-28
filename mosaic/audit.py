@@ -22,6 +22,11 @@ def audit(ledger, path):
     This detects drift or accidental corruption. Trust in the machine that
     produced a local ledger is a separate question.
     """
+    return validated(ledger, path)[0]
+
+
+def validated(ledger, path):
+    """Return the exact report, edit space and card that passed the audit."""
     ws = ledger.ws
     folder = Path(path).parent
     report = json.loads(Path(path).read_bytes())
@@ -30,6 +35,7 @@ def audit(ledger, path):
         (ws.key, ws.revision, ws.names) == (report["task"], report["base"], report["names"]), "task"
     )
     _require(report.get("diagnosis", "v1") in ("v1", "bounds-v2"), "diagnosis version")
+    _require(report.get("handoff_version", 1) in (1, 2), "handoff version")
     originals = []
     recorded = {s["seq"]: s for s in ledger.snapshots()}
     for snap in report["snapshots"]:
@@ -194,6 +200,7 @@ def audit(ledger, path):
                 "single_deletion_minimal",
             ):
                 _require(replay.get(name) == report.get(name), name)
+    card = None
     chosen = report["winner"]
     if chosen is None and report["residual"]:
         chosen = report["residual"]["witness"]
@@ -233,7 +240,7 @@ def audit(ledger, path):
                 )
         else:
             card = json.loads((folder / "next.json").read_bytes())
-            _require(card == handoff(ledger, report), "handoff")
+            _require(card == handoff(ledger, report, space), "handoff")
         # Check exact attribution, including the absence of donors for base-only
         # simplifications. Compute necessity independently via the donor sets.
         sources = {
@@ -246,7 +253,7 @@ def audit(ledger, path):
             for runs in sources.values():
                 common.intersection_update(runs)
             _require(report.get("cross_run_required") is (not common), "cross-run attribution")
-    return {
+    summary = {
         "id": folder.name,
         "status": report["status"],
         "observations": len(trace),
@@ -254,3 +261,4 @@ def audit(ledger, path):
         "consistent": True,
         "task": ws.key,
     }
+    return summary, report, space, card

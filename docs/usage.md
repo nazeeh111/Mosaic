@@ -355,14 +355,50 @@ decomposition. A new edit can change either conclusion.
 
 ```sh
 mosaic audit "$R/report.json"
-mosaic verify --patch "$R/witness.patch"
+mosaic reproduce "$R/next.json"
+```
+
+`reproduce` audits the card, reapplies its witness in a clean copy and
+runs the full contract. Exit 0 means the recorded failure reproduced.
+The receipt includes the new observation number and command cost.
+This adds evidence to the ledger. It leaves the checkout alone and
+starts no worker. Use `--check NAME` to focus on another missing behavior.
+All checks still run so the worker knows what to preserve.
+
+Look at `contrast`. Its default check is the first missing member of
+the incompatible set. If a measured program passed that check,
+`alternative` gives its tree, measured gains, losses and any preserved
+checks it skipped. Retrieve those historical bytes with
+`mosaic inspect --tree TREE_ID`. A lower and upper bound of 1 means
+that, among the measured alternatives, the best way to gain this check
+lost exactly one of the checks the witness passed. An unmeasured check
+never counts as a gain. [How the bounds work](algorithm.md#what-would-a-fix-cost).
+
+The receipt also lists `examples.by_tree`. These historical trees
+collectively demonstrate every missing check that any eligible version
+passed. Each name appears once. Inspect the named trees and compare them
+with the witness. `minimum_cardinality` is true only when Mosaic proved
+the example count minimal. The worker receives this map in its resume
+data. A single tree combining these behaviors may still be missing.
+
+For example, an agent might have repaired empty input by breaking
+round trips. Its earlier code is a useful example of half the solution.
+If only skipped checks could hide a gain, the status is `unmeasured`.
+If every eligible version failed the check, it is `not_observed`.
+Either case leaves room for a new edit.
+
+To authorize a worker after reviewing the evidence, run
+
+```sh
 mosaic run --from-next "$R/next.json" retry -- my-agent '{task}'
 mosaic recover --reuse --budget 16
 ```
 
-The witness check should fail on the named missing behavior. The new worker
-starts from that patch after Mosaic verifies the card and reproduces the
-witness. Inspect command output from the ledger with
+The worker starts from the witness after a fresh replay. If an earlier
+verification already passed under this contract, inspect that tree and
+verify its patch before spending another attempt. A new search, new
+inputs or changed observations can retire the card. Historical reports
+remain available for offline audit. Inspect command output with
 `mosaic inspect --evidence NUMBER`. The report lists these numbers.
 
 | Recovery exit | Meaning |

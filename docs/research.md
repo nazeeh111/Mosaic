@@ -1,6 +1,6 @@
 # Research position
 
-Evidence reviewed through 27 December 2026. Most recent papers below are
+Evidence reviewed through 28 December 2026. Most recent papers below are
 preprints. Their reported results come from different experiments. They
 are design inputs here, never head-to-head Mosaic scores.
 
@@ -58,6 +58,30 @@ uses a different archive and a deterministic [edit transfer](../bench/EXPOSURE.m
 on calibrated states. It pays for two-sided execution data and has no
 new source text available when neither version contains the missing
 behavior. The paper's recovery rates do not serve as a baseline here.
+
+## How much can a failed task teach?
+
+[Harness²](https://arxiv.org/html/2610.14224v1) from Google Cloud AI
+Research and Northwestern separates adaptation on one task from
+improvements accumulated across tasks. The [implementation](https://github.com/google-research/harness2)
+and its propose, probe and compose cycle suggest a useful split here.
+For the current issue, run competing programs and check their joint
+effect. For later issues, save a directional comparison only when both
+programs were measured, differ in a single edit and one improves the
+observed checks without a loss. A search that never produces a complete
+repair can still supply such evidence. Mosaic's adaptation assumes an
+executable contract and spends no inference on the recovery process.
+
+[Getafix](https://arxiv.org/abs/1902.06111) learns contextual repair
+patterns from human fixes. Our first transferable unit is narrower.
+It ranks a local alternative to an existing line. [VibeMemBench](https://arxiv.org/abs/2609.23570)
+highlights the difference between useful prior knowledge and actual
+improvement in repository tasks. We compare the resulting programs
+to a line-frequency baseline, charge the failed attempts and measure
+how often this evidence could recur. The [controlled gain](../bench/EXPERIENCE.md)
+and [rare cross-issue matches](../bench/RECURRENCE.md) support keeping
+memory optional. Neither experiment compares current model-backed
+harnesses head to head.
 
 ## Borrowing tools from other fields
 

@@ -9,7 +9,7 @@ from dataclasses import asdict
 from . import experience as lessons
 from .analogy import propose as assignment_proposals
 from .branches import propose as branch_proposals
-from .diagnosis import refine
+from .diagnosis import contrast, refine
 from .edits import Edit, Space, bits
 from .execution import evaluate, profile
 from .influence import on_demand, proposals
@@ -613,6 +613,8 @@ def recover(
     result["cost"]["retained_trials"] = retained
     if retained:
         result["carried_from"] = parent
+    if result["residual"] and result["status"] != "inconclusive":
+        result["handoff_version"] = 2
     ws.require_fingerprint(fingerprint)
     result["wall_seconds"] = time.monotonic() - start
     out = ledger.state / "results" / digest(result)[:20]
@@ -620,18 +622,18 @@ def recover(
     if patch is not None:
         _write(out / ("solution.patch" if winner is not None else "witness.patch"), patch)
         if residual:
-            task = handoff(ledger, result)
+            task = handoff(ledger, result, space)
             _write(out / "next.json", (canonical(task) + "\n").encode())
     _write(out / "report.json", (canonical(result) + "\n").encode())
     ledger.publish(out.name)
     return result, out
 
 
-def handoff(ledger, result):
+def handoff(ledger, result, space=None):
     ws = ledger.ws
     residual = result["residual"]
     witness_row = next(row for row in reversed(result["trace"]) if row["tree"] == result["tree"])
-    return {
+    card = {
         "goal": ws.spec["goal"],
         "search_status": result["status"],
         "evidence": [
@@ -651,6 +653,11 @@ def handoff(ledger, result):
         **residual,
         "check": ["mosaic", "--state", str(ledger.state), "verify", "--worktree", "."],
     }
+    if result.get("handoff_version") == 2:
+        path = ledger.state / "results" / digest(result)[:20] / "next.json"
+        card["reproduce"] = ["mosaic", "--state", str(ledger.state), "reproduce", str(path)]
+        card["contrast"] = contrast(result["trace"], ws.names, residual, space.valid)
+    return card
 
 
 def verify(ledger, tree, repeat=1, *, patch=None):
