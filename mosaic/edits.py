@@ -282,6 +282,7 @@ class Space:
         propagate=False,
         scoped=True,
         fragments=(),
+        project=True,
     ):
         self.base = base
         self.required = requires or {}
@@ -330,6 +331,7 @@ class Space:
                 self.branches[bit] = site
                 self.items[bit] = edit
                 index[edit] = bit
+        self.project = project and scoped and propagate and expand
         self.propagated = {}
         if propagate and expand:
             from .propagation import alternatives as extensions

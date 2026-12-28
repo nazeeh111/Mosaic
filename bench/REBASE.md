@@ -138,3 +138,112 @@ to fail on the base. Always retain skips. An error before a method can
 run counts as unavailable. The control and gate records are kept apart
 from public search. Each case must have a published decision for every
 arm before any candidate is submitted to these tests.
+
+## Results
+
+**One new passing repair on five assigned issues.** Both the alternate
+and repository-only merge bases reached it on their first proposal.
+The second method had less planning overhead. There is no evidence in
+this test for enabling alternate merge bases by default. The default
+adaptive method found no new repair. Additive search, crossover and
+seeded random search recovered the same program with more proposals.
+
+The [public decisions](results/fresh-search.json.gz) were published in
+`2ef3376` before the [independent grades](results/fresh-grades.json.gz).
+The ten methods used the same 56 distinct inputs. Of 150 original
+submission slots, 58 were eligible, 50 previously reported successful,
+37 outside scope, two unapplied, two missing or invalid and one too
+large. Two eligible submissions duplicated a tree. Every distinct
+input failed the independent gate. All five bases failed touched tests.
+The corresponding upstream implementations passed both suites. No
+independent methods were skipped.
+
+| Issue | Inputs | Mapped tests | Result |
+| --- | ---: | ---: | --- |
+| 14155 | 21 | 5 | Every arm selected the same public success. It failed two independent tests. |
+| 14608 | 3 | 75 | Five methods nominated the same new passing patch. |
+| 14725 | 13 | 43 | Every method missed. Excluding this previously exposed case leaves one new repair on four assignments. |
+| 15741 | 3 | 32 | All methods missed. |
+| 15916 | 16 | 9 | No answer. Six arms encountered at least one unavailable measurement. |
+
+On **Django 14608**, the inputs passed 71, 71 and 73 of 75 upstream
+methods. One fixed the initial creation of an error list. Another fixed
+the list created on a validation exception, but also altered initialization.
+Combining only the relevant edits gave a different tree (`9c5d050b`)
+from every input and the upstream source. It passed all 75 tests on two
+fresh Git applications. This is a test-scoped recovery. Further checks
+on unusual error classes could still reject it.
+
+### Work charged to each policy
+
+| Policy | New | Rejected | Miss | Inconclusive | Proposals | Public / gate | Search s | Gate s | Child CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Alternate bases | 1 | 1 | 3 | 0 | 25 | 86 / 63 | 2,410 | 3,033 | 209.5 |
+| Repository base | 1 | 1 | 3 | 0 | 25 | 86 / 63 | 1,886 | 3,033 | 209.4 |
+| Adaptive | 0 | 1 | 3 | 1 | 32 | 93 / 61 | 2,256 | 2,747 | 206.8 |
+| Paired | 0 | 1 | 3 | 1 | 32 | 93 / 61 | 2,165 | 2,747 | 206.8 |
+| Whole | 0 | 1 | 4 | 0 | 24 | 85 / 61 | 1,996 | 2,747 | 199.9 |
+| Greedy | 0 | 1 | 3 | 1 | 32 | 93 / 61 | 2,183 | 2,747 | 207.1 |
+| Consensus | 0 | 1 | 4 | 0 | 5 | 66 / 61 | 1,589 | 2,747 | 181.3 |
+| Additive | 1 | 1 | 2 | 1 | 32 | 93 / 63 | 2,151 | 3,033 | 214.9 |
+| Crossover and mutation | 1 | 1 | 2 | 1 | 32 | 93 / 63 | 2,113 | 3,033 | 215.8 |
+| Seeded random | 1 | 1 | 2 | 1 | 29 | 90 / 63 | 2,017 | 3,033 | 210.7 |
+
+Search includes proposal planning and public processes. The two merge
+methods spent 586.0 and 40.9 seconds planning, respectively. Gate time
+includes negative controls and every distinct input. Shared programs
+were measured once and charged to each requesting policy. The table
+counts a rejected nomination as rejected even if another input lacked
+a public verdict. Ten of 238 distinct public measurements were unavailable,
+two on 14155 and eight on 15916. All ten remain charged. The raw
+observations distinguish an exception inside a named behavior from a
+process that produced no valid result.
+
+Positive controls added 431.9 seconds across the five issues. Grading
+checkout preparation including the successful repeat took 263.1 seconds.
+The comparison excludes downloads, data preparation and review. CPU is
+for test subprocesses. Host scheduling delays were substantial. No
+model was called during recovery. The time and price of the original
+agents are unknown. The panels are selected and small, with no estimate
+of general superiority.
+
+### Reproduce
+
+Run `python3 -B -m bench.verify_fresh` from current main for an offline
+recount. The verifier checks the pool, every public trace and verdict,
+controls, complete test sets, patch identities, independent repeats
+and costs. It imports neither Django nor Mosaic. Running this verification
+does not independently execute archived patches.
+
+For live replay use the [native setup](README.md#reproduce), the pinned
+Django sources and a fresh absolute `MOSAIC_BENCH_DATA`. Use a clean
+checkout of `dbcc818` for preparation and public search. Read every
+eligible patch in `fresh/<issue>/review` and inspect the pinned tests
+and dependency setup before running any submitted code. Use a disposable,
+credential-free environment.
+
+```sh
+python3 -B -m bench.fresh_pool --download
+# Review the inputs before continuing.
+python3 -B -m bench.fresh_search 15741 14608 15916 14155 14725
+```
+
+In a clean checkout of `2ef3376`, run the following commands with the
+same data directory. Use your own empty output directory for new
+archives. The search driver refuses to combine different versions
+of the experiment. Use a fresh root for the current sources.
+
+```sh
+mkdir -p work/recount
+python3 -B -m bench.verify_fresh --public --pack "$MOSAIC_BENCH_DATA/fresh" --results work/recount
+python3 -B -m bench.fresh_gate map
+python3 -B -m bench.fresh_gate controls 14608 15741 15916 14155 14725
+python3 -B -m bench.fresh_gate grade 14608 15741 15916 14155 14725
+python3 -B -m bench.verify_fresh --pack "$MOSAIC_BENCH_DATA/fresh" --results work/recount
+```
+
+The scripts use a shared base between candidate measurements on each
+issue. Each test starts a new interpreter. The driver checks the
+source before and after execution, restores the base and confirms
+successful nominations in a new checkout. This arrangement assumes
+trusted reviewed code.
