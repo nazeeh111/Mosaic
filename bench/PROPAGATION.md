@@ -58,3 +58,37 @@ For SymPy repeat [the existing grid](expanded_edges.py) on the recovered
 source and reference, including subclasses and unevaluated calls. Test
 both the returned value and its printed representation. Disclose the
 result of the simpler deletion alternative.
+
+## Amendment after the first independent comparison
+
+The first Django solution passed all four mapped upstream tests twice
+but differed from the upstream fix on 72 of 216 additional cases.
+The reference omits the id attribute for an empty string, False or zero.
+The candidate checked only for None. Preserve this as a rejected first
+answer. Use one extra public command that checks an empty string through
+the helper. A development replay with the extra command has already
+matched the 216 comparisons. The other outcomes under this contract
+have not yet been measured. The SymPy reference varied on four rows in
+two uncontrolled processes. With matched Python hash seeds 0 and 7 the
+three nominated outputs all agreed with the corresponding reference.
+The differences across seeds involved the returned value, not just
+its representation.
+
+Repeat Django from the same sealed original decision for each policy.
+Extend the public task with the single new command and reuse only
+measured rejections. Use a fresh ledger per method, 12 extra proposals
+including reduction, and seed 378. Run adaptive, paired, consensus,
+whole-patch union, additive, random and crossover with and without
+the larger vocabulary. Charge failed searches, audit, verification of
+the runnable handoff on each miss and independent certification of each
+proposal. Report the cost of the common discovery and calibration
+separately. These are second attempts at a known issue.
+
+For a separate final check generate expected markup independently using
+standard library escaping and serialization. Include dates, decimals,
+UUIDs and nested JSON. Check the helper, filter and templates both with
+and without autoescaping. Require every original input and the earlier
+proposed solution to fail this check. Require the historical fix to pass.
+Seal all 14 decisions before grading them. Preserve all rejections. These
+extra inputs can increase confidence in one repair. The issue and the
+kind of missing behavior are now known.
