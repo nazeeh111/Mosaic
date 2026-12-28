@@ -34,7 +34,10 @@ reduced the process count from 35 to 28 in fresh runs.
 [Minimum conflicts](CERTIFICATES.md) test whether a different explanation
 can justify the next task with fewer measurements. On 14 real issue
 tables, the new procedure used 1.34% fewer simulated commands. One
-SymPy issue accounted for nearly all the savings.
+SymPy issue accounted for nearly all the savings. A separate
+[per-command study](CELLS.md) saved 11.86% on the same issue tables
+and 1.57% without that issue. Changing the initial stopping rule means
+the percentages cannot be added.
 
 [Examples for the next worker](HANDOFF.md) checks how many measured
 programs a developer must inspect to see every demonstrated gain. In 18

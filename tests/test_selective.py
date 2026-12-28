@@ -3,9 +3,13 @@
 import json
 import random
 import unittest
+from collections import Counter
 
 from test_engine import Project, tree
 
+from bench.cells import ARMS, assess, initial, larger, primary
+from bench.evidence import read
+from bench.verify_transfer import RESULTS
 from mosaic.audit import audit
 from mosaic.diagnosis import nearest, next_check, refine
 from mosaic.edits import Space
@@ -148,3 +152,60 @@ class SelectiveWorkflow(Project):
         with self.assertRaisesRegex(ValueError, "record bytes"):
             audit(log, out / "report.json")
         self.assertGreater(seq, last["evidence"])
+
+
+class HistoricalTables(unittest.TestCase):
+    def test_replay_counts_and_independent_minimum_checks(self):
+        recorded = read(RESULTS / "cells.json")
+        omissions = {}
+        for panel, stream in (("issues", primary()), ("larger", larger(omissions))):
+            reproduced = assess(stream)
+            frozen = recorded[panel]
+            self.assertEqual(reproduced["orders"], frozen["orders"])
+            self.assertEqual(reproduced["first_losses"], frozen["first_losses"])
+            for case, counts in reproduced["cases"].items():
+                for label, value in counts.items():
+                    if not label.endswith(("_seconds", "_cpu")):
+                        self.assertEqual(frozen["cases"][case][label], value)
+        self.assertEqual(omissions, recorded["larger"]["exclusions"])
+        for panel, size in (("issues", 3300), ("controlled", 8640), ("larger", 10)):
+            report = recorded[panel]
+            total = report["totals"]
+            self.assertEqual(total["runs"], size)
+            self.assertEqual(total["misses"] + total["solves"], size)
+            for key, value in total.items():
+                self.assertAlmostEqual(value, sum(row[key] for row in report["cases"].values()))
+            for arm in ARMS:
+                self.assertEqual(total[arm + "_total"], total["initial"] + total[arm + "_extra"])
+                self.assertGreaterEqual(total[arm + "_extra"], total["lower"])
+                self.assertEqual(total[arm + "_nonminimum"], 0)
+                self.assertEqual(total[arm + "_unproven"], 0)
+            self.assertEqual(total["frequency_equal"], size)
+
+    def test_batching_obligatory_measurements_preserves_real_issue_totals(self):
+        # Run the production scheduling rule, which sometimes chooses a
+        # whole row. The study implements one command per step independently.
+        costs = Counter()
+        for case, _, table, n, splits in primary():
+            names = list(range(n))
+            for early in splits:
+                rows, unknown = initial(table, n, early)
+                costs[case] += n * len(rows) - sum(x.bit_count() for x in unknown.values())
+                if (1 << n) - 1 in table.values():
+                    continue
+                while True:
+                    task, request = refine(rows, unknown, names, False)
+                    if not request:
+                        self.assertEqual(task["witness"], nearest(table))
+                        break
+                    mask, reason = request
+                    index = next_check(rows, unknown, mask, reason, names)
+                    ask = unknown[mask] if index is None else 1 << index
+                    self.assertEqual(ask & unknown[mask], ask)
+                    costs[case] += ask.bit_count()
+                    rows[mask] &= ~ask | table[mask]
+                    unknown[mask] ^= ask
+                    if not unknown[mask]:
+                        del unknown[mask]
+        frozen = read(RESULTS / "cells.json")["issues"]["cases"]
+        self.assertEqual(dict(costs), {case: c["targeted_total"] for case, c in frozen.items()})
