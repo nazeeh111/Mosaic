@@ -103,42 +103,77 @@ def nearest(rows):
     return min(rows, key=lambda m: (-rows[m].bit_count(), m.bit_count(), m))
 
 
-def refine(rows, unknown, names, exhaustive):
-    """Use upper/lower bounds to request only outcome-changing evidence.
+def _conflict(misses, compact):
+    """Choose one smallest explanation. Keep the full frontier for search rules."""
+    if not compact:
+        covers, complete = transversals(misses, limit=256)
+        return covers[0], complete
+    # A single never-passed check is already optimal, even on a wide table.
+    common = misses[0]
+    for edge in misses[1:]:
+        common &= edge
+    if common:
+        return common & -common, True
 
-    rows contains optimistic pass sets. First verify a maximizer. A core
-    computed on known passes alone is a lower bound on the true minimum
-    core size. Its deletion witnesses already passed the required bits.
-    If no optimistic row could satisfy this core, the bound is attained.
-    Otherwise refine one possible counterexample and repeat.
+    # Partition checks by the rows they refute. One representative suffices
+    # for every group. Superset failure rows impose no extra constraint.
+    groups = []
+    used = 0
+    lower = 0
+    edges = minimal(misses)
+    for edge in edges:
+        fresh = edge
+        parts = []
+        for group in groups:
+            shared = group & edge
+            if shared:
+                parts.append(shared)
+                fresh ^= shared
+            if rest := group & ~edge:
+                parts.append(rest)
+        if fresh:
+            parts.append(fresh)
+        groups = parts
+        if not edge & used:
+            used |= edge
+            lower += 1
+    allowed = sum(group & -group for group in groups)
+    covers, complete = transversals((edge & allowed for edge in edges), limit=256)
+    core = covers[0]
+    # Each disjoint failure row needs a separate check. With no common
+    # failure, any valid conflict already needs at least two checks.
+    return core, complete or core.bit_count() == max(lower, 2)
+
+
+def refine(rows, unknown, names, exhaustive, *, compact=True, match=True):
+    """Prove a nearest tree and an incompatible set from partial measurements.
+
+    Rows give optimistic pass sets. The least conflict size on known passes
+    bounds the true minimum from below. A conflict on optimistic passes gives
+    an upper bound. They need not be the same conflict to prove equality.
     """
-    if not unknown:
-        return diagnose(rows, names, exhaustive), None
+    if not rows:
+        return None, None
     best = nearest(rows)
     if best in unknown:
         return None, (best, "witness")
-    known = {m: r & ~unknown.get(m, 0) for m, r in rows.items()}
-    result = diagnose(known, names, exhaustive)
-    core = sum(1 << i for i, k in enumerate(names) if k in result["incompatible"])
+    target = (1 << len(names)) - 1
+    if rows[best] == target:
+        return None, None
+    known = {m: r & ~unknown.get(m, 0) for m, r in rows.items()} if unknown else rows
+    core, complete = _conflict([target ^ v for v in known.values()], compact)
     opportunities = {m: rows[m] for m in unknown if rows[m] & core == core}
     if opportunities:
-        return None, (nearest(opportunities), "core")
-    return result, None
-
-
-def diagnose(rows, names, exhaustive):
-    """Two different certificates. A nearest tree may fail one of several
-    mutually incompatible checks even if each can pass separately.
-    """
-    if not rows:
-        return None
-    target = (1 << len(names)) - 1
-    best = nearest(rows)
-    misses = [target ^ passed for passed in rows.values()]
-    if 0 in misses:
-        return None
-    covers, complete = transversals(misses, limit=256)
-    core = covers[0]
+        if match and complete:
+            other, _ = _conflict([target ^ v for v in rows.values()], compact)
+            if other.bit_count() == core.bit_count():
+                # Every smaller set fits at least one lower row. In particular,
+                # each deletion of the alternate core has a measured witness.
+                core = other
+            else:
+                return None, (nearest(opportunities), "core")
+        else:
+            return None, (nearest(opportunities), "core")
     return {
         "scope": "enumerated" if exhaustive else "observed",
         "witness": best,
@@ -148,8 +183,13 @@ def diagnose(rows, names, exhaustive):
         "core_minimum_cardinality": complete,
         "drop_witnesses": {
             names[b.bit_length() - 1]: next(
-                m for m, v in rows.items() if v & (core ^ b) == core ^ b
+                m for m, v in known.items() if v & (core ^ b) == core ^ b
             )
             for b in bits(core)
         },
-    }
+    }, None
+
+
+def diagnose(rows, names, exhaustive):
+    """A nearest tree and a separate set of jointly incompatible checks."""
+    return refine(rows, {}, names, exhaustive)[0]

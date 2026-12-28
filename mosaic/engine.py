@@ -88,6 +88,7 @@ def solve(
     memory=(),
     coverage=None,
     eager_profiles=False,
+    paired_bounds=True,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -245,7 +246,9 @@ def solve(
     residual = None
     exhaustive = planner.exhausted(rows)
     while winner is None:
-        residual, query = refine(rows, unknown, names, exhaustive)
+        residual, query = refine(
+            rows, unknown, names, exhaustive, compact=paired_bounds, match=paired_bounds
+        )
         if query is None:
             if exhaustive:
                 status = "exhausted"
@@ -483,6 +486,7 @@ def recover(
     masks = dict(zip(unique, space.originals))
     result.update(
         version=1,
+        diagnosis="bounds-v2",
         task=ws.key,
         base=ws.revision,
         names=ws.names,

@@ -95,6 +95,16 @@ executable witness **and** a minimum incompatible set when the repair
 fails. The upper and lower pass sets allow checking both claims against
 a partially measured table.
 
+[KiroLean](https://arxiv.org/abs/2612.33911) connects scoped models of a
+harness to implementation tests through counterexamples. For Mosaic the
+specific risk is claiming a minimum from unexecuted checks. The
+[small-table test](../tests/test_certificates.py) tries every completion
+of skipped outcomes for three checks on a base and two alternative
+programs. The [historical replay](../bench/CERTIFICATES.md) compares
+against independent enumeration of check subsets. These are finite
+checks. The [argument for matching bounds](algorithm.md#which-checks-can-wait)
+specifies the general assumptions.
+
 ## Pricing another attempt
 
 The [December release of g-harness-evals](https://github.com/garrytan/g-harness-evals/releases/tag/all-runs-v1)

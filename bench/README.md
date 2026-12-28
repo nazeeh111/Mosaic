@@ -31,6 +31,11 @@ comparisons each. A static ordering found the same repair.
 On a separate failed search, [on-demand profiling](LAZY.md#fresh-native-result)
 reduced the process count from 35 to 28 in fresh runs.
 
+[Minimum conflicts](CERTIFICATES.md) test whether a different explanation
+can justify the next task with fewer measurements. On 14 real issue
+tables, the new procedure used 1.34% fewer simulated commands. One
+SymPy issue accounted for nearly all the savings.
+
 ## Historic agent submissions
 
 [Protocol](PROTOCOL.md) · [Eligibility and deviations](COHORT.md) ·

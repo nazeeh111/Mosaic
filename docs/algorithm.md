@@ -135,13 +135,26 @@ Two separate questions matter after a miss.
    The card supplies those masks. The smallest core can be different from
    the checks the chosen worker still has to fix.
 
-The procedure removes redundant supersets and bounds intermediate work.
-If it truncates, it minimizes a remaining core by deletion and withholds
-the minimum-cardinality flag. The scope `observed` says only what was
-measured. `enumerated` requires complete traversal of the bounded vocabulary
-and valid evidence for every admissible mask. The enumerator caps results
-at 4,096 masks and separately limits work. A time limit, empty queue or
-failed command cannot establish exhaustion.
+The solver looks for a single check that no observed version passed.
+If one exists, that alone proves a minimum. Otherwise it removes
+redundant failure rows. A row that fails every check failed by another
+row adds no constraint. Checks that occur in the same remaining failure
+rows can be represented by one of them. Substituting a representative
+preserves coverage, and choosing two from one group can never improve
+a minimum. This grouping only concerns the present evidence. It says
+nothing about how the tests will behave on a new program.
+
+The search for this conflict limits the number of retained sets. If it
+truncates, it reduces the selected set by deletion. It still certifies
+minimum size if the result matches a lower bound. Each pairwise disjoint
+failure row needs a different check. With no common failing check, the
+minimum is at least two. Otherwise it withholds the minimum flag.
+
+The scope `observed` says only what was measured. `enumerated` requires
+complete traversal of the bounded vocabulary and valid evidence for every
+admissible mask. The enumerator caps results at 4,096 masks and separately
+limits work. A time limit, empty queue or failed command cannot establish
+exhaustion.
 
 ## Which checks can wait?
 
@@ -159,13 +172,28 @@ without filling the entire matrix.
 1. Find the tree that would be best if all its missing measurements
    passed. If it has unmeasured checks, run them and repeat. When the
    best possible tree has a complete row, it is an actual maximizer.
-2. Find a smallest set of checks that no row's **L** covers. If some
-   row's **U** covers it, the row might disprove the proposed conflict.
-   Complete such a row and repeat from step 1.
-3. When no **U** covers the set, it is incompatible under every completion
-   of the remaining cells. Every smaller set already fits a measured
-   **L** if minimum enumeration completed. If enumeration was truncated,
-   the single-deletion witnesses still prove inclusion minimality.
+2. Seek a minimum conflict on the lower table **L**. If no upper
+   row **U** could satisfy it, it is already proved. Its deletion
+   witnesses come from **L**. A truncated search can still report
+   inclusion minimality without claiming a minimum size.
+3. If an upper row could satisfy that conflict and the lower minimum is
+   proved, try a conflict on the upper table. Any such conflict is valid
+   for the real measurements. If its size equals the lower minimum,
+   **choose this conflict instead**. Every smaller set fits some lower
+   row, so in particular every one-check deletion has a concrete witness.
+   The upper search need not prove its own optimality. If the bounds do
+   not meet, resolve a possible counterexample to the lower conflict
+   and repeat from step 1.
+
+For example, consider checks A, B and C. The base passes only C. A later
+program failed B and C, with A still unmeasured. The base is at least as
+good as the other program even if A passes, and wins the tie. Trying to
+prove that A always fails would require another execution. B already
+failed on both programs. Naming B proves a minimum conflict immediately.
+The next worker still needs to fix **both** A and B on the base and keep
+C passing. See [the replay](../bench/CERTIFICATES.md) for the size of the
+effect and where it vanished. Reports identify the new decision procedure
+as `bounds-v2`. Old reports retain the earlier decision order during audit.
 
 Each repeat resolves at least one partial tree or discards it after an
 indeterminate result. A discarded tree cannot support an exhaustion
