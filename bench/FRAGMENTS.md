@@ -202,3 +202,97 @@ against raw tool outputs without using Mosaic's parser.
 python3 -I -B bench/verify_fragments.py --sources "$SCREEN" --traces "$TRACES" \
   --pack "$SCREEN/study" --screen "$SCREEN/screen.json" --file work/new-comparison.json.gz
 ```
+
+## Exhaustive result and live handoff
+
+On Jekyll 8771, **no program in the 3,072-element search space passed
+both checks**. With the base as witness, the task for a new worker is to
+rebuild the page that read the changed data while leaving the other page
+alone. This is the smallest possible gap in this representation. The
+base passes only the second check and the submission only the first.
+Consequently neither check alone can explain all the failures. The
+historical fix passes both, so the limitation is in the available edits.
+
+| Outcome | Programs |
+| --- | ---: |
+| Stale price after a change, unrelated page left alone | 1,260 |
+| Both pages rebuild after a change | 120 |
+| Extra rebuilds on unchanged inputs | 240 |
+| Missing method | 1,092 |
+| Name lookup error | 360 |
+
+The [second check](fixtures/reader_pair.rb) uses two pages on one site,
+a different data file, a rendered price, and four builds sharing a
+metadata file. The control changes the price only on the page that
+reads it. The original and submitted files reproduce the two opposite
+failures. The first calibration lacked a document class that the upstream
+control refers to when dispatching a dependency. A small stub fixed
+the fixture before enumeration. The second checker reconstructs insertions
+from the archived file displays and pinned base. At each offset it
+independently considers no change or exactly one available insertion.
+It verified all source hashes. The 1,620 programs without an exception
+made identical rebuild decisions for both pages. The other 1,452
+matched the error classes from the first run. No error was graded as
+a working behavior. Both experiments use focused fixtures with the
+real reader and regenerator. Neither runs a complete Jekyll site.
+
+The shortest recorded path from the original witness to a program
+passing the reader check takes four edit operations. Allowing a starting
+program with the same verdicts identifies a **single 23-character
+addition** in the regenerator. In the [record](results/reader.json.gz)
+the starting set of edits is 11 and the ending set is 27. They differ
+only by edit 16. It broadens the page regeneration condition to ask if
+data changed. It lacks the link between that page and the data it read.
+The live `reproduce --pair` check applied the transition with Git, reran
+the witness and both endpoints and reproduced exactly that gain and loss.
+
+### What the interruptions cost
+
+The archive reported $2.1419325 for 86 calls spanning 695.07 seconds.
+Recovery made zero model calls. The first environment produced 1,395
+measurements over 8,251.21 seconds of test time before a restart changed
+the tool path. None entered the new search. Under a fixed path another
+interruption left 738 measurements. The final invocation reused 734
+of those records. It measured the base again, made 2,337 new proposals
+and confirmed the witness twice. Including three later reproduction
+measurements, the fixed environment used 3,081 test processes and
+7,122.81 seconds of test time. Total recorded test time across both
+environments was 15,374.02 seconds for 4,476 processes. Setup, interrupted
+in-flight processes without results and unrecorded overhead make full
+campaign latency and compute price unknown.
+
+The final recovery command alone took 5,549.74 seconds and 578.57 CPU
+seconds. Audit took 33.55 seconds. Reproduction took 42.45 seconds
+including audit and 6.40 seconds of checks. The separate two-page run
+took 491.71 seconds and 51.15 CPU seconds for 3,072 programs plus three
+controls, using one fresh Ruby child per program. The two drivers have
+different instrumentation and workloads. These times cannot establish
+a speedup for equivalent work.
+
+### Verify or reproduce the diagnosis
+
+Run `python3 -B -m bench.verify_reader` offline. Add `--sources "$SCREEN"`
+to reconstruct all programs from the raw files prepared above. The
+[verifier](verify_reader.py) compares all admissible combinations,
+checks the two verdicts, and enumerates every eligible transition
+independently of Mosaic's planner.
+
+For fresh measurements on a Unix host with Ruby and fork support, use
+a fresh screen directory. Inspect the displayed changes and fixtures.
+The first search ran from `7976804`. Audit and pair reproduction ran
+from `3a4ac8a`. Use the same Python executable and PATH throughout.
+
+```sh
+python3 -B -m bench.reader_gap --out "$SCREEN"
+S="$SCREEN/reader-state"
+python3 -B -m mosaic --state "$S" recover --method smallest --budget 4096 --no-reduce --reuse
+# Expected exit 1 with status exhausted. Set R to the printed directory.
+python3 -B -m mosaic --state "$S" audit "$R/report.json"
+python3 -B -m mosaic --state "$S" reproduce "$R/next.json" --pair > "$SCREEN/replay.json"
+python3 -B -m bench.reader_check "$SCREEN" "$R/report.json" --out "$SCREEN/second.jsonl"
+python3 -B -m bench.verify_reader --sources "$SCREEN" --report "$R/report.json" \
+  --second "$SCREEN/second.jsonl" --replay "$SCREEN/replay.json" --file "$SCREEN/checked.json.gz"
+```
+
+Keep the raw receipt private. It contains the proposed change. A single
+uninterrupted run should need fewer executions than this interrupted one.
