@@ -195,6 +195,10 @@ def alternatives(space, *, scoped=True):
         from .projection import conversions
 
         yield from conversions(space, modules)
+    if space.align:
+        from .projection import alignments
+
+        yield from alignments(space)
 
 
 def _explicit(space, mask, site):
@@ -236,6 +240,16 @@ def proposals(space, rows, incomplete, target, *, partial=True):
     for b, site in space.propagated.items():
         supporters = sorted(evidence.intersection(site["support"]))
         if len(supporters) < 2:
+            continue
+        if site["kind"] == "align":
+            left, right = supporters
+            # Rows include optimistic bits. A gain requires a measured
+            # pass on one side and a measured failure on the other.
+            a = rows[left] & ~incomplete.get(left, 0) & ~rows[right]
+            c = rows[right] & ~incomplete.get(right, 0) & ~rows[left]
+            choice = (left & right) | b
+            if a and c and space.valid(choice) and space.parses(choice):
+                yield choice, {"arm": "align", "edit": b, "voters": supporters, "gains": [a, c]}
             continue
         if site["kind"] == "scope":
             from .guard_scope import complementary

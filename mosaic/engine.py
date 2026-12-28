@@ -680,7 +680,7 @@ def recover(
             r["decision"].get("arm") == "fragment" and not r["cached"] for r in result["trace"]
         )
     if propagate:
-        result["propagation_version"] = 4
+        result["propagation_version"] = 5
         result["propagated"] = {str(b): site for b, site in space.propagated.items()}
     if experience is not None:
         result["experience"] = experience

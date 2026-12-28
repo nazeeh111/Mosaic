@@ -331,6 +331,32 @@ detect unintentional drift and assume a trusted machine.
 
 ## 4. Add a counterexample without losing earlier work
 
+When a separate gate rejects a proposed solution, you can ask Mosaic
+to turn the observed failures into a new task.
+
+```sh
+mosaic certify "$R/report.json" --gate acceptance.json --refine-to .mosaic/revised
+# On a stable rejection the exit code is 1. Check for a refinement in the receipt.
+mosaic --state .mosaic/revised recover --reuse --budget 24
+```
+
+Use individual gate commands with new names, the same checked-out files
+and environment epoch, at least two confirmations and an unused destination.
+The gate must reject the base. An accepted solution, an unavailable check
+or disagreeing measurements of the same program leave no new state. The
+original report stays intact.
+
+For every graded program that passed the public checks and failed the
+gate, Mosaic records the gate checks that rejected it. It selects commands
+that collectively reject all these observed false positives. The receipt's
+`refinement` lists those programs in `blocked` and the selected `checks`.
+`minimum_cardinality` means that no smaller subset of these commands covers
+those rows. A bounded search can return a valid cover without proving
+optimality. Other programs can still pass the reduced checks and fail the
+original gate. Reserve a fresh gate for the next independent evaluation.
+
+### Supply checks manually
+
 Suppose the proposed patch passes the issue checks and then fails an
 extra regression. Put a reviewed command for that behavior in
 `counterexample.json`. Use a name that is new to the task.

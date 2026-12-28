@@ -8,8 +8,31 @@ import tempfile
 from pathlib import Path
 
 from .audit import validated
+from .diagnosis import _conflict, labels
 from .ledger import Ledger
 from .workspace import canonical, digest, expand, validate_spec
+
+
+def rejection_cover(table):
+    """Hit each observed false positive using only individually runnable checks."""
+    if not table:
+        raise ValueError("expected at least one rejected public pass")
+    names = sorted(next(iter(table.values())))
+    misses = []
+    for checks in table.values():
+        if (
+            sorted(checks) != names
+            or any(type(v) is not bool for v in checks.values())
+            or all(checks.values())
+        ):
+            raise ValueError("expected the same complete rejecting checks for each tree")
+        misses.append(sum(1 << i for i, n in enumerate(names) if not checks[n]))
+    core, proved = _conflict(misses, compact=True)
+    return {
+        "checks": labels(core, names),
+        "minimum_cardinality": proved,
+        "blocked": sorted(table),
+    }
 
 
 def stronger(spec, extra):

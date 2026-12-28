@@ -154,6 +154,11 @@ def parser():
     c.add_argument("report", type=Path)
     c.add_argument("--gate", required=True, type=Path)
     c.add_argument("--repeat", type=int, default=2)
+    c.add_argument(
+        "--refine-to",
+        type=Path,
+        help="after stable rejection, create a new task with checks that block observed false positives",
+    )
     audit_command = sub.add_parser(
         "audit", help="verify patch, evidence and search decisions without running tests"
     )
@@ -341,7 +346,9 @@ def dispatch(args, ledger):
     elif action == "audit":
         emit(audit(ledger, args.report))
     elif action == "certify":
-        result = certify(ledger, args.report, read_json(args.gate), args.repeat)
+        result = certify(
+            ledger, args.report, read_json(args.gate), args.repeat, refine_to=args.refine_to
+        )
         emit(result)
         if result["status"] == "inconclusive":
             return 2

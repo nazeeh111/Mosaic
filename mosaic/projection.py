@@ -11,8 +11,56 @@ from collections import defaultdict
 from dataclasses import replace
 
 from .analogy import _locations
-from .edits import bits
+from .edits import bits, edits
 from .propagation import _parse
+
+
+def alignments(space):
+    """Exchange a local change inside otherwise conflicting replacements.
+
+    Work in the donor's coordinates only if both inputs agree on every
+    other edit. Differencing against the repository can hide all local
+    alternatives when both workers add the same block or create a file.
+    """
+    parents = sorted(set(space.originals))
+    if len(parents) > 128:
+        return
+    compared = 0
+    for a, b in itertools.combinations(parents, 2):
+        x, y = a & ~b, b & ~a
+        if x.bit_count() != 1 or y.bit_count() != 1:
+            continue
+        left, right = space.items[x], space.items[y]
+        if (
+            not left.text
+            or not right.text
+            or max(len(left.text), len(right.text)) > 4096
+            or replace(left, text=right.text) != right
+        ):
+            continue
+        compared += 1
+        if compared > 64:
+            return
+        for here, other in ((x, y), (y, x)):
+            host, donor = space.items[here], space.items[other]
+            delta = list(edits(host.path, host.text, donor.text))
+            if not 2 <= len(delta) <= 8:
+                continue
+            for part in delta:
+                if not part.text.strip():
+                    continue
+                text = host.text[: part.start] + part.text + host.text[part.end :]
+                if text in (host.text, donor.text):
+                    continue
+                yield (
+                    replace(host, text=text),
+                    {
+                        "kind": "align",
+                        "support": [a, b],
+                        "origins": [here, other],
+                        "span": [part.start, part.end],
+                    },
+                )
 
 
 def _statement(edit):

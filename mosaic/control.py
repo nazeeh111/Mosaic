@@ -10,6 +10,7 @@ from .audit import validated
 from .diagnosis import contrast, examples
 from .engine import recover
 from .execution import capture, evaluate
+from .extension import extend, rejection_cover, stronger
 from .portfolio import Plan, money
 from .search import feedback
 from .workspace import Workspace, _check_command, digest, expand
@@ -155,13 +156,23 @@ def history_row(ledger, spec, family, *, repeats=False):
     return {"task": ws.key, "family": family, "gate": fingerprint, "outcomes": results}
 
 
-def certify(ledger, report_path, spec, repeat=2):
+def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
     """Replay a sealed proposal, base and full input pool on a second contract."""
     _, report, _, _ = validated(ledger, report_path)
     ws = ledger.ws
     if report["task"] != ws.key or report["winner"] is None or repeat < 1:
         raise ValueError("expected a solution report for this task and a positive repeat count")
     gate = _gate(ws, spec)
+    if refine_to is not None:
+        if repeat < 2:
+            raise ValueError("refinement needs at least two repeated confirmations")
+        if "probe" in spec:
+            raise ValueError("refinement requires individual gate commands")
+        if gate.files != ws.files or spec.get("epoch") != ws.spec.get("epoch"):
+            raise ValueError("refinement requires the same checkout and epoch")
+        if Path(refine_to).exists() or Path(refine_to).is_symlink():
+            raise ValueError("refinement needs a new state directory")
+        stronger(ws.spec, spec["checks"])
     fingerprint = gate.fingerprint()
     patch = Path(report_path).with_name("solution.patch").read_bytes()
     tree = gate.apply(patch)
@@ -191,8 +202,14 @@ def certify(ledger, report_path, spec, repeat=2):
     negative = test(gate.base)
     controls = [test(ledger.tree(oid)) for oid in originals]
     outcomes = [test(tree) for _ in range(repeat)]
+    # A nomination can duplicate an input. Compare entire check vectors,
+    # since two inconsistent rejections do not establish a stable failure.
+    observed = {}
     complete = (
-        all(r["passed"] is not None for r in [negative, *controls, *outcomes])
+        all(
+            r["passed"] is not None and observed.setdefault(r["tree"], r["checks"]) == r["checks"]
+            for r in (negative, *controls, *outcomes)
+        )
         and gate.fingerprint() == fingerprint
         and ws.fingerprint() == report["fingerprint"]
         and not any(
@@ -211,7 +228,7 @@ def certify(ledger, report_path, spec, repeat=2):
         and all(r["passed"] is False for r in controls)
     )
     votes = feedback(report, passed)
-    return {
+    receipt = {
         "version": 1,
         "task": ws.key,
         "report": digest(report),
@@ -224,6 +241,20 @@ def certify(ledger, report_path, spec, repeat=2):
         "new_over_failed_pool": new,
         "votes": votes if new else {},
     }
+    if refine_to is not None and complete and not passed and negative["passed"] is False:
+        public = {
+            r["tree"] for r in report["trace"] if r["passed"] == ws.target and not r.get("unknown")
+        }
+        rejected = {
+            oid: checks
+            for oid, checks in observed.items()
+            if oid in public and not all(checks.values())
+        }
+        cover = rejection_cover(rejected)
+        extra = {n: spec["checks"][n] for n in cover["checks"]}
+        child = extend(ledger, report_path, extra, refine_to)
+        receipt["refinement"] = {**cover, **child}
+    return receipt
 
 
 def _select(plan, used, missing, remaining):

@@ -134,6 +134,28 @@ Neither a name match nor a repeated condition guarantees equivalent
 semantics. [A stronger check](../bench/PROPAGATION.md) rejected one
 of the first two solutions and exposed a second useful proposal.
 
+### When the base has no coordinates inside a new block
+
+When two inputs change the same span, Git can see an indivisible conflict.
+The span may even be a file that both workers added. With `--propagate`,
+[compare the two replacements directly](../mosaic/projection.py) when
+the inputs agree on every other edit. Transfer one of two to eight local
+differences in either direction. Record the two donor edits and the
+replaced interval in the host. The search gives this move priority when
+each input passed a check the other measurably failed. A deferred check
+cannot supply either side of that evidence. The wider vocabulary remains
+available to ordinary search.
+
+Consider two patches adding `left = 0` and `right = 1` versus `left = 1`
+and `right = 0`. Neither can be combined with the other at its original
+coordinates. Direct alignment makes both `1,1` and `0,0` testable. The
+joint choice still has to pass. The rule compares at most 64 eligible
+pairs among at most 128 distinct complete inputs, with at most 4,096
+characters per replacement. It shares the cap of 16 new edits. It skips
+unmatched contexts and can miss combinations needing several transfers.
+The report uses propagation version 5. Earlier reports replay without
+these additional choices.
+
 ### Combining categories without skipping the rest of a function
 
 One edit can return early for a single category. Another at the same
