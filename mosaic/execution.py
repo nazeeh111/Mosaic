@@ -187,7 +187,7 @@ def profile(ws, tree, *, fingerprint=None):
     }
 
 
-def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=None):
+def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=None, focus=None):
     """Execute the contract. Absence of evidence never counts as a failure bit."""
     checks = ws.spec.get("checks", {})
     fingerprint = fingerprint or ws.fingerprint()
@@ -198,11 +198,17 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=Non
     if patch is not None and ws.apply(patch) != tree:
         raise ValueError("exported patch changes a different tree")
     commands = [(None, ws.spec["probe"]["argv"])] if "probe" in ws.spec else []
+    if focus is not None and observed is None:
+        raise ValueError("only previously deferred checks may be requested")
     if observed is not None:
         missing = set(ws.names) - results.keys()
         if not missing or not missing <= set(ws.spec["defer"]) or False not in results.values():
             raise ValueError("expected a partially measured failed trial")
         commands = []
+        if focus is not None:
+            if focus not in missing:
+                raise ValueError("unknown or already measured check")
+            missing = {focus}
         checks = {name: checks[name] for name in missing}
     later = set(ws.spec.get("defer", ())) if lazy else set()
     commands.extend((n, checks[n]) for n in sorted(checks, key=lambda n: (n in later, n)))

@@ -22,7 +22,7 @@ from .verify_transfer import RESULTS, require, rows
 
 PREVIOUS = "ab137324a64dad0db81d262701ef5b4d64df085c"
 EARLY = {"1142": 10, "5414": 5, "14248": 57}
-ORDER = ("original", "both", "both", "original")
+ROW = "ae66de619b52ecc3cc3b2bb03f7b7f19d4a3e346"
 
 
 def sources(case, folder):
@@ -104,12 +104,21 @@ def collect(code, state, result, table, spec):
     names = result["names"]
     target = (1 << len(names)) - 1
     merged = {}
+    processes = 0
     for row in output:
         key = row["tree"]
         expected = table[key]
         require(row["passed"] is not None and not row["cached"], "invalid measurement")
         require(row["passed"] == expected & ~row.get("unknown", 0), "changed check outcome")
+        unknown = row.get("unknown", 0)
+        if row.get("role") == "resolve":
+            prior = merged[key]["unknown"]
+            require(prior != unknown and not unknown & ~prior, "resolution made no progress")
+            processes += (prior ^ unknown).bit_count()
+        else:
+            processes += len(names) - unknown.bit_count()
         merged[key] = row
+    require(processes == result["cost"]["test_processes"], "unaccounted process")
     require(set(merged) == set(table), "missing inputs")
     summary = result["residual"]
     require(summary["core_minimum_cardinality"], "unproved")
@@ -151,7 +160,7 @@ def collect(code, state, result, table, spec):
     }
 
 
-def run(case, root, old):
+def run(case, root, old, selective=False):
     folder = root / case
     t = time.monotonic()
     repo, task, trees, table = sources(case, folder)
@@ -161,7 +170,7 @@ def run(case, root, old):
             task,
             table,
             spec,
-            PREVIOUS,
+            ROW if selective else PREVIOUS,
             {p.name: digest(p.read_bytes()) for p in sorted((HERE.parent / "mosaic").glob("*.py"))},
         ]
     )
@@ -171,9 +180,10 @@ def run(case, root, old):
     config = json.loads(run_file.read_bytes())
     require(config["identity"] == identity, "changed experiment")
     trials = []
-    for index, arm in enumerate(ORDER):
+    control, treatment = ("row", "targeted") if selective else ("original", "both")
+    for index, arm in enumerate((control, treatment, treatment, control)):
         start = time.monotonic()
-        code = old if arm == "original" else HERE.parent
+        code = old if arm == control else HERE.parent
         state = folder / f"{index}-{arm}"
         result_path = folder / (state.name + ".json")
         if not result_path.exists():
@@ -210,16 +220,30 @@ def run(case, root, old):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--original", type=Path, required=True, help="clean Git checkout of v0.1.0")
-    p.add_argument("--root", type=Path, default=DATA / "certificates")
+    p.add_argument(
+        "--original",
+        type=Path,
+        required=True,
+        help="clean control checkout (v0.1.0 or ae66de6 for --selective)",
+    )
+    p.add_argument("--root", type=Path)
+    p.add_argument(
+        "--selective",
+        action="store_true",
+        help="compare against the two-bound scheduler at ae66de6",
+    )
     p.add_argument("cases", nargs="*")
     args = p.parse_args()
     old = args.original.resolve()
-    require(git(old, "rev-parse", "HEAD").decode().strip() == PREVIOUS, "unexpected version")
+    root = args.root or DATA / ("cells-live" if args.selective else "certificates")
+    require(
+        git(old, "rev-parse", "HEAD").decode().strip() == (ROW if args.selective else PREVIOUS),
+        "unexpected version",
+    )
     require(not git(old, "status", "--porcelain"), "dirty comparison checkout")
     for case in args.cases or EARLY:
         require(case in EARLY, "unknown case")
-        run(case, args.root.resolve(), old)
+        run(case, root.resolve(), old, args.selective)
 
 
 if __name__ == "__main__":

@@ -34,7 +34,9 @@ def validated(ledger, path):
     _require(
         (ws.key, ws.revision, ws.names) == (report["task"], report["base"], report["names"]), "task"
     )
-    _require(report.get("diagnosis", "v1") in ("v1", "bounds-v2"), "diagnosis version")
+    _require(
+        report.get("diagnosis", "v1") in ("v1", "bounds-v2", "selective-v3"), "diagnosis version"
+    )
     _require(report.get("handoff_version", 1) in (1, 2), "handoff version")
     originals = []
     recorded = {s["seq"]: s for s in ledger.snapshots()}
@@ -98,6 +100,8 @@ def validated(ledger, path):
     def check(obs, key):
         raw = evidence(obs, key)
         _require(raw.get("unknown", 0) == obs.get("unknown", 0), "deferred checks")
+        if obs.get("role") == "resolve":
+            _require(raw.get("focus") == obs["decision"].get("check"), "resolution scope")
         _require(raw.get("inherited") == obs.get("inherited"), "prior rejection")
         if obs.get("contradiction"):
             prior = evidence(obs["contradiction"], key)
@@ -184,7 +188,10 @@ def validated(ledger, path):
             partial_propagation=report.get("propagation_version") == 2,
             coverage=recorded_coverage if "profiles" in report else None,
             eager_profiles=report.get("profile_plan", "eager") == "eager",
-            paired_bounds=report.get("diagnosis") == "bounds-v2",
+            paired_bounds=report.get("diagnosis", "v1") != "v1",
+            selective=(lambda tree, name: recorded_measure(tree, "resolve"))
+            if report.get("diagnosis") == "selective-v3"
+            else None,
         )
         _require(used == profiles.keys(), "unused profile")
         _require(next(stream, None) is None, "unused observations")

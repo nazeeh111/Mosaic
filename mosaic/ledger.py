@@ -239,37 +239,60 @@ class Ledger:
         return result
 
     def evidence(self, oid, fingerprint, event):
-        row = self.db.execute(
-            "SELECT record FROM evidence WHERE seq=? AND tree=? AND fingerprint=?",
-            (event["evidence"], oid, fingerprint),
-        ).fetchone()
-        if row is None:
-            raise ValueError("missing evidence or different measurement identity")
-        record = json.loads(row[0])
-        if digest(record) != event["record_digest"]:
-            raise ValueError("evidence mismatch: record bytes")
-        if "inherited" in record:
-            from .extension import validate_inherited
+        """Verify every link to the initial observation without a recursion limit."""
+        latest = child = None
+        while True:
+            row = self.db.execute(
+                "SELECT record FROM evidence WHERE seq=? AND tree=? AND fingerprint=?",
+                (event["evidence"], oid, fingerprint),
+            ).fetchone()
+            if row is None:
+                raise ValueError("missing evidence or different measurement identity")
+            record = json.loads(row[0])
+            if digest(record) != event["record_digest"]:
+                raise ValueError("evidence mismatch: record bytes")
+            if "inherited" in record:
+                from .extension import validate_inherited
 
-            validate_inherited(self, oid, record)
-        if "extends" in record:
+                validate_inherited(self, oid, record)
+            if child is None:
+                latest = record
+            else:
+                self._check_extension(record, child)
+            if "extends" not in record:
+                return latest
             origin = record["extends"]
-            if origin["evidence"] >= event["evidence"] or not origin["evidence"] > 0:
+            if not 0 < origin["evidence"] < event["evidence"]:
                 raise ValueError("invalid prior observation ID")
-            previous = self.evidence(oid, fingerprint, origin)
-            missing = set(self.ws.names) - previous["checks"].keys()
-            if (
-                "extends" in previous
-                or not previous.get("unknown")
-                or not previous["checks"].items() <= record["checks"].items()
-                or not missing <= set(self.ws.spec.get("defer", ()))
-                or (
-                    record["passed"] is not None
-                    and {x["check"] for x in record["commands"]} != missing
+            child, event = record, origin
+
+    def _check_extension(self, previous, record):
+        missing = set(self.ws.names) - previous["checks"].keys()
+        expected = {record["focus"]} if "focus" in record else missing
+        executions = [c["check"] for c in record["commands"]]
+        if (
+            previous["passed"] is None
+            or not previous.get("unknown")
+            or not previous["checks"].items() <= record["checks"].items()
+            or not expected <= missing <= set(self.ws.spec.get("defer", ()))
+            or not executions
+            or len(executions) != len(set(executions))
+            or not set(executions) <= expected
+            or (
+                record["passed"] is not None
+                and (
+                    set(executions) != expected
+                    or record["checks"].keys() - previous["checks"].keys() != expected
+                    or any(
+                        c["status"] != "exit"
+                        or c["exit"] not in (0, 1)
+                        or (c["exit"] == 0) != record["checks"][c["check"]]
+                        for c in record["commands"]
+                    )
                 )
-            ):
-                raise ValueError("evidence mismatch: incomplete extension")
-        return record
+            )
+        ):
+            raise ValueError("evidence mismatch: incomplete extension")
 
     def export(self):
         snaps = self.snapshots()
