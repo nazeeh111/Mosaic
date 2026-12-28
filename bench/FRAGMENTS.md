@@ -105,3 +105,30 @@ from the timed comparison.
   in a candidate header rejects the program. Other execution problems
   remain unknown. Check every public answer twice, including selections.
   Grade only after writing the public decisions to disk.
+
+## A bounded next task on Jekyll 8771
+
+After the independent rejections we compared the three output sequences.
+Both the terminal and upstream change regenerate a reader when its data
+changes. The terminal also regenerates a page that never read that file.
+The unchanged base preserves the unrelated page but misses the update.
+
+Use this disclosed counterexample as a new public task. In one directory
+read a data file when rendering the page, in another omit the read. In
+both directories compare the initial build, an unchanged build, a build
+after changing that file, and another unchanged build. Require exactly
+the initial and dependent rebuilds. [The check](fixtures/reader_gap.rb)
+runs the actual proposed Ruby files using the same reader fixture.
+A program rejected by the Ruby parser fails both checks. A runtime
+exception must be traceable to a tested source path to count as a
+failure. Unexpected errors and timeouts leave the result inconclusive.
+
+Run the released CLI on the two pinned source files in a scoped Git
+repository. Its commit also contains the fixture. The upstream control
+has two additional classes unavailable to search. Validate the original
+and the submitted program before exhaustive testing. Keep the observation
+limit explicit. There are fourteen edit positions and 3,072 admissible
+combinations in the current representation. Do not claim exhaustion
+until every one has a measured result. Verify the final card through
+audit and reproduction. This exercise can only bound the current search
+space. Future agents can introduce new code.
