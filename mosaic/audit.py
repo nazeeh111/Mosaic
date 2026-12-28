@@ -170,6 +170,7 @@ def validated(ledger, path):
     if distance:
         count = sum(r["decision"].get("arm") == "distance" and not r["cached"] for r in trace)
         _require(report["cost"]["distance_queries"] == count, "distance queries")
+    _require(report["cost"].get("distinct_excerpts", 0) == len(space.excerpts), "excerpt count")
     if space.fragments:
         _require(report["cost"]["distinct_fragments"] == len(space.fragments), "fragment count")
         queries = sum(
@@ -314,6 +315,14 @@ def validated(ledger, path):
         )
         if report["winner"] is not None:
             _require(verdict == ws.target, "incomplete solution")
+            _require(
+                report.get("excerpt_match", False) is space.matches_excerpt(tree),
+                "excerpt provenance",
+            )
+            _require(
+                not (report.get("excerpt_match") and report["new_over_failed_pool"]),
+                "excerpt novelty",
+            )
             if report["new_over_failed_pool"]:
                 _require(
                     pool
