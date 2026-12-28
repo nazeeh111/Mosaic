@@ -455,8 +455,15 @@ def recover(
     )
     observations = []
     partial = {}
-    parent = ledger.latest() if reuse else None
-    recalled = recall(ledger, parent, space, fingerprint, snaps)
+    parent = None
+    recalled = {}
+    if reuse:
+        # A more recent miss may come from a smaller budget or a different
+        # search space. Prefer a confirmed answer if it still renders.
+        for parent in dict.fromkeys((ledger.latest(recovered_under=fingerprint), ledger.latest())):
+            recalled = recall(ledger, parent, space, fingerprint, snaps)
+            if recalled:
+                break
     saved = {row["tree"]: row for row in recalled.values()}
 
     def measure(tree, role, patch=None, *, focus=None):
@@ -666,7 +673,9 @@ def recover(
             task = handoff(ledger, result, space)
             _write(out / "next.json", (canonical(task) + "\n").encode())
     _write(out / "report.json", (canonical(result) + "\n").encode())
-    ledger.publish(out.name)
+    ledger.publish(
+        out.name, recovered_under=fingerprint if result["status"] == "recovered" else None
+    )
     return result, out
 
 

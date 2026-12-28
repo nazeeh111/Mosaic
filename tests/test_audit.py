@@ -4,7 +4,9 @@ from unittest.mock import patch
 from test_engine import Project, tree
 
 from mosaic.audit import audit
+from mosaic.control import drive
 from mosaic.engine import recover
+from mosaic.ledger import Ledger
 
 
 class AuditTests(Project):
@@ -138,3 +140,59 @@ class AuditTests(Project):
         self.assertIsNone(result["winner"])
         self.assertFalse((path / "solution.patch").exists())
         self.assertTrue(audit(self.log, path / "report.json")["consistent"])
+
+    def test_drive_recovers_an_older_answer_after_a_cheaper_retry(self):
+        self.log.record("x", "end", tree(1))
+        self.log.record("y", "end", tree(0, 2))
+        old, solution = recover(self.log, budget=1)
+        self.assertEqual(old["status"], "recovered")
+        miss, folder = recover(self.log, budget=0)
+        self.assertIsNone(miss["winner"])
+        self.assertEqual(self.log.latest(), folder.name)
+        self.log.record("later", "end", tree(0, 0, 9))
+        plan = {
+            "agents": [
+                {"name": "worker", "argv": ["unused"], "limit": 1, "reserve_usd": 1, "timeout": 10}
+            ],
+            "reserve_usd": 1,
+            "search_budget": 0,
+        }
+        # Close over a fresh connection, as when a different CLI command
+        # resumes the project. No worker should run or incur a reservation.
+        with (
+            Ledger(self.state) as reopened,
+            patch("mosaic.control.capture", side_effect=AssertionError("worker launched")),
+        ):
+            result = drive(reopened, plan)
+        self.assertTrue(result["solved"])
+        self.assertEqual(result["calls"], {"worker": 0})
+        self.assertEqual(result["reserved_usd"], 0)
+        report = self.log.report(self.log.latest())
+        self.assertEqual(report["carried_from"], solution.name)
+        self.assertEqual(report["attempts"], 0)
+        self.assertEqual(report["tree"], old["tree"])
+        self.assertEqual(report["cost"]["retained_trials"], 1)
+        self.assertEqual(report["cost"]["test_processes"], 4)  # base, new donor and two repeats
+        self.assertTrue(all(not x["cached"] for x in report["confirmations"]))
+        self.assertTrue(audit(self.log, folder / "report.json")["consistent"])
+        latest = self.state / "results" / self.log.latest() / "report.json"
+        self.assertTrue(audit(self.log, latest)["decision_replay"])
+
+    def test_an_old_answer_does_not_bypass_fingerprint_or_contradiction(self):
+        self.log.record("x", "end", tree(1))
+        self.log.record("y", "end", tree(0, 2))
+        old, solution = recover(self.log, budget=1)
+        with patch.object(self.log.ws, "fingerprint", return_value="different"):
+            miss, _ = recover(self.log, budget=0, reuse=True)
+            self.assertIsNone(miss["winner"])
+            self.assertNotIn("carried_from", miss)
+        contrary = self.log.evidence(old["tree"], old["fingerprint"], old["confirmations"][-1])
+        contrary["passed"] ^= 1
+        contrary["checks"]["x"] = False
+        self.log.measure(tree(1, 2), old["fingerprint"], contrary)
+        current, out = recover(self.log, budget=0, reuse=True)
+        self.assertEqual(current["carried_from"], solution.name)
+        self.assertEqual(current["status"], "inconclusive")
+        self.assertIsNone(current["winner"])
+        self.assertFalse((out / "solution.patch").exists())
+        self.assertTrue(audit(self.log, out / "report.json")["consistent"])
