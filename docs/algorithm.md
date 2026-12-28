@@ -297,9 +297,15 @@ query by this procedure.
 Local measurements are tied to a task and execution fingerprint. Opposing
 verdicts for the same tree and fingerprint invalidate the observation.
 The ledger keeps both records. Offline audit checks identities, source
-coordinates, measured verdicts and exported bytes. It replays pure search
-decisions for count-bounded runs. A superseded handoff remains auditable
-but cannot launch a new worker.
+coordinates, measured verdicts and exported bytes. A soft deadline
+uses a monotonic clock. Once expired, every later query also sees it
+expired. Recording the first check that stops work (`deadline_poll`,
+numbered from one, or `null` if none) suffices to replay scheduling
+without recreating the original clock. The replay checks the trace and
+diagnosis under that boundary. Older timed searches lack the boundary,
+so the auditor recomputes their residual claims from the recorded
+measurements and checks enumeration separately when claimed. A
+superseded handoff remains auditable but cannot launch a new worker.
 
 Training votes come from executed nominations and independently checked
 answers. The default ordering breaks ties. A separate scheduler estimates

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from . import experience
+from .diagnosis import labels, refine
 from .edits import Space, bits
 from .engine import checked_profile, handoff, recall, solve
 from .workspace import digest
@@ -14,6 +16,49 @@ from .workspace import digest
 def _require(condition, what):
     if not condition:
         raise ValueError(f"evidence mismatch: {what}")
+
+
+def _legacy_residual(report, space):
+    """Check a timed diagnosis from before the clock boundary was logged."""
+    task = report["residual"]
+    evidence = {r["tree"]: r for r in report["trace"]}
+    masks = {r["mask"] for r in report["trace"] if space.valid(r["mask"])}
+    # Equal source bytes may have several valid derivations. Only the
+    # first measurement appears in the trace.
+    claimed = {task["witness"], *task["drop_witnesses"].values()}
+    _require(all(space.valid(m) for m in claimed), "inadmissible witness")
+    masks.update(claimed)
+    if report["exhaustive"]:
+        whole, complete = space.universe()
+        _require(complete, "incomplete enumeration")
+        masks.update(whole)
+        claimed.update(whole)
+    rows = {}
+    unknown = {}
+    for mask in sorted(masks):
+        row = evidence.get(digest(space.render(mask)))
+        if row is None or row["passed"] is None:
+            _require(mask not in claimed, "missing proof row")
+            continue
+        if skipped := row.get("unknown", 0):
+            unknown[mask] = skipped
+        rows[mask] = row["passed"] | skipped
+    paired = report.get("diagnosis", "v1") != "v1"
+    expected, _ = refine(
+        rows, unknown, report["names"], report["exhaustive"], compact=paired, match=paired
+    )
+    # Ties among deletion witnesses depend on encounter order. Check the
+    # recorded witnesses directly against measured (never optimistic) bits.
+    _require(expected is not None, "unresolved diagnosis")
+    drops = task["drop_witnesses"]
+    _require(set(drops) == set(expected["incompatible"]), "missing drop witness")
+    for name, mask in drops.items():
+        passed = rows[mask] & ~unknown.get(mask, 0)
+        _require(
+            set(expected["incompatible"]) - {name} <= set(labels(passed, report["names"])),
+            "drop witness",
+        )
+    _require({**expected, "drop_witnesses": drops} == task, "residual")
 
 
 def audit(ledger, path):
@@ -151,9 +196,21 @@ def validated(ledger, path):
                 ledger, report["fingerprint"], key, eligible[key], entry
             )
             _require((entry["error"] is None) == (profiles[key] is not None), "profile verdict")
-    # A time boundary depends on live scheduling. Replay pure decisions for
-    # count-bounded runs, including cache hits and any reduction attempts.
-    replayed = report.get("seconds") is None
+    # Replay the decisions at the recorded deadline boundary. This cannot
+    # establish wall time independently. Older timed reports omit the poll.
+    seconds = report.get("seconds")
+    poll = report.get("deadline_poll")
+    if seconds is not None:
+        _require(math.isfinite(seconds) and seconds > 0, "deadline")
+        if poll is not None:
+            _require(
+                type(poll) is int and poll > 0 and report["elapsed"] >= seconds, "deadline poll"
+            )
+    else:
+        _require(poll is None, "unexpected deadline poll")
+    replayed = seconds is None or "deadline_poll" in report
+    if report["status"] == "unstable":
+        _require(report["winner"] is None and report["residual"] is None, "unstable result")
     if replayed:
         stream = iter(trace)
 
@@ -184,6 +241,7 @@ def validated(ledger, path):
             policy=report["policy_order"],
             reduce=report["reduce"],
             memory=memory,
+            replay_poll=poll,
             preferences=advice,
             partial_propagation=report.get("propagation_version") == 2,
             coverage=recorded_coverage if "profiles" in report else None,
@@ -193,6 +251,7 @@ def validated(ledger, path):
             if report.get("diagnosis") == "selective-v3"
             else None,
         )
+        _require(replay.get("deadline_poll") == poll, "unreachable deadline poll")
         _require(used == profiles.keys(), "unused profile")
         _require(next(stream, None) is None, "unused observations")
         for a, b in zip(trace, replay["trace"], strict=True):
@@ -207,6 +266,9 @@ def validated(ledger, path):
                 "single_deletion_minimal",
             ):
                 _require(replay.get(name) == report.get(name), name)
+    elif report["residual"]:
+        _require((report["status"] == "exhausted") == report["exhaustive"], "search scope")
+        _legacy_residual(report, space)
     card = None
     chosen = report["winner"]
     if chosen is None and report["residual"]:
