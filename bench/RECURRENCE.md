@@ -40,3 +40,15 @@ not be counted as fresh applications. The previous 20-pool screen
 found no additional proposals. Freeze this procedure before computing
 the archive-wide counts. Read no reference implementation or hidden
 test to do the scan. Do not execute agent code.
+
+### Missing status field
+
+The first read stopped before reporting any counts. Only six archives
+supply `applied`. The other 24 have three lists for missing generations,
+missing logs and resolved issues. Keep the original requirement for the
+primary screen. All 500 rows in an archive without `applied` count as
+unknown application. Also run a wider screen, using the other 24 sources
+only when the prediction is present, unambiguous and absent from all
+three lists. Label those applications unconfirmed. A missing status is
+never an executed failure. Report both populations. Do not merge their
+counts. The two examples may be unavailable under the primary filter.
