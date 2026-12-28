@@ -85,3 +85,115 @@ deterministic programs performing local repair, without language models.
   Require independent reconstruction of every proposed source and test
   verdict before relying on the totals. Keep the default Boolean
   workflow unchanged.
+
+## Installed command check after observing the study
+
+We selected two improvements where the restored file needs several
+workers' edits. For More Itertools batches use 27815 (the assistance of
+three workers is required by the recorded operations). For Humanize use
+27819, the only win against the default on that function with no one
+worker able to supply all the required edits. Include the first reverse
+result from dateutil, 27805. The selection is deliberate. This is an
+integration test of known cases, outside the estimate above.
+
+Build and install the package, generate four local branches per case
+from the exact controlled workers and replay the commits through the
+installed CLI. Use a scoped Git project with the original package code
+and tests at the [pinned releases](field_cli.py), replacing only the
+target function with the generated faulty source. Humanize needs a
+version-only module normally generated during packaging. Retain ordinary
+branch tips and intermediate commits. Compare distance, adaptive and
+additive with the same eight-proposal budget and no reduction. Capture
+command times, audit the decisions, and apply every exported answer with
+Git. Run each unsuccessful task's reproduction.
+
+For acceptance require all 64 other inputs and the upstream test group
+on each case. Run the stock tests from each supplied package with pytest
+and require the expected test count without skips. Check the negative
+base and every original input independently. Require two confirmations
+of each new answer. No private test data belongs in the repair
+contract. These are seeded restorations, unrelated to a live agent's
+likelihood of producing these exact mistakes.
+
+## Transfer results
+
+Across the 216 draws, 32 pools already had a passing input. Of the
+**184 failed pools**, the distance rule recovered 111 (60.3%) and the
+default recovered 113 (61.4%). Distance won on 13 that the default
+missed and lost 15. With **one** proposal the counts were 30 and 19.
+It beat the simple hill climber using the same distances, gaining 33
+and losing one. Replacing the distances by failure bits recovered
+113 at full budget. This is a reason to keep the feature optional.
+
+The learned table recovered 109. The direct method recovered 111.
+Using untrained worker votes recovered 110. Relative to direct ranking
+the table gained three and lost five after 346 seconds spent on
+training. Keep this experiment out of the product. An observed worker
+decision to discard code can have several causes.
+
+| Function | Failed | Adaptive | Binary | Scalar | Distance | Learned |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Humanize file size | 15 | 11 | 11 | 9 | 15 | 11 |
+| More Itertools windows | 21 | 20 | 21 | 10 | 21 | 20 |
+| More Itertools batches | 24 | 7 | 7 | 4 | 10 | 8 |
+| dateutil Easter | 22 | 14 | 14 | 7 | 9 | 13 |
+| Werkzeug ranges | 19 | 19 | 19 | 19 | 19 | 18 |
+| Slugify truncation | 13 | 13 | 13 | 13 | 13 | 13 |
+| CPython RGB to HSV | 22 | 15 | 14 | 6 | 12 | 14 |
+| CPython HSV to RGB | 24 | 11 | 11 | 8 | 8 | 9 |
+| CPython YIQ to RGB | 24 | 3 | 3 | 3 | 4 | 3 |
+
+Every new success restored the exact function. No public winner
+failed the other 64 inputs. The first failed pool for each distinct
+faulty source gives 84 distance recoveries and 87 adaptive from 153.
+Those rows still reuse functions, worker procedures and examples.
+
+| Method | New | Miss | On first proposal | Extra programs | CPU s | Wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Select | 0 | 184 | 0 | 0 | 8.59 | 339.9 |
+| Whole unions | 22 | 162 | 1 | 1,408 | 9.85 | 374.5 |
+| Recurring edits | 5 | 179 | 4 | 391 | 8.80 | 339.5 |
+| Greedy | 84 | 100 | 6 | 1,163 | 9.39 | 371.3 |
+| Evolutionary | 37 | 147 | 3 | 1,360 | 9.45 | 371.7 |
+| Random | 27 | 157 | 1 | 1,394 | 9.55 | 389.8 |
+| Additive | 69 | 115 | 23 | 1,155 | 11.94 | 493.9 |
+| Matched neighbors | 113 | 71 | 22 | 975 | 9.46 | 368.6 |
+| Frozen | 59 | 125 | 10 | 1,203 | 13.15 | 537.5 |
+| Adaptive | 113 | 71 | 19 | 978 | 11.49 | 477.3 |
+| Direct | 111 | 73 | 22 | 1,004 | 9.55 | 373.6 |
+| Worker votes | 110 | 74 | 23 | 1,010 | 9.45 | 373.5 |
+| Learned votes | 109 | 75 | 23 | 996 | 16.81 | 733.0 |
+| Binary | 113 | 71 | 23 | 987 | 9.64 | 377.4 |
+| Scalar | 79 | 105 | 10 | 1,158 | 10.18 | 397.3 |
+| Distance | 111 | 73 | 30 | 967 | 10.39 | 418.7 |
+
+Each method paid for 3,196 base and input programs in addition to
+the extras. The charge includes all workers, controls and acceptance
+per episode, with 7.28 CPU seconds and 346.1 elapsed seconds for
+training in the learned row. Shared function preparation took 0.22 CPU
+and 3.13 elapsed seconds. File serialization and the independent replay
+are separate. Elapsed times reflect heavy host contention. Inference
+cost was zero for both worker generation and recovery.
+
+## Recount and reexecute
+
+[The records](results/distance.json.gz) contain every decision, reported
+distance vector and cost. The [verifier](verify_distance.py) checks the
+training counts, source split, query limits, distance rankings and all
+totals offline. Its live mode regenerates the workers, reconstructs
+source by replacing entire lines, and tests recorded programs without
+calling the search implementation. It checked 9,844 distinct program
+observations summed across the 216 draws. This counts repeated code on
+different draws separately. The workers and test generator are shared.
+The independent evaluator is part of this repository.
+
+```sh
+python3 -B -m bench.verify_distance
+# After inspecting the pinned upstream functions in a disposable environment
+python3 -B -m bench.verify_distance --live
+```
+
+Use `28a8af1` and a fresh directory to regenerate timing data with
+`python3 -B -m bench.distance_study --out work/trial`. With the verifier
+from current source, run
+`python3 -B -m bench.verify_distance --pack work/trial --live --file work/rechecked.json.gz`.
