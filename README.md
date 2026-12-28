@@ -36,6 +36,25 @@ result directory printed by `recover`. It rechecks the witness and finds
 No agent starts. For a chosen check the receipt shows the gains and
 losses of the closest example.
 
+## A repair from two unsuccessful submissions
+
+Django formsets lost the CSS class for errors that belong to a group of
+forms. One program fixed how an empty error list was created. A second
+fixed how a validation error replaced that list, but also changed
+initialization. Mosaic combined the two relevant changes. The three
+distinct eligible inputs passed 71, 71 and 73 of 75 upstream tests.
+The combined patch passed all 75 twice.
+
+This was one recovery in [five predeclared cases](bench/REBASE.md).
+A simpler three-way method found the same answer. Seven successful
+submissions excluded from the failure pool already contained the exact
+file. In a [later development study](bench/PROJECTIONS.md), the CLI
+also recovered two different Django repairs. Each used one proposal,
+with no model calls. All three matched the historical implementations
+on [22 additional observations](bench/fixtures/django_observe.py)
+written separately. [Rebuild the patches from the public submissions](bench/PROJECTIONS.md#reproduce)
+without importing Mosaic.
+
 ## Recover an edit that disappeared before the first poll
 
 In a [Requests replay](bench/GUARDS.md), two scripted workers committed

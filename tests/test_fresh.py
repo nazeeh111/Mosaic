@@ -43,3 +43,59 @@ class NewDjangoTests(unittest.TestCase):
         row["methods"]["adaptive"]["planning"] += 1
         with self.assertRaisesRegex(ValueError, "changed decision"):
             verify(data, grades)
+
+
+class CheckedProjections(unittest.TestCase):
+    def test_full_comparisons_and_counterexamples(self):
+        from bench.verify_projections import FILE, validate
+
+        records = read_gz(FILE)
+        summary = validate(records)
+        self.assertEqual([summary["arms"][a]["new"] for a in ("guided", "lift", "drop")], [2, 1, 0])
+        self.assertEqual(
+            [summary["arms"][a]["extra"] for a in ("guided", "lift", "drop")], [4, 4, 14]
+        )
+        self.assertEqual(sum(v["base"] for v in summary["challenge"].values()), 16)
+        self.assertFalse(any(v["answer"] for v in summary["challenge"].values()))
+        self.assertEqual([v["tests"] for v in summary["cli"].values()], [75, 32, 9])
+        self.assertEqual([v["matches"] for v in summary["cli"].values()], [7, 0, 0])
+        self.assertTrue(
+            all(
+                records["roster"]["14608"]["archives"][k]["reported_success"]
+                for k in records["roster"]["14608"]["identical"]
+            )
+        )
+        self.assertEqual([v["syntax"] for v in summary["cli"].values()], [9, 0, 0])
+        records["roster"]["14608"]["identical"] = []
+        with self.assertRaisesRegex(ValueError, "match counts"):
+            validate(records)
+
+    def test_disagreement_is_visible(self):
+        from bench.verify_projections import FILE, validate
+
+        records = read_gz(FILE)
+        records["challenge"]["15916"]["answer-repeat"]["direct"] = {}
+        with self.assertRaisesRegex(ValueError, "unstable"):
+            validate(records)
+
+    def test_replay_staging_requires_an_empty_matching_pool(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        from bench.verify_projections import stage
+
+        studies = read_gz(RESULTS / "fresh-search.json.gz")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for c, entry in studies.items():
+                (folder / c).mkdir()
+                (folder / c / "pool.json").write_text(json.dumps(entry["identity"]["pool"]))
+            stage(folder)
+            with self.assertRaisesRegex(ValueError, "fresh pool"):
+                stage(folder)
+            for c, entry in studies.items():
+                self.assertEqual(
+                    json.loads((folder / c / "public" / "sealed.json").read_bytes()),
+                    entry["public"],
+                )
