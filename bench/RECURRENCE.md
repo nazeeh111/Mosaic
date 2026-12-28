@@ -52,3 +52,48 @@ only when the prediction is present, unambiguous and absent from all
 three lists. Label those applications unconfirmed. A missing status is
 never an executed failure. Report both populations. Do not merge their
 counts. The two examples may be unavailable under the primary filter.
+
+## Findings
+
+The primary screen retained 1,483 predictions with an application
+record. They corresponded to 1,480 distinct submitted texts on 444
+issues. Seven issues had a matching token edit on a different issue
+in the same repository. Only three had an entire matching line change.
+On the wider screen the figures were 15 and 11 issues, respectively.
+
+| Coverage | Reported applications | Including unconfirmed |
+| --- | ---: | ---: |
+| Archive–issue rows | 15,000 | 15,000 |
+| Eligible predictions | 1,483 | 4,985 |
+| Distinct texts summed by issue | 1,480 | 4,859 |
+| Issues with an eligible prediction | 444 | 465 |
+| Issues with a token pair | 308 | 399 |
+| Repeated token pair within the issue | 56 | 174 |
+| Token pair on another issue | 7 | 15 |
+| Whole-line change on another issue | 3 | 11 |
+| Multiple patches with the same default | 1 | 1 |
+| Multiple patches touching the same raise | 14 | 30 |
+
+Django 15103 was the only trailing-default hit in either screen.
+The second filter includes SymPy 15809 but also counts any repeated
+edit of a raise line, including functions with no matching return.
+A qualifying change can be incidental. For example, older Requests
+and SymPy submissions moved collection imports to a newer namespace.
+Some split changes have no meaning when applied alone.
+
+These numbers are **opportunities for matching**, not successful
+transfers. File contents and behavior can differ across commits.
+The 24 archives with unknown application contribute 3,502 predictions
+only to the wider column. The measurements argue against enabling
+failure memory by default across unrelated issues.
+
+[Per-issue records](results/recurrence.json.gz) contain counts and no
+source. For each of `token` and `line` the three values count distinct
+pairs on that issue, pairs present in two or more different submitted
+texts, and pairs occurring on a different issue. Reproduce both screens
+with the [archive setup](EXPANSION.md) and the following commands.
+
+```sh
+python3 -B -m bench.recurrence --out work/reported.json
+python3 -B -m bench.recurrence --include-unconfirmed --out work/wider.json
+```
