@@ -13,6 +13,7 @@ Use Python 3.11+ and Git. From the checkout run
 ```sh
 python3 -B -m unittest discover -s tests -v
 python3 examples/quickstart.py
+python3 examples/lineage.py
 ```
 
 To exercise the distribution in an isolated virtual environment, run
@@ -22,6 +23,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 python examples/quickstart.py --installed
+python examples/lineage.py --installed
 ```
 
 Ruff is optional for local formatting. Run `ruff check mosaic tests bench examples`

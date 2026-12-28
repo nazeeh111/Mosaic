@@ -83,6 +83,15 @@ and [rare cross-issue matches](../bench/RECURRENCE.md) support keeping
 memory optional. Neither experiment compares current model-backed
 harnesses head to head.
 
+[Nopol](https://arxiv.org/abs/1811.04211) localizes condition changes with
+tests and uses a constraint solver to produce predicates.
+[TBar](https://arxiv.org/abs/1903.08409) studies a library of repair
+patterns and the role of donor retrieval. In the
+[guard experiment](../bench/GUARDS.md) two failed edits supply a
+condition and its location. The question is how much work the new
+condition should suppress. Changing only a default assignment can
+preserve a calculation that a broad early return would skip.
+
 ## Borrowing tools from other fields
 
 * **Diagnostic reasoning.** [Minimal hitting set enumeration](https://arxiv.org/abs/1601.02939)

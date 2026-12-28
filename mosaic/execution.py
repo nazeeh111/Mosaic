@@ -13,7 +13,7 @@ import uuid
 from pathlib import Path
 
 from .adapters import codex_usage
-from .workspace import canonical, digest, expand, git, read_tree, validate_tree
+from .workspace import Workspace, canonical, digest, expand, git, read_tree, resolve, validate_tree
 
 MAX_OUTPUT = 65536
 
@@ -275,6 +275,61 @@ def _agent_git(root):
     )
 
 
+def _commits(ledger, run, root, anchor, metadata, seen, limit):
+    """Read abandoned commits only from the private worker's own HEAD history."""
+    stats = {"captured": 0, "skipped": 0, "truncated": False, "unavailable": False}
+    errors = (OSError, ValueError, subprocess.TimeoutExpired)
+    try:
+        if not os.path.samestat(metadata, (root / ".git").lstat()):
+            raise ValueError("working repository replaced")
+        raw = git(
+            root,
+            "--no-replace-objects",
+            "reflog",
+            "show",
+            "--max-count=130",
+            "--format=%H %P",
+            "HEAD",
+        )
+        history = [line.split() for line in raw.decode("ascii").splitlines()]
+        if not history or any(not item for item in history):
+            raise ValueError("no local history")
+    except errors:
+        stats["unavailable"] = True
+        return stats
+    stats["truncated"] = len(history) > 129
+    ancestors = {anchor}
+    size = 0
+    for commit, *parents in reversed(history[:129]):
+        if commit in ancestors:
+            continue
+        if not parents or parents[0] not in ancestors:
+            stats["skipped"] += 1
+            continue
+        ancestors.add(commit)
+        if stats["captured"] >= limit:
+            stats["skipped"] += 1
+            continue
+        try:
+            # Support files, tests and dependencies stay pinned to the task.
+            version = Workspace(root, ledger.state, commit, {**ledger.ws.spec, "support": []})
+        except errors:
+            stats["skipped"] += 1
+            continue
+        oid = digest(version.base)
+        if oid in seen:
+            continue
+        amount = sum(len((s or "").encode()) for s in version.base.values())
+        if size + amount > 128_000_000:
+            stats["skipped"] += 1
+            continue
+        size += amount
+        ledger.record(run, "git-" + commit, version.base)
+        seen.add(oid)
+        stats["captured"] += 1
+    return stats
+
+
 def checkpoint(label):
     """Queue immutable bytes locally, even if the parent ledger isn't writable."""
     if "MOSAIC_ROOT" not in os.environ or "MOSAIC_TASK" not in os.environ:
@@ -315,6 +370,7 @@ def capture(
     ws = ledger.ws
     start = tree if tree is not None else ws.base
     prior = digest(start)
+    seen = {prior}
     count = 0
     skipped = delivered = 0
     ledger.start_run(run, agent or Path(argv[0]).name, usd)
@@ -322,6 +378,8 @@ def capture(
     try:
         with ws.checkout(start) as root:
             _agent_git(root)
+            anchor = resolve(root, "HEAD")
+            metadata = (root / ".git").lstat()
             events = root / ".mosaic" / "events"
             events.mkdir(parents=True)
             with (root / ".git/info/exclude").open("a") as ignore:
@@ -349,6 +407,7 @@ def capture(
                         skipped += 1
                         continue
                     prior = ledger.record(run, "event-" + label, value)
+                    seen.add(prior)
                     delivered += 1
 
             def observe():
@@ -366,6 +425,7 @@ def capture(
                     return
                 count += 1
                 prior = ledger.record(run, f"sample-{count}", current)
+                seen.add(prior)
 
             prompt = {
                 "goal": ws.spec["goal"],
@@ -401,7 +461,19 @@ def capture(
                     start_tree=digest(start),
                     independent=task is None and start == ws.base,
                 )
-                result["terminal"] = ledger.record(run, "terminal", read_tree(root, ws.base))
+                try:
+                    terminal = read_tree(root, ws.base)
+                    seen.add(digest(terminal))
+                finally:
+                    # A damaged terminal file must not erase a valid earlier commit.
+                    clock = time.monotonic()
+                    history = _commits(
+                        ledger, run, root, anchor, metadata, seen, limit - count - delivered
+                    )
+                    history["seconds"] = time.monotonic() - clock
+                    result["git_history"] = history
+                    result["skipped"] += history["skipped"]
+                result["terminal"] = ledger.record(run, "terminal", terminal)
     finally:
         if not result.get("terminal"):
             # Process exit alone does not establish the final workspace.
@@ -412,7 +484,7 @@ def capture(
 
 def discover(repo, base, paths, goal, start, pattern, timeout, *, support=None, runner="unittest"):
     """Run discovery against the exact base and freeze its observed test IDs."""
-    from .workspace import Workspace, path_ok
+    from .workspace import path_ok
 
     if (start != "." and not path_ok(start)) or (
         pattern is not None and (not pattern or "/" in pattern)

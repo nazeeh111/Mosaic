@@ -142,8 +142,12 @@ in a `drive` plan. Two distinct input versions must support a site. When
 a check has never passed, adaptive search can try a default observed on
 a called function in a matching forwarding wrapper. It can also replace a
 raise with a simple return already present under the same guard later
-in the function. Inspect `propagated` in the report for the affected
-locations and source versions.
+in the function. When two guards at one location have complementary
+results, Mosaic can also combine their categories. If the guarded line
+is a default assignment followed by a conditional overwrite, it can
+protect only the default and let the later calculation run.
+Inspect `propagated` in the report for the affected locations and source
+versions. The [Requests study](../bench/GUARDS.md) tests this case.
 
 This option expands the candidate space even if an evidence-directed
 proposal is unavailable. Name matching and duplicated conditions can be

@@ -56,9 +56,28 @@ installed command. The host still enforces its own permissions.
 [Claude Code hooks](https://code.claude.com/docs/en/hooks) describe the
 PostToolUse event. Configure it only for the worker you intend to record.
 
-A run retains up to 128 sampled or explicit checkpoints plus its terminal
-state. Inspect `events`, `samples` and `skipped` in its outcome. Each run is
-local and may also be captured in a separate ledger and imported.
+A run retains up to 128 intermediate snapshots plus its terminal state.
+Inspect `events`, `samples`, `git_history` and `skipped` in its outcome.
+Each run is local and may also be captured in a separate ledger and imported.
+
+### Commits between samples
+
+A worker can commit an edit and switch away before the next poll.
+After the command ends, `run` and `drive` read the recent HEAD history
+of the worker's temporary Git repository. A new version that only
+appeared in that history gets a `git-<commit>` label. The original
+working repository's reflog is never scanned. Recovery tests those
+versions with the original tests even if the worker committed new tests.
+
+The collector reads up to 129 recent entries, including branch switches.
+It follows first-parent links back to the worker's starting commit.
+Unrelated roots and unreadable versions are skipped. Previously captured
+bytes and the terminal snapshot do not consume another slot. History
+gets the remaining intermediate slots and up to 128 MB of source.
+Check `git_history.captured`, `skipped`, `truncated`, `unavailable` and
+`seconds`. This time is separate from the original agent process.
+An incomplete reflog can miss an edit. An uncommitted edit that
+disappears between polls still needs an explicit checkpoint.
 
 ## Recover commits that an agent reverted
 

@@ -110,6 +110,26 @@ Neither a name match nor a repeated condition guarantees equivalent
 semantics. [A stronger check](../bench/PROPAGATION.md) rejected one
 of the first two solutions and exposed a second useful proposal.
 
+### Combining categories without skipping the rest of a function
+
+One edit can return early for a single category. Another at the same
+site may name a different category or a larger set. When two measured
+versions each pass a check the other fails, the [guard rule](../mosaic/guard_scope.py)
+can prioritize their union. Both checks must have run on both versions.
+The vocabulary can also be used by other policies without the priority.
+
+Two bare early returns can share a membership test. An early return
+and a larger exclusion can also describe a narrower edit. If the base
+first writes a literal and a following conditional writes to the same
+target, guard only that first write. This preserves later calculations.
+The receiver and the category literals must come from the two original
+edits. A larger exclusion may apply an upper- or lowercase conversion
+if its constants already have that case. The inferred selector can
+still be wrong on other inputs. A matching target syntax also cannot
+prove that two assignments reach the same object. Both origins are
+retained for audit and attribution. [The evaluation](../bench/GUARDS.md)
+tests narrower and wider alternatives separately.
+
 ## Transferring edits with per-test coverage
 
 With `--coverage`, a separate pass can use the same base and failed
