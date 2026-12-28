@@ -11,6 +11,8 @@ from . import experience as lessons
 from .analogy import propose as assignment_proposals
 from .branches import propose as branch_proposals
 from .diagnosis import contrast, next_check, refine
+from .distance import LIMIT
+from .distance import propose as distance_proposal
 from .edits import Edit, bits
 from .execution import evaluate, profile
 from .fragments import assemble, overlays
@@ -97,6 +99,7 @@ def solve(
     paired_bounds=True,
     selective=None,
     replay_poll=None,
+    distance=False,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -132,6 +135,7 @@ def solve(
     rows = {}
     unknown = {}
     aliases = {}
+    distances = {}
     cache = {}
     trace = []
 
@@ -153,6 +157,17 @@ def solve(
                 unknown[mask] = skipped
                 aliases.setdefault(key, []).append(mask)
             rows[mask] = value | skipped
+            hint = cache[key].get("distance")
+            if distance and not skipped and hint is not None:
+                if (
+                    not isinstance(hint, list)
+                    or not 0 < len(hint) <= len(names)
+                    or any(type(v) is not int or not 0 <= v <= LIMIT for v in hint)
+                ):
+                    raise ValueError("invalid distance evidence")
+                distances[mask] = hint + [
+                    0 if value & (1 << j) else LIMIT for j in range(len(hint), len(names))
+                ]
         return new and not cache[key].get("cached", False)
 
     visit(0, "base", {})
@@ -274,7 +289,11 @@ def solve(
         if expired():
             status = "time_limit"
             break
-        step = planner.choose(rows, seen)
+        step = None
+        if distance and method == "adaptive":
+            step = distance_proposal(space, rows, distances, seen)
+        if step is None:
+            step = planner.choose(rows, seen)
         if step is None:
             status = "no_proposal"
             break
@@ -532,6 +551,7 @@ def recover(
             "cached": cached,
             "error": "contradictory measurements" if conflict else rec["error"],
             "checks": rec["checks"],
+            **({"distance": rec["distance"]} if "distance" in rec else {}),
             "duration": 0 if cached else rec["elapsed"],
             **({"inherited": rec["inherited"]} if "inherited" in rec else {}),
         }
@@ -580,6 +600,7 @@ def recover(
         memory=recalled,
         coverage=collect if coverage else None,
         preferences=advice,
+        distance=ws.spec.get("probe", {}).get("distance", False),
         selective=lambda tree, name: measure(tree, "resolve", focus=name),
     )
     winner = result["winner"]
@@ -648,6 +669,11 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if ws.spec.get("probe", {}).get("distance"):
+        result["distance_version"] = 1
+        result["cost"]["distance_queries"] = sum(
+            r["decision"].get("arm") == "distance" and not r["cached"] for r in result["trace"]
+        )
     if space.fragments:
         result["cost"]["distinct_fragments"] = len(space.fragments)
         result["cost"]["fragment_queries"] = sum(

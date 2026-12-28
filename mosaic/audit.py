@@ -143,6 +143,7 @@ def validated(ledger, path):
     def check(obs, key):
         raw = evidence(obs, key)
         _require(raw.get("unknown", 0) == obs.get("unknown", 0), "deferred checks")
+        _require(raw.get("distance") == obs.get("distance"), "distance hint")
         if obs.get("role") == "resolve":
             _require(raw.get("focus") == obs["decision"].get("check"), "resolution scope")
         _require(raw.get("inherited") == obs.get("inherited"), "prior rejection")
@@ -160,6 +161,11 @@ def validated(ledger, path):
         _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
 
     trace = report["trace"]
+    distance = ws.spec.get("probe", {}).get("distance", False)
+    _require(report.get("distance_version") == (1 if distance else None), "distance version")
+    if distance:
+        count = sum(r["decision"].get("arm") == "distance" and not r["cached"] for r in trace)
+        _require(report["cost"]["distance_queries"] == count, "distance queries")
     if space.fragments:
         _require(report["cost"]["distinct_fragments"] == len(space.fragments), "fragment count")
         queries = sum(
@@ -226,6 +232,7 @@ def validated(ledger, path):
                 "passed": item["passed"],
                 "cached": item["cached"],
                 "unknown": item.get("unknown", 0),
+                "distance": item.get("distance"),
             }
 
         used = set()
@@ -247,6 +254,7 @@ def validated(ledger, path):
             reduce=report["reduce"],
             memory=memory,
             replay_poll=poll,
+            distance=distance,
             preferences=advice,
             partial_propagation=report.get("propagation_version") in (2, 3, 4),
             coverage=recorded_coverage if "profiles" in report else None,

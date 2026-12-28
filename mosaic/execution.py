@@ -13,6 +13,7 @@ import uuid
 from pathlib import Path
 
 from .adapters import codex_usage
+from .distance import vector
 from .workspace import Workspace, canonical, digest, expand, git, read_tree, resolve, validate_tree
 
 MAX_OUTPUT = 65536
@@ -192,6 +193,7 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=Non
     checks = ws.spec.get("checks", {})
     fingerprint = fingerprint or ws.fingerprint()
     results = dict(observed or {})
+    hints = None
     evidence = []
     start = time.monotonic()
     error = None
@@ -227,6 +229,11 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=Non
                     if info["exit"] != 0 or info["truncated"]:
                         raise ValueError("batch probe crashed or exceeded the output limit")
                     result = json.loads(info["stdout"], object_pairs_hook=_unique)
+                    if ws.spec["probe"].get("distance"):
+                        if not isinstance(result, dict) or set(result) - {"distance"} != {"checks"}:
+                            raise ValueError("expected checks and optional distance hints")
+                        hints = result.get("distance")
+                        result = result["checks"]
                     if (
                         not isinstance(result, dict)
                         or set(result) != set(ws.spec["probe"]["names"])
@@ -251,6 +258,11 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=Non
         "unknown": unknown,
         "error": error,
         "checks": results,
+        **(
+            {"distance": vector(hints, ws.spec["probe"]["names"], results)}
+            if not error and observed is None and ws.spec.get("probe", {}).get("distance")
+            else {}
+        ),
         "commands": evidence,
         "elapsed": time.monotonic() - start,
     }

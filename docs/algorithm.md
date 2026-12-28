@@ -489,3 +489,24 @@ empty `donors` and `cross_run_required` is false. The auditor reconstructs
 the supported locations, exact donor sets and whether one run's history
 contains all contributing edits. See [the Django case](../bench/CHALLENGES.md)
 for an example where simpler alternatives also worked on the initial tests.
+
+## Distances on failing checks
+
+An optional batch probe can give a distance from 0 to 10,000 alongside
+each Boolean answer. Lower is closer. A passing check contributes zero
+distance. A zero on a failing check still means failure. Mosaic ignores
+malformed or incomplete hint vectors, preserves the actual verdicts,
+and never uses a distance to certify a solution or a minimum. Individual
+commands supply only zero for success or 10,000 for failure.
+
+When the task enables distances, adaptive search uses fully measured
+programs with valid hints. It compares pairs that differ by exactly one
+edit, limiting each measured gain by what that check still needs at the
+chosen program. Every observed regression counts in full. A correction
+can help on one input but damage another. The [comparison](../bench/DISTANCE.md)
+gives the precise ranking. The routine examines up to 64 programs as
+the starting sides of pairs, and up to 16 anchors. Above 128 edits or
+512 checks, or without paired evidence, ordinary search takes over.
+Prior memory, file replacements, propagation and coverage can still run
+first. All proposals use the same budget. Hints are local to a measured
+execution. A skipped check cannot teach this rule.
