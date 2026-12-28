@@ -60,6 +60,68 @@ A run retains up to 128 sampled or explicit checkpoints plus its terminal
 state. Inspect `events`, `samples` and `skipped` in its outcome. Each run is
 local and may also be captured in a separate ledger and imported.
 
+## Recover commits that an agent reverted
+
+Start a task at the shared base commit. The task file identifies the
+editable paths and trusted checks. Name a separate run for each branch.
+
+```sh
+mosaic init task.json --base main
+mosaic ingest red --branch agent-red
+mosaic ingest blue --branch agent-blue
+mosaic recover --budget 12
+```
+
+`ingest --branch` reads each first-parent commit after the base, including
+a revert. Branches can be local names or locally available Git references.
+It does not fetch, merge or check out the branch. The base must be on that
+first-parent path within 128 commits. The total across distinct snapshots
+is limited to 128 MB. Only the task's editable files become candidate
+inputs. Test and support files stay at the base version. A final commit
+can be identical to the starting tree.
+
+## Learn from an unresolved run
+
+When the same lines change repeatedly across versions, opt into a
+private directory shared between tasks for the same project. Keep the
+directory outside the editable paths. Use the same path when starting a
+later task in a different state directory.
+
+```sh
+mosaic --state .mosaic/one recover --memory .mosaic/preferences --budget 8
+mosaic --state .mosaic/two recover --memory .mosaic/preferences --budget 8
+```
+
+Both tasks must already have a pinned base and imported snapshots.
+The first can end with an ordinary budget miss. Mosaic looks for pairs
+of measured programs that differ by one unambiguous single-line edit.
+A side wins a vote when it gains a check and loses none. Opposite votes
+on that task cancel. Duplicate or ambiguous lines do not teach a preference.
+
+For the next task, a vote counts only for the same path and pair of
+line contents, in either direction. A local counterexample can veto it.
+The adaptive search can use up to eight guided proposals, with at most
+half the proposal budget rounded up. It still runs the current checks.
+Reports retain the exact records needed to replay the decision.
+
+The directory stores digests, directions and evidence indices. These
+can reveal that a guessed line occurred. Keep them private. The first
+accepted record for a source is kept. The store holds at most 4,096
+records and four million bytes. There is no automatic eviction. A
+current, audited miss with a stable witness can contribute. A known
+solution under the same test environment or contradictory measurements
+block learning. A task cannot train on its own base.
+
+For manual control, `mosaic distill path/to/report.json` writes a single
+JSON record from an eligible miss. Collect distinct records in a JSON
+Lines file and use `--experience file.jsonl` on another task. Choose
+either `--experience` or `--memory` for `recover` or `drive`. The file is
+read-only. Neither mechanism starts a worker or transfers executable code.
+
+Run `python3 examples/lineage.py` from the Mosaic checkout to see the
+branch and memory workflows together. The [controlled comparison](../bench/EXPERIENCE.md)
+shows a small advantage over simple line frequency, with some regressions.
+
 ## Import existing archives
 
 ```sh

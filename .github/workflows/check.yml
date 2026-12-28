@@ -30,3 +30,4 @@ jobs:
         run: |
           python -m pip install .
           python examples/quickstart.py --installed
+          python examples/lineage.py --installed

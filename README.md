@@ -28,6 +28,22 @@ CLI, preserves the first failure, tests a combined repair and applies it in a
 temporary Git repository. A separate check exercises 224 input pairs. Add
 `--keep trial` to inspect the SQLite ledger, residual task, report and patch.
 
+## Learn across two failed jobs
+
+Run `python3 examples/lineage.py`. In the first job, no agent can finish
+the task. Mosaic saves which single-line changes improved the checks.
+In the second job, three agents make changes on separate Git branches
+and revert them. Mosaic recovers the abandoned work from the commits.
+The demo gives search one proposal. Memory helps it combine all three
+changes, and a separate check exercises 112 cases twice.
+
+[Import your branches](docs/agents.md#recover-commits-that-an-agent-reverted)
+or [use a private memory directory](docs/agents.md#learn-from-an-unresolved-run).
+On 172 controlled failed pools, the memory-assisted search recovered
+101 patches, the previous search 90 and a line-frequency baseline 99.
+The baseline cost less. The faults recur on the same functions.
+[See all costs, misses and regressions](bench/EXPERIENCE.md).
+
 ## When every attempt misses the same behavior
 
 On Django 13406, none of seven distinct submitted patches passed all

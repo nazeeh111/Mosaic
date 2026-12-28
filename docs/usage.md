@@ -135,6 +135,21 @@ load additional test fixtures from the same commit. Snapshot imports
 capture only the declared editable paths. A reduced checkout limits file
 copying. It does not restrict what a process can read elsewhere.
 
+### Follow a change through a Python interface
+
+Use `mosaic recover --propagate --budget 12` or set `"propagate": true`
+in a `drive` plan. Two distinct input versions must support a site. When
+a check has never passed, adaptive search can try a default observed on
+a called function in a matching forwarding wrapper. It can also replace a
+raise with a simple return already present under the same guard later
+in the function. Inspect `propagated` in the report for the affected
+locations and source versions.
+
+This option expands the candidate space even if an evidence-directed
+proposal is unavailable. Name matching and duplicated conditions can be
+misleading. Keep a separate acceptance check. [The experiments](../bench/PROPAGATION.md)
+preserve an answer that passed the first grade and failed a later one.
+
 ### Use test coverage to choose edits
 
 When an attempt fixes some behaviors and breaks others, try
