@@ -34,7 +34,7 @@ def replay(table, names, first):
     witness = core = None
     if not has_answer:
         while True:
-            report, next_row = refine(upper, skipped, names, False)
+            report, next_row = refine(upper, skipped, names, False, compact=False, match=False)
             if not next_row:
                 break
             m, why = next_row

@@ -105,6 +105,7 @@ def run(folder, repo, specs, *, task, trace, known, arm, older=()):
     revision = task["base"]
     trace_id = task.get("trajectory") or task["trace"]
     state = folder / "state"
+    elapsed = {}
 
     def cli(stage, *argv):
         cmd = [sys.executable, "-B", "-m", "mosaic", "--state", state, stage, *argv]
@@ -112,7 +113,9 @@ def run(folder, repo, specs, *, task, trace, known, arm, older=()):
         proc = subprocess.run(cmd, capture_output=True, timeout=14400, check=False, cwd=HERE.parent)
         if proc.returncode:
             raise ValueError((stage, proc.stderr[-500:], proc.stdout[-700:]))
-        print(stage, round(time.monotonic() - start, 2), "seconds", flush=True)
+        seconds = round(time.monotonic() - start, 2)
+        elapsed.setdefault(stage, []).append(seconds)
+        print(stage, seconds, "seconds", flush=True)
         return json.loads(proc.stdout)
 
     if not (state / "mosaic.sqlite3").exists():
@@ -223,6 +226,12 @@ def run(folder, repo, specs, *, task, trace, known, arm, older=()):
         summary["support"] = decision["branches"][str(summary["decision"]["edit"])]
         summary["donors"] = decision["donors"]
         summary["cross_run_required"] = decision["cross_run_required"]
+    if {"init", "recover", "audit", "certify"} <= elapsed.keys():
+        summary["cli_seconds"] = elapsed
+    elif (folder / "summary.json").exists():
+        prior = read(folder / "summary.json")
+        if "cli_seconds" in prior and {**summary, "cli_seconds": prior["cli_seconds"]} == prior:
+            summary = prior
     atomic(folder / "summary.json", summary)
     print(out / "solution.patch", flush=True)
     print(folder / "summary.json", flush=True)

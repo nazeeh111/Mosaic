@@ -29,6 +29,7 @@ def audit(ledger, path):
     _require(
         (ws.key, ws.revision, ws.names) == (report["task"], report["base"], report["names"]), "task"
     )
+    _require(report.get("diagnosis", "v1") in ("v1", "bounds-v2"), "diagnosis version")
     originals = []
     recorded = {s["seq"]: s for s in ledger.snapshots()}
     for snap in report["snapshots"]:
@@ -177,6 +178,7 @@ def audit(ledger, path):
             partial_propagation=report.get("propagation_version") == 2,
             coverage=recorded_coverage if "profiles" in report else None,
             eager_profiles=report.get("profile_plan", "eager") == "eager",
+            paired_bounds=report.get("diagnosis") == "bounds-v2",
         )
         _require(used == profiles.keys(), "unused profile")
         _require(next(stream, None) is None, "unused observations")

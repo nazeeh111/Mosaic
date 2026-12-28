@@ -1,0 +1,110 @@
+{
+  "answer": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb",
+  "attempt": {
+    "calls": 66,
+    "distinct": 1,
+    "events": 1,
+    "observed_span": 217.93502759933472,
+    "usd": null
+  },
+  "audited": true,
+  "base_commit": "84609b3205905097d7d3038d32e6101f012c0619",
+  "case": "django__django-13406",
+  "cli_seconds": {
+    "audit": [
+      15.63
+    ],
+    "certify": [
+      281.42
+    ],
+    "ingest": [
+      12.61
+    ],
+    "init": [
+      9.28
+    ],
+    "recover": [
+      285.16
+    ]
+  },
+  "cost": {
+    "profile_errors": 0,
+    "profiles": 1,
+    "recovery_model_calls": 0,
+    "test_processes": 6,
+    "test_wall_seconds": 260.13815658199746
+  },
+  "decision": {
+    "arm": "assignment",
+    "destination": 873,
+    "edit": 1024,
+    "missing": 2,
+    "parent": 15,
+    "path": "django/db/models/query.py",
+    "source": 840,
+    "support": 1
+  },
+  "files": 3509,
+  "gate": [
+    {
+      "count": 37,
+      "passed": 34,
+      "seconds": 60.64330620799592,
+      "tree": "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5"
+    },
+    {
+      "count": 37,
+      "passed": 35,
+      "seconds": 74.53438545799872,
+      "tree": "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d"
+    },
+    {
+      "count": 37,
+      "passed": 37,
+      "seconds": 68.19142866600305,
+      "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb"
+    },
+    {
+      "count": 37,
+      "passed": 37,
+      "seconds": 58.29748804100382,
+      "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb"
+    }
+  ],
+  "novel": true,
+  "patch": "9c409eca6a4d33691e64224523c889f2b5cf78cc9c836ed9281c8a7d096cdfab",
+  "recovery_s": 277.3601051669975,
+  "tests": [
+    {
+      "count": 3,
+      "passed": 1,
+      "seconds": 61.95025145900581,
+      "tree": "fe5724247a49ad77bc2042e6c454910c8ffb76aedd2d431b19e1ba5a454629f5"
+    },
+    {
+      "count": 3,
+      "passed": 2,
+      "seconds": 42.669127374996606,
+      "tree": "0316cd3084682e1a2961d0c9eb2e5f8675b19b3e2e7eb89ca3118c38e2da426d"
+    },
+    {
+      "count": 3,
+      "passed": 3,
+      "seconds": 34.54336004099605,
+      "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb"
+    },
+    {
+      "count": 3,
+      "passed": 3,
+      "seconds": 37.82846100000461,
+      "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb"
+    },
+    {
+      "count": 3,
+      "passed": 3,
+      "seconds": 44.22268716599501,
+      "tree": "5c093c20a4495611d465d7cf2b8f6bfd4a66c7cd3c1441ff22c767c7249b52cb"
+    }
+  ],
+  "trace": "2ab2efaf03c345185acdaba38248cdcf0e6023b033aa01fb9f18b209fe8d9151"
+}

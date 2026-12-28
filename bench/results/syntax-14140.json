@@ -1,0 +1,38 @@
+{
+  "case": "14140",
+  "errors": {
+    "3ea7771252f0856d98082a102035bbf6559c9aa4195d1d0804c152d7930cad57": [
+      [
+        "django/db/models/query_utils.py",
+        95,
+        "SyntaxError"
+      ]
+    ],
+    "40a15f7033f63acea7e810925964be95cf119b66b92f9f284af767b2fdba7233": [],
+    "76d1cf1e76dfc3743fbabc687110dce3fd962d4f61c99629af6c99d3b365ac36": [
+      [
+        "django/db/models/query_utils.py",
+        95,
+        "IndentationError"
+      ]
+    ],
+    "c2bff4972bb7f200d6b37027fb3d31d833a42b5acf6cded069dba57af182039c": [
+      [
+        "django/db/models/query_utils.py",
+        95,
+        "SyntaxError"
+      ]
+    ],
+    "d652ac438f1909aa69176f3b7802c0bab9f875eff79c52184c73e537c2566027": [
+      [
+        "django/db/models/query_utils.py",
+        95,
+        "SyntaxError"
+      ]
+    ],
+    "e2987dae65caccc31dfb555c3d95f2551066b4b81da54817ab9f9b923ea1bc74": []
+  },
+  "python": "3.11.15",
+  "seconds": 2.4524609579966636,
+  "source": "630dda6961a9678a5bda250c709b0849cf71d48c15d4334cc115b45b57394afa"
+}
