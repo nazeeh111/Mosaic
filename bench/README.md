@@ -4,6 +4,12 @@
 Sometimes. Even a perfect search cannot recover a solution outside its
 edit vocabulary. And passing a weak test can stop a search too early.
 
+In [five further Django cases](REBASE.md), every one of 56 distinct
+submitted programs failed the independent tests. Two three-way merge
+methods recovered the same new patch for one issue on their first
+proposal. Changing the merge base added planning time without another
+success. The adaptive search missed it.
+
 The following experiments answer different questions. Search consumes
 zero model calls. Routing replays priced model attempts. The controlled
 experiments run local deterministic repair programs. No numbers here are
