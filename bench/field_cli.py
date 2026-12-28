@@ -172,13 +172,17 @@ def prepare(folder, name, python):
     print(name, row, flush=True)
 
 
-def run(folder, name, exe, method):
+def run(folder, name, exe, method, results):
     root = folder / name
     repo = root / "repo"
     info = read(root / "prepared.json")
     require(digest(FIXTURE.read_bytes()) == info["fixture"], "checker changed")
-    out = root / method
-    out.mkdir()
+    require(not git(repo, "status", "--porcelain"), "dirty checkout")
+    require(digest((repo / CASES[name][3]).read_bytes()) == info["base"], "different base")
+    for ref, sha in info["branches"].items():
+        require(git(repo, "rev-parse", ref).decode().strip() == sha, "worker branch changed")
+    out = results / name / method
+    out.mkdir(parents=True)
     state = out / "state"
     costs = {}
 
@@ -193,6 +197,7 @@ def run(folder, name, exe, method):
         costs[key] = elapsed(start)
         (out / (key + ".out")).write_bytes(p.stdout)
         (out / (key + ".err")).write_bytes(p.stderr)
+        atomic(out / "costs.json", costs)
         require(p.returncode in allowed, f"failed {name} {method} {key}: {p.stderr[-350:]!r}")
         return json.loads(p.stdout)
 
@@ -280,6 +285,7 @@ def main():
     parser.add_argument("--python", type=Path, default=Path(sys.executable))
     parser.add_argument("--exe", type=Path)
     parser.add_argument("--method", choices=ARMS)
+    parser.add_argument("--results", type=Path, help="fresh run directory for existing branches")
     args = parser.parse_args()
     folder = args.out.resolve()
     for case in [args.case] if args.case else CASES:
@@ -291,7 +297,7 @@ def main():
             if not args.exe:
                 parser.error("pass the installed mosaic executable with --exe")
             for method in [args.method] if args.method else ARMS:
-                run(folder, case, args.exe.absolute(), method)
+                run(folder, case, args.exe.absolute(), method, (args.results or folder).resolve())
 
 
 if __name__ == "__main__":
