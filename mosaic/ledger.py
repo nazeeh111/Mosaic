@@ -163,19 +163,31 @@ class Ledger:
         return row[0], record
 
     def contradiction(self, oid, fingerprint, passed, unknown=0):
-        """Return one contrary completed measurement in the same environment."""
+        """Find opposing measurements even when this row deferred their check."""
         if passed is None:
             return None
+        known, pending = passed, unknown
+        sources = []
         for seq, data in self.db.execute(
             "SELECT seq,record FROM evidence WHERE tree=? AND fingerprint=? ORDER BY seq",
             (oid, fingerprint),
         ):
             other = json.loads(data)
-            # Compare only obligations observed on both executions.
-            if other["passed"] is not None and (other["passed"] ^ passed) & ~(
-                unknown | other.get("unknown", 0)
-            ):
-                return {"evidence": seq, "record_digest": digest(other)}
+            if other["passed"] is None:
+                continue
+            skipped = other.get("unknown", 0)
+            disagreement = (other["passed"] ^ known) & ~(pending | skipped)
+            if disagreement:
+                ref = {"evidence": seq, "record_digest": digest(other)}
+                if not disagreement & ~unknown:
+                    # The current row cannot testify to this difference.
+                    # Cite both records that actually measured the check.
+                    ref["against"] = next(r for mask, r in sources if mask & disagreement)
+                return ref
+            if added := pending & ~skipped:
+                sources.append((added, {"evidence": seq, "record_digest": digest(other)}))
+                known |= added & other["passed"]
+                pending &= ~added
         return None
 
     def observed_success(self, fingerprint):
