@@ -142,3 +142,52 @@ stop at the first public success, no reduction. Compare at one and eight.
   missing input verdict or failed control, leave the case inconclusive
   for the corresponding claim. Retain rejections, ordinary selections,
   misses and uncovered work. Original model cost is unavailable.
+
+### Input and implementation record
+
+Twenty submitted diffs produced 20 distinct changed files. Two diffs
+on 11138 did not apply. Pool preparation took 158.22 seconds including
+local data reads and extraction on this host. Of 28 matched pairs, two
+lost a member and 13 did not receive their own retained replacement
+after deduplication and the vocabulary cap. The remaining 13 pairs
+contributed 39 retained aligned edits. These counts precede behavioral
+evaluation.
+
+| Django task | Submitted | Applied | Matched pairs | Pairs with retained edits | Edits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 11138 | 7 | 5 | 7 | 5 | 12 |
+| 11239 | 3 | 3 | 2 | 2 | 3 |
+| 11265 | 10 | 10 | 18 | 5 | 16 |
+| 11292 | 2 | 2 | 1 | 1 | 8 |
+
+The [public driver](fixtures/alignment.py) came from a separate agent.
+It obtained 2/9, 3/8, 2/6 and 5/8 on the four base checkouts in table
+order. The independently authored file had SHA-256
+`393d568eed61be3c6dacb29552e8a265cede9f5a0ffc0b1e2cdd5f06bfb728b2`.
+Formatting and lint comments preserve its Python syntax tree.
+
+The 11138 issue spans SQLite, Oracle and MySQL. Every eligible input
+only edits MySQL. Retain the full issue and report this likely blind
+spot. The SQLite tests run on an in-memory database. MySQL and Oracle
+are tests of generated SQL. The 11239 checks mock the launch of psql,
+require conventional libpq environment variables and preserve command
+arguments. None of these tests establishes a live database connection.
+All submitted changes were inspected before execution.
+
+The minimal dependency staging used earlier omits generated pytz name
+tables. The new [preparation](alignment_deps.py) uses the pinned package
+generator with all installed zone files and aliases in `tzdata.zi`.
+The host identified 597 zones, with 433 common names. The original
+staging and earlier experiments remain unchanged. Use a host with a
+complete time-zone database at `/usr/share/zoneinfo`. The [comparison](alignment_study.py)
+runs in separate processes. It records test drivers, dependency source
+digests, the timezone database digest, binary identity and individual
+measurements. Each completed command is saved before another starts.
+
+```sh
+export MOSAIC_BENCH_PYTHON=/absolute/path/to/python3.11
+python3 -B -m bench.alignment_deps
+python3 -B -m bench.alignment_pool --download
+# Review the staged programs under work/alignment in an isolated environment.
+python3 -B -m bench.alignment_study
+```
