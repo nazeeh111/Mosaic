@@ -191,3 +191,49 @@ python3 -B -m bench.alignment_pool --download
 # Review the staged programs under work/alignment in an isolated environment.
 python3 -B -m bench.alignment_study
 ```
+
+### Sealed public results
+
+The [fourteen policies](https://github.com/nazeeh111/Mosaic/tree/df0187b97a744c85c0f348c080515125b5e04639)
+produced **zero new public passes**. Every method selected the same
+existing program on 11292. Both of its supplied programs passed the public
+checks. The other three assignments had no public pass. There were
+26 unavailable observations out of 86 distinct programs. The recorded
+last exception names were 21 `NameError`, two `UnboundLocalError` and
+three `AttributeError`. These trials count toward both budget and cost.
+An unavailable observation cannot count as a negative test result.
+
+The earlier version and ordinary adaptive search asked for the same
+programs. Version 5 and the expanded vocabulary with the early priority
+disabled asked for the same programs. Only 11239 distinguished the two
+versions. Three new trials there gave two public failures and one missing
+result. This comparison supplies **no benefit** for the new priority,
+even after selecting cases on a structural opportunity. The controlled
+two-worker example establishes reachability only.
+
+| Policy | Additional trials | Unavailable | CPU seconds | Wall seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Select | 0 | 0 | 26.60 | 399.29 |
+| Whole unions | 8 | 0 | 36.21 | 551.19 |
+| Consensus | 0 | 0 | 27.36 | 422.16 |
+| Greedy | 16 | 7 | 44.94 | 664.18 |
+| Additive | 16 | 7 | 44.93 | 657.65 |
+| Evolutionary | 16 | 10 | 45.15 | 680.14 |
+| Random | 16 | 8 | 44.89 | 660.87 |
+| Matched neighbors | 16 | 6 | 45.11 | 676.57 |
+| Adaptive | 16 | 7 | 45.51 | 695.07 |
+| Repository merge | 8 | 0 | 35.60 | 543.62 |
+| Propagation v4 | 16 | 7 | 45.52 | 689.76 |
+| Propagation v5 | 19 | 8 | 48.71 | 736.23 |
+| Expanded vocabulary | 19 | 8 | 48.82 | 741.45 |
+| Unranked local crossover | 19 | 9 | 49.02 | 732.71 |
+
+Each row also pays for the 24 base and input trials. CPU combines parent
+planning and child process CPU. Wall time includes Git application,
+test time and planning under load, with data preparation, publication,
+independent grading and original generation outside this table.
+The recorded search uses zero model calls. Raw diagnostic tails and
+worker source are omitted from [the public archive](results/alignment-public.json.gz).
+Recount with `python3 -B -m bench.verify_alignment`. Rebuild the archive
+from locally measured outcomes with `--pack work/alignment --file work/second.json.gz`.
+New measurements can have different timings.
