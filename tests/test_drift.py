@@ -141,3 +141,63 @@ print(json.dumps(dict(x=x==1 or success,y=y==2,z=z==6 or success)))
         other = self.create(self.root / "explicit", SPEC)
         again = drive(other, {**plan, "on_timeout": "continue"})
         self.assertEqual(again["calls"], {"editor": 2})
+
+    def test_disagreement_on_a_previously_skipped_check_retires_the_donor(self):
+        flag = self.root / "changed"
+        spec = {
+            **SPEC,
+            "probe": {
+                "names": ["a", "b", "c", "never"],
+                "argv": [
+                    "{python}",
+                    "-c",
+                    (
+                        "import json; from code_under_test import f; x=f()[0]; "
+                        "print(json.dumps(dict(a=x==0,b=x==0,c=x==2,never=False)))"
+                    ),
+                ],
+            },
+            "checks": {
+                "late": [
+                    "{python}",
+                    "-c",
+                    (
+                        "from pathlib import Path; from code_under_test import f; "
+                        f"raise SystemExit(int(not(f()[0]==2 and Path({str(flag)!r}).exists())))"
+                    ),
+                ]
+            },
+            "defer": ["late"],
+        }
+        log = self.create(self.root / "skipped", spec)
+        other = tree(2)
+        log.record("disputed", "terminal", other)
+        report, folder = recover(log, budget=0)
+        self.assertEqual(report["trace"][1]["unknown"], 16)
+        self.assertEqual(report["residual"]["incompatible"], ["never"])
+        for _ in range(2):
+            self.assertFalse(verify(log, other)["runs"][0]["checks"]["late"])
+        self.assertFalse(log.disputed(report))
+        _, live = resume_point(log, folder / "next.json")
+        self.assertEqual(live["examples"]["by_tree"], {digest(other): ["c"]})
+        flag.touch()
+        self.assertTrue(verify(log, other)["runs"][0]["checks"]["late"])
+        self.assertTrue(audit(log, folder / "report.json")["consistent"])
+        self.assertTrue(log.disputed(report))
+        with self.assertRaisesRegex(ValueError, "superseded"):
+            resume_point(log, folder / "next.json")
+        for reuse in (False, True):
+            new, path = recover(log, budget=0, reuse=reuse)
+            self.assertEqual(new["status"], "inconclusive")
+            row = new["trace"][1]
+            self.assertIsNone(row["passed"])
+            self.assertEqual(row["error"], "contradictory measurements")
+            self.assertIn("against", row["contradiction"])
+            self.assertTrue(audit(log, path / "report.json")["consistent"])
+        with log.db:
+            log.db.execute(
+                "DELETE FROM evidence WHERE seq=?",
+                (row["contradiction"]["against"]["evidence"],),
+            )
+        with self.assertRaisesRegex(ValueError, "missing evidence"):
+            audit(log, path / "report.json")

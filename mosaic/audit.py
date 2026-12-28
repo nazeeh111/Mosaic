@@ -104,11 +104,13 @@ def validated(ledger, path):
             _require(raw.get("focus") == obs["decision"].get("check"), "resolution scope")
         _require(raw.get("inherited") == obs.get("inherited"), "prior rejection")
         if obs.get("contradiction"):
-            prior = evidence(obs["contradiction"], key)
+            conflict = obs["contradiction"]
+            prior = evidence(conflict, key)
+            other = evidence(conflict["against"], key) if "against" in conflict else raw
             _require(
-                None not in (prior["passed"], raw["passed"])
-                and (prior["passed"] ^ raw["passed"])
-                & ~(prior.get("unknown", 0) | raw.get("unknown", 0)),
+                None not in (prior["passed"], raw["passed"], other["passed"])
+                and (prior["passed"] ^ other["passed"])
+                & ~(prior.get("unknown", 0) | other.get("unknown", 0)),
                 "contradiction",
             )
             raw = {**raw, "passed": None, "error": "contradictory measurements"}
