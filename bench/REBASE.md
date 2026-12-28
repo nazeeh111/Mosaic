@@ -128,8 +128,8 @@ dataset mapping was inaccessible from this environment. To define a
 reproducible native gate from the pinned pull requests, use every
 directly defined test method in each class containing a method with an
 added line. [The names](fresh-methods.json) were fixed before measuring
-candidate outcomes on that gate. The set includes fourteen touched
-methods and 150 others across five issues. It can differ from the tests
+candidate outcomes on that gate. The set includes thirteen touched
+methods and 151 others across five issues in the same repository. It can differ from the tests
 in SWE-bench. The gate omits inherited methods, tests outside those
 classes and the rest of the project. We do not claim an official score.
 

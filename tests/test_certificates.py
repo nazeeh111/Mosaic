@@ -121,6 +121,19 @@ class Certificates(unittest.TestCase):
     def test_live_commands_charge_actual_work_and_preserve_measured_witnesses(self):
         data = json.loads((RESULTS / "certificate-live.json").read_text())
         expected = {"1142": (28, 26), "5414": (34, 32), "14248": (91, 79)}
+        self.check_runs(data, expected, ["original", "both", "both", "original"])
+
+    def test_selective_live_costs_and_exact_residuals(self):
+        data = json.loads((RESULTS / "cells-live.json").read_text())
+        expected = {"1142": (26, 26), "5414": (32, 32), "14248": (79, 69)}
+        self.check_runs(data, expected, ["row", "targeted", "targeted", "row"])
+        for case in data.values():
+            for row in case["trials"]:
+                self.assertEqual(row["residual"], case["trials"][0]["residual"])
+                self.assertGreaterEqual(row["recover"]["seconds"], row["cost"]["test_wall_seconds"])
+                self.assertGreater(row["audit"]["seconds"], 0)
+
+    def check_runs(self, data, expected, order):
         self.assertEqual(set(data), set(expected))
         originals = {}
         for name in ("production", "transfer"):
@@ -139,9 +152,7 @@ class Certificates(unittest.TestCase):
             names = record["names"]
             full = (1 << len(names)) - 1
             a, b = expected[case]
-            self.assertEqual(
-                [r["arm"] for r in record["trials"]], ["original", "both", "both", "original"]
-            )
+            self.assertEqual([r["arm"] for r in record["trials"]], order)
             self.assertEqual(len({r["witness"] for r in record["trials"]}), 1)
             for cost, row in zip((a, b, b, a), record["trials"], strict=True):
                 self.assertEqual(row["cost"]["test_processes"], cost)
@@ -153,7 +164,9 @@ class Certificates(unittest.TestCase):
                 for role, tree, score, unknown in row["rows"]:
                     self.assertEqual(score, measured[tree] & ~unknown)
                     if role == "resolve":
-                        charged += earlier[tree].bit_count()
+                        self.assertFalse(unknown & ~earlier[tree])
+                        self.assertNotEqual(earlier[tree], unknown)
+                        charged += (earlier[tree] ^ unknown).bit_count()
                     else:
                         charged += len(names) - unknown.bit_count()
                     earlier[tree] = unknown

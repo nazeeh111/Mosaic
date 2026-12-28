@@ -140,3 +140,51 @@ for each policy. Compare the per-case counts, first losses and listed
 omissions directly. CPU and elapsed times vary. The fast tests reproduce
 the two real panels and check the controlled totals. The full simulation
 also replays the 8,640 controlled traces.
+
+### Twelve live CLI searches
+
+The [recorded observations](results/cells-live.json) cover three archived
+issues. Each run used a fresh ledger, a zero-proposal budget and two
+full confirmations of the closest measured program. Each input was a
+distinct archived submission. The clock includes CLI startup and search.
+Every check used its own process. The order within each issue was row,
+targeted, targeted, row. All twelve searches remained unsuccessful.
+All twelve audits replayed the decisions. Both versions chose the same
+witness, preserved checks, missing checks and minimum conflict in every
+pair.
+
+| Issue | Row processes | Targeted processes | Mean row wall s | Mean targeted wall s | Mean row CPU s | Mean targeted CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Requests 1142 | 26 | 26 | 448.6 | 405.3 | 26.1 | 25.6 |
+| Requests 5414 | 32 | 32 | 329.1 | 337.5 | 22.1 | 22.1 |
+| SymPy 14248 | 79 | 69 | 3,547.2 | 3,127.7 | 246.6 | 256.2 |
+
+The process counts are per run. With both repetitions the total fell
+from 274 to 254. All twenty avoided commands came from one issue.
+CLI wall time summed to 8,649.7 versus 7,741.1 seconds. CPU time
+**increased** from 589.7 to 607.8 seconds. On SymPy the two targeted
+runs alone took 3,939.8 and 2,315.5 seconds. These measurements reflect
+large changes in load on a shared host. They do not establish a speedup.
+
+Shared setup cost 70.7 seconds. Ledger setup added 18.1 versus 14.9
+seconds. Separate offline audits took another 215.5 versus 126.1
+seconds. No recovery used a model. Total dollars including original
+agent inference are unknown. These splits were selected during the
+[earlier study](CERTIFICATES.md) and cover a small, familiar sample.
+
+Follow the [native setup](README.md#reproduce) with the same input
+archives. In clean local clones at `ae66de6` (row) and `324a0b1`
+(targeted), run from the latter clone. Use absolute paths to a prepared
+data directory and the other clone.
+
+```sh
+export MOSAIC_BENCH_DATA=/absolute/path/to/prepared-data
+python3 -B -m bench.certificate_live --original /absolute/path/to/row-clone \
+  --selective 1142 5414 14248
+python3 -B -m unittest discover -s tests -p test_certificates.py -v
+```
+
+Run the offline test command on current main to verify both archived
+comparisons. It recomputes the number of actual commands between
+successive observations of a program and checks the witness and
+conflict against complete outcomes.
