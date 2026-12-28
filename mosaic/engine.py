@@ -9,7 +9,7 @@ from dataclasses import asdict
 from . import experience as lessons
 from .analogy import propose as assignment_proposals
 from .branches import propose as branch_proposals
-from .diagnosis import refine
+from .diagnosis import next_check, refine
 from .edits import Edit, Space, bits
 from .execution import evaluate, profile
 from .influence import on_demand, proposals
@@ -93,6 +93,7 @@ def solve(
     preferences=None,
     partial_propagation=True,
     paired_bounds=True,
+    selective=None,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -293,27 +294,37 @@ def solve(
         mask, reason = query
         tree = space.render(mask)
         key = digest(tree)
-        complete = measure(tree, "resolve")
-        if complete.get("unknown", 0):
-            raise ValueError("resolution requires a full measurement")
+        decision = {"reason": reason}
+        name = next_check(rows, unknown, mask, reason, names) if selective else None
+        remaining = 0
+        if name is None:
+            result = measure(tree, "resolve")
+        else:
+            decision["check"] = name
+            remaining = unknown[mask] ^ (1 << names.index(name))
+            result = selective(tree, name)
+        actual = result["passed"]
+        if actual is not None and (result.get("unknown", 0) != remaining or actual & remaining):
+            raise ValueError("resolution did not measure the requested checks")
         trace.append(
             {
                 "mask": mask,
                 "tree": key,
                 "role": "resolve",
-                "decision": {"reason": reason},
-                **complete,
+                "decision": decision,
+                **result,
             }
         )
         for alternative in aliases[key]:
             skipped = unknown.pop(alternative)
-            actual = complete["passed"]
             if actual is None:
                 rows.pop(alternative)
             elif (actual ^ rows[alternative]) & ~skipped:
                 raise ValueError("resolution contradicts a measured check")
             else:
-                rows[alternative] = actual
+                rows[alternative] = actual | remaining
+                if remaining:
+                    unknown[alternative] = remaining
         exhaustive = planner.exhausted(rows)
     # A broken probe could mask a success. It cannot support a negative claim.
     errors = [r["tree"] for r in trace if r["passed"] is None]
@@ -428,7 +439,7 @@ def recover(
     recalled = recall(ledger, parent, space, fingerprint, snaps)
     saved = {row["tree"]: row for row in recalled.values()}
 
-    def measure(tree, role, patch=None):
+    def measure(tree, role, patch=None, *, focus=None):
         prior = None
         oid = digest(tree)
         if role == "retained":
@@ -446,7 +457,11 @@ def recover(
             if role == "resolve":
                 source = partial[oid]
                 earlier = ledger.evidence(oid, fingerprint, source)
-                rec = evaluate(ws, tree, observed=earlier["checks"], fingerprint=fingerprint)
+                rec = evaluate(
+                    ws, tree, observed=earlier["checks"], fingerprint=fingerprint, focus=focus
+                )
+                if focus is not None:
+                    rec["focus"] = focus
                 rec["extends"] = source
             else:
                 rec = evaluate(
@@ -521,6 +536,7 @@ def recover(
         memory=recalled,
         coverage=collect if coverage else None,
         preferences=advice,
+        selective=lambda tree, name: measure(tree, "resolve", focus=name),
     )
     winner = result["winner"]
     residual = result["residual"]
@@ -528,7 +544,7 @@ def recover(
     masks = dict(zip(unique, space.originals))
     result.update(
         version=1,
-        diagnosis="bounds-v2",
+        diagnosis="selective-v3",
         task=ws.key,
         base=ws.revision,
         names=ws.names,
@@ -604,7 +620,12 @@ def recover(
         result["cost"]["profiles"] = len(profiles)
         result["cost"]["profile_errors"] = sum(r["error"] is not None for r in profiles.values())
     result["cost"]["deferred_commands"] = sum(
-        r.get("unknown", 0).bit_count() for r in result["trace"] if not r["cached"]
+        r.get("unknown", 0).bit_count()
+        for r in result["trace"]
+        if not r["cached"] and r["role"] != "resolve"
+    )
+    result["cost"]["resumed_commands"] = sum(
+        len(r["commands"]) for r in observations if "extends" in r
     )
     result["cost"]["resolutions"] = sum(r["role"] == "resolve" for r in result["trace"])
     result["cost"]["inherited_rejections"] = sum("inherited" in row for row in result["trace"])

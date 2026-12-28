@@ -145,6 +145,33 @@ def _conflict(misses, compact):
     return core, complete or core.bit_count() == max(lower, 2)
 
 
+def next_check(rows, unknown, mask, reason, names):
+    """Choose one deferred check. None requests every remaining check."""
+    missing = unknown[mask]
+    if missing.bit_count() == 1:
+        return None
+    if reason == "witness":
+        # If even the worst completion beats all optimistic competitors,
+        # this is the final witness. All its tests are required anyway.
+        worst = {**rows, mask: rows[mask] & ~missing}
+        if nearest(worst) == mask:
+            return None
+    else:
+        target = (1 << len(names)) - 1
+        core, _ = _conflict([target ^ (v & ~unknown.get(m, 0)) for m, v in rows.items()], True)
+        missing &= core
+
+    def risk(bit):
+        # An optimistic zero is an observed failure. Unmeasured entries
+        # contribute to neither side of the smoothed failure fraction.
+        failures = sum(not v & bit for v in rows.values())
+        known = len(rows) - sum(bool(u & bit) for u in unknown.values())
+        return (failures + 1) / (known + 2)
+
+    bit = max(bits(missing), key=risk)
+    return names[bit.bit_length() - 1]
+
+
 def refine(rows, unknown, names, exhaustive, *, compact=True, match=True):
     """Prove a nearest tree and an incompatible set from partial measurements.
 
