@@ -178,8 +178,12 @@ def validate_spec(spec):
     names = []
     if "probe" in spec:
         probe = spec["probe"]
-        if not isinstance(probe, dict) or set(probe) != {"names", "argv"}:
-            raise ValueError("probe needs names and argv")
+        if (
+            not isinstance(probe, dict)
+            or set(probe) - {"distance"} != {"names", "argv"}
+            or type(probe.get("distance", False)) is not bool
+        ):
+            raise ValueError("probe needs names, argv and optionally a distance flag")
         if not isinstance(probe["names"], list) or not probe["names"]:
             raise ValueError("probe requires a list of names")
         names.extend(probe["names"])

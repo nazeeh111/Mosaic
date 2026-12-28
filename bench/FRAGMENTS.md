@@ -105,3 +105,100 @@ from the timed comparison.
   in a candidate header rejects the program. Other execution problems
   remain unknown. Check every public answer twice, including selections.
   Grade only after writing the public decisions to disk.
+
+## A bounded next task on Jekyll 8771
+
+After the independent rejections we compared the three output sequences.
+Both the terminal and upstream change regenerate a reader when its data
+changes. The terminal also regenerates a page that never read that file.
+The unchanged base preserves the unrelated page but misses the update.
+
+Use this disclosed counterexample as a new public task. In one directory
+read a data file when rendering the page, in another omit the read. In
+both directories compare the initial build, an unchanged build, a build
+after changing that file, and another unchanged build. Require exactly
+the initial and dependent rebuilds. [The check](fixtures/reader_gap.rb)
+runs the actual proposed Ruby files using the same reader fixture.
+A program rejected by the Ruby parser fails both checks. A runtime
+exception must be traceable to a tested source path to count as a
+failure. Unexpected errors and timeouts leave the result inconclusive.
+
+Run the released CLI on the two pinned source files in a scoped Git
+repository. Its commit also contains the fixture. The upstream control
+has two additional classes unavailable to search. Validate the original
+and the submitted program before exhaustive testing. Keep the observation
+limit explicit. There are fourteen edit positions and 3,072 admissible
+combinations in the current representation. Do not claim exhaustion
+until every one has a measured result. Verify the final card through
+audit and reproduction. This exercise can only bound the current search
+space. Future agents can introduce new code.
+
+## Results on four assigned issues
+
+**Zero new independently accepted programs** on the two calibrated
+Jekyll cases. All methods selected the same two submitted programs.
+The 8761 submission matched all 20 file-name examples twice. This
+limited check omits the separate excerpt behavior in the upstream
+change. On 8771, twelve of 24 build sequences differed. The proposal
+regenerated pages after unrelated modifications and additions. After
+file removal it also stopped regenerating sooner than the historical
+control. Both repeats gave the same disagreement. None of the methods
+found a public solution on either additional fmt diagnostic. Compilers
+rejected 25 of 52 programs on 3863. All 30 on 3158 ran. These counts
+include the base and submitted tree and exclude the reference.
+
+The four source trajectories cost a reported **$6.1456 for 298 calls**.
+Their observed time spans sum to 1,798.6 seconds. Recovery used no
+model calls. The [native records](results/fragment-comparison.json.gz)
+contain all 40 decisions, 86 public measurements, independent confirmations,
+patch digests, original inputs and calibration. Each row below includes
+the two supplementary C++ diagnostics in addition to the two Jekyll
+issues. A cheaper method did just as well on these tasks.
+
+| Method | Additional programs | Public executions | CPU seconds | Elapsed seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Select complete inputs | 0 | 8 | 37.8 | 1,005.6 |
+| Prior adaptive | 16 | 24 | 72.9 | 1,950.1 |
+| File replacement alone | 7 | 15 | 58.4 | 1,607.9 |
+| Extra edits without priority | 16 | 24 | 77.8 | 2,187.5 |
+| Adaptive with fragments | 16 | 24 | 76.0 | 2,081.1 |
+| Matched neighbors | 16 | 24 | 78.7 | 2,211.8 |
+| Additive | 16 | 24 | 78.9 | 2,236.0 |
+| Greedy | 16 | 24 | 81.5 | 2,303.8 |
+| Crossover and mutation | 16 | 24 | 83.3 | 2,436.9 |
+| Seeded random | 16 | 24 | 76.5 | 2,151.5 |
+
+The local costs include Git preparation, import, search, independent
+checks on the four bases and four complete inputs, four confirmations
+and both positive control phases. Charge a shared check once per
+requesting method. Exclude the archive survey, downloads, fixture
+design, setup errors and later verification. The records retain survey
+time and the available setup measurements. The first setup attempt
+was untimed. Host contention was substantial. Neither the original
+generation latency nor an all-in price for local compute is available.
+
+## Reproduce
+
+Run the offline verifier with `python3 -I -B bench/verify_fragments.py`.
+For a live comparison use the sources at `54b3734`, Python 3.11+, Git,
+Ruby, a C++ compiler and a disposable environment on a Unix host. Inspect
+all inputs, generated patches and trusted fixtures before execution.
+The screen downloads public data and applies patches with Git, without
+running candidate programs.
+
+```sh
+python3 -B -m bench.fragment_screen
+# Inspect work/fragments/review, the pinned sources and the fixtures here.
+python3 -B -m bench.fragment_replay search
+python3 -B -m bench.fragment_replay grade
+```
+
+From current source, supply the verifier with the absolute path to
+the new screen directory and the directory holding `trajs`. Use a fresh
+output file. This checks file selectors and both file IDs directly
+against raw tool outputs without using Mosaic's parser.
+
+```sh
+python3 -I -B bench/verify_fragments.py --sources "$SCREEN" --traces "$TRACES" \
+  --pack "$SCREEN/study" --screen "$SCREEN/screen.json" --file work/new-comparison.json.gz
+```

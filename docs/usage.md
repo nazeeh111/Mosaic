@@ -441,3 +441,35 @@ Symlinks, submodules, executable-mode changes, arbitrary binary edits and
 certain unusual path names are unsupported. Tracked environment files
 and Mosaic state are omitted. Tests do not receive the parent Git history,
 untracked dependencies or the contents of a dirty working directory.
+
+## Tell Mosaic how close an incorrect output came
+
+For a custom batch probe, set `"distance": true` inside the `probe`
+object in your task. Pin this contract when initializing a fresh state.
+
+```json
+{
+  "version": 1,
+  "goal": "Produce the expected count and keep the return type",
+  "paths": ["counter.py"],
+  "probe": {
+    "argv": ["{python}", "check.py"],
+    "names": ["count", "type"],
+    "distance": true
+  }
+}
+```
+
+The checker should emit one JSON object like this one.
+
+```json
+{"checks":{"count":false,"type":true},"distance":{"count":7,"type":0}}
+```
+
+Use a smaller nonnegative integer for a closer result, up to 10,000.
+For example, use the absolute count error capped at 10,000. Every check
+always needs a Boolean. The optional distance map must cover all named
+checks to help search. Omitting the map leaves verdicts intact. If your
+checker only outputs Booleans, leave the flag out and keep using the
+ordinary flat object. A bad hint can delay a repair. See the
+[ranking and limits](algorithm.md#distances-on-failing-checks).
