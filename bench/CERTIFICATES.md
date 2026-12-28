@@ -144,3 +144,57 @@ python3 -B -m bench.certificate_study --out work/decisions.json
 Use a fresh output path. Compare `decisions` in each panel to the
 published file. It hashes the per-trace split, requests, chosen program,
 conflict and minimum flag in deterministic order. Timings can vary.
+
+## Results from twelve live commands
+
+[All twelve reports in compact form](results/certificate-live.json)
+include command order, row identities, confirmed and skipped tests,
+the actual witness, the conflict with deletion witnesses and charges.
+Each invocation used its own ledger and source materializations. Each
+program's measured outcomes agreed with the archived public verdicts.
+All twelve attempts ended unresolved, confirmed their witness twice
+and passed offline audit. These are small, favorable diagnostics
+selected after the table replay.
+
+| Issue | Processes per run, prior → revised | Mean wall seconds | Mean CPU seconds |
+| --- | ---: | ---: | ---: |
+| Requests 1142 | 28 → 26 | 176.4 → 255.0 | 23.64 → 22.42 |
+| Requests 5414 | 34 → 32 | 77.7 → 76.9 | 20.45 → 19.91 |
+| SymPy 14248 | 91 → 79 | 1,356.7 → 821.4 | 255.15 → 210.84 |
+
+Times cover the actual recovery command including its children,
+confirmations and bookkeeping. Setup and independent audit charges are
+separate in the file. All twelve used zero model calls during recovery.
+Original model dollars and elapsed time are unavailable. Across two
+repetitions of each issue the process count fell from 306 to 274.
+Both revised 1142 executions were slower than either original despite
+needing two fewer processes. The SymPy run started under substantially
+heavier host load than later measurements. A small repeated comparison
+cannot establish a general latency effect.
+
+All methods picked the same closest source on each issue. On SymPy,
+the original selected a string product check that needed extra
+measurements. A pretty-printing product check already failed on every
+remaining version. Switching to that equally small conflict saved four
+batches of three checks, while the actual next task still named all
+four failures of the best version. Both Requests issues needed a pair
+of checks to explain the conflict. Neither method claimed that a
+satisfying patch was impossible beyond the measured candidates.
+
+For a new run, prepare the pinned archived sources and dependencies
+using [the experiment guide](README.md#reproduce). Inspect the original
+patches and use an isolated environment. Use the original v0.1.0 checkout
+as the control with a clean original source tree. The revised runtime
+used [6b2fa14](https://github.com/nazeeh111/Mosaic/tree/6b2fa14).
+The wrapper names each individual check in the original order and
+creates local Git commits from the pinned package sources.
+
+```sh
+git clone --depth 1 --branch v0.1.0 https://github.com/nazeeh111/Mosaic.git work/control
+python3 -B -m bench.certificate_live --original work/control
+```
+
+Recheck with `python3 -B -m unittest discover -s tests -p test_certificates.py`.
+Completed summaries are under `certificates/<issue>/summary.json` in
+the data directory. A partial run requires inspection before another
+attempt. Use a fresh `--root` for a separate measurement.
