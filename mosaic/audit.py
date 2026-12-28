@@ -48,6 +48,7 @@ def audit(ledger, path):
         propagate="propagated" in report,
     )
     if "propagated" in report:
+        _require(report.get("propagation_version", 1) in (1, 2), "propagation version")
         _require(
             report["propagated"] == {str(b): site for b, site in space.propagated.items()},
             "propagation origins",
@@ -173,6 +174,7 @@ def audit(ledger, path):
             reduce=report["reduce"],
             memory=memory,
             preferences=advice,
+            partial_propagation=report.get("propagation_version") == 2,
             coverage=recorded_coverage if "profiles" in report else None,
             eager_profiles=report.get("profile_plan", "eager") == "eager",
         )

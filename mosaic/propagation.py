@@ -209,17 +209,22 @@ def _explicit(space, mask, site):
     )
 
 
-def proposals(space, rows, incomplete, target):
+def proposals(space, rows, incomplete, target, *, partial=True):
     from .edits import bits
 
-    complete = (set(space.originals) | {0}) & rows.keys() - incomplete.keys()
+    # A deferred check grants no support. It also cannot be the missing
+    # behavior motivating a transfer. A separate measured improvement
+    # remains usable after the user adds an unrelated check.
+    evidence = (set(space.originals) | {0}) & rows.keys()
+    if not partial:
+        evidence.difference_update(incomplete)
     missing = target
-    for m in complete:
-        missing &= ~rows[m]
+    for m in evidence:
+        missing &= ~(rows[m] | incomplete.get(m, 0))
     if not missing:
         return
     for b, site in space.propagated.items():
-        supporters = sorted(complete.intersection(site["support"]))
+        supporters = sorted(evidence.intersection(site["support"]))
         if len(supporters) < 2:
             continue
         if site["kind"] == "guard":
@@ -230,9 +235,16 @@ def proposals(space, rows, incomplete, target):
                 change = sum(
                     e.end - e.start + len(e.text or "") for e in (space.items[i] for i in bits(m))
                 )
-                return -rows[m].bit_count(), not _explicit(space, m, site), change, m
+                return (
+                    -(rows[m] & ~incomplete.get(m, 0)).bit_count(),
+                    not _explicit(space, m, site),
+                    change,
+                    m,
+                )
 
-            parents = sorted((m for m in supporters if rows[m] & ~rows[0]), key=rank)
+            parents = sorted(
+                (m for m in supporters if rows[m] & ~incomplete.get(m, 0) & ~rows[0]), key=rank
+            )
         for parent in parents:
             choice = b | parent
             if space.valid(choice) and space.parses(choice):

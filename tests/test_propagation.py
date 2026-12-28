@@ -115,6 +115,18 @@ class PropagationTests(unittest.TestCase):
         json.dumps(s.propagated)
         self.assertFalse(list(bits(s.inputs(plan["winner"]))))
 
+    def test_extended_contract_can_use_measured_improvement_only(self):
+        s = Space(*forwarding(), propagate=True)
+        a, b = s.originals
+        partial = {a: 4, b: 4}
+        rows = {0: 0, a: 5, b: 5}
+        self.assertFalse(list(proposals(s, rows, partial, 7, partial=False)))
+        result = list(proposals(s, rows, partial, 7))
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0][1]["missing"], 2)
+        self.assertFalse(list(proposals(s, {0: 0, a: 4, b: 4}, partial, 7)))
+        self.assertFalse(list(proposals(s, {0: 0, a: 5, b: 5}, partial, 5)))
+
     def test_guard_restrictions(self):
         for options in (
             {"action": "return call()"},
