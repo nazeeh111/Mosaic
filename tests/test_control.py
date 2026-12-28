@@ -39,6 +39,27 @@ class ControlTests(Project):
         with self.assertRaises(ValueError):
             certify(self.log, report, GATE)
 
+    def test_certifies_the_exact_report_that_was_audited(self):
+        self.log.record("a", "end", tree(1))
+        self.log.record("b", "end", tree(0, 2))
+        report, out = recover(self.log, budget=1)
+        path = out / "report.json"
+        original = Path.read_bytes
+        self.assertTrue(report["new_over_failed_pool"])
+
+        def change_after_read(target):
+            data = original(target)
+            if target == path:
+                path.write_text(json.dumps({**report, "new_over_failed_pool": False}))
+            return data
+
+        with patch.object(Path, "read_bytes", change_after_read):
+            result = certify(self.log, path, GATE, repeat=1)
+        self.assertEqual(result["report"][:20], out.name)
+        self.assertTrue(result["new_over_failed_pool"])
+        with self.assertRaises(ValueError):
+            certify(self.log, path, GATE, repeat=1)
+
     def test_stale_residual_cannot_run(self):
         self.log.record("a", "end", tree(1))
         _, out = recover(self.log)

@@ -105,10 +105,9 @@ class KnownSolution(ValueError):
 
 def distill(ledger, path):
     """Learn only from a current, uncontradicted miss, without running code."""
-    from .audit import audit
+    from .audit import validated
 
-    info = audit(ledger, path)
-    report = ledger.report(info["id"])
+    info, report, _, _ = validated(ledger, path)
     if (
         report["status"] not in {"exhausted", "no_proposal", "budget", "time_limit"}
         or not report["residual"]
