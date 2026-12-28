@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 
-from .audit import audit, validated
+from .audit import validated
 from .diagnosis import contrast, examples
 from .engine import recover
 from .execution import capture, evaluate
@@ -157,8 +157,7 @@ def history_row(ledger, spec, family, *, repeats=False):
 
 def certify(ledger, report_path, spec, repeat=2):
     """Replay a sealed proposal, base and full input pool on a second contract."""
-    audit(ledger, report_path)
-    report = read_json(report_path)
+    _, report, _, _ = validated(ledger, report_path)
     ws = ledger.ws
     if report["task"] != ws.key or report["winner"] is None or repeat < 1:
         raise ValueError("expected a solution report for this task and a positive repeat count")

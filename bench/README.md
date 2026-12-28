@@ -13,6 +13,13 @@ recovered two more programs using smaller pieces of the submitted code.
 A wider check found seven excluded submissions containing the first
 repair. The three repairs matched 22 additional observations twice.
 
+A [separate development experiment](KEYWORDS.md) observed a keyword
+rejected by two callers and attached it to an existing donor operation.
+One of 16 variants passed. Its patch matched the upstream behavior in
+24 database scenarios twice. None of 23 comparable submissions contained
+that file. See also the [full partial-file comparison](FRAGMENTS.md),
+where the ten methods tied and none found a new accepted solution.
+
 The following experiments answer different questions. Search consumes
 zero model calls. Routing replays priced model attempts. The controlled
 experiments run local deterministic repair programs. No numbers here are

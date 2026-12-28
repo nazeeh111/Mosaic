@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from .audit import audit
+from .audit import validated
 from .ledger import Ledger
 from .workspace import canonical, digest, expand, validate_spec
 
@@ -74,15 +74,13 @@ def validate_inherited(ledger, oid, record):
 
 def extend(ledger, report_path, extra, destination):
     """Create a separate task. The caller still has to opt in to --reuse."""
-    path = Path(report_path)
     dest = Path(destination).absolute()
     if dest.exists() or dest.is_symlink():
         raise ValueError("extension needs a new state directory")
     spec = stronger(ledger.ws.spec, extra)
-    report = json.loads(path.read_bytes())
+    _, report, _, _ = validated(ledger, report_path)
     parent = digest(report)
-    checked = audit(ledger, path)
-    if parent[:20] != checked["id"] or report["status"] in {
+    if report["status"] in {
         "unstable",
         "broken_base",
         "inconclusive",
