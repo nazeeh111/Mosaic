@@ -1,0 +1,112 @@
+{
+  "11138": {
+    "archive": "e26b5be45c361e3fdf6f9df474e94461f9430fd3977425fd346cd81dd910c25b",
+    "base": "c84b91b7603e488f7171fdff8f08368ef3d6b856",
+    "id": "django__django-11138",
+    "paths": [
+      "django/db/backends/mysql/operations.py"
+    ],
+    "problem": "ef3353c96282004c1c1e87dd9613a5057bdcffa533d49387f4f827545a758772",
+    "sources": {
+      "0ef1c0161de9c41693b6b8e68f7cb0e34cd9c43711d3bffca83265608c1ad8df": [
+        "20250122_autocoderover-v2.1-claude-3-5-sonnet-20241022"
+      ],
+      "5859f5a5ea5e2d80f36eae3cdb78598ab55eb1a12e884f572333bcdc238bc2fb": [
+        "20240721_amazon-q-developer-agent-20240719-dev"
+      ],
+      "590f9af27d1d6018e5070c90819760934d2900b2819d301789e6939b1518ace2": [
+        "20250228_epam-ai-run-claude-3-5-sonnet"
+      ],
+      "6706cd42580d52e3120be0ab88b10a077b6a6eee57d46c50292824f7a4b3f358": [
+        "20250112_ugaiforge"
+      ],
+      "806ec905afa1f5ad0c693d144f98c6043428e528532d8e8168f9521bfe88512f": [
+        "20250206_agentscope"
+      ],
+      "e4ac61e6a49222fc4892dd272492686ed3a79c1789e48b6e3366b44a93c6a47d": [
+        "20241202_agentless-1.5_claude-3.5-sonnet-20241022"
+      ],
+      "eb19480223f07b5ed31096a5c597ca64951eb2f9761d0b10743d28fa7c746b93": [
+        "20250120_Bracket"
+      ]
+    }
+  },
+  "11239": {
+    "archive": "a798e971b502986506957790ddb736c60c74564d75c3abbb59428e1a6e452416",
+    "base": "d87bd29c4f8dfcdf3f4a4eb8340e6770a2416fe3",
+    "id": "django__django-11239",
+    "paths": [
+      "django/db/backends/postgresql/client.py"
+    ],
+    "problem": "ad176343e842ea11406b9548834b3b646ef762d36d81447ab99539dcdead552e",
+    "sources": {
+      "2caac4230338534493083074c65efcd52c62abbbe2b692d3d2786c26c9637404": [
+        "20241028_agentless-1.5_gpt4o"
+      ],
+      "33b4fe5770fbc54155ddd0e4f6c4c58c87a022b60894a77bd01bc757f9e458d7": [
+        "20250122_autocoderover-v2.1-claude-3-5-sonnet-20241022"
+      ],
+      "6ba31a501b146fd3661dcf1fc791cb5bd72775c07d5f0c10e79f058f3cdbfb48": [
+        "20241202_agentless-1.5_claude-3.5-sonnet-20241022"
+      ]
+    }
+  },
+  "11265": {
+    "archive": "aa01fa9dee0375b594dcea1080ed856c6967b725d326a15d68aa671b5d2b68c5",
+    "base": "21aa2a5e785eef1f47beb1c3760fdd7d8915ae09",
+    "id": "django__django-11265",
+    "paths": [
+      "django/db/models/sql/query.py"
+    ],
+    "problem": "4935f173be7b6373430e50ef095d3aad6f334181ad10f813832cb77a888b85fe",
+    "sources": {
+      "143cdd745d40700c45396746fc5225e28258759c29fac4ae096f8be8d53148f8": [
+        "20241125_marscode-agent-dev"
+      ],
+      "1e8c59b6d8136598100f627d7e5a6319cbe28a48ffbd6bb062d515e667f82b09": [
+        "20240721_amazon-q-developer-agent-20240719-dev"
+      ],
+      "27a6551473c24a5b4e8e18cb9fc05be0b6de19165fa7325d1c09395013e47491": [
+        "20250112_ugaiforge"
+      ],
+      "784734b75ee9bdd935704a98ab4d09bf0f0062299ae37de2b80bdfe77230629b": [
+        "20241202_agentless-1.5_claude-3.5-sonnet-20241022"
+      ],
+      "947f3393c09a4265e10d0d6fe61ed3514d1ba76924d2edcf56c486e0febfabca": [
+        "20250316_augment_agent_v0"
+      ],
+      "a14135de335a4fd189fb3a543f76262898a8fa53465240e954ee5e4796e26ccc": [
+        "20250122_autocoderover-v2.1-claude-3-5-sonnet-20241022"
+      ],
+      "cffb872094e19bcd3ee7ee8df70cc8ca9b5191dae4a48c38fbf5b5112a1b96d8": [
+        "20250228_epam-ai-run-claude-3-5-sonnet"
+      ],
+      "df59791ebe56108cc538a0c49f67e269465384dad7f2c656fdb490bf9314cf76": [
+        "20240615_appmap-navie_gpt4o"
+      ],
+      "f0b186027f4db3022ace33c689cbecc70bc05e147af98f200251006821435278": [
+        "20241025_composio_swekit"
+      ],
+      "faf0ad9662e97ec283d2471b9c475dbbc7a070ec40ded0a1e09fe5ca692e69cb": [
+        "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022"
+      ]
+    }
+  },
+  "11292": {
+    "archive": "89f0f60b8e2b57002170edc75b681c66bcc763eccc8fc1da91029eb632b52d83",
+    "base": "eb16c7260e573ec513d84cb586d96bdf508f3173",
+    "id": "django__django-11292",
+    "paths": [
+      "django/core/management/base.py"
+    ],
+    "problem": "91e1aaa37b30092f24f9f1b5b27640ec2832ffef72f1d80086bcb5c544057852",
+    "sources": {
+      "17f0908290e0664893a853c5b40c85809948b052889a56369323e1a4f4848fd8": [
+        "20240628_autocoderover-v20240620"
+      ],
+      "8ed6bfb56f9fd2bfd01140e11a2a0abda8fddd4011131db2de230281e20442a1": [
+        "20241108_autocoderover-v2.0-claude-3-5-sonnet-20241022"
+      ]
+    }
+  }
+}

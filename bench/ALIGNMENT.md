@@ -55,3 +55,90 @@ are excluded from that selection. The list was recorded before this screen.
 14725 15022 15103 15563 15629 15741 15809 15875 15916 16263 16429
 16502 16560 16597 16667 16950 17139 17655 18211 19783 20438 22080
 ```
+
+## Findings from submitted text
+
+The screen was published at [34b89a0](https://github.com/nazeeh111/Mosaic/commit/34b89a009e5eb23cc916a69611e781a4cb4d555b).
+Only ten issues in the stricter population had a candidate pair with
+all surrounding edits equal. The broader population contained 128 such
+issues. Many more pairs disagreed elsewhere. The latter category can
+include changes that are beneficial and independent, or changes with
+dependencies. The current operator does not generalize to them.
+
+| Text stage | Reported application | Including unknown application |
+| --- | ---: | ---: |
+| Predictions meeting the earlier screen | 1,483 | 4,985 |
+| Distinct submitted diffs parsed into regions | 1,480 | 4,847 |
+| Additional distinct malformed diffs omitted | 0 | 12 |
+| Pairs with any shared replacement | 86 | 2,324 |
+| Issues with any shared replacement | 53 | 271 |
+| Pairs with identical surrounding edits | 10 | 397 |
+| Issues with identical surrounding edits | 10 | 128 |
+
+[Results](results/alignment-screen.json.gz) contain only digests and
+counts. A matching digest means the text is the same, without a guarantee
+of behavior. A pair can contain several smaller exchange candidates.
+Counts deduplicate prediction texts within each issue. The populations
+overlap and cannot be added.
+
+Recount without a network connection from the project root.
+
+```sh
+python3 -B -m bench.alignment_screen --read bench/results/alignment-screen.json.gz
+```
+
+For a fresh screen, obtain [the 30 pinned archives](EXPANSION.md) and
+run `python3 -B -m bench.alignment_screen --record work/recount.json.gz`
+with a new destination. Compare the decompressed JSON. Reapply the
+selected pairs with `python3 -B -m bench.alignment_pool --download`.
+The latter verifies selection against the published screen before
+running Git on the pinned files. It writes submitted patches for local
+review under `work/alignment`. Neither command executes a submission.
+
+## Native follow-up plan
+
+The original rule selected Django 11138, 11239, 11265 and 11292. The
+[pins](alignment-inputs.json) identify four original Git revisions and
+22 distinct diff texts across 28 pairs. Use the GitHub archive of the
+exact base commit for each task. The issue text supplied to the test
+author is the stripped first-user PR description from the
+[pinned task transcripts](https://github.com/SWE-bench/20260901_mini-v2.4.2_gemini-3-5-flash/tree/2f6637a2557da1f7b5f2b583ab7090a077bbeed2/trajs).
+Only this field enters task design. The independent test author has the
+base files and issue, without access to submitted code or reference
+changes. The original cases were selected for a structural opportunity,
+so even a clear advantage would be conditional on this filter.
+
+Retain all four assignments. Pool all unique applicable input programs
+from the chosen pairs per task. Keep surviving donors even when their
+partner cannot be applied. Sort by tree identity. Do not edit submitted
+diffs to make them apply. Freeze the public driver and the following
+methods before testing any input. Run the base and each input once
+under the same public checks. Prioritize the first public passing input.
+Allow up to eight **additional distinct programs** per method, seed 378,
+stop at the first public success, no reduction. Compare at one and eight.
+
+* Run selection alone, whole input unions, token agreement, greedy,
+  additive, evolutionary, uniform random, matched neighbors and the
+  ordinary adaptive search. Include the repository-base three-way
+  merge as another comparator.
+* Compare adaptive `--propagate` version 5 with its immediate predecessor
+  version 4. Also use the same expanded vocabulary without the special
+  first moves and an unranked local crossover using just the retained
+  aligned replacements in source order. These ablations distinguish
+  useful new programs from useful search priorities.
+* Cache identical executions across policies. Each method pays for all
+  its requested programs. Publish full traces, wall and CPU, failures,
+  missing observations, setup and controls. Correlating several pairs
+  from the same task cannot create additional independent wins.
+* Only after the decisions are sealed for all cases, obtain upstream test
+  changes. Run methods from the affected Django classes and require a
+  failing base, passing upstream control and unambiguous target verdicts.
+  Flag environment-specific databases or unavailable dependencies.
+  Review every candidate and use isolated, credential-free checks.
+  Never start a database client or contact an external service in an
+  evaluation. A mock cannot establish compatibility with a live server.
+* Test all inputs and all distinct nominations on the independent gate.
+  Confirm a new passing answer twice with Git. With no available gate,
+  missing input verdict or failed control, leave the case inconclusive
+  for the corresponding claim. Retain rejections, ordinary selections,
+  misses and uncovered work. Original model cost is unavailable.

@@ -33,3 +33,31 @@ class AlignmentScreen(unittest.TestCase):
     def test_reject_truncated_ranges(self):
         with self.assertRaises(ValueError):
             describe(PATCH.format(x=0, y=1).replace("-8,2", "-8,7"))
+
+
+class FrozenScreen(unittest.TestCase):
+    def test_archived_counts_and_selection(self):
+        from bench.alignment_pool import SCREEN, TASKS, read_gz, selected
+
+        data = read_gz(SCREEN)
+        self.assertEqual(selected(data), [t["id"] for t in TASKS.values()])
+        for name, total, touched, kept, hits in (
+            ("applied", 86, 53, 10, 10),
+            ("broader", 2324, 271, 397, 128),
+        ):
+            rows = data[name]["rows"]
+            self.assertEqual(len(rows), touched)
+            self.assertEqual(sum(map(len, rows.values())), total)
+            self.assertEqual(sum(any(r["matched"] for r in group) for group in rows.values()), hits)
+            self.assertEqual(sum(r["matched"] for group in rows.values() for r in group), kept)
+            for group in rows.values():
+                self.assertEqual(len({tuple(row["pair"]) for row in group}), len(group))
+                for row in group:
+                    x, y = row["pair"]
+                    self.assertLess(x, y)
+                    self.assertTrue(row["options"])
+                    self.assertEqual(row["options"], sorted(set(row["options"])))
+        for task in TASKS.values():
+            group = data["broader"]["rows"][task["id"]]
+            entries = {k for row in group if row["matched"] for k in row["pair"]}
+            self.assertEqual(task["sources"].keys(), entries)
