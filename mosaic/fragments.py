@@ -6,6 +6,7 @@ import hashlib
 import re
 
 from .edits import Space, bits
+from .excerpts import project
 from .workspace import digest
 
 
@@ -51,14 +52,26 @@ def decode(ws, patch, *, scope=None, archive=None):
     }
 
 
+def projected(ledger, snapshot):
+    tree = ledger.observation(snapshot)
+    meta = snapshot.get("fragment", {})
+    return project(ledger.ws.base, tree, meta) if "lines" in meta else tree
+
+
 def assemble(ledger, snapshots, **options):
     """Deduplicate complete and partial observations separately, in encounter order."""
-    full, partial = {}, {}
+    full, partial, excerpts = {}, {}, {}
     for snapshot in snapshots:
-        group = partial if "fragment" in snapshot else full
+        group = (
+            excerpts
+            if "lines" in snapshot.get("fragment", {})
+            else partial
+            if "fragment" in snapshot
+            else full
+        )
         oid = snapshot["tree"]
         if oid not in group:
-            group[oid] = ledger.observation(snapshot)
+            group[oid] = projected(ledger, snapshot)
         if "fragment" in snapshot and sorted(group[oid]) != snapshot["fragment"]["paths"]:
             raise ValueError("fragment scope differs from stored observation")
     space = Space(
@@ -66,10 +79,11 @@ def assemble(ledger, snapshots, **options):
         list(full.values()),
         ledger.ws.spec.get("requires"),
         fragments=list(partial.values()),
+        excerpts=list(excerpts.values()),
         **options,
     )
     masks = dict(zip(full, space.originals, strict=True))
-    masks.update(zip(partial, space.fragments, strict=True))
+    masks.update(zip([*partial, *excerpts], space.fragments, strict=True))
     return space, masks, set(full)
 
 

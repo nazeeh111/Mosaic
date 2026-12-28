@@ -282,6 +282,7 @@ class Space:
         propagate=False,
         scoped=True,
         fragments=(),
+        excerpts=(),
         project=True,
         align=True,
     ):
@@ -294,9 +295,23 @@ class Space:
             sources.append({e for p in base for e in edits(p, base[p], tree[p])})
         unique = sorted(set().union(*sources), key=Edit.key)
         partial = []
-        for part in fragments:
-            if not part or not part.keys() < base.keys() or any(part[p] == base[p] for p in part):
-                raise ValueError("expected changes on a strict subset of editable files")
+        fragments = list(fragments)
+        self.excerpts = list(excerpts)
+        observations = [*fragments, *self.excerpts]
+        for i, part in enumerate(observations):
+            if i < len(fragments):
+                if (
+                    not part
+                    or not part.keys() < base.keys()
+                    or any(part[p] == base[p] for p in part)
+                ):
+                    raise ValueError("expected changes on a strict subset of editable files")
+            elif (
+                len(part) != 1
+                or not part.keys() <= base.keys()
+                or any(part[p] == base[p] for p in part)
+            ):
+                raise ValueError("invalid excerpt proposal")
             partial.append({e for p in part for e in edits(p, base[p], part[p])})
         # Keep complete-input masks stable. File observations expand the edit
         # vocabulary without supplying an outcome on the unobserved files.
@@ -371,12 +386,12 @@ class Space:
         self.needs.extend(
             (b, site["provider"]) for b, site in self.propagated.items() if "provider" in site
         )
-        self.hints = self._dependencies(snapshots, fragments)
+        self.hints = self._dependencies(snapshots, observations)
         self._parses = {}
         for mask, tree in zip(self.originals, snapshots):
             if self.render(mask) != tree:
                 raise ValueError("edit decomposition did not round trip")
-        for mask, part in zip(self.fragments, fragments, strict=True):
+        for mask, part in zip(self.fragments, observations, strict=True):
             if self.render(mask) != base | part:
                 raise ValueError("partial edit decomposition did not round trip")
 
@@ -478,6 +493,12 @@ class Space:
             if not self._parses[group]:
                 return False
         return True
+
+    def matches_excerpt(self, tree):
+        return (
+            bool(self.excerpts)
+            and {p: t for p, t in tree.items() if t != self.base[p]} in self.excerpts
+        )
 
     def inputs(self, mask):
         # Simplifications reuse base text. Supporting votes are not donor bytes.

@@ -662,8 +662,13 @@ def recover(
                 failed_all = not passed_original and all(
                     r["passed"] is not None for r in result["trace"] if r["role"] == "input"
                 )
+                if space.matches_excerpt(tree):
+                    result["excerpt_match"] = True
                 result["new_over_failed_pool"] = bool(
-                    unique and digest(tree) not in unique and failed_all
+                    unique
+                    and digest(tree) not in unique
+                    and failed_all
+                    and not result.get("excerpt_match")
                 )
                 by_run = {}
                 for s in snaps:
@@ -678,6 +683,8 @@ def recover(
         result["cost"]["distance_queries"] = sum(
             r["decision"].get("arm") == "distance" and not r["cached"] for r in result["trace"]
         )
+    if space.excerpts:
+        result["cost"]["distinct_excerpts"] = len(space.excerpts)
     if space.fragments:
         result["cost"]["distinct_fragments"] = len(space.fragments)
         result["cost"]["fragment_queries"] = sum(

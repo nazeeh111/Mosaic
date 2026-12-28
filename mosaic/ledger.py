@@ -8,6 +8,7 @@ import sqlite3
 import time
 from pathlib import Path
 
+from .excerpts import identity, project
 from .workspace import Workspace, canonical, digest, git, resolve, validate_tree
 
 _SCHEMA = """
@@ -65,15 +66,15 @@ class Ledger:
     def __exit__(self, *exc):
         self.db.close()
 
-    def _put(self, tree, paths=None):
+    def _put(self, tree, paths=None, fragment=None):
         validate_tree(tree, self.ws.base if paths is None else paths)
-        oid = digest(tree)
+        oid = identity(tree, fragment)
         self.db.execute("INSERT OR IGNORE INTO trees VALUES(?,?)", (oid, canonical(tree)))
         return oid
 
-    def tree(self, oid, paths=None):
+    def tree(self, oid, paths=None, fragment=None):
         row = self.db.execute("SELECT body FROM trees WHERE id=?", (oid,)).fetchone()
-        if not row or digest(json.loads(row[0])) != oid:
+        if not row or identity(json.loads(row[0]), fragment) != oid:
             raise ValueError("unknown or corrupted snapshot")
         return validate_tree(json.loads(row[0]), self.ws.base if paths is None else paths)
 
@@ -81,23 +82,33 @@ class Ledger:
         """Store a whole snapshot or just the observed files, in the caller's transaction."""
         paths = None
         if fragment is not None:
+            excerpt = isinstance(fragment, dict) and "lines" in fragment
             if (
                 not isinstance(fragment, dict)
-                or set(fragment) != {"paths", "archive", "patch"}
+                or set(fragment)
+                != ({"paths", "archive", "lines"} if excerpt else {"paths", "archive", "patch"})
                 or not isinstance(tree, dict)
-                or not 0 < len(tree) < len(self.ws.base)
-                or not tree.keys() < self.ws.base.keys()
+                or not tree
+                or not tree.keys() <= self.ws.base.keys()
                 or fragment["paths"] != sorted(tree)
-                or any(tree[p] == self.ws.base[p] for p in tree)
+                or (
+                    not excerpt
+                    and (
+                        tree.keys() == self.ws.base.keys()
+                        or any(tree[p] == self.ws.base[p] for p in tree)
+                    )
+                )
                 or label == "terminal"
                 or any(
                     not isinstance(v, str) or len(v) != 64 or set(v) - set("0123456789abcdef")
-                    for v in (fragment["patch"], fragment["archive"])
+                    for v in (fragment.get("patch", fragment["archive"]), fragment["archive"])
                 )
             ):
                 raise ValueError("invalid partial observation")
+            if excerpt:
+                project(self.ws.base, tree, fragment)
             paths = fragment["paths"]
-        oid = self._put(tree, paths)
+        oid = self._put(tree, paths, fragment)
         row = self.db.execute(
             "INSERT OR IGNORE INTO snapshots VALUES (?,?,?,?,?)",
             (seq, run, label, oid, time.time() if at is None else at),
@@ -141,7 +152,7 @@ class Ledger:
         ]
 
     def observation(self, snap):
-        return self.tree(snap["tree"], snap.get("fragment", {}).get("paths"))
+        return self.tree(snap["tree"], snap.get("fragment", {}).get("paths"), snap.get("fragment"))
 
     def start_run(self, name, agent, usd):
         if not name.strip() or (usd is not None and (not math.isfinite(usd) or usd < 0)):
@@ -355,7 +366,11 @@ class Ledger:
     def export(self):
         snaps = self.snapshots()
         content = {
-            "version": 2 if any("fragment" in s for s in snaps) else 1,
+            "version": 3
+            if any("lines" in s.get("fragment", {}) for s in snaps)
+            else 2
+            if any("fragment" in s for s in snaps)
+            else 1,
             "task": self.ws.key,
             "base": self.ws.revision,
             "source": digest(self.ws.base),
@@ -380,16 +395,20 @@ class Ledger:
                     and body.get("source") == digest(self.ws.base)
                 )
             )
-            or body["version"] not in (1, 2)
+            or body["version"] not in (1, 2, 3)
             or not prefix.strip()
         ):
             raise ValueError("damaged bundle, empty prefix, or wrong task")
         records = []
         for s in body["snapshots"]:
-            if "fragment" in s and (body["version"] != 2 or not isinstance(s["fragment"], dict)):
+            if "fragment" in s and (
+                body["version"] < 2
+                or not isinstance(s["fragment"], dict)
+                or ("lines" in s["fragment"] and body["version"] < 3)
+            ):
                 raise ValueError("invalid fragment bundle")
             tree = body["trees"][s["tree"]]
-            if digest(tree) != s["tree"] or not all(
+            if identity(tree, s.get("fragment")) != s["tree"] or not all(
                 isinstance(s[k], str) and s[k].strip() for k in ("run", "label")
             ):
                 raise ValueError("bad snapshot in bundle")

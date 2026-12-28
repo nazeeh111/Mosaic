@@ -17,7 +17,7 @@ from .control import certify, drive, history_row, read_json, reproduce, resume_p
 from .engine import recover, verify
 from .execution import capture, checkpoint, discover
 from .extension import extend
-from .fragments import decode
+from .fragments import decode, projected
 from .ledger import Ledger
 from .routing import read_history
 from .search import METHODS, fit
@@ -79,6 +79,11 @@ def parser():
         "--branch", metavar="REF", help="capture each first-parent commit after the pinned base"
     )
     archive.add_argument("--instance", help="instance_id when reading predictions JSONL")
+    archive.add_argument(
+        "--excerpts",
+        action="store_true",
+        help="propose changes from uniquely anchored sed line displays in a mini-SWE-agent trace",
+    )
     archive.add_argument("--usd", type=float, help="known cost of the original run")
     archive.add_argument(
         "--fragments",
@@ -243,8 +248,8 @@ def dispatch(args, ledger):
         emit({"tree": ledger.record(args.run, args.label, tree, fragment=fragment)})
     elif action == "ingest":
         if args.branch is not None:
-            if args.fragments:
-                raise ValueError("--fragments requires a mini-SWE-agent trajectory")
+            if args.fragments or args.excerpts:
+                raise ValueError("--fragments and --excerpts require a mini-SWE-agent trajectory")
             if args.instance is not None:
                 raise ValueError("--instance applies only to prediction files")
             emit(import_branch(ledger, args.run, args.branch, usd=args.usd))
@@ -257,6 +262,7 @@ def dispatch(args, ledger):
                     instance=args.instance,
                     usd=args.usd,
                     fragments=args.fragments,
+                    excerpts=args.excerpts,
                 )
             )
     elif action == "run":
@@ -283,7 +289,7 @@ def dispatch(args, ledger):
                 (s for s in ledger.snapshots() if s["tree"] == args.tree and "fragment" in s),
                 None,
             )
-            tree = ws.base | ledger.observation(part) if part else ledger.tree(args.tree)
+            tree = ws.base | projected(ledger, part) if part else ledger.tree(args.tree)
             sys.stdout.buffer.write(ws.patch(tree))
         elif args.evidence:
             row = ledger.db.execute(
@@ -337,6 +343,7 @@ def dispatch(args, ledger):
                 ),
                 **({"memory": memory.finish(ledger, folder)} if memory else {}),
                 "new_over_failed_pool": result.get("new_over_failed_pool"),
+                **({"excerpt_match": True} if result.get("excerpt_match") else {}),
                 "attempts": result["attempts"],
                 "first_hit": result.get("first_hit"),
                 "single_deletion_minimal": result.get("single_deletion_minimal"),

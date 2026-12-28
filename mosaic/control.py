@@ -275,6 +275,7 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
         "confirmations": outcomes,
         "passed": passed,
         "new_over_failed_pool": new,
+        **({"excerpt_match": True} if report.get("excerpt_match") else {}),
         "contributors": summary["contributors"],
         "votes": votes if new else {},
     }
