@@ -323,3 +323,43 @@ def contrast(trace, names, task, valid, check=None):
         "upper": rank(best)[0] if best is not None else None,
         "alternative": example,
     }
+
+
+def isolate(trace, names, task, valid, check):
+    """Find a short recorded change at minimum loss of preserved behavior.
+
+    The starting program can move anywhere on the witness's exact verdict
+    vector. Both endpoints need complete, admissible measurements. Distance
+    is in recorded edit operations, including removals.
+    """
+    if check not in task["missing"]:
+        raise ValueError("choose a missing check from next.json")
+    focus = 1 << names.index(check)
+    keep = sum(1 << names.index(name) for name in task["preserve"])
+    before, after = [], []
+    for row in _eligible(trace, valid):
+        if row.get("unknown"):
+            continue
+        if row["passed"] == keep:
+            before.append(row)
+        elif row["passed"] & focus:
+            after.append(row)
+    if not before or not after:
+        return None
+
+    def loss(r):
+        return (keep & ~r["passed"]).bit_count()
+
+    least = min(map(loss, after))
+    targets = [r for r in after if loss(r) == least]
+    before.sort(key=lambda r: ((r["mask"] ^ task["witness"]).bit_count(), r["mask"]))
+    targets.sort(key=lambda r: r["mask"])
+    best = None
+    for source in before:
+        for target in targets:
+            size = (source["mask"] ^ target["mask"]).bit_count()
+            if best is None or size < best[0]:
+                best = size, source, target
+                if size == 1:
+                    return source, target
+    return best[1:]

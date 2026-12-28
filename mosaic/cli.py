@@ -143,6 +143,11 @@ def parser():
     )
     replay.add_argument("card", type=Path, metavar="next.json")
     replay.add_argument("--check", help="focus on a named missing behavior")
+    replay.add_argument(
+        "--pair",
+        action="store_true",
+        help="recheck and show a minimal recorded change and its losses",
+    )
     v = sub.add_parser("verify", help="execute a contract against a patch or a worktree")
     v.add_argument("--repeat", type=int, default=1)
     opt = v.add_mutually_exclusive_group(required=True)
@@ -302,7 +307,7 @@ def dispatch(args, ledger):
     elif action == "distill":
         print(json.dumps(experience.distill(ledger, args.report), sort_keys=True, allow_nan=False))
     elif action == "reproduce":
-        emit(reproduce(ledger, args.card, args.check))
+        emit(reproduce(ledger, args.card, args.check, pair=args.pair))
     elif action == "recover":
         result, folder = recover(
             ledger,

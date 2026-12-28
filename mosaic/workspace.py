@@ -360,11 +360,12 @@ class Workspace:
                 "test environment changed during measurement, rerun with stable inputs"
             )
 
-    def patch(self, tree):
+    def patch(self, tree, *, base=None):
         validate_tree(tree, self.base)
+        start = self.base if base is None else validate_tree(base, self.base)
         return "".join(
             line
-            for p, old in sorted(self.base.items())
+            for p, old in sorted(start.items())
             if old != tree[p]
             for line in _diff(p, old, tree[p], self.files.get(p, (None, False))[1])
         ).encode()
@@ -397,11 +398,12 @@ class Workspace:
                 raise ValueError("checkout mismatch")
             yield root
 
-    def apply(self, patch: bytes, *, scope=None):
+    def apply(self, patch: bytes, *, scope=None, base=None):
         """Use Git to decode the patch. Only editable files can be inputs or outputs."""
+        start = self.base if base is None else validate_tree(base, self.base)
         if not patch:
-            return self.base.copy()
-        with self.checkout(sources_only=True) as root:
+            return start.copy()
+        with self.checkout(start, sources_only=True) as root:
             changes = git(
                 root,
                 "apply",

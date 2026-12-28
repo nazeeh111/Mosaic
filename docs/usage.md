@@ -443,6 +443,28 @@ with the witness. `minimum_cardinality` is true only when Mosaic proved
 the example count minimal. The worker receives this map in its resume
 data. A single tree combining these behaviors may still be missing.
 
+To inspect a smaller change that exhibits the tradeoff, run
+
+```sh
+mosaic reproduce "$R/next.json" --pair --check "empty input"
+```
+
+Omit `--check` to use the default missing behavior. `pair.before` has
+the same public verdicts as the witness. `pair.after` passes the chosen
+check. Among completely measured programs in this report, Mosaic first
+minimizes lost checks, then the number of added and removed edit IDs.
+It rechecks both programs and verifies that Git transforms one into the
+other exactly. The command runs at most two more complete evaluations
+than ordinary reproduction. A changed verdict invalidates the comparison.
+
+The JSON contains the actual source diff in `pair.patch`. Keep it private.
+Apply that diff only to `pair.before`. You can retrieve the starting patch
+relative to the original commit using `mosaic inspect --tree TREE_ID`.
+Review `gains` and `losses` together. This example can break a working
+behavior. If either endpoint is unavailable, the command returns
+`"pair": null`. See the
+[comparison and its limits](../bench/HANDOFF.md#isolate-a-change).
+
 For example, an agent might have repaired empty input by breaking
 round trips. Its earlier code is a useful example of half the solution.
 If only skipped checks could hide a gain, the status is `unmeasured`.

@@ -80,3 +80,57 @@ these tables. The CLI runs the full witness again on a live replay.
 The [small-table tests](../tests/test_reproduce.py) cover skipped checks,
 a case where greedy takes three trees and two suffice, tampering, changed
 inputs, and a known success that predates a cheaper failed retry.
+
+## Isolate a change
+
+When two programs both pass exactly the witness's checks, either can
+show what is missing. Pick the one that makes the transition easiest to
+locate. The [implementation](../mosaic/diagnosis.py) restricts both
+endpoints to admissible, fully measured programs from one report. The
+ending program has to pass the chosen missing check. First minimize how
+many previously passing checks it loses. Then minimize the total
+number of added and removed edit IDs between the two programs. Break
+ties by how many edits separate the starting program from the witness,
+then the starting and ending masks. Each mask is a set of edits encoded
+as bits. A difference of one is optimal when verdicts differ.
+
+This minimum concerns recorded derivations. One edit can span a whole
+file. A smaller number of edit IDs need not mean fewer bytes or less
+reasoning. The comparison makes no claim about unrecorded programs
+or the reason a test changed. With deferred checks, the ordinary
+contrast can have a better bound than the fully measured pair. The
+[CLI](../docs/usage.md#5-handle-an-unsuccessful-search) checks the patch
+by applying it to the starting tree and reruns both endpoints. It
+reuses the newly executed witness if it serves as the starting program.
+
+### Retrospective comparison
+
+Use every recorded method on two controlled panels with actual edit
+masks. The historical issue tables above contain positions only and
+cannot support an edit-distance comparison. For each demonstrated
+missing check, compare all ordered pairs independently using sets of
+edit IDs. The baseline chooses the shortest transition from the fixed
+witness at the same loss. This counts each method on each task
+separately, including overlap. Checks within a task can be correlated.
+
+| Quantity | [Recurring faults](EXPERIENCE.md) | [Transfer panel](DISTANCE.md) |
+| --- | ---: | ---: |
+| Method and task tables | 2,160 | 3,456 |
+| Unresolved tables | 1,175 | 1,782 |
+| Unresolved tables with any example | 523 | 767 |
+| Missing checks | 36,918 | 54,075 |
+| Missing checks with an example | 1,831 | 3,126 |
+| Shorter transitions | 135 | 393 |
+| Tables with at least one shorter transition | 50 | 113 |
+| One edit from fixed witness | 673 | 1,087 |
+| One edit from matching behavior | 736 | 1,191 |
+| Total edit IDs from fixed witness | 3,667 | 7,108 |
+| Total edit IDs from matching behavior | 3,514 | 6,690 |
+
+All 4,957 choices matched the independent minimum. Use
+`python3 -B -m bench.pair_study` offline. The first replay took 0.86 CPU
+seconds and 24.51 elapsed seconds without new program executions. Live
+reproduction costs extra and is opt-in. Run
+`python3 -B -m unittest discover -s tests -p test_pair.py` for fresh
+executions, changed results, incomplete comparisons and unrelated edits.
+No study here measures the next agent's repair rate.

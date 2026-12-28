@@ -92,6 +92,24 @@ condition and its location. The question is how much work the new
 condition should suppress. Changing only a default assignment can
 preserve a calculation that a broad early return would skip.
 
+A preference can also come from the scale of a failed observation.
+[Prophet](https://people.csail.mit.edu/rinard/paper/popl16.pdf)
+learns from successful human changes. Mosaic's [transfer study](../bench/DISTANCE.md)
+instead measured what happened when a single observed edit changed
+a failed test's output. The signal improved early nominations on
+controlled tasks. Voting by which workers retained each change failed
+to improve on direct comparisons. We keep the original Boolean checks
+as the sole basis for success.
+
+[Delta debugging](https://www.st.cs.uni-saarland.de/dd/ddusage.php3)
+suggests isolating a small difference between executions. A constrained
+version works on the evidence Mosaic already has. Allow the starting
+program to vary as long as its entire test result matches the worker's
+current witness. Compare it with programs that gain a particular check
+at the least measured loss. [Replaying both ends](../bench/HANDOFF.md#isolate-a-change)
+can expose one change hidden inside a longer diff. Equal results on
+these tests do not imply interchangeable behavior on other inputs.
+
 ## Borrowing tools from other fields
 
 * **Diagnostic reasoning.** [Minimal hitting set enumeration](https://arxiv.org/abs/1601.02939)

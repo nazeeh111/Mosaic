@@ -7,7 +7,8 @@ import math
 from pathlib import Path
 
 from .audit import validated
-from .diagnosis import contrast, examples
+from .diagnosis import contrast, examples, isolate, labels
+from .edits import bits
 from .engine import recover
 from .execution import capture, evaluate
 from .extension import extend, gate_names, rejection_cover, stronger
@@ -26,12 +27,12 @@ def resume_point(ledger, card):
     return tree, {**task, "examples": receipt["examples"]}
 
 
-def reproduce(ledger, card, check=None):
+def reproduce(ledger, card, check=None, *, pair=False):
     """Replay the witness without dispatching a worker or editing the checkout."""
-    return _replay(ledger, card, check)[2]
+    return _replay(ledger, card, check, pair=pair)[2]
 
 
-def _replay(ledger, card, check=None):
+def _replay(ledger, card, check=None, *, pair=False):
     if Path(card).name != "next.json":
         raise ValueError("expected the recorded next.json")
     path = Path(card).with_name("report.json")
@@ -76,6 +77,39 @@ def _replay(ledger, card, check=None):
         or sorted(task["preserve"]) != sorted(k for k, v in current.items() if v)
     ):
         raise ValueError("handoff no longer reproduces, recover again")
+    records = [record]
+    extra = {}
+    if pair:
+        ends = isolate(report["trace"], ws.names, task, space.valid, choice["check"])
+        extra["pair"] = None
+        if ends:
+            left, right = ends
+            start, end = (space.render(r["mask"]) for r in ends)
+            delta = ws.patch(end, base=start)
+            if ws.apply(delta, base=start) != end:
+                raise ValueError("transition patch did not apply exactly")
+
+            def confirm(row, program):
+                measured = seq
+                if row["tree"] != task["tree"]:
+                    fresh()
+                    run = evaluate(ws, program, fingerprint=report["fingerprint"])
+                    measured = ledger.measure(program, report["fingerprint"], run)
+                    records.append(run)
+                    if run["error"] or run["checks"] != row["checks"]:
+                        raise ValueError("pair no longer reproduces, recover again")
+                return {"tree": row["tree"], "mask": row["mask"], "evidence": measured}
+
+            extra["pair"] = {
+                "check": choice["check"],
+                "before": confirm(left, start),
+                "after": confirm(right, end),
+                "add": list(bits(right["mask"] & ~left["mask"])),
+                "remove": list(bits(left["mask"] & ~right["mask"])),
+                "gains": labels(right["passed"] & ~left["passed"], ws.names),
+                "losses": labels(left["passed"] & ~right["passed"], ws.names),
+                "patch": delta.decode(),
+            }
     fresh()
     return (
         tree,
@@ -93,8 +127,9 @@ def _replay(ledger, card, check=None):
             "examples": demonstrated,
             "evidence": seq,
             "checks": current,
-            "test_processes": len(record["commands"]),
-            "test_wall_seconds": record["elapsed"],
+            **extra,
+            "test_processes": sum(len(r["commands"]) for r in records),
+            "test_wall_seconds": sum(r["elapsed"] for r in records),
             "recovery_model_calls": 0,
         },
     )
