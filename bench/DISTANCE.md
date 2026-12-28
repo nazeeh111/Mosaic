@@ -197,3 +197,101 @@ Use `28a8af1` and a fresh directory to regenerate timing data with
 `python3 -B -m bench.distance_study --out work/trial`. With the verifier
 from current source, run
 `python3 -B -m bench.verify_distance --pack work/trial --live --file work/rechecked.json.gz`.
+
+## Installed results
+
+**Four accepted restorations and five reproduced misses** across the
+nine planned runs. The two methods that repaired Humanize restored the
+same file. Every accepted result matched the original upstream file
+byte for byte and passed both confirmations. Every recorded input
+failed both the additional examples and the upstream group. The
+five misses each produced an observed, reproducible residual after
+eight proposals. None proves exhaustion.
+
+The table gives the first successful proposal out of eight. Each
+program saw 48 public examples. Each independent check included 64
+different examples and the indicated upstream tests. A dash means the
+method missed. The last column gives the minimum number of histories
+needed for the winning edits. Four deterministic workers made six
+commits each. Different commits could contain identical files, including
+the faulty base.
+
+| Package and seed | Distinct worker files | Upstream tests | Distance | Adaptive | Additive | Histories |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| More Itertools 27815 | 16 | 8 | 3 | — | — | 3 |
+| Humanize 27819 | 11 | 70 | 4 | — | 2 | 2 |
+| dateutil 27805 | 17 | 163 | — | 5 | — | 2 |
+
+On More Itertools, the winning edit IDs are 1, 2, 32 and 64. Only
+worker 1 supplied edit 1, only worker 2 supplied edit 32 and only
+worker 3 supplied edit 64. Three workers supplied edit 2, including
+workers 1 and 3. Three histories therefore suffice and no two can
+supply this derivation. The [verifier](verify_field.py) checks every
+subset of the four histories directly. Newer versions of `mosaic audit`
+also compute [contributors](../docs/usage.md) from stored reports.
+
+| Method | New | Miss | Public runs | Acceptance or reproduction runs | Recovery s | Total CPU s | Total wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Distance | 2 | 1 | 65 | 34 | 152.04 | 98.75 | 1,855.64 |
+| Adaptive | 1 | 2 | 71 | 22 | 165.25 | 82.17 | 1,514.29 |
+| Additive | 1 | 2 | 68 | 16 | 173.18 | 58.11 | 985.54 |
+
+Each row pays for generation, branch creation, calibration, initialization,
+four imports per task, recovery including two confirmations, audit and
+acceptance or reproduction. Each public run is one batch and each
+acceptance run starts an upstream test group. The latter dominates
+elapsed time. Distance spent 1,038 seconds on More Itertools acceptance
+alone. Misses pay for witness reproduction and receive no acceptance
+credit. Worker and recovery inference expense was $0. Local compute
+was unpriced. Host contention makes the wall times poor predictors for
+another machine. These examples were chosen using known results, so use
+the full panel above to compare methods.
+
+The charges exclude fetching, building, command orchestration, final
+file comparisons and the separate verification script. A host update
+interrupted an earlier More Itertools certification after 21 public
+executions, 157.98 seconds of public checks and a 252.45 second recovery.
+The partial certification cost is unknown. Its records were preserved
+outside the table. All nine comparisons used a fixed tool path on the
+same prepared branches. After another interruption we checked the six
+saved commits on the first Humanize branch and continued from the next
+import. Its original charges are included.
+
+### Recheck the installed experiment
+
+The [compact records](results/field.json.gz) omit private ledgers and
+all source code. Offline verification checks the public trial sequence
+against the full panel and recomputes contributor counts, gate outcomes,
+residuals and charges. Live verification regenerated all worker histories
+and reconstructed 88 distinct programs across the three packages by
+whole-line substitution. It matched the recorded file digests and
+public results and tested the winners on the other 64 examples. This
+uses the same worker generator. Running the actual upstream tests
+requires the installed workflow below.
+
+```sh
+python3 -B -m bench.verify_field
+python3 -B -m bench.verify_field --live
+```
+
+We installed the wheel from source commit `56fd5cb` in a fresh Python
+3.13.2 environment. Its SHA-256 was
+`caf2e39bc0fa3c1ba0977fff739a62f46a149e37d7c834649f038a0550af3483`.
+The package version string is 0.2.0 but this is later than that tag.
+The command driver was `f0bd9a8`, with pytest 9.1.1 in a separate
+existing Python 3.13.2 test environment. Run the following in a clean
+checkout with Git, build tools and a test interpreter that has pytest.
+Use a trusted disposable environment and review the downloaded Python
+files before running them.
+
+```sh
+mkdir -p work/field-build
+git archive 56fd5cb | tar -xf - -C work/field-build
+python3 -m venv work/cli-env
+work/cli-env/bin/python -m pip install --no-deps ./work/field-build
+python3 -B -m bench.field_cli fetch --out work/packages
+# Inspect work/packages/*/repo and the pinned functions.
+python3 -B -m bench.field_cli prepare --out work/packages --python "$(command -v python3)"
+python3 -B -m bench.field_cli run --out work/packages --exe work/cli-env/bin/mosaic
+python3 -B -m bench.verify_field --pack work/packages --file work/field-check.json.gz --live
+```

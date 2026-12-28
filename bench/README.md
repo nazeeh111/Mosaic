@@ -20,6 +20,13 @@ One of 16 variants passed. Its patch matched the upstream behavior in
 that file. See also the [full partial-file comparison](FRAGMENTS.md),
 where the ten methods tied and none found a new accepted solution.
 
+On [184 controlled failed pools](DISTANCE.md), distance hints raised
+first-proposal recoveries from 19 to 30 and lowered full-budget
+recoveries from 113 to 111. [Nine installed runs](DISTANCE.md#installed-results)
+reproduced two gains and a loss on pinned packages. Every accepted
+patch restored the exact upstream file. One required edits from three
+worker histories.
+
 The following experiments answer different questions. Search consumes
 zero model calls. Routing replays priced model attempts. The controlled
 experiments run local deterministic repair programs. No numbers here are

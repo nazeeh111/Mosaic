@@ -61,13 +61,14 @@ on a newer checkout before drawing conclusions about that version.
   imported. A socket-based launch was unavailable locally. The next
   test uses a private standard-input driver linked to the source, with
   no listener. Do not count a build or a structural match as a recovery.
-* Cross-task ranking needs broader testing. A development pilot using
-  public single-edit wins on other functions recovered 66 of 137
-  reachable development cases, versus 67 with a direct ranking.
-  This exploratory result is a reason to leave the default unchanged.
-  A next question is whether a numeric measure of partial progress
-  helps when many programs fail exactly the same checks. Such a hint
-  must never change the pass criteria.
+* [Cross-task ranking](bench/DISTANCE.md) improved early nominations
+  with public distance hints. On 184 failed pools the default won
+  after eight proposals, 113 to 111. Keep hints optional. A separate
+  comparison of learned retention votes also lost to a direct rule.
+  Verify the two panels with `python3 -B -m bench.verify_distance` and
+  `python3 -B -m bench.verify_field`. For a miss, `mosaic reproduce
+  "$R/next.json" --pair` can isolate a smaller difference between
+  two measured programs. The receipt contains private code.
 
 ## Change and verification boundaries
 
