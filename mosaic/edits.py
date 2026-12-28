@@ -280,6 +280,7 @@ class Space:
         assignments=False,
         simplify=False,
         propagate=False,
+        scoped=True,
     ):
         self.base = base
         self.required = requires or {}
@@ -323,7 +324,7 @@ class Space:
         if propagate and expand:
             from .propagation import alternatives as extensions
 
-            for edit, site in extensions(self):
+            for edit, site in extensions(self, scoped=scoped):
                 if edit in index:
                     continue
                 bit = 1 << len(self.items)
@@ -342,6 +343,12 @@ class Space:
                 if self.items[b].collides(self.items[c]):
                     self.conflicts[b] |= c
                     self.conflicts[c] |= b
+        # A fused guard replaces its source conditions, including insertion
+        # atoms at the exact boundary of a guarded statement.
+        for b, site in self.propagated.items():
+            for origin in site.get("origins", ()):
+                self.conflicts[b] |= origin
+                self.conflicts[origin] |= b
         self.needs = [
             (self.paths[p], self.paths[q]) for p, qs in (requires or {}).items() for q in qs
         ]
@@ -456,6 +463,8 @@ class Space:
         # Simplifications reuse base text. Supporting votes are not donor bytes.
         result = mask & ~sum(self.branches) & ~sum(self.propagated)
         for b in bits(mask):
+            for source in self.propagated.get(b, {}).get("origins", ()):
+                result |= source
             rule = self.recipes.get(b) or self.swaps.get(b) or self.assignments.get(b, ())[:2]
             if rule:
                 host, part = rule

@@ -116,7 +116,7 @@ def parser():
     r.add_argument(
         "--propagate",
         action="store_true",
-        help="try Python defaults in forwarding functions and returns under repeated guards",
+        help="try Python forwarding defaults, repeated conditions and combined guards",
     )
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--repeat", type=int, default=2)

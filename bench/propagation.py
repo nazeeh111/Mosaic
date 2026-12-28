@@ -32,7 +32,7 @@ FOCUS = ("15103", "15809")
 METHODS = ("adaptive", "whole", "paired", "consensus", "evolve")
 
 
-def screen():
+def screen(*, scoped=False):
     """Apply the proposer to the archived input outcomes. Execute no candidate."""
     result = {}
     for cohort, cases in (
@@ -56,7 +56,7 @@ def screen():
             original = {item["tree"] for item in record["pool"].values() if "tree" in item}
             if set(inputs) != original or digest(base) != row["base"]:
                 raise ValueError("wrong archived sources")
-            space = Space(base, list(inputs.values()), propagate=True)
+            space = Space(base, list(inputs.values()), propagate=True, scoped=scoped)
             rows = {0: observed[row["base"]]}
             rows.update((m, observed[key]) for m, key in zip(space.originals, inputs, strict=True))
             target = (1 << len(NAMES[case])) - 1

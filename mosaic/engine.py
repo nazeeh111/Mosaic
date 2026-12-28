@@ -633,7 +633,7 @@ def recover(
                 )
     result["cost"] = _account(ledger, snaps, observations)
     if propagate:
-        result["propagation_version"] = 2
+        result["propagation_version"] = 3
         result["propagated"] = {str(b): site for b, site in space.propagated.items()}
     if experience is not None:
         result["experience"] = experience
