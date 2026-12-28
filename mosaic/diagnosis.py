@@ -145,6 +145,21 @@ def _conflict(misses, compact):
     return core, complete or core.bit_count() == max(lower, 2)
 
 
+def contributors(sources):
+    """Assign each recorded source edit to one run in a small covering set."""
+    names = sorted({run for runs in sources.values() for run in runs})
+    index = {run: 1 << i for i, run in enumerate(names)}
+    choices = {edit: sum(index[run] for run in runs) for edit, runs in sources.items()}
+    if not all(choices.values()):
+        raise ValueError("missing edit source")
+    cover, proved = _conflict(list(choices.values()), compact=True) if choices else (0, True)
+    by_run = {}
+    for edit, group in choices.items():
+        first = next(bits(group & cover))
+        by_run.setdefault(names[first.bit_length() - 1], []).append(edit)
+    return {"by_run": by_run, "minimum_cardinality": proved}
+
+
 def next_check(rows, unknown, mask, reason, names):
     """Choose one deferred check. None requests every remaining check."""
     missing = unknown[mask]

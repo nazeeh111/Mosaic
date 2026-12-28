@@ -329,6 +329,17 @@ Their audits check the evidence for the handoff and return
 `decision_replay: false`. Keep the original folder name. Local records
 detect unintentional drift and assume a trusted machine.
 
+For a solution or a handoff witness, `audit` assigns each source edit
+to one run in `contributors.by_run`. `certify` includes the same assignment
+for a solution. Each value lists edit IDs in the report's `donors` map.
+When `minimum_cardinality` is true, no smaller group of recorded runs
+supplied all these edits. Otherwise this is one sufficient group found
+within a work limit. One run can contribute through several abandoned
+snapshots or observed files. A base-only rewrite needs zero donors.
+This measures the derivation in the report. A different patch or
+derivation could need fewer runs, and run labels do not establish
+independent authorship.
+
 ## 4. Add a counterexample without losing earlier work
 
 When a separate gate rejects a proposed solution, you can ask Mosaic

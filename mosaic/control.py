@@ -158,7 +158,7 @@ def history_row(ledger, spec, family, *, repeats=False):
 
 def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
     """Replay a sealed proposal, base and full input pool on a second contract."""
-    _, report, _, _ = validated(ledger, report_path)
+    summary, report, _, _ = validated(ledger, report_path)
     ws = ledger.ws
     if report["task"] != ws.key or report["winner"] is None or repeat < 1:
         raise ValueError("expected a solution report for this task and a positive repeat count")
@@ -240,6 +240,7 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
         "confirmations": outcomes,
         "passed": passed,
         "new_over_failed_pool": new,
+        "contributors": summary["contributors"],
         "votes": votes if new else {},
     }
     if refine_to is not None and complete and not passed and negative["passed"] is False:

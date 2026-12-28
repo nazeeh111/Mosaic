@@ -31,6 +31,8 @@ class ControlTests(Project):
         self.assertFalse(certify(self.log, report, invalid)["passed"])
         receipt = certify(self.log, report, GATE)
         self.assertTrue(receipt["new_over_failed_pool"])
+        self.assertEqual(set(receipt["contributors"]["by_run"]), {"x", "y"})
+        self.assertTrue(receipt["contributors"]["minimum_cardinality"])
         self.assertTrue(receipt["votes"])
         self.assertEqual(len(receipt["confirmations"]), 2)
         with self.assertRaises(ValueError):
