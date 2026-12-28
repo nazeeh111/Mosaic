@@ -11,8 +11,9 @@ from . import experience as lessons
 from .analogy import propose as assignment_proposals
 from .branches import propose as branch_proposals
 from .diagnosis import contrast, next_check, refine
-from .edits import Edit, Space, bits
+from .edits import Edit, bits
 from .execution import evaluate, profile
+from .fragments import assemble, overlays
 from .influence import on_demand, proposals
 from .propagation import proposals as propagation_proposals
 from .search import Planner
@@ -193,6 +194,19 @@ def solve(
             if step is None:
                 break
             mask, why = step
+            attempts += int(visit(mask, "search", why))
+            if rows.get(mask) == target:
+                winner = mask
+                status = "recovered"
+                break
+    if method == "adaptive" and space.fragments and winner is None and attempts < budget:
+        complete = {m: v for m, v in rows.items() if m not in unknown}
+        limit = min(budget, attempts + min(8, (budget + 1) // 2))
+        for mask, why in overlays(space, complete):
+            if attempts >= limit or expired():
+                break
+            if mask in seen or digest(space.render(mask)) in cache:
+                continue
             attempts += int(visit(mask, "search", why))
             if rows.get(mask) == target:
                 winner = mask
@@ -444,11 +458,9 @@ def recover(
         raise ValueError("propagate must be a boolean")
     fingerprint = ws.fingerprint()
     snaps = ledger.snapshots()
-    unique = list(dict.fromkeys(s["tree"] for s in snaps))
-    space = Space(
-        ws.base,
-        [ledger.tree(oid) for oid in unique],
-        ws.spec.get("requires"),
+    space, masks, unique = assemble(
+        ledger,
+        snaps,
         assignments=coverage,
         simplify=coverage,
         propagate=propagate,
@@ -568,7 +580,6 @@ def recover(
     winner = result["winner"]
     residual = result["residual"]
     chosen = winner if winner is not None else residual["witness"] if residual else None
-    masks = dict(zip(unique, space.originals))
     result.update(
         version=1,
         diagnosis="selective-v3",
@@ -632,6 +643,11 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if space.fragments:
+        result["cost"]["distinct_fragments"] = len(space.fragments)
+        result["cost"]["fragment_queries"] = sum(
+            r["decision"].get("arm") == "fragment" and not r["cached"] for r in result["trace"]
+        )
     if propagate:
         result["propagation_version"] = 3
         result["propagated"] = {str(b): site for b, site in space.propagated.items()}

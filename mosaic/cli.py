@@ -17,6 +17,7 @@ from .control import certify, drive, history_row, read_json, reproduce, resume_p
 from .engine import recover, verify
 from .execution import capture, checkpoint, discover
 from .extension import extend
+from .fragments import decode
 from .ledger import Ledger
 from .routing import read_history
 from .search import METHODS, fit
@@ -59,6 +60,11 @@ def parser():
     snap = sub.add_parser("snapshot", help="record a worktree, commit or Git patch")
     snap.add_argument("run")
     snap.add_argument("--label", default="snapshot")
+    snap.add_argument(
+        "--fragment",
+        action="store_true",
+        help="treat only the files changed by --patch as observed",
+    )
     group = snap.add_mutually_exclusive_group()
     group.add_argument("--patch", type=Path)
     group.add_argument("--worktree", type=Path)
@@ -74,6 +80,11 @@ def parser():
     )
     archive.add_argument("--instance", help="instance_id when reading predictions JSONL")
     archive.add_argument("--usd", type=float, help="known cost of the original run")
+    archive.add_argument(
+        "--fragments",
+        action="store_true",
+        help="retain file-specific Git diffs from a mini-SWE-agent trace for budgeted proposals",
+    )
     cp = sub.add_parser("checkpoint", help="save an edit from inside a running agent")
     cp.add_argument("label")
     run = sub.add_parser("run", help="launch an explicit command in a fresh monitored repository")
@@ -205,20 +216,36 @@ def dispatch(args, ledger):
     if action == "init":
         emit({"base": ws.revision, "task": ws.key, "state": str(ledger.state), "checks": ws.names})
     elif action == "snapshot":
-        if args.patch:
+        fragment = None
+        if args.fragment:
+            if not args.patch:
+                raise ValueError("--fragment requires --patch")
+            tree, fragment = decode(ws, args.patch.read_bytes())
+        elif args.patch:
             tree = ws.apply(args.patch.read_bytes())
         elif args.ref:
             tree = Workspace(ws.repo, ws.state, args.ref, {**ws.spec, "support": []}).base
         else:
             tree = read_tree(args.worktree or ws.repo, ws.base)
-        emit({"tree": ledger.record(args.run, args.label, tree)})
+        emit({"tree": ledger.record(args.run, args.label, tree, fragment=fragment)})
     elif action == "ingest":
         if args.branch is not None:
+            if args.fragments:
+                raise ValueError("--fragments requires a mini-SWE-agent trajectory")
             if args.instance is not None:
                 raise ValueError("--instance applies only to prediction files")
             emit(import_branch(ledger, args.run, args.branch, usd=args.usd))
         else:
-            emit(import_trace(ledger, args.run, args.file, instance=args.instance, usd=args.usd))
+            emit(
+                import_trace(
+                    ledger,
+                    args.run,
+                    args.file,
+                    instance=args.instance,
+                    usd=args.usd,
+                    fragments=args.fragments,
+                )
+            )
     elif action == "run":
         tree, task = resume_point(ledger, args.from_next) if args.from_next else (None, None)
         argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
@@ -239,7 +266,12 @@ def dispatch(args, ledger):
         return 0 if outcome["exit"] == 0 else 1
     elif action == "inspect":
         if args.tree:
-            sys.stdout.buffer.write(ws.patch(ledger.tree(args.tree)))
+            part = next(
+                (s for s in ledger.snapshots() if s["tree"] == args.tree and "fragment" in s),
+                None,
+            )
+            tree = ws.base | ledger.observation(part) if part else ledger.tree(args.tree)
+            sys.stdout.buffer.write(ws.patch(tree))
         elif args.evidence:
             row = ledger.db.execute(
                 "SELECT tree,record FROM evidence WHERE seq=?", (args.evidence,)

@@ -393,7 +393,7 @@ class Workspace:
                 raise ValueError("checkout mismatch")
             yield root
 
-    def apply(self, patch: bytes):
+    def apply(self, patch: bytes, *, scope=None):
         """Use Git to decode the patch. Only editable files can be inputs or outputs."""
         if not patch:
             return self.base.copy()
@@ -412,7 +412,7 @@ class Workspace:
             for record in changes.split(b"\0"):
                 if record:
                     name = record.split(b"\t", 2)[-1].decode()
-                    if name not in self.base:
+                    if name not in self.base or (scope is not None and name not in scope):
                         raise ValueError(f"out-of-scope patch: {name}")
             for path in root.rglob("*"):
                 name = path.relative_to(root).as_posix()

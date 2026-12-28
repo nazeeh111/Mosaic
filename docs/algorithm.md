@@ -42,6 +42,30 @@ Both transformations are single-level, capped at 64 alternatives apiece.
 The search is consequently about a finite vocabulary. A missing edit or a
 different decomposition can change what is reachable.
 
+## Partial file observations
+
+A fragment has no values for unobserved paths. Its source identifier
+covers only the files it actually supplies. To compare a fragment with
+a complete program, take the edits to its files and discard every other
+edit. If no input or base has that exact projection, the file versions
+can contribute something new together.
+
+The [file replacement step](../mosaic/fragments.py) considers at most
+16 fully measured original programs, including the base, in decreasing
+order of checks passed. It replaces every edit on the observed paths
+and keeps the remaining files intact. For distinct new observations
+on disjoint paths it also tries the most recent compatible group first.
+The rank uses encounter order for recency. It considers overlapping
+alternatives individually. A fragment that merely repeats part of a
+complete input comes last. Dependencies and conflicts still apply.
+
+Adaptive search tries up to eight such proposals, capped at half the
+budget rounded up. Any unused budget remains available to ordinary
+search, which can split a fragment into smaller edits. Each complete
+candidate must run the tests. Peer imports, contract extensions and
+audits preserve the distinction. This is also why a collection of
+fragments alone cannot prove every original agent failed.
+
 ## What failure teaches
 
 For each eligible measured mask `m`, `P(m)` is the set of checks it

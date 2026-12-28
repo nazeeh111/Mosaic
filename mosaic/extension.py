@@ -118,10 +118,13 @@ def extend(ledger, report_path, extra, destination):
                     "INSERT INTO runs VALUES (?,?,?,?,?,?)", ledger.db.execute("SELECT * FROM runs")
                 )
                 for s in snapshots:
-                    child._put(ledger.tree(s["tree"]))
-                    child.db.execute(
-                        "INSERT INTO snapshots VALUES (?,?,?,?,?)",
-                        (s["seq"], s["run"], s["label"], s["tree"], s["at"]),
+                    child._insert(
+                        s["run"],
+                        s["label"],
+                        ledger.observation(s),
+                        s.get("fragment"),
+                        seq=s["seq"],
+                        at=s["at"],
                     )
                 for oid, i in rows.items():
                     event = report["trace"][i]

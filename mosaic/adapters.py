@@ -10,6 +10,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from .fragments import decode
 from .workspace import Workspace, canonical, digest, git, resolve
 
 
@@ -43,25 +44,30 @@ def codex_usage(stream):
     return {"completed_turns": turns, "reported": totals}
 
 
-def _diff_command(raw, paths):
-    """Recognize only complete Git diff requests, never pipes or history."""
-    if not isinstance(raw, str):
-        return False
+def _diff_scope(raw, paths):
+    """A plain diff and its exact file selection. Never interpret a shell program."""
+    if not isinstance(raw, str) or any(c in raw.strip() for c in "\r\n"):
+        return None
     try:
         args = shlex.split(raw)
     except ValueError:
-        return False
+        return None
     if args[:2] != ["git", "diff"]:
-        return False
+        return None
     args = args[2:]
     if args[:1] == ["HEAD"]:
         args = args[1:]
     if args[:1] == ["--"]:
         args = args[1:]
-    return not args or set(args) == set(paths)
+    if not args:
+        return set(paths)
+    scope = set(args)
+    if any(a.startswith("-") for a in args) or not scope <= set(paths):
+        return None
+    return scope
 
 
-def _mini(data, paths):
+def _mini(data, paths, *, fragments=None):
     info = data["info"]
     messages = data["messages"]
     # In some sandboxes shell startup writes the same diagnostic before
@@ -89,6 +95,13 @@ def _mini(data, paths):
         return text
 
     calls = {}
+    ids = Counter(
+        a.get("tool_call_id")
+        for m in messages
+        if m.get("role") == "assistant"
+        for a in (m.get("extra") or {}).get("actions", [])
+    )
+    replies = Counter(m.get("tool_call_id") for m in messages if m.get("role") == "tool")
     times = []
     diffs = []
     amounts = {}
@@ -101,8 +114,8 @@ def _mini(data, paths):
         if msg.get("role") == "assistant":
             for action in extra.get("actions", []):
                 call = action.get("tool_call_id")
-                if call:
-                    calls[call] = _diff_command(action.get("command"), paths)
+                if call and ids[call] == replies[call] == 1:
+                    calls[call] = _diff_scope(action.get("command"), paths)
             usage = (extra.get("response") or {}).get("usage") or {}
             if usage:
                 usage_count += 1
@@ -110,12 +123,18 @@ def _mini(data, paths):
                 v = usage.get(key)
                 if type(v) is int and v >= 0:
                     amounts[key] = amounts.get(key, 0) + v
-        elif msg.get("role") == "tool" and calls.pop(msg.get("tool_call_id"), False):
-            if extra.get("returncode") == 0:
+        elif msg.get("role") == "tool":
+            scope = calls.pop(msg.get("tool_call_id"), None)
+            if not scope or (len(scope) < len(paths) and fragments is None):
+                continue
+            if type(extra.get("returncode")) is int and extra["returncode"] == 0:
                 label = f"diff-{i}"
                 raw = payload(extra.get("raw_output"), label)
                 if isinstance(raw, str) and (not raw or raw.startswith("diff --git ")):
-                    diffs.append((label, raw))
+                    if len(scope) == len(paths):
+                        diffs.append((label, raw))
+                    elif raw:
+                        fragments.append((label, raw, scope))
     if info.get("submission"):
         diffs.append(("terminal", payload(info["submission"], "terminal")))
     stats = info.get("model_stats") or {}
@@ -132,7 +151,7 @@ def _mini(data, paths):
     return diffs, summary
 
 
-def import_trace(ledger, run, path, *, instance=None, usd=None):
+def import_trace(ledger, run, path, *, instance=None, usd=None, fragments=False):
     """Import a mini-SWE-agent trajectory or one unique SWE-bench prediction."""
     if not run.strip() or usd is not None and (usd < 0 or not math.isfinite(usd)):
         raise ValueError("expected a nonempty run ID and nonnegative cost")
@@ -140,7 +159,10 @@ def import_trace(ledger, run, path, *, instance=None, usd=None):
     if path.stat().st_size > 128_000_000:
         raise ValueError("input exceeds 128 MB")
     raw = path.read_bytes()
+    pieces = []
     if instance:
+        if fragments:
+            raise ValueError("fragments require a mini-SWE-agent trajectory")
         # Some published all_preds.jsonl archives hold a single JSON array.
         rows = (
             json.loads(raw)
@@ -158,7 +180,9 @@ def import_trace(ledger, run, path, *, instance=None, usd=None):
         patches = [("terminal", matches[0]["model_patch"])]
         summary = {"source": "SWE-bench", "instance": instance}
     else:
-        patches, summary = _mini(json.loads(raw), ledger.ws.base)
+        patches, summary = _mini(
+            json.loads(raw), ledger.ws.base, fragments=pieces if fragments else None
+        )
     snapshots = []
     rejected = []
     for label, text in patches:
@@ -170,9 +194,30 @@ def import_trace(ledger, run, path, *, instance=None, usd=None):
             rejected.append({"label": label, "digest": digest(text.encode())})
             continue
         snapshots.append((label, tree))
-    if not snapshots:
+    if not snapshots and not pieces:
         raise ValueError("no applicable in-scope Git diff, verify base and editable files")
     summary.update(input_digest=digest(raw), rejected=rejected, accepted=len(snapshots))
+    if fragments:
+        # A partial result can supply bytes, never an input verdict or a free proposal.
+        # Bound the additional parsing and materialization, including repeated events.
+        total = 0
+        kept = 0
+        for label, text, scope in pieces[:128]:
+            patch = text.encode()
+            try:
+                part, meta = decode(ledger.ws, patch, scope=scope, archive=summary["input_digest"])
+            except ValueError:
+                rejected.append({"label": label, "digest": digest(patch)})
+                continue
+            total += sum(len((s or "").encode()) for s in part.values())
+            if total > 128_000_000:
+                raise ValueError("partial observations exceed 128 MB")
+            snapshots.append((label, part, meta))
+            kept += 1
+        if not snapshots:
+            raise ValueError("no applicable complete or partial observations")
+        summary.update(fragments=kept, truncated_fragments=max(0, len(pieces) - 128))
+        snapshots.sort(key=lambda s: int(s[0][5:]) if s[0].startswith("diff-") else math.inf)
     return _store(ledger, run, usd, summary, snapshots)
 
 
@@ -226,9 +271,6 @@ def _store(ledger, run, usd, summary, snapshots):
             "INSERT INTO runs VALUES(?,?,?,?,?,?)",
             (run, now, now, canonical(summary), usd, summary["source"]),
         )
-        for label, tree in snapshots:
-            ledger.db.execute(
-                "INSERT INTO snapshots(run,label,tree,at) VALUES(?,?,?,?)",
-                (run, label, ledger._put(tree), now),
-            )
+        for item in snapshots:
+            ledger._insert(run, *item, at=now)
     return summary

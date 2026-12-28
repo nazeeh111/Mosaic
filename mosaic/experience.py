@@ -10,7 +10,8 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from .edits import Space, bits
+from .edits import bits
+from .fragments import assemble
 from .workspace import canonical, digest
 
 
@@ -124,13 +125,7 @@ def distill(ledger, path):
         raise ValueError("expected the current report without contrary evidence")
     # Original edits are the prefix of every expanded vocabulary. Exclude
     # synthesized masks and never learn from an unexecuted nomination.
-    originals = dict.fromkeys(s["tree"] for s in origins)
-    space = Space(
-        ledger.ws.base,
-        [ledger.tree(oid) for oid in originals],
-        ledger.ws.spec.get("requires"),
-        expand=False,
-    )
+    space, _, _ = assemble(ledger, origins, expand=False)
     return receipt(space, report["trace"], report["task"], digest(report))
 
 

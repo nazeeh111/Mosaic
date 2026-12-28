@@ -172,8 +172,9 @@ def certify(ledger, report_path, spec, repeat=2):
         or digest(tree) != report["tree"]
     ):
         raise ValueError("solution bytes differ from the report")
-    originals = sorted({s["tree"] for s in report["snapshots"]})
-    if set(originals) != {s["tree"] for s in ledger.snapshots()}:
+    pool = {s["tree"] for s in report["snapshots"]}
+    originals = sorted({s["tree"] for s in report["snapshots"] if "fragment" not in s})
+    if pool != {s["tree"] for s in ledger.snapshots()}:
         raise ValueError("pool changed since recovery")
 
     def test(t):
@@ -198,7 +199,7 @@ def certify(ledger, report_path, spec, repeat=2):
             for r in report["trace"]
             if r["role"] in ("base", "input") or r["tree"] == report["tree"]
         )
-        and set(originals) == {s["tree"] for s in ledger.snapshots()}
+        and pool == {s["tree"] for s in ledger.snapshots()}
     )
     passed = complete and negative["passed"] is False and all(r["passed"] for r in outcomes)
     new = bool(

@@ -281,6 +281,7 @@ class Space:
         simplify=False,
         propagate=False,
         scoped=True,
+        fragments=(),
     ):
         self.base = base
         self.required = requires or {}
@@ -290,6 +291,14 @@ class Space:
                 raise ValueError("snapshot paths differ from task")
             sources.append({e for p in base for e in edits(p, base[p], tree[p])})
         unique = sorted(set().union(*sources), key=Edit.key)
+        partial = []
+        for part in fragments:
+            if not part or not part.keys() < base.keys() or any(part[p] == base[p] for p in part):
+                raise ValueError("expected changes on a strict subset of editable files")
+            partial.append({e for p in part for e in edits(p, base[p], part[p])})
+        # Keep complete-input masks stable. File observations expand the edit
+        # vocabulary without supplying an outcome on the unobserved files.
+        unique.extend(sorted(set().union(*partial).difference(unique), key=Edit.key))
         if len(unique) > 1024:
             raise ValueError("over 1024 edits, scope the task to fewer source paths or snapshots")
         inversions = _inversions(base, unique) if expand else {}
@@ -301,6 +310,7 @@ class Space:
         self.items = {1 << i: e for i, e in enumerate(unique)}
         index = {e: b for b, e in self.items.items()}
         self.originals = [sum(index[e] for e in src) for src in sources]
+        self.fragments = [sum(index[e] for e in src) for src in partial]
         self.assignments = {
             index[e]: (index[host], index[source], self.originals[owner], src, dst)
             for e, (host, source, owner, src, dst) in transfers.items()
@@ -357,11 +367,14 @@ class Space:
         self.needs.extend(
             (b, site["provider"]) for b, site in self.propagated.items() if "provider" in site
         )
-        self.hints = self._dependencies(snapshots)
+        self.hints = self._dependencies(snapshots, fragments)
         self._parses = {}
         for mask, tree in zip(self.originals, snapshots):
             if self.render(mask) != tree:
                 raise ValueError("edit decomposition did not round trip")
+        for mask, part in zip(self.fragments, fragments, strict=True):
+            if self.render(mask) != base | part:
+                raise ValueError("partial edit decomposition did not round trip")
 
     def _wrappers(self):
         """Pair fragments of a single-line wrap or unwrap.
@@ -371,7 +384,8 @@ class Space:
         wrapper can still be transplanted from another snapshot.
         """
         pairs = {}
-        for mask in sorted(set(self.originals)):
+        masks = set(self.originals + self.fragments)
+        for mask in sorted(masks):
             active = list(bits(mask))
             for first, second in itertools.pairwise(active):
                 a, b = self.items[first], self.items[second]
@@ -392,7 +406,7 @@ class Space:
                     and "\n" not in left + right
                     and left.count(opening) == 1
                     and right.strip() not in left
-                    and all(bool(m & first) == bool(m & second) for m in self.originals)
+                    and all(bool(m & first) == bool(m & second) for m in masks)
                 ):
                     pairs[first] = second
                     pairs[second] = first
@@ -401,15 +415,17 @@ class Space:
     def drop(self, mask, bit):
         return mask & ~(bit | self.wrappers.get(bit, 0))
 
-    def _dependencies(self, snapshots):
+    def _dependencies(self, snapshots, fragments):
         providers = defaultdict(int)
         existing = {}
         for path, old in self.base.items():
             if not path.endswith(".py"):
                 continue
             known = existing[path] = _bindings(old)
-            for snap, mask in zip(snapshots, self.originals):
-                if old == snap[path]:
+            for snap, mask in itertools.chain(
+                zip(snapshots, self.originals), zip(fragments, self.fragments)
+            ):
+                if path not in snap or old == snap[path]:
                     continue
                 added = _bindings(snap[path]) - known
                 for bit in bits(mask & self.paths[path]):

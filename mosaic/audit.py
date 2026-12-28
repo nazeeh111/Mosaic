@@ -8,8 +8,9 @@ from pathlib import Path
 
 from . import experience
 from .diagnosis import labels, refine
-from .edits import Space, bits
+from .edits import bits
 from .engine import checked_profile, handoff, recall, solve
+from .fragments import assemble
 from .workspace import digest
 
 
@@ -83,20 +84,16 @@ def validated(ledger, path):
         report.get("diagnosis", "v1") in ("v1", "bounds-v2", "selective-v3"), "diagnosis version"
     )
     _require(report.get("handoff_version", 1) in (1, 2), "handoff version")
-    originals = []
     recorded = {s["seq"]: s for s in ledger.snapshots()}
     for snap in report["snapshots"]:
         _require(
             recorded.get(snap["seq"]) == {k: v for k, v in snap.items() if k != "mask"}, "origin"
         )
-        originals.append(snap["tree"])
-    pool = list(dict.fromkeys(originals))
     simplify = report.get("profile_plan") == "on-demand-v3"
     extended = simplify or report.get("profile_plan") == "on-demand-v2"
-    space = Space(
-        ws.base,
-        [ledger.tree(oid) for oid in pool],
-        ws.spec.get("requires"),
+    space, masks, pool = assemble(
+        ledger,
+        report["snapshots"],
         assignments=extended,
         simplify=simplify,
         propagate="propagated" in report,
@@ -120,7 +117,6 @@ def validated(ledger, path):
             == {str(bit): list(data) for bit, data in space.assignments.items()},
             "assignment origins",
         )
-    masks = dict(zip(pool, space.originals))
     _require(all(masks[s["tree"]] == s["mask"] for s in report["snapshots"]), "donor masks")
     _require(report["edits"] == {str(b): vars(e) for b, e in space.items.items()}, "coordinates")
 
@@ -163,6 +159,12 @@ def validated(ledger, path):
         _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
 
     trace = report["trace"]
+    if space.fragments:
+        _require(report["cost"]["distinct_fragments"] == len(space.fragments), "fragment count")
+        queries = sum(
+            row["decision"].get("arm") == "fragment" and not row["cached"] for row in trace
+        )
+        _require(report["cost"]["fragment_queries"] == queries, "fragment queries")
     advice = None
     if "experience" in report:
         advice = experience.preferences(space, report["experience"], ws.key)
@@ -301,7 +303,8 @@ def validated(ledger, path):
             _require(verdict == ws.target, "incomplete solution")
             if report["new_over_failed_pool"]:
                 _require(
-                    report["tree"] not in pool
+                    pool
+                    and report["tree"] not in pool
                     and set(pool) - {digest(ws.base)}
                     <= {
                         r["tree"]

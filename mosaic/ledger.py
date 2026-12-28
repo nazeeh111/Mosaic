@@ -65,19 +65,51 @@ class Ledger:
     def __exit__(self, *exc):
         self.db.close()
 
-    def _put(self, tree):
-        validate_tree(tree, self.ws.base)
+    def _put(self, tree, paths=None):
+        validate_tree(tree, self.ws.base if paths is None else paths)
         oid = digest(tree)
         self.db.execute("INSERT OR IGNORE INTO trees VALUES(?,?)", (oid, canonical(tree)))
         return oid
 
-    def tree(self, oid):
+    def tree(self, oid, paths=None):
         row = self.db.execute("SELECT body FROM trees WHERE id=?", (oid,)).fetchone()
         if not row or digest(json.loads(row[0])) != oid:
             raise ValueError("unknown or corrupted snapshot")
-        return validate_tree(json.loads(row[0]), self.ws.base)
+        return validate_tree(json.loads(row[0]), self.ws.base if paths is None else paths)
 
-    def record(self, run, label, tree):
+    def _insert(self, run, label, tree, fragment=None, *, seq=None, at=None):
+        """Store a whole snapshot or just the observed files, in the caller's transaction."""
+        paths = None
+        if fragment is not None:
+            if (
+                not isinstance(fragment, dict)
+                or set(fragment) != {"paths", "archive", "patch"}
+                or not isinstance(tree, dict)
+                or not 0 < len(tree) < len(self.ws.base)
+                or not tree.keys() < self.ws.base.keys()
+                or fragment["paths"] != sorted(tree)
+                or any(tree[p] == self.ws.base[p] for p in tree)
+                or label == "terminal"
+                or any(
+                    not isinstance(v, str) or len(v) != 64 or set(v) - set("0123456789abcdef")
+                    for v in (fragment["patch"], fragment["archive"])
+                )
+            ):
+                raise ValueError("invalid partial observation")
+            paths = fragment["paths"]
+        oid = self._put(tree, paths)
+        row = self.db.execute(
+            "INSERT OR IGNORE INTO snapshots VALUES (?,?,?,?,?)",
+            (seq, run, label, oid, time.time() if at is None else at),
+        )
+        if row.rowcount and fragment is not None:
+            self.db.execute(
+                "INSERT INTO meta VALUES (?,?)",
+                (f"fragment:{row.lastrowid}", canonical(fragment)),
+            )
+        return oid
+
+    def record(self, run, label, tree, *, fragment=None):
         if (
             not isinstance(run, str)
             or not run.strip()
@@ -86,22 +118,30 @@ class Ledger:
         ):
             raise ValueError("nonempty run and label required")
         with self.db:
-            oid = self._put(tree)
             if self.db.execute(
                 "SELECT 1 FROM runs WHERE name=? AND finish IS NOT NULL", (run,)
             ).fetchone():
                 raise ValueError("completed run is closed to further snapshots")
-            self.db.execute(
-                "INSERT OR IGNORE INTO snapshots(run,label,tree,at) VALUES (?,?,?,?)",
-                (run, label, oid, time.time()),
-            )
-        return oid
+            return self._insert(run, label, tree, fragment)
 
     def snapshots(self):
         return [
-            {"seq": seq, "run": run, "label": label, "tree": oid, "at": at}
-            for seq, run, label, oid, at in self.db.execute("SELECT * FROM snapshots ORDER BY seq")
+            {
+                "seq": seq,
+                "run": run,
+                "label": label,
+                "tree": oid,
+                "at": at,
+                **({"fragment": json.loads(info)} if info is not None else {}),
+            }
+            for seq, run, label, oid, at, info in self.db.execute(
+                "SELECT s.*, m.value FROM snapshots s LEFT JOIN meta m "
+                "ON m.key='fragment:' || s.seq ORDER BY s.seq"
+            )
         ]
+
+    def observation(self, snap):
+        return self.tree(snap["tree"], snap.get("fragment", {}).get("paths"))
 
     def start_run(self, name, agent, usd):
         if not name.strip() or (usd is not None and (not math.isfinite(usd) or usd < 0)):
@@ -315,12 +355,14 @@ class Ledger:
     def export(self):
         snaps = self.snapshots()
         content = {
-            "version": 1,
+            "version": 2 if any("fragment" in s for s in snaps) else 1,
             "task": self.ws.key,
             "base": self.ws.revision,
             "source": digest(self.ws.base),
-            "snapshots": [{k: s[k] for k in ("run", "label", "tree")} for s in snaps],
-            "trees": {s["tree"]: self.tree(s["tree"]) for s in snaps},
+            "snapshots": [
+                {k: s[k] for k in ("run", "label", "tree", "fragment") if k in s} for s in snaps
+            ],
+            "trees": {s["tree"]: self.observation(s) for s in snaps},
         }
         return {"digest": digest(content), "content": content}
 
@@ -338,24 +380,23 @@ class Ledger:
                     and body.get("source") == digest(self.ws.base)
                 )
             )
-            or body["version"] != 1
+            or body["version"] not in (1, 2)
             or not prefix.strip()
         ):
             raise ValueError("damaged bundle, empty prefix, or wrong task")
         records = []
         for s in body["snapshots"]:
-            tree = validate_tree(body["trees"][s["tree"]], self.ws.base)
+            if "fragment" in s and (body["version"] != 2 or not isinstance(s["fragment"], dict)):
+                raise ValueError("invalid fragment bundle")
+            tree = body["trees"][s["tree"]]
             if digest(tree) != s["tree"] or not all(
                 isinstance(s[k], str) and s[k].strip() for k in ("run", "label")
             ):
                 raise ValueError("bad snapshot in bundle")
-            records.append((prefix + "/" + s["run"], s["label"], tree))
+            records.append((prefix + "/" + s["run"], s["label"], tree, s.get("fragment")))
         with self.db:
-            for run, label, tree in records:
+            for run, label, tree, fragment in records:
                 if self.db.execute("SELECT 1 FROM runs WHERE name=?", (run,)).fetchone():
                     raise ValueError("bundle would modify a worker run")
-                self.db.execute(
-                    "INSERT OR IGNORE INTO snapshots(run,label,tree,at) VALUES (?,?,?,?)",
-                    (run, label, self._put(tree), time.time()),
-                )
+                self._insert(run, label, tree, fragment)
         return len(records)

@@ -169,6 +169,41 @@ timestamps. They can omit setup and completion. A zero in a provider's
 historical cost field does not establish free usage. The total stays
 unknown until every source has a price.
 
+### Recover files that appeared only in partial diffs
+
+An agent may run `git diff -- parser.py` before rewriting the parser,
+then submit a change to both the parser and the renderer. Add
+`--fragments` when ingesting the trajectory to retain the earlier
+parser as a possible source of edits.
+
+```sh
+mosaic ingest red saved.traj.json --fragments
+mosaic inspect
+mosaic recover --budget 8
+```
+
+The importer requires an unambiguous successful tool call with a literal
+subset of the editable paths. Git must apply the patch to the pinned
+source. The old and new Git file identifiers must match the observed
+bytes. It examines at most 128 nonempty partial diffs per trace and
+allows up to 128 MB of reconstructed file contents. Check `fragments`,
+`rejected` and `truncated_fragments` in the import result. The
+`accepted` count still refers only to complete observations.
+
+For a file patch from another workflow, use
+`mosaic snapshot blue --patch ../parser.patch --fragment`. This form
+also accepts a plain unified diff. Only the changed files are considered
+observed. Review them with `mosaic inspect --tree ID`. When sharing
+with peers, these observations require a version 2 source bundle. Bundles
+with complete snapshots alone continue to use version 1.
+
+Mosaic will charge the first test of a candidate assembled from a
+fragment against the search budget. The [algorithm](algorithm.md#partial-file-observations)
+explains how it chooses the other files. The `new_over_failed_pool`
+claim covers only the observed complete inputs. It stays false when
+there were none. The recorded files cannot rule out an unseen earlier
+solution elsewhere in the worker's checkout.
+
 ## Drive a bounded team
 
 The following plan is a template. Replace the executables with reviewed
