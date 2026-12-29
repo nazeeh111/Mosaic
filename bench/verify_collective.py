@@ -30,6 +30,18 @@ METHODS = (
 DATA = "e7be580aadd8b1098620b88c770e69afc6e413de3f171fd4cde85da33548a07f"
 LABELS = "teams", "failed", "pairs"
 
+# Derived from collective_data.inventory() under the data digest above. Bind
+# the task order, examples per split and owners of each admitted function.
+# Neither the generated alternatives nor their verdicts enter these pins.
+ROSTER = {
+    "development": "6aaa0393714962e6dfabf36a05b980d55c34a5234b9791bfca7bf75fadd6d0cb",
+    "transfer": "1ae32eb4f666e8576506fac86be7bbd5a4591f3ad518982c40d05763478eca8f",
+}
+RESERVED_COUNTS = {
+    "development": "135dd2485ebbace515b9c81458a324b277296bd93eacf48ebbd3e35c00205096",
+    "transfer": "935c891fd749d5799c1e448b261a235aa69f04f073abc654fe54762a08713b07",
+}
+
 
 def load(path):
     return json.loads(gzip.decompress(path.read_bytes()))
@@ -48,10 +60,29 @@ def cost(row):
     return Counter(row)
 
 
+def covers(total, parts):
+    # Both the outer clock and each nested clock are rounded to six places.
+    return math.fsum(parts) <= total + (len(parts) + 1) * 0.5e-6
+
+
 def accounting(total, parts):
     original = cost(total)
-    used = sum((cost(part) for part in parts), Counter())
-    require(all(used[k] <= original[k] + 0.001 for k in used), "unaccounted time")
+    used = [cost(part) for part in parts]
+    require(all(covers(original[k], [p[k] for p in used]) for k in original), "unaccounted time")
+
+
+def roster(row):
+    keys = row["keys"]
+    require(
+        all(natural(i) and i < len(keys) for i in [row["base"], *[v[0] for v in row["inputs"]]]),
+        "original index",
+    )
+    return [
+        row["id"],
+        row["width"],
+        keys[row["base"]],
+        [[keys[i], owners] for i, owners in row["inputs"]],
+    ]
 
 
 def groups(row, teams):
@@ -101,7 +132,10 @@ def graded(row, marks, needed, passed):
     if marks is None:
         return set()
     require(
-        marks["id"] == row["id"] and sha(marks["ids"]) == sha(sorted(needed)), "grade population"
+        natural(marks["id"])
+        and marks["id"] == row["id"]
+        and sha(marks["ids"]) == sha(sorted(needed)),
+        "grade population",
     )
     width = row["width"]
     hidden = marks["hidden"]
@@ -155,7 +189,8 @@ def inspect(row, teams, marks):
                 "choice",
             )
             seen.update(trials)
-            if op:
+            if op is not None:
+                require(isinstance(op, list) and len(op) == 3, "operation format")
                 kind, left, right = op
                 require(
                     method == "compose"
@@ -194,35 +229,38 @@ def verify(public, grade=None):
         and len(models) == 31
         and meta["data"] == DATA
         and meta["methods"] == list(METHODS)
+        and natural(meta["budget"])
         and meta["budget"] == 8,
         "protocol",
     )
     require(
         meta["original_usd"] is None
         and meta["original_seconds"] is None
+        and natural(meta["recovery_model_calls"])
         and meta["recovery_model_calls"] == 0,
         "generation accounting",
     )
     require(
-        meta["screen"] == {"development": 20, "transfer": 48, "reference": 77, "inputs": 19},
+        sha(meta["screen"])
+        == sha({"development": 20, "transfer": 48, "reference": 77, "inputs": 19}),
         "eligibility",
     )
     require(set(public["time"]) == set(METHODS), "clocks")
     accounting(public["total"], [meta["setup"], *public["time"].values()])
-    dev = meta["phase"] == "development"
-    ids = [r["id"] for r in public["cases"]]
+    phase = meta["phase"]
     require(
-        meta["phase"] in ("development", "transfer")
-        and ids == sorted(set(ids))
-        and len(ids) == (20 if dev else 48)
-        and all(natural(n) and n < 164 and (n % 4 == 0) == dev for n in ids),
-        "split",
+        phase in ROSTER and sha([roster(r) for r in public["cases"]]) == ROSTER[phase],
+        "task roster",
     )
-    if grade:
+    if grade is not None:
+        require(
+            sha([[r["id"], r["hidden"]] for r in grade["cases"]]) == RESERVED_COUNTS[phase],
+            "grade roster",
+        )
         accounting(grade["total"], [grade["setup"], *[r["time"] for r in grade["cases"]]])
     table = {label: {m: Counter() for m in METHODS} for label in LABELS}
     solved = {label: {m: set() for m in METHODS} for label in LABELS}
-    cases = grade["cases"] if grade else [None] * len(ids)
+    cases = grade["cases"] if grade is not None else [None] * len(public["cases"])
     for row, marks in zip(public["cases"], cases, strict=True):
         observed, passed, full, accepted = inspect(row, teams, marks)
         owners = dict(row["inputs"])
@@ -259,6 +297,16 @@ def verify(public, grade=None):
                             solved[label][method].add((row["id"], i))
                         else:
                             out["rejected"] += 1
+    # Methods run their searches sequentially. Each clock also includes
+    # loading the guest and checking the base and all eligible originals.
+    for method in METHODS:
+        durations = [
+            plan[-1]
+            for row in public["cases"]
+            for plan in row["plans"][method]
+            if isinstance(plan, list)
+        ]
+        require(covers(public["time"][method]["wall"], durations), "trial time exceeds method time")
     for label, methods in table.items():
         for method, v in methods.items():
             require(

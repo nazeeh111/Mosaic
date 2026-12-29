@@ -2,9 +2,10 @@
 
 import copy
 import unittest
+from pathlib import Path
 
 from bench.collective_data import normalized
-from bench.verify_collective import METHODS, inspect
+from bench.verify_collective import METHODS, covers, inspect, load, verify
 
 TEAMS = [["x", "y"], ["x"], ["y"], []]
 FULL = (1 << 15) - 1
@@ -65,7 +66,7 @@ class ArchivedPrograms(unittest.TestCase):
             inspect(ROW, TEAMS, failed)
 
     def test_trial_cannot_gain_credit_by_screening_a_peer_or_repeating_a_choice(self):
-        for attack in ("witness", "group", "duplicate", "pass", "donor"):
+        for attack in ("witness", "group", "duplicate", "pass", "donor", "boolean"):
             r = copy.deepcopy(ROW)
             plan = r["plans"]["compose"][0]
             if attack == "group":
@@ -78,5 +79,47 @@ class ArchivedPrograms(unittest.TestCase):
                 r["values"][2][0] = FULL
             if attack == "donor":
                 plan[3] = ["guard", 1, 1]
+            if attack == "boolean":
+                plan[3] = False
             with self.subTest(attack=attack), self.assertRaises(ValueError):
                 inspect(r, TEAMS, MARKS)
+
+
+class PublicDecisions(unittest.TestCase):
+    @staticmethod
+    def panel():
+        folder = Path(__file__).resolve().parents[1] / "bench/results"
+        return load(folder / "collective-development-public.json.gz")
+
+    def test_pinned_tasks_and_admitted_owners(self):
+        public = self.panel()
+        row = public["cases"][0]
+        original = row["id"]
+        row["id"] = 0  # Still an ordered task number divisible by four.
+        with self.assertRaisesRegex(ValueError, "task roster"):
+            verify(public)
+        row["id"] = original
+        owners = next(names for r in public["cases"] for _, names in r["inputs"] if len(names) > 1)
+        owners.pop()
+        with self.assertRaisesRegex(ValueError, "task roster"):
+            verify(public)
+
+    def test_invalid_grade_roster_and_generation_metadata(self):
+        public = self.panel()
+        with self.assertRaisesRegex(ValueError, "grade roster"):
+            verify(public, {"cases": [{"id": r["id"], "hidden": 24} for r in public["cases"]]})
+        public["panel"]["recovery_model_calls"] = False
+        with self.assertRaisesRegex(ValueError, "generation accounting"):
+            verify(public)
+
+    def test_method_time_covers_all_groups_with_roundoff(self):
+        self.assertTrue(covers(1.0, [0.5, 0.500001]))
+        self.assertFalse(covers(1.0, [0.5, 0.500002]))
+        public = self.panel()
+        table = verify(public)
+        self.assertEqual(table["teams"]["compose"]["eligible"], 21)
+        self.assertEqual(table["failed"]["compose"]["proposed"], 4)
+        self.assertEqual(table["pairs"]["compose"]["eligible"], 840)
+        public["time"]["compose"]["wall"] = 0
+        with self.assertRaisesRegex(ValueError, "trial time exceeds method time"):
+            verify(public)
