@@ -5,8 +5,10 @@ from __future__ import annotations
 import ast
 import json
 import random
+import re
 import warnings
-from itertools import chain, pairwise, product, zip_longest
+from collections import Counter
+from itertools import chain, islice, pairwise, product, zip_longest
 
 
 def key(value):
@@ -21,7 +23,9 @@ def simple(value, depth=0):
         return (
             depth < 5
             and len(value) <= 32
-            and all(type(k) is str and simple(v, depth + 1) for k, v in value.items())
+            and all(
+                type(k) is str and len(k) <= 512 and simple(v, depth + 1) for k, v in value.items()
+            )
         )
     if type(value) is str:
         return len(value) <= 512
@@ -385,7 +389,125 @@ def boundaries(params, nodes, domains):
                                 yield at(name, token + "a" * (n - len(token)))
 
 
-def generate(functions, seeds):
+def edit_tokens(trees):
+    """Words, separators and numbers introduced or removed in implementation changes."""
+
+    def literals(module):
+        if not module:
+            return
+        for node in ast.walk(module):
+            if not isinstance(node, ast.Constant):
+                continue
+            value = node.value
+            if type(value) is int and abs(value) <= 4096:
+                yield str(value)
+            if type(value) is str and 1 <= len(value) <= 256:
+                if len(value) <= 16:
+                    yield value
+                # Look inside format strings and patterns without evaluating them.
+                yield from re.findall(r"\w+|[^\w]", value)
+
+    for path, text in sorted(trees[0].items()):
+        if not path.endswith(".py") or any(t.startswith("test") for t in path.split("/")):
+            continue
+        if all(t[path] == text for t in trees):
+            continue
+        counts = [Counter(islice(literals(parse(t[path] or "")), 4096)) for t in trees]
+        for version in counts[::-1]:
+            for token in version:
+                if len(token) <= 16 and len({c[token] for c in counts}) > 1:
+                    yield token
+
+
+def variations(args, tokens, other, rng):
+    """Change one piece at a time, preserving the surrounding call."""
+
+    def vary(x, y):
+        if isinstance(x, list):
+            for index, item in enumerate(x[:8]):
+                for value in islice(vary(item, None), 6):
+                    yield x[:index] + [value] + x[index + 1 :]
+        elif isinstance(x, str):
+            cuts = [i for i in range(1, len(x)) if not (x[i - 1].isalnum() and x[i].isalnum())]
+            rng.shuffle(cuts)
+
+            def insertions():
+                for token in tokens:
+                    yield x + token
+                    yield token + x
+                    for i in cuts[:3]:
+                        yield x[:i] + token + x[i:]
+
+            def neighbors():
+                positions = list(range(len(x)))
+                rng.shuffle(positions)
+                for i in chain(cuts[:3], positions):
+                    yield x[:i] + x[i + 1 :]
+                    yield x[:i] + x[i] + x[i:]
+                    yield x[:i]
+                    yield x[i:]
+
+            def cross():
+                if type(y) is str:
+                    yield x + y
+                    for i in cuts[:3]:
+                        yield x[:i] + y + x[i:]
+                        yield x[:i] + y[i:]
+
+            yield from weave(insertions(), neighbors(), cross())
+        elif type(x) is int:
+            yield x - 1
+            yield x + 1
+        elif type(x) is bool:
+            yield not x
+
+    return edits(args, [vary(x, other[i] if i < len(other) else None) for i, x in enumerate(args)])
+
+
+def around_examples(seeds, tokens):
+    rng = random.Random(0)
+    corpus = sorted(seeds, key=complexity)
+    # Mix short strings and structurally distinct longer examples.
+    pool = list(distinct(weave(corpus[:6], seeds[:6], corpus[:: max(1, len(corpus) // 6)])))[:16]
+    alphabet = sorted({c for args in corpus for x in args if type(x) is str for c in x})
+    tokens = list(
+        distinct(
+            weave(
+                tokens,
+                (c for c in alphabet if not c.isalnum()),
+                [" ", "\n", ".", "0", "-", "\t", "a", "_", "é"],
+                alphabet,
+            )
+        )
+    )
+
+    def nearby():
+        for args in pool:
+            for i, x in enumerate(args):
+                if type(x) is not str:
+                    continue
+                for j in range(len(x)):
+                    for value in (x[:j] + x[j + 1 :], x[:j] + x[j] + x[j:]):
+                        yield args[:i] + [value] + args[i + 1 :]
+                for c in alphabet[:96]:
+                    yield args[:i] + [c + x] + args[i + 1 :]
+                    yield args[:i] + [x + c] + args[i + 1 :]
+
+    # Reservoir sampling bounds memory for large observed arguments.
+    sample = []
+    for i, args in enumerate(nearby()):
+        if i < 256:
+            sample.append(args)
+        elif (j := rng.randrange(i + 1)) < 256:
+            sample[j] = args
+    rng.shuffle(sample)
+    return weave(
+        sample,
+        weave(*(variations(a, tokens, pool[i - 1], rng) for i, a in enumerate(pool))),
+    )
+
+
+def generate(functions, seeds, tokens=()):
     """Interleave observed calls, boundary changes and combinations of arguments."""
     fn = functions[0]
     parameters = fn.args.posonlyargs + fn.args.args
@@ -415,11 +537,13 @@ def generate(functions, seeds):
         yield seed
         yield from weave(reduce_calls(seed), edits(seed, params))
 
-    return distinct(
-        weave(
-            seeds,
-            boundaries(parameters, nodes, params),
-            weave(*(around(s) for s in seeds[:6])),
-            weave(*(combine(i) for i in range(low, len(params) + 1))),
-        )
+    initial = weave(
+        seeds,
+        boundaries(parameters, nodes, params),
+        weave(*(around(s) for s in seeds[:6])),
+        weave(*(combine(i) for i in range(low, len(params) + 1))),
     )
+    if not seeds:
+        return distinct(initial)
+    variants = iter(around_examples(seeds, tokens))
+    return distinct(chain(seeds[:1], weave(variants, variants, variants, initial)))

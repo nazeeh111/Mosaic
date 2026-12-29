@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
@@ -40,6 +41,21 @@ class Proposals(unittest.TestCase):
         for invalid in (None, [float("inf")], "abc", [2**128]):
             with self.assertRaises(ValueError):
                 inputs.arguments(invalid)
+
+    def test_observed_call_beats_shorter_speculative_disagreement(self):
+        values = ({"returns": 1}, {"returns": 0})
+        self.assertEqual(select([[], [9, 4]], [values, values], [[9, 4]]), 1)
+
+    def test_tried_string_edits_come_from_the_implementation_and_not_new_tests(self):
+        base = {"lib.py": "def emit(s): return s.endswith('?')", "test_f.py": ""}
+        new = {"lib.py": "def emit(s): return s.endswith('!')", "test_f.py": "emit('secret')"}
+        edits = list(inputs.distinct(inputs.edit_tokens([base, new])))
+        self.assertEqual(edits, ["!", "?"])
+        # A single nearby change can preserve a structured prefix.
+        seeds = [["channel/3"]]
+        sample = list(inputs.around_examples(seeds, edits))
+        self.assertIn(["channel/3!"], sample[:4])
+        self.assertEqual(sample, list(inputs.around_examples(seeds, edits)))
 
     def test_answer_types_and_unsupported_values(self):
         self.assertNotEqual(inputs.key(portable(1)), inputs.key(portable(True)))
@@ -126,6 +142,57 @@ class Workflow(unittest.TestCase):
             [sys.executable, "-I", "-B", str(test)], capture_output=True, timeout=30, check=False
         )
         self.assertEqual(run.returncode, 0, run.stderr)
+
+    @unittest.skipUnless(find_spec("pytest"), "requires pytest")
+    def test_trace_recovers_public_wrapper_and_unmutated_fixture(self):
+        (self.repo / "api.py").write_text(
+            "from sample import Encoder\n"
+            "def render(parts, extra=False, *, config=None):\n"
+            "    return Encoder().write(parts)\n"
+        )
+        test = self.repo / "test_user.py"
+        test.write_text(
+            "import pytest\nfrom api import render\n"
+            "@pytest.fixture\ndef parts(): return ['prefix-' + 'word']\n"
+            "def test_render(parts): assert render(parts) == 'ok'\n"
+        )
+        for fix in ("?", "!"):
+            self.commit(
+                "class Encoder:\n"
+                "    def write(self, parts):\n"
+                "        word = parts.pop()\n"
+                f"        return 'extra' if word.endswith({fix!r}) else 'ok'\n"
+            )
+        test.write_text("raise AssertionError('uncommitted')\n")
+        cmd = ["challenge", "--git", "HEAD^", "HEAD"]
+        result = self.run_cli(*cmd, "--pytest", "test_user.py::test_render")
+        self.assertEqual(result["call"], "api.py:render")
+        self.assertEqual(result["trace"]["phases"], {"passed": 1})
+        self.assertEqual(result["trace"]["examples"], 1)
+        self.assertEqual(result["cost"]["tests"], 1)
+        self.assertEqual(result["status"], "difference")
+        self.assertIn(result["arguments"][0][0][-1], "!?")
+        self.assertNotIn("--pytest", result["replay"])
+        self.assertEqual(self.run_cli(*result["replay"][1:])["choices"], result["choices"])
+        self.assertIn("uncommitted", test.read_text())
+        for bad in ("../test_user.py", "-p", "--collect-only", "/"):
+            self.assertIn("tracked test path", self.run_cli(*cmd, "--pytest=" + bad, expected=2))
+
+    @unittest.skipUnless(find_spec("pytest"), "requires pytest")
+    def test_capture_requires_passing_selected_tests_and_discards_private_inputs(self):
+        test = self.repo / "test_user.py"
+        test.write_text(
+            "from sample import identity\n"
+            "def test_good(): assert identity('private-example')\n"
+            "def test_fail(): assert False\n"
+        )
+        self.commit("def identity(word): return word\n")
+        self.commit("def identity(word): return str(word)\n")
+        cmd = ["challenge", "--git", "HEAD^", "HEAD", "--call", "sample.py:identity"]
+        self.assertIn("Selected tests must pass", self.run_cli(*cmd, "--pytest", ".", expected=2))
+        result = self.run_cli(*cmd, "--pytest", "test_user.py::test_good", "--budget", "8")
+        self.assertEqual(result["trace"]["examples"], 1)
+        self.assertNotIn("private-example", json.dumps(result))
 
     def test_two_green_repairs_one_review_and_a_clean_recovery(self):
         self.commit("def rate(x): return 0\n")

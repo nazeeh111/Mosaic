@@ -220,6 +220,13 @@ def parser():
     ch.add_argument(
         "--call", metavar="FILE:NAME", help="top-level function, inferred when unambiguous"
     )
+    ch.add_argument(
+        "--pytest",
+        action="append",
+        default=[],
+        metavar="PATH_OR_NODE",
+        help="learn inputs by running selected trusted tests on the first version (repeatable)",
+    )
     ch.add_argument("--budget", type=int, default=128, help="distinct calls per version (1–512)")
     ch.add_argument(
         "--seed",
