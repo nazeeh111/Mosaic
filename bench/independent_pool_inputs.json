@@ -1,0 +1,60 @@
+{
+  "packages": {
+    "py": {
+      "url": "https://codeload.github.com/pytest-dev/py/tar.gz/refs/tags/1.11.0",
+      "sha": "73845c6278da21cebd41d90e363da84aa93e9dd3485d00f7ced540fedbd41054",
+      "path": "py"
+    },
+    "attr": {
+      "url": "https://codeload.github.com/python-attrs/attrs/tar.gz/refs/tags/21.4.0",
+      "sha": "5bd6d2938b7e8019e319b7f451f4ec3a5ef6293b228146387d002311ae9b920d",
+      "path": "src/attr"
+    },
+    "pluggy": {
+      "url": "https://codeload.github.com/pytest-dev/pluggy/tar.gz/refs/tags/0.13.1",
+      "sha": "25d8e53a6eee6939f13b79dc9053b3edd6f705e5a7ba042ae528a1b5fdd9615c",
+      "path": "src/pluggy"
+    },
+    "more_itertools": {
+      "url": "https://codeload.github.com/more-itertools/more-itertools/tar.gz/refs/tags/v9.1.0",
+      "sha": "1160d886d98a9d316b7ff0b23835d2a969675e5b931a3fe62d88b6cd488b2da0",
+      "path": "more_itertools"
+    },
+    "packaging": {
+      "url": "https://codeload.github.com/pypa/packaging/tar.gz/refs/tags/23.2",
+      "sha": "16356d6984018e2039ac16b757a33c557124461af3b8368b9849a450d44b7c99",
+      "path": "src/packaging"
+    },
+    "iniconfig": {
+      "url": "https://codeload.github.com/pytest-dev/iniconfig/tar.gz/refs/tags/v2.0.0",
+      "sha": "ee33adf27310b0fc9b41abc504ca95925083762bcd7bec28cdbaf42fb215bcb3",
+      "path": "src/iniconfig"
+    },
+    "toml": {
+      "url": "https://codeload.github.com/uiri/toml/tar.gz/refs/tags/0.10.2",
+      "sha": "71d4039bbdec91e3e7591ec5d6c943c58f9a2d17e5f6783acdc378f743fcdd2a",
+      "path": "toml"
+    },
+    "wcwidth": {
+      "url": "https://codeload.github.com/jquast/wcwidth/tar.gz/refs/tags/0.2.13",
+      "sha": "144f41dc91f1cee91e59ad3af58d0dd119279b897742a5a0579d958a128506a7",
+      "path": "wcwidth"
+    }
+  },
+  "cases": {
+    "7205": {
+      "file": "src/_pytest/setuponly.py",
+      "base": "5e7f1ab4bf58e473e5d7f878eb2b499d7deabd29",
+      "archive": "61c07cb4d838f5ce0866c9ad09023e999c4bc95e8364ab14566a880577462b23",
+      "head": "8bd3f1a72bf794e919f0fe2d06b426729f53b092",
+      "control": "f61566b4934e70c787d2fe8ed9fc8ca6192f3d6559f44449682238b9320aadfe"
+    },
+    "7571": {
+      "file": "src/_pytest/logging.py",
+      "base": "422685d0bdc110547535036c1ff398b5e1c44145",
+      "archive": "9e8414ab765c61eebb12adc5d66c82698ba07b1cb5418d64ba0d9cdd62e0ab44",
+      "head": "0e0275d8d999863921121d08baab8231f8fa27d8",
+      "control": "aff5a9a4414ec5a85855ddc0abed21cbb54d81ee391ac3ca53424d6b24ea617c"
+    }
+  }
+}
