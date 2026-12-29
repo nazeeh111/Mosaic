@@ -1,0 +1,425 @@
+"""Read syntax, never execute examples from source when proposing positional calls."""
+
+from __future__ import annotations
+
+import ast
+import json
+import random
+import warnings
+from itertools import chain, pairwise, product, zip_longest
+
+
+def key(value):
+    # Insertion order of a mapping can change the behavior of a call.
+    return json.dumps(value, separators=(",", ":"), allow_nan=False)
+
+
+def simple(value, depth=0):
+    if type(value) is list:
+        return depth < 5 and len(value) <= 64 and all(simple(v, depth + 1) for v in value)
+    if type(value) is dict:
+        return (
+            depth < 5
+            and len(value) <= 32
+            and all(type(k) is str and simple(v, depth + 1) for k, v in value.items())
+        )
+    if type(value) is str:
+        return len(value) <= 512
+    if type(value) in (float, int):
+        return abs(value) <= 4096
+    return value is None or type(value) is bool
+
+
+def arguments(args):
+    if type(args) is not list or len(args) > 12 or not simple(args) or len(key(args)) > 4096:
+        raise ValueError("expected a small JSON array of positional arguments")
+    return args
+
+
+def compatible(annotation, value):
+    """Only restrict inputs for annotations we recognize without importing a module."""
+    if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+        try:
+            annotation = ast.parse(annotation.value, mode="eval").body
+        except (SyntaxError, ValueError, RecursionError):
+            return True
+    if isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
+        return compatible(annotation.left, value) or compatible(annotation.right, value)
+    if isinstance(annotation, ast.Subscript):
+        kind = getattr(annotation.value, "id", None)
+        if kind == "Optional":
+            return value is None or compatible(annotation.slice, value)
+        if kind in ("List", "list"):
+            return type(value) is list and all(compatible(annotation.slice, x) for x in value)
+        if (
+            kind in ("Dict", "dict")
+            and isinstance(annotation.slice, ast.Tuple)
+            and len(annotation.slice.elts) == 2
+        ):
+            k, v = annotation.slice.elts
+            return type(value) is dict and all(
+                compatible(k, a) and compatible(v, b) for a, b in value.items()
+            )
+    if isinstance(annotation, ast.Constant) and annotation.value is None:
+        return value is None
+    required = {
+        "str": str,
+        "int": int,
+        "float": float,
+        "bool": bool,
+        "dict": dict,
+        "list": list,
+    }.get(getattr(annotation, "id", None))
+    return required is None or type(value) is required
+
+
+def allowed(fn, args):
+    params = fn.args.posonlyargs + fn.args.args
+    return all(compatible(p.annotation, x) for p, x in zip(params, args))
+
+
+def parse(text):
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            return ast.parse(text)
+    except (ValueError, SyntaxError, RecursionError):
+        return None
+
+
+def identify(trees, call):
+    """Select an unambiguous top-level function present in every version."""
+    definitions = []
+    for tree in trees:
+        entries = {}
+        for path, text in tree.items():
+            if not path.endswith(".py") or not text:
+                continue
+            if call and path != call.rpartition(":")[0]:
+                continue
+            if module := parse(text):
+                for node in module.body:
+                    if isinstance(node, ast.FunctionDef):
+                        entries[path + ":" + node.name] = node
+        definitions.append(entries)
+    common = set.intersection(*(set(d) for d in definitions))
+    if call:
+        if call not in common:
+            raise ValueError("choose a shared top-level Python function with --call path.py:name")
+    else:
+        changed = sorted(k for k in common if len({ast.dump(d[k]) for d in definitions}) > 1)
+        exposed = [k for k in changed if not k.rsplit(":", 1)[-1].startswith("_")]
+        choices = exposed or changed
+        if len(choices) != 1:
+            hint = ", ".join((choices or sorted(common))[:6]) or "path.py:name"
+            raise ValueError(f"choose one shared top-level function with --call from {hint}")
+        call = choices[0]
+    return call, [d[call] for d in definitions]
+
+
+def literal(node, name):
+    if not isinstance(node, ast.Call) or node.keywords:
+        return
+    fn = node.func
+    if getattr(fn, "attr", None) == name or getattr(fn, "id", None) == name:
+        try:
+            yield arguments([ast.literal_eval(arg) for arg in node.args])
+        except (ValueError, TypeError, RecursionError, OverflowError):
+            return
+
+
+def examples(files, name, function=None):
+    """Read positional inputs from the older source. Never use expected answers."""
+    if function:
+        for line in (ast.get_docstring(function) or "")[:32768].splitlines():
+            if line.lstrip().startswith(">>> "):
+                expr = parse(line.lstrip()[4:])
+                if expr and len(expr.body) == 1 and isinstance(expr.body[0], ast.Expr):
+                    yield from literal(expr.body[0].value, name)
+    count = 0
+    for path, (data, _) in sorted(files.items()):
+        if not path.endswith(".py") or "test" not in path.lower() or len(data) > 262144:
+            continue
+        count += len(data)
+        if count > 2000000:
+            break
+        module = parse(data)
+        if not module:
+            continue
+        calls = (
+            node for node in ast.walk(module) if isinstance(node, ast.Call) and not node.keywords
+        )
+        for node in sorted(calls, key=lambda c: (c.lineno, c.col_offset)):
+            yield from literal(node, name)
+
+
+def distinct(items):
+    seen = set()
+    for x in items:
+        s = key(x)
+        if s not in seen:
+            seen.add(s)
+            yield x
+
+
+def weave(*streams):
+    for group in zip_longest(*streams):
+        yield from (item for item in group if item is not None)
+
+
+def smaller(x):
+    """Try small fragments first, then halve and remove one component."""
+    if type(x) in (int, float) and x:
+        yield from (0, 1 if x > 0 else -1, int(x / 2))
+    if isinstance(x, (list, str)) and x:
+        yield x[:0]
+        for n in sorted({1, len(x) // 2, len(x) - 1}):
+            yield x[:n]
+            yield x[-n:]
+        for i in range(min(len(x), 24)):
+            yield x[:i] + x[i + 1 :]
+            if isinstance(x, list):
+                for y in smaller(x[i]):
+                    yield [*x[:i], y, *x[i + 1 :]]
+    if isinstance(x, dict):
+        yield {}
+        for k in x:
+            yield {a: b for a, b in x.items() if a != k}
+
+
+def edits(args, choices):
+    streams = []
+
+    def replace(i, values):
+        for v in values:
+            yield [*args[:i], v, *args[i + 1 :]]
+
+    for i, values in enumerate(choices):
+        if i < len(args):
+            streams.append(replace(i, values))
+    return weave(*streams)
+
+
+def reduce_calls(args):
+    return (case for case in edits(args, map(smaller, args)) if complexity(case) < complexity(args))
+
+
+def complexity(args):
+    s = key(args)
+    # Break equal-size ties with readable examples before whitespace.
+    return len(s), sum(x.isspace() for x in s), s
+
+
+_NUMBERS = [0, 1, -1, 2, 3, 4, 5, -2, 7, 8, 10, 11, 16, 31, 32, 100]
+_TEXT = ["", "a", " ", "0", "A", "ab", "aa", "a b", "a/b", "1", "\n", "-", "_", "é", "123", "a.a"]
+_LISTS = [
+    [],
+    [0],
+    [1],
+    [0, 1],
+    [1, 0],
+    [1, 1],
+    [1, 2, 3],
+    [2, 1, 3],
+    [0, 0, 0],
+    [-1, 1],
+    [2, 1, 2],
+    [3, 2, 1],
+    ["a"],
+    ["a", "b"],
+    [[]],
+    [[0, 1], [1, 0]],
+]
+_MAPS = [{}, {"a": 1}, {"a": 0, "b": 1}]
+_DOMAINS = {
+    "number": _NUMBERS,
+    "text": _TEXT,
+    "list": _LISTS,
+    "mapping": _MAPS,
+    "flag": [False, True],
+    "float": [0.0, 1.0, -1.0, 0.5, 1.5],
+}
+_ATTRS = {
+    "text": {
+        "strip",
+        "rstrip",
+        "lstrip",
+        "split",
+        "rsplit",
+        "endswith",
+        "startswith",
+        "join",
+        "lower",
+        "upper",
+        "replace",
+        "isdigit",
+        "isalpha",
+        "encode",
+        "format",
+    },
+    "list": {"append", "pop", "reverse", "sort", "extend", "insert"},
+    "mapping": {"get", "items", "keys", "values", "setdefault"},
+}
+
+
+def domain(param, nodes, seeds):
+    name = param.arg
+    annotation = ast.unparse(param.annotation) if param.annotation else ""
+    kind = {
+        "str": "text",
+        "int": "number",
+        "float": "float",
+        "dict": "mapping",
+        "bool": "flag",
+        "list": "list",
+    }.get(annotation.split("[")[0].lower())
+    for seed in seeds:
+        if seed is not None:
+            kind = {
+                str: "text",
+                int: "number",
+                float: "float",
+                bool: "flag",
+                list: "list",
+                dict: "mapping",
+            }[type(seed)]
+            break
+    hints = []
+    for node in nodes:
+        base = getattr(node, "value", None)
+        if isinstance(node, ast.Attribute) and getattr(base, "id", None) == name:
+            kind = kind or next((k for k, v in _ATTRS.items() if node.attr in v), None)
+        elif isinstance(node, ast.Constant):
+            if type(base) is int and abs(base) <= 4096:
+                hints.extend([base, base - 1, base + 1])
+            elif type(base) is str and len(base) <= 32 and base:
+                hints.extend([base, "a" + base, base + "a"])
+    if not kind:
+        containers = any(
+            (isinstance(n, ast.Subscript) and getattr(n.value, "id", None) == name)
+            or (isinstance(n, (ast.For, ast.comprehension)) and getattr(n.iter, "id", None) == name)
+            or (
+                isinstance(n, ast.Call)
+                and getattr(n.func, "id", None) in ("len", "sorted", "sum", "min", "max")
+                and n.args
+                and getattr(n.args[0], "id", None) == name
+            )
+            for n in nodes
+        )
+        if name in ("s", "text", "string", "word", "url", "path", "filename", "prefix", "suffix"):
+            kind = "text"
+        elif containers or name in ("arr", "seq", "numbers", "items", "lst", "xs", "values"):
+            kind = "list"
+        else:
+            kind = "number"
+    default = _DOMAINS[kind]
+    direct = (x for x in hints if type(x) is type(default[0]))
+    nearby = list(distinct(direct))[:12]
+    # Keep other shapes reachable when syntax, conventions or annotations mislead.
+    others = weave(*(values[:6] for k, values in _DOMAINS.items() if k != kind))
+    head = list(distinct(chain(seeds[:5], default[:4], nearby[:6])))
+    tail = weave(default[4:], others, nearby[6:])
+    return list(distinct(chain(head, tail, [None])))
+
+
+def boundaries(params, nodes, domains):
+    """Cross a length or value boundary with the other arguments kept plausible."""
+    anchor = [d[0] for d in domains]
+    positions = {p.arg: i for i, p in enumerate(params)}
+    delimiters = []
+    for node in nodes:
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            name = getattr(node.func.value, "id", None)
+            if name in positions and node.args and isinstance(node.args[0], ast.Constant):
+                token = node.args[0].value
+                if type(token) is str and 0 < len(token) <= 24:
+                    delimiters.append((name, token))
+
+    def at(name, value):
+        sample = anchor.copy()
+        sample[positions[name]] = value
+        return sample
+
+    for node in nodes:
+        if not isinstance(node, ast.Compare):
+            continue
+        parts = [node.left, *node.comparators]
+        for left, right in pairwise(parts):
+            if isinstance(left, ast.Constant):
+                left, right = right, left
+            name = getattr(left, "id", None)
+            bound = getattr(right, "id", None)
+            if name in positions and bound in positions:
+                # Meet a second parameter exactly, then straddle it.
+                for item in domains[positions[bound]][:3]:
+                    yield at(name, item)
+            length = (
+                isinstance(left, ast.Call)
+                and getattr(left.func, "id", None) == "len"
+                and len(left.args) == 1
+            )
+            if length:
+                name = getattr(left.args[0], "id", None)
+            if name not in positions:
+                continue
+            values = (
+                domains[positions[bound]][:4]
+                if bound in positions
+                else [getattr(right, "value", None)]
+            )
+            for x in values:
+                if type(x) is not int:
+                    continue
+                for n in (x, x - 1, x + 1):
+                    if not length and abs(n) <= 4096:
+                        yield at(name, n)
+                    if length and 0 <= n <= 256:
+                        for example in ["a" * n, [0] * n] if n <= 32 else ["a" * n]:
+                            sample = at(name, example)
+                            if bound in positions:
+                                sample[positions[bound]] = x
+                            yield sample
+                        for source, token in delimiters[:6]:
+                            if source == name and n >= len(token):
+                                yield at(name, "a" * (n - len(token)) + token)
+                                yield at(name, token + "a" * (n - len(token)))
+
+
+def generate(functions, seeds):
+    """Interleave observed calls, boundary changes and combinations of arguments."""
+    fn = functions[0]
+    parameters = fn.args.posonlyargs + fn.args.args
+    low = len(parameters) - len(fn.args.defaults)
+    if len(parameters) > 12 or any(d is None for d in fn.args.kw_defaults):
+        raise ValueError("automatic calls require at most twelve positional arguments")
+    nodes = list(chain.from_iterable(ast.walk(f) for f in functions))
+    params = [
+        domain(a, nodes, [s[i] for s in seeds if len(s) > i]) for i, a in enumerate(parameters)
+    ]
+    rng = random.Random(0)
+
+    def combine(size):
+        lists = params[:size]
+        anchor = [x[0] for x in lists]
+        yield anchor
+        if not lists:
+            return
+        yield from weave(
+            edits(anchor, lists),
+            (list(a) for a in zip(*lists)),
+            (list(a) for a in product(*(d[:3] for d in lists))),
+            ([rng.choice(d[:12]) for d in lists] for _ in range(32)),
+        )
+
+    def around(seed):
+        yield seed
+        yield from weave(reduce_calls(seed), edits(seed, params))
+
+    return distinct(
+        weave(
+            seeds,
+            boundaries(parameters, nodes, params),
+            weave(*(around(s) for s in seeds[:6])),
+            weave(*(combine(i) for i in range(low, len(params) + 1))),
+        )
+    )

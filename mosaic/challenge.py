@@ -1,0 +1,432 @@
+"""Expose disagreements as small, replayable calls. Only a reviewer can choose a behavior."""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass
+from itertools import chain, islice
+from pathlib import Path
+
+from . import challenge_inputs as inputs
+from .audit import validated
+from .execution import _unique, evaluate, execute
+from .extension import extend
+from .workspace import Workspace, digest, git, path_ok, read_tree, resolve
+
+PROBE = Path(__file__).with_name("challenge_probe.py").resolve()
+RUN = ["{python}", "-I", "-B", str(PROBE)]
+
+
+@dataclass
+class Version:
+    ws: Workspace
+    tree: dict
+    identity: str
+    fingerprint: str
+
+
+def revisions(refs, call=None):
+    repo = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").decode().strip()).resolve()
+    a, b = (resolve(repo, ref) for ref in refs)
+    if a == b:
+        raise ValueError("choose two different Git commits")
+    if call:
+        paths = [call.rpartition(":")[0]]
+    else:
+        diff = git(repo, "diff", "--name-only", "-z", "--no-renames", "--diff-filter=M", a, b, "--")
+        paths = [p for p in diff.decode().split("\0") if p.endswith(".py") and path_ok(p)]
+        src = [
+            p
+            for p in paths
+            if not any(t.startswith("test") or t.endswith("_test.py") for t in p.split("/"))
+        ]
+        paths = src or paths
+    if not 1 <= len(paths) <= 64:
+        raise ValueError("use --call path.py:name to compare a shared Python entry point")
+    spec = {
+        "version": 1,
+        "goal": "Compare two revisions",
+        "paths": paths,
+        "checks": {"observe": RUN},
+    }
+    versions = []
+    for commit in (a, b):
+        ws = Workspace(repo, repo, commit, spec)
+        versions.append(Version(ws, ws.base, commit, ws.fingerprint()))
+    return versions
+
+
+def reported(ledger, path, limit):
+    ws = ledger.ws
+    _, report, space, _ = validated(ledger, path)
+    if report["status"] not in ("selected", "recovered") or report["winner"] is None:
+        raise ValueError("challenge needs a stable passing solution")
+    fingerprint = report["fingerprint"]
+    pool = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
+    current_id = digest(report)[:20]
+
+    def current():
+        if not ledger.current(current_id, pool):
+            raise ValueError("superseded report or changed inputs, recover again")
+        ws.require_fingerprint(fingerprint)
+        if any(
+            ledger.contradiction(r["tree"], fingerprint, r["passed"], r.get("unknown", 0))
+            for r in report["trace"]
+        ):
+            raise ValueError("contradictory measurements, recover again")
+
+    current()
+    # A pre-reduction pass can expose a behavior the reduced patch lost.
+    winner = report["tree"]
+    ids = list(
+        dict.fromkeys(
+            [
+                winner,
+                *(
+                    r["tree"]
+                    for r in report["trace"]
+                    if r["passed"] == ws.target and not r.get("unknown") and space.valid(r["mask"])
+                ),
+            ]
+        )
+    )
+    basis = "passing_programs" if len(ids) > 1 else "change_from_failing_base"
+    if len(ids) == 1:
+        ids.append(digest(ws.base))
+    versions = [Version(ws, ledger.tree(k), k, fingerprint) for k in ids[:limit]]
+    return versions, basis, len(ids), current
+
+
+def command(call, cases, expect=None):
+    path, name = call.rsplit(":", 1)
+    payload = {"path": path, "name": name, "inputs": cases}
+    if len(cases) > 1:
+        payload["batch"] = True
+    if expect is not None:
+        payload["expect"] = expect
+    return [*RUN, inputs.key(payload)]
+
+
+def check_programs(ledger, versions, basis, cost):
+    for i, v in enumerate(versions):
+        result = evaluate(v.ws, v.tree, fingerprint=v.fingerprint)
+        cost["tests"] += len(result["commands"])
+        ledger.measure(v.tree, v.fingerprint, result)
+        should_pass = i == 0 or basis == "passing_programs"
+        if result["error"] or (result["passed"] == v.ws.target) != should_pass:
+            raise ValueError("the public outcome changed or could not be rechecked, recover again")
+
+
+def run(version, call, cases, cost, code):
+    """A batch has one function instance. A selected call also runs by itself."""
+    ws = version.ws
+
+    def unchanged():
+        ws.require_fingerprint(version.fingerprint)
+        if digest(PROBE.read_bytes()) != code:
+            raise ValueError("challenge runner changed")
+
+    unchanged()
+    with ws.checkout(version.tree) as root:
+        result = execute(
+            root, command(call, cases), ws.spec.get("timeout", 30), output_limit=2_000_000
+        )
+        cost["processes"] += 1
+        cost["calls"] += len(cases)
+        unchanged()
+        if read_tree(root, ws.base) != version.tree:
+            raise ValueError("observation changed an editable file")
+        if result["status"] != "exit" or result["exit"] != 0 or result["truncated"]:
+            raise ValueError(
+                f"challenge could not observe {call} at {version.identity[:12]} ({result['status']}). Check imports, dependencies and timeout"
+            )
+        values = json.loads(result["stdout"], object_pairs_hook=_unique)
+    if (
+        not isinstance(values, list)
+        or len(values) != len(cases)
+        or not all(
+            x is None or isinstance(x, dict) and set(x) in ({"returns"}, {"raises"}) for x in values
+        )
+    ):
+        raise ValueError("missing or malformed observation")
+    return values
+
+
+def select(cases, rows):
+    """Choose a small split without letting equivalent submissions multiply votes."""
+    usable = [i for i, values in enumerate(rows) if None not in values]
+    profiles = {}
+    if not usable:
+        return None
+    for i in range(len(rows[0])):
+        profiles.setdefault(tuple(inputs.key(rows[k][i]) for k in usable), i)
+    scores = {}
+    for k in usable:
+        values = rows[k]
+        groups = {}
+        for col in profiles.values():
+            outcome = inputs.key(values[col])
+            groups[outcome] = groups.get(outcome, 0) + 1
+        if len(groups) > 1:
+            scores[k] = (
+                any("raises" in v for v in values) + all("raises" in v for v in values),
+                max(groups.values()),
+                -len(groups),
+                *inputs.complexity(cases[k]),
+            )
+    return min(scores, key=scores.get, default=None)
+
+
+def compare(versions, call, functions, supplied, seeds, budget, cost, code):
+    sample = []
+    seen = set()
+    size = 0
+
+    def take(candidates, limit):
+        nonlocal size
+        start = len(sample)
+        for case in islice(candidates, 4096):
+            if not inputs.simple(case) or (
+                supplied is None and not all(inputs.allowed(f, case) for f in functions)
+            ):
+                continue
+            encoding = inputs.key(case)
+            if encoding in seen or len(encoding) > 4096 or size + len(encoding) > 48000:
+                continue
+            seen.add(encoding)
+            sample.append(case)
+            size += len(encoding)
+            if len(sample) - start >= limit:
+                break
+
+    if supplied is not None:
+        take([supplied], 1)
+    else:
+        # Only the older version's tests are available for input mining.
+        name = call.rsplit(":", 1)[1]
+        examples = inputs.examples(versions[0].ws.files, name, functions[0])
+        feed = list(islice(inputs.distinct(chain(seeds, examples)), 24))
+        stream = inputs.generate(functions, feed)
+        take(stream, max(1, budget * 3 // 4))
+
+    def batch(cases):
+        columns = [run(v, call, cases, cost, code) for v in versions]
+        return list(zip(*columns, strict=True))
+
+    forward = batch(sample)
+    if supplied is None and len(sample) < budget:
+        pos = len(sample)
+        first = select(sample, forward)
+        shorter = () if first is None else inputs.reduce_calls(sample[first])
+        take(chain(shorter, stream), budget - pos)
+        if len(sample) > pos:
+            forward.extend(batch(sample[pos:]))
+    reverse = list(reversed(batch(sample[::-1])))
+    unstable = set()
+    for i, (a, b) in enumerate(zip(forward, reverse, strict=True)):
+        if inputs.key(a) != inputs.key(b):
+            unstable.add(i)
+    usable = [r if i not in unstable else (None,) * len(versions) for i, r in enumerate(forward)]
+    best = select(sample, usable)
+    statistics = {
+        "attempted": len(sample),
+        "unavailable": sum(None in a or None in b for a, b in zip(forward, reverse, strict=True)),
+        "unstable": len(unstable),
+        "stable": sum(None not in row for row in usable),
+        "comparable": sum(None not in row and any("returns" in v for v in row) for row in usable),
+        "distinct_results": sum(
+            None not in row and len(set(map(inputs.key, row))) > 1 for row in usable
+        ),
+    }
+    if best is None:
+        return statistics, None
+    args = sample[best]
+    row = usable[best]
+    if len(sample) > 1:
+        # A batch can accidentally prime a cache. Two independent first
+        # calls must reproduce the same result before it reaches a reviewer.
+        for _ in range(2):
+            if inputs.key(batch([args])[0]) != inputs.key(row):
+                raise ValueError("difference did not repeat in isolation")
+    return statistics, (args, row)
+
+
+def describe(result):
+    """Terminal view. All commands preserve the exact input and observed versions."""
+    from shlex import join
+
+    from .challenge_test import native
+
+    obs = result["observations"]
+    cost = result["cost"]
+    print(
+        f"{result['call']} · {obs['attempted']} inputs · {obs['stable']} stable · {cost['seconds']:.2f}s"
+    )
+    if result["status"] != "difference":
+        print(
+            "No reproducible difference in this sample."
+            if result["status"] == "no_difference"
+            else "Inconclusive. Check the inputs, dependencies and timing."
+        )
+        return
+    if "test" in result:
+        print(f"Verified the reviewed test on {result['test']['versions_checked']} versions.")
+        print(result["test"]["path"])
+        return
+    if "extension" in result:
+        print("The new task retains the earlier evidence. Run its checks with")
+        print(join(["mosaic", "--state", result["extension"]["state"], "recover", "--reuse"]))
+        return
+    call = result["call"].split(":")[-1]
+    print(f"\n{call}({', '.join(ascii(a) for a in result['arguments'])})")
+    if result["basis"] == "passing_programs":
+        print("All versions below passed the current checks.")
+    elif result["basis"] == "change_from_failing_base":
+        print("The second version is the failing base. This difference may be intentional.")
+    for c in result["choices"]:
+        kind, value = next(iter(c["result"].items()))
+        versions = ", ".join(x[:10] for x in c["versions"])
+        print(f"  {versions}  {kind} {native(value)!a}")
+    if result["omitted_versions"]:
+        print(f"Skipped {result['omitted_versions']} versions at the comparison limit.")
+    print("\nCheck the input and intended behavior before recording one answer.")
+    for c in result["choices"]:
+        dest = (
+            ["--test", f"test_{call}_review.py"]
+            if result["basis"] == "git"
+            else ["--to", f".mosaic/review-{c['id'][:8]}"]
+        )
+        print(f"For {c['versions'][0][:10]}")
+        print(join([*result["replay"], "--accept", c["id"], *dest]))
+
+
+def challenge(options, ledger=None):
+    start = time.monotonic()
+    if not 1 <= options.budget <= 512:
+        raise ValueError("use a budget between 1 and 512 calls per version")
+    if options.accept and (options.input is None or not (options.to or options.test)):
+        raise ValueError(
+            "replay an explicit --input and choose --to or --test to record the answer"
+        )
+    if (options.to or options.test) and not options.accept:
+        raise ValueError("review a behavior and use --accept before recording a check")
+    if options.to and ledger is None:
+        raise ValueError("a new task needs an existing Mosaic report. Use --test for Git revisions")
+    if options.input is not None and options.seed:
+        raise ValueError("single-call replay cannot include extra seeds")
+    dest = options.to or options.test
+    if dest and (dest.exists() or dest.is_symlink()):
+        raise ValueError("choose a new destination")
+    supplied = (
+        None
+        if options.input is None
+        else inputs.arguments(json.loads(options.input, object_pairs_hook=_unique))
+    )
+    seeds = [inputs.arguments(json.loads(x, object_pairs_hook=_unique)) for x in options.seed]
+    code = digest(PROBE.read_bytes())
+    cost = {"recovery_model_calls": 0, "tests": 0, "processes": 0, "calls": 0}
+    if ledger is None:
+        versions = revisions(options.git, options.call)
+        basis, total = "git", len(versions)
+        replay = ["mosaic", "challenge", "--git", *(v.identity for v in versions)]
+    else:
+        report_path = (
+            options.report or ledger.state / "results" / (ledger.latest() or "") / "report.json"
+        )
+        if not report_path.is_file():
+            raise ValueError("run mosaic recover first or compare --git OLD NEW")
+        versions, basis, total, current = reported(ledger, report_path, 6)
+        replay = ["mosaic", "--state", str(ledger.state), "challenge", str(report_path.resolve())]
+    call, functions = inputs.identify([v.tree for v in versions], options.call)
+    if ledger:
+        check_programs(ledger, versions, basis, cost)
+        current()
+    stats, difference = compare(
+        versions, call, functions, supplied, seeds, options.budget, cost, code
+    )
+    if ledger:
+        current()
+    reply = {
+        "basis": basis,
+        "call": call,
+        "versions": [v.identity for v in versions],
+        "omitted_versions": total - len(versions),
+        "observations": stats,
+        "cost": cost,
+    }
+    if not difference:
+        if options.accept:
+            raise ValueError("reviewed difference no longer reproduces")
+        reply["status"] = (
+            "no_difference" if stats["comparable"] and not stats["unstable"] else "inconclusive"
+        )
+    else:
+        args, values = difference
+        replay.extend(["--call", call, "--input", inputs.key(args)])
+        groups = {}
+        for v, y in zip(versions, values, strict=True):
+            groups.setdefault(inputs.key(y), []).append(v.identity)
+        # A focused Git replay can select just one file when several changed.
+        # Bind both entire commits, independently of target discovery.
+        # A replacement Git object can also change bytes under the same ref.
+        trees = (
+            [
+                digest([(p, digest(data), mode) for p, (data, mode) in sorted(v.ws.files.items())])
+                for v in versions
+            ]
+            if not ledger
+            else []
+        )
+        binding = [code, call, inputs.key(args), values, reply["versions"], trees]
+        if ledger:
+            binding.extend([report_path.parent.name, versions[0].fingerprint])
+        choices = [
+            {"result": json.loads(value), "versions": ids, "id": digest([binding, value])[:20]}
+            for value, ids in groups.items()
+        ]
+        reply.update(
+            status="difference",
+            arguments=args,
+            choices=choices,
+            replay=replay,
+            exception_only=all("raises" in v for v in values),
+        )
+        if options.accept:
+            chosen = next((c for c in choices if c["id"] == options.accept), None)
+            if not chosen:
+                raise ValueError("reviewed choice changed or unknown")
+            if options.to:
+                check = command(call, [args], chosen["result"])
+                for v in versions:
+                    with v.ws.checkout(v.tree) as root:
+                        v.ws.require_fingerprint(v.fingerprint)
+                        res = execute(root, check, v.ws.spec.get("timeout", 30))
+                        cost["tests"] += 1
+                        if (
+                            res["status"] != "exit"
+                            or res["exit"] != int(v.identity not in chosen["versions"])
+                            or read_tree(root, v.tree) != v.tree
+                            or digest(PROBE.read_bytes()) != code
+                        ):
+                            raise ValueError("reviewed check did not reproduce on all versions")
+                current()
+                reply["extension"] = extend(
+                    ledger, report_path, {"review/" + chosen["id"]: check}, options.to
+                )
+            else:
+                from .challenge_test import export
+
+                reply["test"] = export(
+                    versions,
+                    call,
+                    args,
+                    values,
+                    chosen,
+                    options.test,
+                    cost,
+                    current if ledger else None,
+                )
+            reply["accepted"] = chosen["id"]
+    cost["seconds"] = round(time.monotonic() - start, 6)
+    return reply
