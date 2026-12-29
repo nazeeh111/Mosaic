@@ -215,7 +215,11 @@ Three rules can produce another file.
    integer. Keep the host's expression on the left.
 
 The donor operation must overlap added text. The result records the
-host edits and the supplying edits from the donor. A full-file
+host edits and the supplying edits from the donor. A strictness change
+can replace an entire host edit. Version 2 keeps the host as evidence
+for the proposal and lists those edits in `overwritten`. It gives them
+no contributor credit for that replacement. The audit can still replay
+version 1 reports using their original attribution. A full-file
 alternative conflicts with every other change on that file. Contributor
 counts apply to this recorded derivation. Several paths through the
 same inputs could yield identical bytes.

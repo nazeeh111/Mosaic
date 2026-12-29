@@ -161,7 +161,7 @@ def _bodies(text, module):
         yield (fn.name, head, tail, indent), body[0].lineno, fn, body
 
 
-def _source(space, mask, rule):
+def _source(space, mask, rule, *, covered=False):
     # Locate added bytes in the donor's coordinates. Never credit unchanged
     # context, a deleted span, or a different file just for being nearby.
     origins = shift = 0
@@ -169,8 +169,12 @@ def _source(space, mask, rule):
         e = space.items[bit]
         left = e.start + shift
         right = left + len(e.text or "")
-        if left < rule.end and rule.start < right and right > left:
-            origins |= bit
+        if right > left:
+            match = left < rule.end and rule.start < right
+            if covered:
+                match = rule.start <= left and right <= rule.end
+            if match:
+                origins |= bit
         shift += right - left - (e.end - e.start)
     return origins
 
@@ -186,13 +190,13 @@ def _variants(key, host, donor):
         if r.kind == "bound":
             for old in host.rules:
                 if old.kind == "bound" and old.key == r.key and old.text[0] == r.text[0]:
-                    yield r, old.line, source[: old.start] + r.text + source[old.end :]
+                    yield r, old.line, old, source[: old.start] + r.text + source[old.end :]
         else:
             prefix = r.text if r.kind == "guard" else f"{r.key} = {r.text}"
-            yield r, host.line, head + indent + prefix + newline + source[len(head) :]
+            yield r, host.line, None, head + indent + prefix + newline + source[len(head) :]
 
 
-def alternatives(space, snapshots):
+def alternatives(space, snapshots, *, version=2):
     """Keep the complete host and exactly one changed term from a peer."""
     if not 2 <= len(snapshots) <= 64:
         return
@@ -264,19 +268,28 @@ def alternatives(space, snapshots):
         for donor in peers:
             if donor.mask == mask:
                 continue
-            for r, to, text in _variants(key, host, donor):
+            for r, to, replaced, text in _variants(key, host, donor):
                 if text == old or (path, text) in used:
                     continue
                 origins = _source(space, donor.mask, r)
                 if not origins & ~mask or not mask & ~origins or not _parse(text):
                     continue
                 used.add((path, text))
+                # The expression that suggested the change can itself disappear.
+                # Preserve the anchor as a nomination witness, but withhold credit
+                # for any atom whose entire insertion is replaced.
+                overwritten = (
+                    _source(space, mask, replaced, covered=True)
+                    if replaced is not None and version >= 2
+                    else 0
+                )
                 yield (
                     Edit(path, 0, len(old or ""), text, True),
                     {
                         "kind": r.kind,
                         "function": key[0],
                         "anchor": mask,
+                        **({"overwritten": overwritten} if overwritten else {}),
                         "provider": donor.mask,
                         "origins": origins,
                         "from": r.line,

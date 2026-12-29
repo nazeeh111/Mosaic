@@ -82,6 +82,38 @@ class CompositionTests(unittest.TestCase):
         self.assertFalse(space.inputs(bit) & bit)
         self.assertNotIn(bit, space.originals)
 
+    def test_overwritten_operator_nominates_without_claiming_a_second_contributor(self):
+        def fn(expr):
+            return unit(f"def f(x, y, limit):\n    return {expr}\n")
+
+        base = fn("x > limit")
+        versions = [fn("x <= limit"), fn("y < limit")]
+        target = fn("x < limit")
+        space = Space(base, versions, compose=True)
+        legacy = Space(base, versions, compose=True, composition_version=1)
+        (mask,) = [b for b in space.compositions if space.render(b) == target]
+        a, b = space.originals
+        self.assertEqual(space.compositions[mask]["overwritten"], a)
+        self.assertEqual(space.render(space.inputs(mask)), target)
+        self.assertFalse(space.inputs(mask) & ~b)
+        self.assertEqual(space.items, legacy.items)
+        self.assertEqual(legacy.inputs(mask), space.inputs(mask) | a)
+        self.assertNotIn("overwritten", legacy.compositions[mask])
+
+    def test_operator_replacement_preserves_the_rest_of_the_host(self):
+        def fn(expr):
+            return unit(f"def f(x, y, z, limit):\n    return {expr}\n")
+
+        base = fn("x > limit")
+        changed = fn("z <= limit")
+        other = fn("y < limit")
+        space = Space(base, [changed, other], compose=True)
+        (mask,) = [b for b in space.compositions if space.render(b) == fn("z < limit")]
+        host, donor = space.originals
+        source = space.inputs(mask)
+        self.assertTrue(source & host and source & donor)
+        self.assertEqual(space.render(source), space.render(mask))
+
     def test_normalization_before_a_different_operation(self):
         head = 'def key(word):\n    "public"\n'
         base = head + "    return word\n"

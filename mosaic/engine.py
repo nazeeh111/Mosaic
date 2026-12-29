@@ -703,7 +703,7 @@ def recover(
             r["decision"].get("arm") == "fragment" and not r["cached"] for r in result["trace"]
         )
     if compose:
-        result["composition_version"] = 1
+        result["composition_version"] = 2
         result["compositions"] = {str(b): site for b, site in space.compositions.items()}
     if propagate:
         result["propagation_version"] = 6

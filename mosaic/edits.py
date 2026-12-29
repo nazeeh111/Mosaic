@@ -281,6 +281,7 @@ class Space:
         simplify=False,
         propagate=False,
         compose=False,
+        composition_version=2,
         scoped=True,
         fragments=(),
         excerpts=(),
@@ -370,7 +371,9 @@ class Space:
             from .composition import MAX_PROPOSALS
             from .composition import alternatives as combine
 
-            for edit, site in itertools.islice(combine(self, snapshots), MAX_PROPOSALS):
+            for edit, site in itertools.islice(
+                combine(self, snapshots, version=composition_version), MAX_PROPOSALS
+            ):
                 if edit not in index:
                     bit = 1 << len(self.items)
                     self.items[bit] = edit
@@ -533,7 +536,8 @@ class Space:
         for b in bits(mask):
             if b in self.compositions:
                 site = self.compositions[b]
-                result = (result ^ b) | site["anchor"] | site["origins"]
+                kept = site["anchor"] & ~site.get("overwritten", 0)
+                result = (result ^ b) | kept | site["origins"]
             for source in self.propagated.get(b, {}).get("origins", ()):
                 result |= source
             rule = self.recipes.get(b) or self.swaps.get(b) or self.assignments.get(b, ())[:2]
