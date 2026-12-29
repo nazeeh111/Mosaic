@@ -287,3 +287,151 @@ method and task separately so an interruption cannot erase an
 already completed task. Independent method runs can overlap. Add
 their elapsed times as work charged to the comparison and report
 elapsed calendar time separately.
+
+## Transfer results on 48 reserved tasks
+
+**Composition rescued 2 of 48 failed teams.** Each team had failed
+in full on the public examples, and neither rescue came from choosing
+an existing member. Crossover and rebase each rescued one other team.
+The same team accounts for both of those successes. None of the eleven
+methods rescued the remaining 45 teams.
+
+The [public decisions](results/collective-transfer-public.json.gz) were
+[sealed before grading](https://github.com/nazeeh111/Mosaic/commit/0d2e596795efeffad1b0b82a80c6e53fe9788c86).
+All 31 archives contributed. The input filter left 1,107 submissions
+and 805 distinct normalized functions counted within tasks. Nineteen
+matched the empty base. Including the base on each task gives 834
+distinct starting programs.
+
+| Pool | Total | Already passing | Too few inputs | Eligible | Tasks behind eligible groups |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Intact teams | 192 | 131 | 13 | 48 | 24 |
+| Failed subsets | 48 | 0 | 4 | 44 | 44 |
+| Pairs | 7,477 | 2,781 | 232 | 4,464 | 44 |
+
+Each of eleven methods received the same 4,556 eligible groups. Of
+50,116 searches, 49,811 found no public pass. The remaining 305
+nominations represented 41 distinct programs. Four matched a program
+from outside the group. These searches made 151,705 public executions
+across 13,721 program identities. They included 9,174 original and base
+evaluations, 92,415 trial requests and 50,116 fresh rechecks of answers
+or closest witnesses. The trial count includes 2,077 invalid programs
+and 35,464 trials with an exception on at least one input.
+
+### What survived the reserved tests
+
+The [grade](results/collective-transfer-grade.json.gz) covers 871
+programs. Each fresh pass checked 879 public and 5,590 reserved
+examples across the tasks, with 243,036 individual comparisons over
+both passes. Both reproduced every public result and agreed on all
+reserved results. No outcomes were missing. Four distinct programs
+failed the reserved tests, accounting for 15 rejected nominations.
+The 290 accepted nominations reduce to 37 programs.
+
+The group columns count accepted recoveries. Rejected counts public
+passes that failed grading. Misses count searches without a public
+pass. Trials count additional programs tried, excluding original
+measurements and final rechecks. Wall and CPU times cover all three
+panels per method, before shared setup and separate grading.
+
+| Method | Teams (48) | Subsets (44) | Pairs (4,464) | Rejected | Misses | Trials | Wall s | CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Whole combinations | 0 | 0 | 0 | 0 | 4,556 | 0 | 2,777.82 | 104.23 |
+| Consensus | 0 | 0 | 0 | 0 | 4,556 | 0 | 2,880.36 | 106.96 |
+| Greedy | 0 | 2 | 34 | 0 | 4,520 | 6,933 | 3,283.31 | 128.38 |
+| Crossover | 1 | 1 | 32 | 0 | 4,522 | 6,917 | 4,701.64 | 142.18 |
+| Additive | 0 | 2 | 34 | 0 | 4,520 | 6,933 | 2,991.08 | 130.68 |
+| Paired | 0 | 2 | 34 | 0 | 4,520 | 6,933 | 2,642.16 | 141.49 |
+| Adaptive | 0 | 2 | 32 | 0 | 4,522 | 6,935 | 4,685.25 | 146.59 |
+| Propagation | 0 | 1 | 34 | 3 | 4,518 | 12,198 | 3,946.46 | 189.18 |
+| Rebase | 1 | 4 | 0 | 0 | 4,551 | 747 | 2,878.80 | 108.87 |
+| Local edits | 0 | 0 | 21 | 10 | 4,525 | 36,299 | 7,277.02 | 265.13 |
+| Composition | 2 | 6 | 45 | 2 | 4,501 | 8,520 | 3,449.73 | 133.83 |
+
+* **Teams.** Both composition wins came from moving a guard across
+  implementations. On task 5 the result matched a program elsewhere
+  in the archive. On task 138 a program passing 18 of 20 public cases
+  gained a condition from one passing 13. The result passed all 20 and
+  all 93 reserved examples twice. Its normalized source differed from
+  every admitted input. Another team already had a different solution.
+* **Failed subsets.** Composition recovered 6 of 44, including four
+  guard transfers. Rebase recovered four different subsets. Adaptive
+  recovered two, both also recovered by composition. In all, ten tasks
+  had any recovery and 34 had none. Two of the six composition answers
+  matched a program outside the subset.
+* **Pairs.** Composition recovered 45 of 4,464 pairs on seven tasks.
+  Its closest competitors each recovered 34 pairs. Against propagation
+  it gained 16 and lost five. Against adaptive it gained 14 and lost
+  one. In 33 of its 45 wins neither original nor the base passed all
+  reserved cases even when those cases were scored alone. Thirteen
+  answers matched another original. Across all methods, 70 pairs on
+  nine tasks had a recovery and 4,394 had none. These pairs overlap
+  extensively. Treating them as independent would exaggerate precision.
+
+**How far did the result generalize?** Across all methods, 33 of the
+37 distinct accepted programs had new normalized source. Every solved
+task already had some passing original outside the failed group. On
+the four tasks without any admitted public success (109, 130, 147,
+163), every method missed. This supports recovery within failed groups.
+The experiment leaves open whether Mosaic can solve tasks that defeated
+the entire archive.
+
+### Time and unsuccessful work
+
+| Stage | Charged wall seconds | CPU seconds |
+| --- | ---: | ---: |
+| Public work including four setups | 42,042.08 | 1,644.68 |
+| Reconstruct and grade including both setups | 11,134.37 | 407.04 |
+| Stopped public run and three resource checks | 856.41 | 43.92 |
+| Recorded total, lower bound | 54,032.86 | 2,095.64 |
+
+Public method runs overlapped for a total span of 19,398.38 seconds.
+Task 147 consumed 33,382.26 of the charged public seconds. Host load
+varied heavily. The clocks do not support a fine-grained speed ranking.
+The total sums the recorded work across processes. It
+excludes outer interpreter startup for the successful runs, external
+data acquisition and analysis.
+
+The first grading process stopped after 24 finished tasks. The restart
+verified the frozen identity and the saved prefix before continuing at
+task 73. Both setups are charged. The time in the unfinished task and
+any other unrecorded work before interruption are unknown. No completed
+task was graded a second time outside the planned two passes. Recovery
+and grading used zero model calls. The archives do not establish
+original inference cost or latency. No dollar total is available.
+
+## Recheck the transfer result
+
+From a checkout containing the two records, count every group and
+validate the public seal, budget, grade repeats and timing offline.
+
+```sh
+python3 -B -m bench.verify_collective \
+  bench/results/collective-transfer-public.json.gz \
+  bench/results/collective-transfer-grade.json.gz
+```
+
+To regenerate the choices and rerun the reserved tests, use CPython
+3.14.7 and Wasmtime 52.0.1 in the isolated environment described
+above. These commands need the project Git history. They select the
+frozen solver and copy in just the corrected runtime limits. Use a
+fresh directory. The grading command compiles the guest and runs
+archived code.
+
+```sh
+out=$(mktemp -d)
+git archive b3c4c0bc6c967c082c5c833d5470f788db03fd25 bench mosaic | tar -xf - -C "$out"
+git show 6d09d7d6f666eefbae29992f58d6dc605e659448:bench/collective_runtime.py > "$out/bench/collective_runtime.py"
+cp bench/results/collective-transfer-public.json.gz "$out/public.json.gz"
+(
+  cd "$out" || exit 1
+  python3 -B -m bench.collective_data --fetch &&
+    python3 -B -m bench.collective_grade public.json.gz grade.json.gz
+)
+python3 -B -m bench.verify_collective "$out/public.json.gz" "$out/grade.json.gz"
+```
+
+This reconstructs each policy's choices from its public observations
+before it grades. It does not time another cold search. To measure
+that separately, run `bench.collective` and `bench.collective_pack`
+with the same frozen files as above. New timings change file digests.
