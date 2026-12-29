@@ -59,7 +59,7 @@ listener initialization and uses pipes only. It delegates each command
 to Redis's own command implementations. It has no network listener.
 The base failed the upstream Tcl regression. Five of the eight public
 observations failed and all 76 separate scenarios ran. These are base
-checks. Candidate and reference evaluation is still in progress.
+checks. Candidate and reference evaluation followed this initial checkpoint.
 
 The [comparison](stream_replay.py) requires the existing
 [trajectory](multilingual.json), a trusted Redis source build, a C
@@ -73,3 +73,21 @@ python3 -B -m bench.stream_replay --fetch
 python3 -B -m bench.stream_replay --compile
 python3 -B -m bench.stream_replay
 ```
+
+## A separate comparison before another repair attempt
+
+The original runner has finished. The only passing combination in
+the first evaluation missed cases added after the historical repair
+was inspected. Keep both evaluations. The next attempt may learn
+from both, so neither counts as a new test.
+
+A separate agent was given only the task statement and the interface
+to the offline command driver. It prepared additional bounded scenarios.
+The file SHA-256 is
+`69b28cefad831502a2dc91a3f4584d1c629275ad3bcb5a191f41679d0949c286`.
+At registration we verified the digest without opening its contents.
+Freeze any candidate identity and search outcome before inspecting
+the new inputs. Use fresh processes, no listeners, and compare those
+inputs with the upstream repair. Preserve missing, differing and
+unstable responses. Charge build and verification separately. This is
+a same-project holdout, without external replication.
