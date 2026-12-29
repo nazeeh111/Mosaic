@@ -111,3 +111,25 @@ Grade every public success, every eligible original, and the base and
 reference controls. Record every miss from the
 [other planners](receiver_search.py). Only the first program of each
 method counts for first-proposal comparisons.
+
+## Public selection
+
+The [complete public record](results/receiver-search.json.gz) has
+canonical digest `b6e6dceef1f6ef855ad8709c1850bacd7c231697d55df8effa932b8bfde923e3`.
+Of 88 distinct SymPy programs two met all 31 public checks. Of 78
+Django programs one met all 15. These counts include the bases and
+original submissions. Twenty-four and ten programs respectively could
+not load. No comparison policy nominated a solution. Inconclusive
+searches remain distinct from exhausted budgets. Recount the traces
+and charges with `python3 -B -m bench.verify_receivers`.
+
+Grade both complete SymPy programs (`37684cce` and `5fb4f595`) and
+the complete Django program (`7cfb0f17`). The two primary nominees
+are unchanged. In addition to the upstream checks, compare
+[the SymPy programs against lists](fixtures/receiver_panel.py) on
+every permutation through size four, using the original class and
+two levels of subclassing. This separate panel was written after the
+public selection, before opening the upstream changes. Evaluate the
+base and historical change as controls. Score value errors, exceptions
+and wrong result types separately. The historical implementation may
+not meet every broader requirement.
