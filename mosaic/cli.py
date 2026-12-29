@@ -108,6 +108,9 @@ def parser():
     l = sub.add_parser("inspect", help="list snapshots, run outcomes or a stored observation")
     l.add_argument("--evidence", type=int)
     l.add_argument("--tree", help="emit a Git patch for a stored tree ID")
+    l.add_argument(
+        "--certification", metavar="NAME", help="read progress or a completed gate receipt"
+    )
     imp = sub.add_parser("import", help="pool a peer's snapshots without executing them")
     imp.add_argument("bundle", type=Path)
     imp.add_argument("--prefix", required=True)
@@ -173,6 +176,15 @@ def parser():
     c.add_argument("report", type=Path)
     c.add_argument("--gate", required=True, type=Path)
     c.add_argument("--repeat", type=int, default=2)
+    checkpoints = c.add_mutually_exclusive_group()
+    checkpoints.add_argument(
+        "--checkpoint", metavar="NAME", help="save progress under a new name in this task ledger"
+    )
+    checkpoints.add_argument(
+        "--resume",
+        metavar="NAME",
+        help="continue an interrupted certification and recheck the base and solution",
+    )
     c.add_argument(
         "--refine-to",
         type=Path,
@@ -290,7 +302,13 @@ def dispatch(args, ledger):
         emit(outcome)
         return 0 if outcome["exit"] == 0 else 1
     elif action == "inspect":
-        if args.tree:
+        if args.certification is not None:
+            from .certification import inspect_certification
+
+            if args.tree is not None or args.evidence is not None:
+                raise ValueError("inspect one certification, tree or observation at a time")
+            emit(inspect_certification(ledger, args.certification))
+        elif args.tree:
             part = next(
                 (s for s in ledger.snapshots() if s["tree"] == args.tree and "fragment" in s),
                 None,
@@ -377,7 +395,13 @@ def dispatch(args, ledger):
         emit(audit(ledger, args.report))
     elif action == "certify":
         result = certify(
-            ledger, args.report, read_json(args.gate), args.repeat, refine_to=args.refine_to
+            ledger,
+            args.report,
+            read_json(args.gate),
+            args.repeat,
+            refine_to=args.refine_to,
+            checkpoint=args.checkpoint,
+            resume=args.resume,
         )
         emit(result)
         if result["status"] == "inconclusive":

@@ -191,8 +191,15 @@ def history_row(ledger, spec, family, *, repeats=False):
     return {"task": ws.key, "family": family, "gate": fingerprint, "outcomes": results}
 
 
-def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
+def certify(ledger, report_path, spec, repeat=2, *, refine_to=None, checkpoint=None, resume=None):
     """Replay a sealed proposal, base and full input pool on a second contract."""
+    from .certification import checkpoint_run
+
+    with checkpoint_run(ledger, checkpoint, resume) as progress:
+        return _certify(ledger, report_path, spec, repeat, refine_to, progress)
+
+
+def _certify(ledger, report_path, spec, repeat, refine_to, progress):
     summary, report, _, _ = validated(ledger, report_path)
     ws = ledger.ws
     if report["task"] != ws.key or report["winner"] is None or repeat < 1:
@@ -225,26 +232,39 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
     if pool != ledger.snapshots():
         raise ValueError("pool changed since recovery")
 
-    def test(t):
+    if progress:
+        ws.require_fingerprint(report["fingerprint"])
+        progress.open(gate, fingerprint, report, repeat, refine_to, set(originals))
+
+    def test(t, role):
+        oid = digest(t)
+        if progress:
+            if role == "input" and oid in progress.reused:
+                return progress.reused[oid]
+            progress.begin(role, oid)
         result = evaluate(gate, t, fingerprint=fingerprint)
-        return {
-            "tree": digest(t),
+        record = {
+            "tree": oid,
             "passed": None if result["error"] else result["passed"] == gate.target,
             "checks": result["checks"],
             "error": result["error"],
             "seconds": result["elapsed"],
         }
+        if progress:
+            progress.record(role, record, len(result["commands"]))
+        return record
 
-    negative = test(gate.base)
-    controls = [test(ledger.tree(oid)) for oid in originals]
-    outcomes = [test(tree) for _ in range(repeat)]
+    negative = test(gate.base, "base")
+    controls = [test(ledger.tree(oid), "input") for oid in originals]
+    outcomes = [test(tree, "confirmation") for _ in range(repeat)]
+    previous = progress.previous if progress else []
     # A nomination can duplicate an input. Compare entire check vectors,
     # since two inconsistent rejections do not establish a stable failure.
     observed = {}
     complete = (
         all(
             r["passed"] is not None and observed.setdefault(r["tree"], r["checks"]) == r["checks"]
-            for r in (negative, *controls, *outcomes)
+            for r in (*previous, negative, *controls, *outcomes)
         )
         and gate.fingerprint() == fingerprint
         and ws.fingerprint() == report["fingerprint"]
@@ -298,6 +318,8 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
         }
         child = extend(ledger, report_path, extra, refine_to, gate=(gate, fingerprint, columns))
         receipt["refinement"] = {**cover, **child, "checks": list(names), "gate_names": names}
+    if progress:
+        progress.finish(receipt)
     return receipt
 
 

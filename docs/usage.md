@@ -338,6 +338,10 @@ recorded input and the proposed tree. A fresh gate failure stops certification.
 It does not influence the sealed search. Review the patch and use your
 usual CI and merge process. Mosaic never applies it to your source checkout.
 
+For a long gate, [give the certification a checkpoint name](certification.md).
+After an interruption you can inspect what finished, reuse completed
+original-input measurements and reconfirm the base and proposed patch.
+
 `audit` reads the original result folder and the same ledger. It checks
 content identifiers, origin records, decisions, candidate bytes and
 confirmations without launching code. For a timed run it replays the
