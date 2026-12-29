@@ -133,7 +133,12 @@ def parser():
     r = sub.add_parser("recover", help="search and retest without calling any agent")
     r.add_argument("--budget", type=int, default=32, help="extra distinct candidate trees")
     r.add_argument("--seconds", type=float, help="soft wall cap checked between proposals")
-    r.add_argument("--method", choices=METHODS, default="adaptive")
+    r.add_argument(
+        "--method",
+        choices=(*METHODS, "separate"),
+        default="adaptive",
+        help="use separate to infer independent file changes from earlier test runs",
+    )
     r.add_argument(
         "--coverage",
         action="store_true",

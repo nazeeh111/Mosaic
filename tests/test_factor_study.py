@@ -43,6 +43,14 @@ class WholeFiles(unittest.TestCase):
         self.assertEqual(gap["scope_certificate"]["conflict"]["checks"], ["str-product"])
         self.assertNotIn("minimum_missing", gap["scope_certificate"])
 
+    def test_experiment_reaches_the_certified_minimum_on_a_real_grid(self):
+        prior = replay("14248", self.data["14248"])
+        new = replay("14248", self.data["14248"], method="separate")
+        self.assertEqual(new["probes"], prior["probes"])
+        self.assertEqual(new["scope_certificate"]["minimum_missing"]["count"], 3)
+        self.assertEqual(new["optimal_missing"], len(new["missing"]))
+        self.assertLess(len(new["missing"]), len(prior["missing"]))
+
     def test_upstream_and_additional_checks_are_different(self):
         r = grade(self.data["19783"], self.grades)
         self.assertEqual((r["upstream_passed_twice"], r["matching_reference_twice"]), (15, 10))

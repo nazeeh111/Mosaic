@@ -14,7 +14,7 @@ from .verify_factors import PUBLIC, project, unpack
 from .verify_fresh import read_gz
 
 
-def replay(case, record):
+def replay(case, record, *, method="adaptive"):
     pin, table, points = unpack(case, record)
     paths, columns = pin["paths"], pin["columns"]
 
@@ -48,7 +48,7 @@ def replay(case, record):
         compatible = not (local & ~query(p))
         return {"passed": local | (int(compatible) << len(pin["names"]))}
 
-    result = solve(space, names, measure, budget=1, isolate=isolated)
+    result = solve(space, names, measure, budget=1, method=method, isolate=isolated)
     proof = certificate(space, names, isolated, result["trace"], result["residual"])
     timing = {"seconds": perf_counter() - start, "cpu": process_time() - cpu}
     rows = [decode(space.render(r["mask"])) for r in result["trace"]]

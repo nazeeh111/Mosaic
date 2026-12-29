@@ -21,6 +21,7 @@ from .fragments import assemble, overlays
 from .influence import on_demand, proposals
 from .propagation import proposals as propagation_proposals
 from .search import Planner
+from .separation import separate
 from .workspace import canonical, digest
 
 
@@ -131,6 +132,9 @@ def solve(
                 cutoff = polls
         return cutoff is not None
 
+    experiments = method == "separate"
+    if experiments:
+        method = "adaptive"
     planner = Planner(space, target, method, seed, policy)
     seen = set()
     # The planner may rank an optimistic upper bound. A measurement
@@ -312,7 +316,9 @@ def solve(
             status = "time_limit"
             break
         step = None
-        if distance and method == "adaptive":
+        if experiments and attempts < 4:
+            step = separate(space, names, rows, unknown, seen, isolate)
+        if step is None and distance and method == "adaptive":
             step = distance_proposal(space, rows, distances, seen)
         if step is None:
             step = planner.choose(rows, seen)
