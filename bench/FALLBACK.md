@@ -210,3 +210,41 @@ record with the seal. The second executes the reviewed programs.
 git show 6c65ca397762f259ce053c40e0f05716bec5b987:bench/results/fallback-public.json.gz | cmp - bench/results/fallback-public.json.gz
 python3 -B -m bench.fallback_grade work/labels-grade
 ```
+
+## Try the rule on a local failed run
+
+The experimental [handoff command](fallback_recover.py) works with a
+Mosaic ledger from a different Python project too. Use it from this
+checkout. Point `STATE` at the local state directory and `CARD` at
+its current `next.json`. For the example above, the state directory is
+`work/labels-task/state` and the reported result directory contains
+the card.
+
+```sh
+python3 -B -m bench.fallback_recover --state "$STATE" "$CARD" --out work/review.patch
+```
+
+That command audits the current handoff and writes at most one new
+patch. It runs no project tests or workers. It considers only failed,
+fully measured inputs and skips proposals already observed in the
+current environment. A successful export is **unverified**. Inspect
+the diff, ledger and local check commands. Use only trusted projects
+or a separately isolated environment. To test the reviewed bytes, run
+
+```sh
+python3 -B -m bench.fallback_recover --state "$STATE" "$CARD" --verify work/review.patch
+```
+
+The second command checks the supplied bytes against a fresh derivation
+before executing the ledger's checks. It replays the witness and tests
+the proposed patch in temporary checkouts. A public pass needs two fresh
+successes. A disagreement or checker failure stops verification. Results
+are recorded in the ledger, so a confirmed pass supersedes the failed
+handoff. No change is applied to the source repository. Use separate
+acceptance checks before adopting the patch.
+
+The Django replay also passed after exporting the 21 source snapshots
+to a second ledger. The receiver reran the original checks, proposed
+the same bytes and rejected an altered patch before running any tests.
+The reviewed patch passed twice and the checkout stayed clean. This
+extra workflow check took 602.92 seconds and 53.74 CPU seconds.
