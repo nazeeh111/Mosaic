@@ -169,3 +169,60 @@ python3 -B -m bench.isolation_search grade work/group-search
 The commands retain source in the private directory. Compare per-program
 hashes, choices and example masks. Timings and digests that include
 timings will change.
+
+## First live run on the twelve-module task
+
+Scoped reuse saved **2,644 executions** and produced the same edit
+sequence, pass vectors and final Git tree as the same search without
+reuse. Each arm started from a new ledger. The 233 distinct programs,
+base and single additional proposal were the same for those two arms.
+Both reapplied their Git patch for two fresh confirmations. Both passed
+the 768 reserved examples. The [recorded trial](results/isolation-live.json.gz)
+includes attempted programs, decisions, missing answers and costs.
+
+| Execution | Result after one proposal | Processes | Recovery wall / CPU seconds | Load, recovery and audit wall / CPU seconds |
+| --- | --- | ---: | ---: | ---: |
+| Scoped reuse | Recovered | 192 | 199.45 / 17.67 | 233.23 / 19.84 |
+| Same scoped task without reuse | Recovered | 2,836 | 2,821.54 / 229.33 | 2,855.15 / 230.95 |
+| One batch per program | Miss | 236 | 402.51 / 28.08 | 440.96 / 29.81 |
+| All individual commands deferred | Miss | 1,736 | 1,566.06 / 143.52 | 1,662.23 / 147.78 |
+
+The controlled ablation gives 93.23% fewer processes and a **12.24×
+elapsed speedup** including ledger import and audit. The corresponding
+CPU ratio is 11.64×. This comparison holds the task and search fixed.
+It measures the value of not repeating identical component tests. The
+other two methods have different feedback and chose different programs.
+The batch result also shows the value of combining cheap tests when
+the project allows it. A single program can test many things at once.
+
+The twelve components have deliberate separation, many repeated file
+versions and cheap deterministic tests. Direct first-file copying found
+the same answer in memory. The elapsed ratio is specific to this
+replay, not an advantage over every alternative or a model-level score.
+
+The first order was shared, batch, ordered, cold. The host was busy.
+Kernel setup, generating the workers and preparing Git took another
+1.92, 2.23 and 2.05 elapsed seconds respectively. Their CPU costs were
+0.12, 0.08 and 0.22 seconds. Calibration used separate processes.
+Reserved examples were charged in the full in-memory comparison.
+There were zero model calls. Original generation and calibration were
+shared across arms. We started a reverse-order repeat on the same host
+after seeing this first result. Keep both results.
+
+To run the actual harness and checks on the same input, use Python
+3.14.7 and the [live revision](https://github.com/nazeeh111/Mosaic/tree/4083618bc02731e7e88f1640bf0cec2fe93a86c1).
+The script writes a sample Git repository and private ledgers. Review
+the functions before execution. Each arm expects a new ledger.
+
+```sh
+python3 -B -m bench.isolation_trial prepare work/modular
+for arm in shared batch ordered cold
+do
+  python3 -B -m bench.isolation_trial "$arm" work/modular || exit 1
+done
+```
+
+Run `python3 -B -m bench.verify_isolation` from the current checkout
+to check the published result offline. It derives executed command
+counts from the per-tree traces and the number of shared checks. The
+complete raw ledgers remain local.

@@ -200,6 +200,13 @@ def check_live(public, live, grades):
     )
     mapping = [[*NAMES, "joint"].index(name) for name in sorted([*NAMES, "joint"])]
     full = (1 << len(mapping)) - 1
+    configs = live["pin"]["configs"]
+    require(
+        configs["shared"] == configs["cold"]
+        and configs["shared"]["isolate"] == {n: [n + ".py"] for n in NAMES}
+        and configs["shared"]["defer"] == ["joint"],
+        "different scoped tasks",
+    )
     totals = {}
     for name, r in arms.items():
         trace = r["trace"]
@@ -246,6 +253,22 @@ def check_live(public, live, grades):
             and (winner["passed"] == full) == r["solution"],
             "confirmation drift",
         )
+        if name == "shared":
+            versions = set()
+            hits = 0
+            for row in trace:
+                key = row["tree"]
+                require(
+                    key in expected["answers"] and row["role"] in {"base", "input", "search"},
+                    "missing live projection",
+                )
+                for j, i in enumerate(mapping):
+                    if i == len(NAMES) or row["unknown"] & (1 << j):
+                        continue
+                    pair = i, expected["answers"][key]["files"][i]
+                    hits += int(pair in versions)
+                    versions.add(pair)
+            require(hits == r["shared"], "incorrect per-file reuse")
         commands += 2 * (1 if name == "batch" else len(mapping))
         require(
             commands == r["processes"] + r["shared"] and (name == "shared" or r["shared"] == 0),

@@ -3,7 +3,7 @@
 import copy
 import unittest
 
-from bench.verify_isolation import GRADE, PUBLIC, read_gz, verify, verify_row
+from bench.verify_isolation import GRADE, LIVE, PUBLIC, check_live, read_gz, verify, verify_row
 
 
 class ModuleStudy(unittest.TestCase):
@@ -35,3 +35,16 @@ class ModuleStudy(unittest.TestCase):
         row["answers"][chosen]["bits"] = 0
         with self.assertRaises(ValueError):
             verify_row(row, grade)
+
+    def test_live_calls_derived_from_scoped_file_versions(self):
+        data = read_gz(LIVE)
+        results = check_live(self.public, data, self.grade)
+        self.assertEqual(results["shared"]["processes"], 192)
+        self.assertEqual(results["shared"]["held"], 768)
+        self.assertEqual(results["cold"]["processes"], 2836)
+        self.assertEqual(results["ordered"]["status"], "budget")
+        row = data["results"]["shared"]
+        row["shared"] += 1
+        row["processes"] -= 1
+        with self.assertRaisesRegex(ValueError, "per-file reuse"):
+            check_live(self.public, data, self.grade)
