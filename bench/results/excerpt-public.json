@@ -1,0 +1,392 @@
+{
+  "excerpt": {
+    "base": "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+    "commands": {
+      "audit": {
+        "cpu": 0.34109100000000225,
+        "wall": 5.186043583000355
+      },
+      "capture": {
+        "cpu": 0.39892400000000006,
+        "wall": 6.054926124999838
+      },
+      "init": {
+        "cpu": 0.39795299999999995,
+        "wall": 6.228863665999597
+      },
+      "recover": {
+        "cpu": 22.937333,
+        "wall": 542.5525517919996
+      }
+    },
+    "cost": {
+      "agent_elapsed_seconds": null,
+      "cache_hits": 0,
+      "deferred_commands": 0,
+      "distinct_excerpts": 1,
+      "distinct_fragments": 1,
+      "fragment_queries": 1,
+      "inherited_rejections": 0,
+      "observed_trace_span_seconds": 329.01966619491577,
+      "recorded_agent_seconds": 0,
+      "recorded_agent_usd": 0,
+      "recovery_model_calls": 0,
+      "resolutions": 0,
+      "resumed_commands": 0,
+      "retained_trials": 0,
+      "runs": 1,
+      "test_processes": 5,
+      "test_wall_seconds": 536.5087291249984,
+      "total_agent_usd": null,
+      "unpriced_runs": [
+        "archive"
+      ],
+      "untimed_runs": [
+        "archive"
+      ],
+      "usage": {
+        "archive": {
+          "completion_tokens": 3170,
+          "prompt_tokens": 1222824,
+          "total_tokens": 1249540
+        }
+      }
+    },
+    "plans": {
+      "adaptive": {
+        "answer": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+        "plan": {
+          "cpu": 0.0005249999999999977,
+          "wall": 0.0005244999993010424
+        },
+        "status": "recovered",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+          "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32"
+        ]
+      },
+      "additive": {
+        "answer": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+        "plan": {
+          "cpu": 0.0004290000000000127,
+          "wall": 0.0004288340005587088
+        },
+        "status": "recovered",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+          "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32"
+        ]
+      },
+      "consensus": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.00035399999999996545,
+          "wall": 0.00035324999953445513
+        },
+        "status": "no_proposal",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "evolve": {
+        "answer": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+        "plan": {
+          "cpu": 0.00048200000000009346,
+          "wall": 0.0005155419985385379
+        },
+        "status": "recovered",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+          "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32"
+        ]
+      },
+      "greedy": {
+        "answer": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+        "plan": {
+          "cpu": 0.00042200000000003346,
+          "wall": 0.0004223750001983717
+        },
+        "status": "recovered",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+          "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32"
+        ]
+      },
+      "paired": {
+        "answer": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+        "plan": {
+          "cpu": 0.0004490000000000327,
+          "wall": 0.0004493329997785622
+        },
+        "status": "recovered",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+          "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32"
+        ]
+      },
+      "random": {
+        "answer": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+        "plan": {
+          "cpu": 0.0004989999999999162,
+          "wall": 0.0005062500003987225
+        },
+        "status": "recovered",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+          "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32"
+        ]
+      },
+      "select": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.00036000000000002697,
+          "wall": 0.0003610840012697736
+        },
+        "status": "budget",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "whole": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.0003290000000000237,
+          "wall": 0.00032862500120245386
+        },
+        "status": "no_proposal",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      }
+    },
+    "projection": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+    "repeat": [
+      97.57269062499836,
+      96.915700208001
+    ],
+    "report": "c9d6b223b79de9b25d5223b1c138b86b48fbd3a10cbf88e601c3d48181f772bb",
+    "submission": "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+    "trials": {
+      "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6": {
+        "mask": 0,
+        "passed": 10,
+        "seconds": 107.96056529199996
+      },
+      "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a": {
+        "mask": 1,
+        "passed": 11,
+        "seconds": 121.71947291700053
+      },
+      "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32": {
+        "mask": 2,
+        "passed": 15,
+        "seconds": 112.34030008299851
+      }
+    }
+  },
+  "plain": {
+    "base": "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+    "commands": {
+      "audit": {
+        "cpu": 0.33838400000000135,
+        "wall": 3.055658333998508
+      },
+      "capture": {
+        "cpu": 0.4639119999999999,
+        "wall": 6.852916541000013
+      },
+      "init": {
+        "cpu": 0.420605,
+        "wall": 6.142863375000161
+      },
+      "recover": {
+        "cpu": 17.569806,
+        "wall": 389.336050291
+      },
+      "reproduce": {
+        "cpu": 4.632662,
+        "wall": 100.39052266599901
+      }
+    },
+    "cost": {
+      "agent_elapsed_seconds": null,
+      "cache_hits": 0,
+      "deferred_commands": 0,
+      "inherited_rejections": 0,
+      "observed_trace_span_seconds": 329.01966619491577,
+      "recorded_agent_seconds": 0,
+      "recorded_agent_usd": 0,
+      "recovery_model_calls": 0,
+      "resolutions": 0,
+      "resumed_commands": 0,
+      "retained_trials": 0,
+      "runs": 1,
+      "test_processes": 4,
+      "test_wall_seconds": 383.7407089590033,
+      "total_agent_usd": null,
+      "unpriced_runs": [
+        "archive"
+      ],
+      "untimed_runs": [
+        "archive"
+      ],
+      "usage": {
+        "archive": {
+          "completion_tokens": 3170,
+          "prompt_tokens": 1222824,
+          "total_tokens": 1249540
+        }
+      }
+    },
+    "plans": {
+      "adaptive": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.00043199999999998795,
+          "wall": 0.0004326250000303844
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "additive": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.000260000000000038,
+          "wall": 0.0002610419996926794
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "consensus": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.000260000000000038,
+          "wall": 0.0002613340002426412
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "evolve": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.0004009999999999847,
+          "wall": 0.0004011250002804445
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "greedy": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.00025399999999997647,
+          "wall": 0.00025320799977635033
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "informed_deletion": {
+        "answer": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+        "plan": {
+          "cpu": 0.003973000000000004,
+          "wall": 0.004658500000005006
+        },
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+          "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32"
+        ]
+      },
+      "paired": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.0003009999999999957,
+          "wall": 0.0015716670004621847
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "random": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.0003690000000000637,
+          "wall": 0.00043091600127809215
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "select": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.00033199999999999896,
+          "wall": 0.00033104199974332005
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      },
+      "whole": {
+        "answer": null,
+        "plan": {
+          "cpu": 0.0003330000000000277,
+          "wall": 0.001148625000496395
+        },
+        "status": "exhausted",
+        "trees": [
+          "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6",
+          "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a"
+        ]
+      }
+    },
+    "projection": "a471f870a8e7dccb8e306b96b091c8dbe0ff07ea48bbe2c7aaf9c8084629ba32",
+    "repeat": [
+      91.87886995900044,
+      94.52078079100102
+    ],
+    "report": "05ce11999b9675814d8683ff87ac05a525ec85aee8ee6066024001e5cc2dc171",
+    "submission": "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a",
+    "trials": {
+      "94a4dce7a52e21f32a5b50add2e021fbd9eb39b4b18fe211db0835d4db9d52f6": {
+        "mask": 0,
+        "passed": 10,
+        "seconds": 102.74167466700055
+      },
+      "9a8eb848f24163650aa46941a85e0878d3878df7bbf0273b23dab94c89d2244a": {
+        "mask": 1,
+        "passed": 11,
+        "seconds": 94.5993835420013
+      }
+    }
+  }
+}

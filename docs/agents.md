@@ -204,6 +204,36 @@ claim covers only the observed complete inputs. It stays false when
 there were none. The recorded files cannot rule out an unseen earlier
 solution elsewhere in the worker's checkout.
 
+### Recover an edit shown in a line range
+
+A mini-SWE-agent worker can display a region with a command like
+`sed -n '241,248p' sympy/sets/conditionset.py` and later discard that edit.
+
+```sh
+mosaic ingest earlier saved.traj.json --excerpts
+mosaic inspect
+mosaic recover --budget 8
+```
+
+Use `--fragments` as well to retain partial file diffs. Review the
+materialized proposal with `mosaic inspect --tree ID`. The original
+display contains only the range. Mosaic assumes the rest of the file
+still matches the pinned base. The first and last two displayed lines
+must identify unique, ordered locations, and the first pair must be
+at the requested line. The importer accepts a single literal range of
+4 to 256 lines with a final newline. It rejects ambiguous, incomplete,
+unchanged and oversized projections. A repeated startup warning is
+removed only if the remaining line count is exact. No archived command
+runs. Check `excerpts`, `skipped_excerpts` and `shell_diagnostic_removed`.
+
+The first 128 matching displays are eligible. Each is limited to 64 KiB
+and their reconstructed files together to 128 MB. A version 3 bundle
+carries the original range and observation separately from complete
+programs. A proposal costs a search attempt, even in a one-file task.
+If the output equals the direct projection, the receipt records
+`excerpt_match: true` and withholds novelty credit. See the
+[SymPy recovery and limitations](../bench/EXCERPTS.md).
+
 ## Drive a bounded team
 
 The following plan is a template. Replace the executables with reviewed

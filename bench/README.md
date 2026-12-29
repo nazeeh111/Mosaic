@@ -32,6 +32,13 @@ policies delivered zero accepted solutions. One public success failed
 on a real management command that overrode the default hook. One task
 had invalid controls. See the sealed traces, grading attempts and costs.
 
+[Eight printed lines](EXCERPTS.md) preserved a working SymPy edit the
+worker later discarded. The submitted version passed eight of nine
+mapped tests. The earlier version passed all nine twice. In the full
+95-episode screen only one display added a file version. On [Jekyll](FRAGMENTS.md#exhaustive-result-and-live-handoff),
+3,072 combinations could not distinguish a page that used changed data
+from one that never read it.
+
 The following experiments answer different questions. Search consumes
 zero model calls. Routing replays priced model attempts. The controlled
 experiments run local deterministic repair programs. No numbers here are

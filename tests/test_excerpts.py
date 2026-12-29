@@ -74,6 +74,24 @@ class Anchors(unittest.TestCase):
             with self.assertRaises(ValueError):
                 project({"file.txt": original}, {"file.txt": shown}, {"lines": [2, 6]})
 
+    def test_only_strip_a_repeated_startup_warning_and_the_exact_number_of_lines(self):
+        header = "/home/user/.profile: line 11: /missing: No such file or directory\n"
+        for message, other, expected in [
+            (header + DISPLAY, [], False),
+            (header + DISPLAY, pair("pwd", header + "/home\n", "another", 1), False),
+            (header + DISPLAY, pair("pwd", header + "/home\n", "another", False), False),
+            (header + DISPLAY + "last\n", pair("pwd", header + "/home\n", "another"), False),
+            (header + DISPLAY, pair("pwd", header + "/home\n", "another"), True),
+        ]:
+            excerpts = []
+            _, info = _mini(
+                {"info": {}, "messages": [*pair(EDIT, message), *other]}, OPTIONS, excerpts=excerpts
+            )
+            self.assertEqual(excerpts[0][2], DISPLAY if expected else message)
+            self.assertEqual(
+                info.get("shell_diagnostic_removed", []), ["lines-1"] if expected else []
+            )
+
     def test_duplicate_or_failed_logs_are_ignored(self):
         good = pair(EDIT, DISPLAY)
         for messages in [
