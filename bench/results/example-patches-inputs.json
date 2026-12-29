@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "budgets": [256, 1024, 4096, null],
+  "archive": {
+    "jekyll-8771": "6948459ca7f9ce779822b2c894c1ebef4d26910b89d0f3957d6e079caf924c70",
+    "sympy-19495": "05ce11999b9675814d8683ff87ac05a525ec85aee8ee6066024001e5cc2dc171"
+  },
+  "field": {
+    "batches-adaptive": "21c376659af530f074ceb1b50d8020b72f207a45f1d1eb8d4e412113af35fc45",
+    "batches-additive": "fdf00ae6a6164947a257da1dab10567c673dcdf22c9f4a0f3698f5a421d2913f",
+    "easter-additive": "40e32c35df8f066067d9d7ea264194c00acfda2d872f26422809cc505b2be753",
+    "easter-distance": "5bb520ae66edcda2ca7a5a37babfbfb5a2534675284b62d1e0cf529ff6dc2306",
+    "size-adaptive": "5372d517113f9beb99018640081276bc43a1162c035017c58ac7da9deca5088a"
+  },
+  "controlled": {
+    "kernels.json": "e6663741744aa56e83bbf099d2446387ef83e58dc5071baacaf47d949936db06",
+    "results/experience.jsonl.gz": "80347de9149a804af8baec388f47aefce5ef24a62351952a849857be3d782df3"
+  }
+}
