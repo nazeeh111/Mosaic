@@ -12,6 +12,7 @@ from .edits import bits
 from .engine import recover
 from .execution import capture, evaluate
 from .extension import extend, gate_names, rejection_cover, stronger
+from .factors import consistent
 from .portfolio import Plan, money
 from .search import feedback
 from .workspace import Workspace, _check_command, digest, expand
@@ -153,6 +154,9 @@ def history_row(ledger, spec, family, *, repeats=False):
     negative = evaluate(gate, gate.base, fingerprint=fingerprint)
     if negative["error"] or negative["passed"] == gate.target:
         raise ValueError("gate must reject the base without errors")
+    scopes = spec.get("isolate", {})
+    answers = {}
+    consistent(answers, scopes, gate.base, negative["checks"])
     terminals = {}
     for s in ledger.snapshots():
         if s["label"] == "terminal" and terminals.setdefault(s["run"], s["tree"]) != s["tree"]:
@@ -178,6 +182,8 @@ def history_row(ledger, spec, family, *, repeats=False):
         result = evaluate(gate, tree, fingerprint=fingerprint)
         if result["error"]:
             raise ValueError("gate error on terminal snapshot, refusing to mislabel outcome")
+        if not consistent(answers, scopes, tree, result["checks"]):
+            raise ValueError("contradictory scoped gate answers")
         attempt = {
             "passed": gate.admissible(tree) and result["passed"] == gate.target,
             "usd": row["usd"],
@@ -241,9 +247,13 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None):
     # A nomination can duplicate an input. Compare entire check vectors,
     # since two inconsistent rejections do not establish a stable failure.
     observed = {}
+    answers = {}
+    scopes = spec.get("isolate", {})
     complete = (
         all(
-            r["passed"] is not None and observed.setdefault(r["tree"], r["checks"]) == r["checks"]
+            r["passed"] is not None
+            and observed.setdefault(r["tree"], r["checks"]) == r["checks"]
+            and (not scopes or consistent(answers, scopes, ledger.tree(r["tree"]), r["checks"]))
             for r in (negative, *controls, *outcomes)
         )
         and gate.fingerprint() == fingerprint

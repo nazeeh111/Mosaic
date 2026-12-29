@@ -15,6 +15,7 @@ from .distance import LIMIT
 from .distance import propose as distance_proposal
 from .edits import Edit, bits
 from .execution import evaluate, profile
+from .factors import join
 from .fragments import assemble, overlays
 from .influence import on_demand, proposals
 from .propagation import proposals as propagation_proposals
@@ -100,6 +101,7 @@ def solve(
     selective=None,
     replay_poll=None,
     distance=False,
+    isolate=None,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -198,10 +200,22 @@ def solve(
                 status = "recovered"
                 break
     attempts = 0
-    if preferences and winner is None:
+    if method == "adaptive" and isolate and winner is None and attempts < budget:
+        limit = min(4, (budget + 1) // 2)
+        for mask, why in join(space, names, isolate, rows, unknown, seen):
+            if attempts >= limit or expired():
+                break
+            if digest(space.render(mask)) in cache:
+                continue
+            attempts += int(visit(mask, "search", why))
+            if rows.get(mask) == target:
+                winner = mask
+                status = "recovered"
+                break
+    if preferences and winner is None and attempts < budget:
         # Reserve at least half of a multi-query budget (rounded down)
         # for the regular planner. Prior votes never contribute pass bits.
-        for _ in range(min(8, (budget + 1) // 2)):
+        for _ in range(min(8, (budget + 1) // 2, budget - attempts)):
             if expired():
                 break
             complete = {m: v for m, v in rows.items() if m not in unknown}
@@ -505,6 +519,7 @@ def recover(
             if recalled:
                 break
     saved = {row["tree"]: row for row in recalled.values()}
+    scopes = {} if reuse and ws.spec.get("isolate") else None
 
     def measure(tree, role, patch=None, *, focus=None):
         prior = None
@@ -537,6 +552,7 @@ def recover(
                     patch=patch,
                     fingerprint=fingerprint,
                     lazy=role in ("input", "search", "reduce"),
+                    scopes=scopes,
                 )
             observations.append(rec)
             seq = ledger.measure(tree, fingerprint, rec)
@@ -545,6 +561,13 @@ def recover(
         if unknown:
             partial[oid] = {"evidence": seq, "record_digest": digest(rec)}
         conflict = ledger.contradiction(oid, fingerprint, rec["passed"], unknown)
+        if scopes is not None and not cached and not conflict and rec["passed"] is not None:
+            # Cite a real command in this search, never a link to another reused answer.
+            source = {"tree": oid, "evidence": seq, "record_digest": digest(rec)}
+            for cmd in rec["commands"]:
+                if "scope" in cmd:
+                    name = cmd["check"]
+                    scopes[name, cmd["scope"]] = rec["checks"][name], source
         return {
             "tree": oid,
             "passed": None if conflict else rec["passed"],
@@ -558,6 +581,7 @@ def recover(
             **({"distance": rec["distance"]} if "distance" in rec else {}),
             "duration": 0 if cached else rec["elapsed"],
             **({"inherited": rec["inherited"]} if "inherited" in rec else {}),
+            **({"shared": rec["shared"]} if "shared" in rec else {}),
         }
 
     if type(coverage) is not bool or (coverage and "probe" not in ws.spec):
@@ -604,6 +628,7 @@ def recover(
         memory=recalled,
         coverage=collect if coverage else None,
         preferences=advice,
+        isolate=ws.spec.get("isolate"),
         distance=ws.spec.get("probe", {}).get("distance", False),
         selective=lambda tree, name: measure(tree, "resolve", focus=name),
     )
@@ -678,6 +703,9 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if ws.spec.get("isolate"):
+        result["isolate"] = ws.spec["isolate"]
+        result["cost"]["shared_checks"] = sum(len(r.get("shared", {})) for r in observations)
     if ws.spec.get("probe", {}).get("distance"):
         result["distance_version"] = 1
         result["cost"]["distance_queries"] = sum(
@@ -748,6 +776,10 @@ def recheck(ledger, report):
     events = [r for r in report["trace"] if r["passed"] is None]
     if report["status"] == "unstable":
         events.extend(report["confirmations"][-1:])
+    for row in list(events):
+        conflict = row.get("contradiction") or {}
+        if "scope" in conflict:
+            events.extend((conflict, conflict["against"]))
     for row in events:
         oid = row["tree"]
         tasks[oid] = {
@@ -787,6 +819,7 @@ def handoff(ledger, result, space=None):
         "patch_sha256": result["patch_sha256"],
         "paths": ws.spec["paths"],
         "requires": ws.spec.get("requires", {}),
+        **({"isolate": ws.spec["isolate"]} if "isolate" in ws.spec else {}),
         **residual,
         "check": ["mosaic", "--state", str(ledger.state), "verify", "--worktree", "."],
     }

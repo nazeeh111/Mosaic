@@ -138,6 +138,51 @@ load additional test fixtures from the same commit. Snapshot imports
 capture only the declared editable paths. A reduced checkout limits file
 copying. It does not restrict what a process can read elsewhere.
 
+### Reuse a check across different programs
+
+For independently testable components, `isolate` assigns particular
+commands to strict subsets of the editable paths. For a reader check
+the candidate reader can be tested against the original writer, and
+vice versa. A third check must run on the actual combination. This
+defines **additional compatibility requirements**. Leave a check
+unscoped if it only needs to work after a coordinated migration.
+
+```json
+{
+  "version": 1,
+  "goal": "Read and write the new records while supporting the original format",
+  "paths": ["reader.py", "writer.py"],
+  "checks": {
+    "read_old": ["{python}", "-B", "test_records.py", "read_old"],
+    "write_old": ["{python}", "-B", "test_records.py", "write_old"],
+    "together": ["{python}", "-B", "test_records.py", "roundtrip"]
+  },
+  "isolate": {
+    "read_old": ["reader.py"],
+    "write_old": ["writer.py"]
+  },
+  "defer": ["together"]
+}
+```
+
+Use `mosaic recover --reuse`. Each scoped command sees only the named
+candidate files over the original base. Every other path retains its
+original content or absence. A check can reuse a real execution in this
+search if its entire scoped input is identical. Unscoped commands and
+batch probes always see the integrated candidate. At least one is
+required. A failing component can defer the round trip in this example.
+A passing combination must actually pass it.
+
+The adaptive planner can [join compatible observations](algorithm.md#joining-isolated-checks).
+The report names the source observations under `shared`. Inspect
+`cost.shared_checks` for the number of commands reused within the
+search and `cost.cache_hits` for complete prior measurements. The
+base and final confirmations execute all checks afresh. Cross-program
+sharing needs deterministic commands, stable external dependencies
+and the same precautions as whole-program reuse. An external service,
+clock or file outside the checkout can still change independently.
+Change the task `epoch` when any such input changes.
+
 ### Follow a change through a Python interface
 
 Use `mosaic recover --propagate --budget 12` or set `"propagate": true`
