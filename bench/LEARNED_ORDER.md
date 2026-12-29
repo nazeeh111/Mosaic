@@ -215,6 +215,80 @@ including 29 requiring multiple worker histories. Each of the other
 16 lacked exactly one line change. This last test concerns the
 original text. Different code could implement the same behavior.
 
+### Can an unseen check justify a new task?
+
+Only after the main comparison, take the **62 pools missed by every
+method**. Combine all 18 methods' public records within each pool.
+The earlier searches had already measured 3,710 programs. In 55 pools
+at least one check had never passed. **40 of those 55 still had a
+passing combination.** Treating an observed failure as proof that the
+worker edits cannot solve it would have missed those 40.
+
+The [separate replay](learned_order_residual.py) measured all 21,184
+programs across these pools, including 17,474 previously untested
+combinations. Each pool had at most ten binary choices. The replay
+used the original public examples only. Exactly 46 pools had a
+public pass, with one passing program apiece. This is an expensive
+retrospective upper bound within this edit space. No additional
+recoveries enter the held-out comparison.
+
+How much could a smaller follow-up search find? Order untested programs
+by the number of edits differing from a starting point. Break ties by
+fewer edits from the broken base, then lower mask. Compare starting
+from the base with starting from the best previously measured program
+by public passes, then the same tie breakers. Stop at the first
+public pass or the stated budget. Probes are total additional programs
+across all 62 pools. These comparisons reuse the combined search history.
+
+| Further probes per pool | From base | Probes | From best observed | Probes |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 3 | 494 | 13 | 457 |
+| 32 | 15 | 1,821 | 25 | 1,498 |
+| 64 | 32 | 3,066 | 38 | 2,520 |
+
+Exhausting all unmeasured programs one edit from **any** previously
+measured program reached 41 public passes in 8,850 additional probes.
+Allowing up to two edits reached all 46 in 15,626 additional probes.
+The [complete table](results/learned-order-residual.json.gz) took 8.40
+CPU and 222.64 elapsed seconds to produce. A second pass assembled
+the programs through Mosaic's edit engine instead of line replacement
+and independently scored every mask. All public scores agreed.
+It took 8.39 CPU and 211.65 elapsed seconds.
+
+In 16 pools no combination passed. Fifteen had an individually
+unreachable check. One had a pair of checks that could only pass
+separately. To justify a minimum, the checker confirms that every
+program fails at least one member of the proposed set, then finds
+a passing witness for every smaller set of size one less. The
+closest program improved in four pools. The total missing checks
+on the 16 closest programs fell from 487 to 456. A minimum
+incompatible set and the checks still missing on a particular
+program answer different questions.
+
+For example, in Jellyfish draw 92807 all 512 programs were checked.
+Of these, 32 passed check 1 and 256 passed check 13. None passed
+both. The best previously observed program missed 12 examples.
+The closest program after enumeration misses four, all with an
+empty first string. The handoff writes this function and reports
+the failing inputs, expected outputs, the minimum pair and the
+checks to preserve. The checker rejected the unchanged witness
+with 44 of 48 passes. As a separate manual control, returning the
+length of the second string for that branch passed all 48 with no
+regressions. This control is excluded from automated results.
+
+Print the accounting offline, independently replay every score,
+or generate the example handoff. The last command runs the proposed
+Python in the current interpreter. Use only reviewed code in an
+isolated environment. Before editing the candidate it exits with
+status 1 to reproduce the failure.
+
+```sh
+python3 -B -m bench.learned_order_residual
+python3 -B -m bench.learned_order_residual --verify
+python3 -B -m bench.learned_order_residual --task jellyfish/92807 --write candidate.py
+python3 -B -m bench.learned_order_residual --task jellyfish/92807 --check-reviewed candidate.py
+```
+
 ### Two package checks
 
 After [grading](https://github.com/nazeeh111/Mosaic/commit/cff42e83370eb900dc099355494286df46117247),
