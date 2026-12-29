@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .diagnosis import _eligible, labels
-from .workspace import canonical, digest
+from .workspace import canonical, digest, git, read_tree
 
 
 def check_budget(value):
@@ -75,6 +75,12 @@ def prepare(ws, space, trace, task, witness, budget, confirm):
         data = ws.patch(tree, base=witness)
         if digest(tree) != key or ws.apply(data, base=witness) != tree:
             raise ValueError("example patch did not apply to the witness")
+        # A clean 'git apply --check' can still produce different bytes
+        # when a project declares line endings or encodings in .gitattributes.
+        with ws.worker_checkout(witness) as root:
+            git(root, "apply", "-", data=data)
+            if read_tree(root, witness) != tree:
+                raise ValueError("worker Git settings changed the example bytes")
         gain, size, _ = options[key]
         used += size
         covered |= gain
@@ -103,7 +109,8 @@ def stage(ledger, root, start, bundle):
     """Put code in a worker-only directory. Pass a small pointer to clients."""
     if bundle["base"] != digest(start):
         raise ValueError("example patches need the original witness")
-    folder = root / ".mosaic" / "examples"
+    # A tracked .gitignore can negate a rule in .git/info/exclude.
+    folder = root / ".git" / "mosaic-examples"
     folder.mkdir()
     entries = []
     used = 0

@@ -287,25 +287,6 @@ def evaluate(
     }
 
 
-def _agent_git(root):
-    git(root, "init", "-q", "-b", "main")
-    git(root, "add", "-f", "--", ".")
-    git(
-        root,
-        "-c",
-        "user.name=Mosaic",
-        "-c",
-        "user.email=local@localhost",
-        "-c",
-        "core.hooksPath=" + os.devnull,
-        "commit",
-        "-q",
-        "--allow-empty",
-        "-m",
-        "Task starting state",
-    )
-
-
 def _commits(ledger, run, root, anchor, metadata, seen, limit):
     """Read abandoned commits only from the private worker's own HEAD history."""
     stats = {"captured": 0, "skipped": 0, "truncated": False, "unavailable": False}
@@ -407,8 +388,7 @@ def capture(
     ledger.start_run(run, agent or Path(argv[0]).name, usd)
     result = {"status": "interrupted", "exit": None}
     try:
-        with ws.checkout(start) as root:
-            _agent_git(root)
+        with ws.worker_checkout(start) as root:
             anchor = resolve(root, "HEAD")
             metadata = (root / ".git").lstat()
             events = root / ".mosaic" / "events"

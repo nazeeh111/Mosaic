@@ -415,6 +415,28 @@ class Workspace:
                 raise ValueError("checkout mismatch")
             yield root
 
+    @contextlib.contextmanager
+    def worker_checkout(self, tree):
+        """Create the same disposable Git repository for preflight and dispatch."""
+        with self.checkout(tree) as root:
+            git(root, "init", "-q", "-b", "main")
+            git(root, "add", "-f", "--", ".")
+            git(
+                root,
+                "-c",
+                "user.name=Mosaic",
+                "-c",
+                "user.email=local@localhost",
+                "-c",
+                "core.hooksPath=" + os.devnull,
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                "Task starting state",
+            )
+            yield root
+
     def apply(self, patch: bytes, *, scope=None, base=None):
         """Use Git to decode the patch. Only editable files can be inputs or outputs."""
         start = self.base if base is None else validate_tree(base, self.base)

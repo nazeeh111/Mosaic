@@ -157,13 +157,16 @@ Check `demonstrations.test_processes` and `test_wall_seconds` in the run
 receipt for this additional replay work.
 
 Inside the worker, `resume.demonstrations` in `MOSAIC_TASK` or the
-`mosaic_task` MCP reply points to `.mosaic/examples/manifest.json`.
+`mosaic_task` MCP reply points to `.git/mosaic-examples/manifest.json`.
 It includes the manifest digest, patch count and byte total. Each entry
 in the manifest lists a worker-relative patch path, gains, losses and
 the digest of the measured tree. Read these files before changing code.
 Every patch starts at the **same initial witness**. Applying one can
 break checks a different example passes. Never stack the patches blindly.
-Mosaic stages them in the ignored worker directory and applies none.
+Mosaic keeps these files outside the Git worktree so `git add .` skips
+them. Before launch it applies each patch in a separate copy of the
+worker repository and compares the resulting bytes. A change caused by
+project Git attributes blocks launch. The worker starts at the witness.
 
 The selection uses only fully checked, eligible programs in this report.
 It maximizes the number of distinct missing checks demonstrated within

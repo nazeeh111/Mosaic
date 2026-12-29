@@ -7,7 +7,7 @@ import random
 import unittest
 from unittest.mock import patch
 
-from test_engine import Project, tree
+from test_engine import SPEC, Project, tree
 
 from mosaic import demonstrations
 from mosaic.cli import main
@@ -15,7 +15,7 @@ from mosaic.control import drive, reproduce, resume_point
 from mosaic.engine import recover
 from mosaic.execution import evaluate
 from mosaic.worker_mcp import _context
-from mosaic.workspace import digest
+from mosaic.workspace import digest, git
 
 
 class Packing(unittest.TestCase):
@@ -143,9 +143,13 @@ class LiveExample(Project):
         current, task = resume_point(self.log, self.card, example_bytes=2048)
         self.assertNotIn("diff --git", json.dumps(task))
         bundle = task["demonstrations"]
-        with self.ws.checkout(current) as root:
-            (root / ".mosaic").mkdir()
+        with self.ws.worker_checkout(current) as root:
+            (root / ".gitignore").write_text("!*\n!.mosaic/\n")
             info = demonstrations.stage(self.log, root, current, bundle)
+            git(root, "add", ".")
+            paths = git(root, "diff", "--cached", "--name-only").splitlines()
+            self.assertEqual(paths, [b".gitignore"])
+            self.assertEqual(info["manifest"], ".git/mosaic-examples/manifest.json")
             prompt = {
                 "goal": "fix",
                 "paths": list(current),
@@ -158,11 +162,33 @@ class LiveExample(Project):
             self.assertEqual(view["resume"]["demonstrations"], info)
             self.assertNotIn("private", json.dumps(view))
             self.assertEqual(digest((root / info["manifest"]).read_bytes()), info["sha256"])
-        with self.ws.checkout(current) as root:
-            (root / ".mosaic").mkdir()
+        with self.ws.worker_checkout(current) as root:
             bundle["patches"][0]["sha256"] = "0" * 64
             with self.assertRaisesRegex(ValueError, "changed example"):
                 demonstrations.stage(self.log, root, current, bundle)
+
+    def test_worker_eol_conversion_blocks_dispatch_even_when_git_accepts_the_patch(self):
+        (self.repo / ".gitattributes").write_text("code_under_test.py text eol=crlf\n")
+        git(self.repo, "add", ".gitattributes")
+        git(
+            self.repo,
+            "-c",
+            "user.name=Tests",
+            "-c",
+            "user.email=test@localhost",
+            "commit",
+            "-qm",
+            "Set worker line endings",
+        )
+        log = self.create(self.root / "line-endings", SPEC)
+        log.record("first", "before", tree(1))
+        log.record("second", "before", tree(0, 2))
+        _, folder = recover(log, budget=0)
+        with self.assertRaisesRegex(ValueError, "worker Git settings"):
+            resume_point(log, folder / "next.json", example_bytes=4096)
+        self.assertFalse(log.runs())
+        _, task = resume_point(log, folder / "next.json")
+        self.assertNotIn("demonstrations", task)
 
     def test_drift_in_an_example_blocks_the_worker(self):
         def unstable(ws, program, **kwargs):
