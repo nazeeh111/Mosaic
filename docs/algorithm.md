@@ -195,6 +195,41 @@ prove that two assignments reach the same object. Both origins are
 retained for audit and attribution. [The evaluation](../bench/GUARDS.md)
 tests narrower and wider alternatives separately.
 
+## Combining competing function bodies
+
+With `--compose`, Mosaic can work with two entire Python implementations
+that Git cannot merge. The [composer](../mosaic/composition.py) groups
+versions that change just one file and agree on the header, docstring,
+indentation and surrounding source of a top-level function. If the
+file is new, it must contain a single function definition. For an
+existing file the surrounding source must also agree with the base.
+
+Three rules can produce another file.
+
+1. Copy a leading conditional with a single return into the start of
+   the peer body. Leave the original alternative branch behind.
+2. Use a call on a parameter, such as `text.strip()`, to normalize that
+   same parameter before the other implementation consumes it.
+3. Transfer a strict or inclusive comparison operator between expressions
+   that compare in the same direction against the same parameter or
+   integer. Keep the host's expression on the left.
+
+The donor operation must overlap added text. The result records the
+host edits and the supplying edits from the donor. A full-file
+alternative conflicts with every other change on that file. Contributor
+counts apply to this recorded derivation. Several paths through the
+same inputs could yield identical bytes.
+
+The search considers at most 64 full snapshots, 32,768 characters per
+file, 16 operations per eligible function and 48 alternatives in total.
+Hosts take turns. For the early adaptive proposals both donors must
+have a measured pass. A guard also needs a check unique to each donor.
+A pair covering all checks gets first priority for a guard, then the
+search prefers the host with more passes. The early proposals share
+up to eight slots with partial file observations, within half the
+budget rounded up. Ordinary search can still try other generated
+alternatives. A pair's combined check count never supplies a verdict.
+
 ## Transferring edits with per-test coverage
 
 With `--coverage`, a separate pass can use the same base and failed

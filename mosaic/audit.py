@@ -97,11 +97,19 @@ def validated(ledger, path):
         assignments=extended,
         simplify=simplify,
         propagate="propagated" in report,
+        compose="compositions" in report,
         scoped=report.get("propagation_version") in (3, 4, 5, 6),
         project=report.get("propagation_version") in (4, 5, 6),
         align=report.get("propagation_version") in (5, 6),
         hooks=report.get("propagation_version") == 6,
     )
+    if "compositions" in report or "composition_version" in report:
+        _require(
+            report.get("composition_version") == 1
+            and report.get("compositions")
+            == {str(b): site for b, site in space.compositions.items()},
+            "composition origins",
+        )
     if "propagated" in report:
         _require(report.get("propagation_version", 1) in (1, 2, 3, 4, 5, 6), "propagation version")
         _require(

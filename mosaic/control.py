@@ -408,6 +408,7 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
             experience=experience,
             coverage=plan.get("coverage", False),
             propagate=plan.get("propagate", False),
+            compose=plan.get("compose", False),
         )
         step = {"result": str(out), "status": result["status"]}
         history.append(step)

@@ -135,6 +135,11 @@ def parser():
         action="store_true",
         help="try smaller Python edits, matching arguments, forwarding defaults and guards",
     )
+    r.add_argument(
+        "--compose",
+        action="store_true",
+        help="try guards, normalizations and comparison bounds from another Python implementation",
+    )
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--repeat", type=int, default=2)
     r.add_argument(
@@ -325,6 +330,7 @@ def dispatch(args, ledger):
             experience=records,
             coverage=args.coverage,
             propagate=args.propagate,
+            compose=args.compose,
             reduce=not args.no_reduce,
             budget=args.budget,
             seed=args.seed,
