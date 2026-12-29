@@ -101,6 +101,12 @@ def parser():
     run.add_argument("--timeout", type=float, default=900)
     run.add_argument("--interval", type=float, default=0.25)
     run.add_argument("--from-next", type=Path)
+    run.add_argument(
+        "--example-bytes",
+        type=int,
+        default=0,
+        help="share up to this many bytes of rechecked example patches with the resumed worker",
+    )
     run.add_argument("--inherit", action="append", default=[], metavar="ENV_NAME")
     run.add_argument("--usd", type=float, help="known cost for this run, otherwise unknown")
     run.add_argument("run")
@@ -157,6 +163,12 @@ def parser():
     )
     replay.add_argument("card", type=Path, metavar="next.json")
     replay.add_argument("--check", help="focus on a named missing behavior")
+    replay.add_argument(
+        "--example-bytes",
+        type=int,
+        default=0,
+        help="recheck and print private example patches under a total byte limit",
+    )
     replay.add_argument(
         "--pair",
         action="store_true",
@@ -284,7 +296,11 @@ def dispatch(args, ledger):
                 )
             )
     elif action == "run":
-        tree, task = resume_point(ledger, args.from_next) if args.from_next else (None, None)
+        if args.example_bytes and not args.from_next:
+            raise ValueError("--example-bytes needs --from-next")
+        tree, task = None, None
+        if args.from_next:
+            tree, task = resume_point(ledger, args.from_next, example_bytes=args.example_bytes)
         argv = args.argv[1:] if args.argv[:1] == ["--"] else args.argv
         outcome = capture(
             ledger,
@@ -340,7 +356,11 @@ def dispatch(args, ledger):
     elif action == "distill":
         print(json.dumps(experience.distill(ledger, args.report), sort_keys=True, allow_nan=False))
     elif action == "reproduce":
-        emit(reproduce(ledger, args.card, args.check, pair=args.pair))
+        emit(
+            reproduce(
+                ledger, args.card, args.check, pair=args.pair, example_bytes=args.example_bytes
+            )
+        )
     elif action == "recover":
         result, folder = recover(
             ledger,

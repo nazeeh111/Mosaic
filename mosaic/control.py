@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 
+from . import demonstrations
 from .audit import validated
 from .diagnosis import contrast, examples, isolate, labels
 from .edits import bits
@@ -22,18 +23,30 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def resume_point(ledger, card):
+def resume_point(ledger, card, *, example_bytes=0):
     """Require a fresh reproduction before an external command is started."""
-    tree, task, receipt = _replay(ledger, card)
+    tree, task, receipt = _replay(ledger, card, example_bytes=example_bytes)
+    if example_bytes:
+        # The private preview can contain code. Never put it into a prompt.
+        for entry in receipt["demonstrations"]["patches"]:
+            del entry["patch"]
+        task = {
+            **task,
+            "demonstrations": receipt["demonstrations"],
+            "replay_cost": {k: receipt[k] for k in ("test_processes", "test_wall_seconds")},
+        }
     return tree, {**task, "examples": receipt["examples"]}
 
 
-def reproduce(ledger, card, check=None, *, pair=False):
+def reproduce(ledger, card, check=None, *, pair=False, example_bytes=0):
     """Replay the witness without dispatching a worker or editing the checkout."""
-    return _replay(ledger, card, check, pair=pair)[2]
+    return _replay(ledger, card, check, pair=pair, example_bytes=example_bytes)[2]
 
 
-def _replay(ledger, card, check=None, *, pair=False):
+def _replay(ledger, card, check=None, *, pair=False, example_bytes=0):
+    demonstrations.check_budget(example_bytes)
+    if pair and example_bytes:
+        raise ValueError("choose one of --pair and --example-bytes")
     if Path(card).name != "next.json":
         raise ValueError("expected the recorded next.json")
     path = Path(card).with_name("report.json")
@@ -80,6 +93,31 @@ def _replay(ledger, card, check=None, *, pair=False):
         raise ValueError("handoff no longer reproduces, recover again")
     records = [record]
     extra = {}
+    scopes = ws.spec.get("isolate", {})
+    answers = {}
+    if scopes:
+        consistent(answers, scopes, tree, current)
+
+    def confirm(row, program):
+        measured = seq
+        if row["tree"] != task["tree"]:
+            fresh()
+            run = evaluate(ws, program, fingerprint=report["fingerprint"])
+            measured = ledger.measure(program, report["fingerprint"], run)
+            records.append(run)
+            if (
+                run["error"]
+                or run["checks"] != row["checks"]
+                or (scopes and not consistent(answers, scopes, program, run["checks"]))
+            ):
+                label = "pair" if pair else "example"
+                raise ValueError(f"{label} no longer reproduces, recover again")
+        return {"tree": row["tree"], "mask": row["mask"], "evidence": measured}
+
+    if example_bytes:
+        extra["demonstrations"] = demonstrations.prepare(
+            ws, space, report["trace"], task, tree, example_bytes, confirm
+        )
     if pair:
         ends = isolate(report["trace"], ws.names, task, space.valid, choice["check"])
         extra["pair"] = None
@@ -89,17 +127,6 @@ def _replay(ledger, card, check=None, *, pair=False):
             delta = ws.patch(end, base=start)
             if ws.apply(delta, base=start) != end:
                 raise ValueError("transition patch did not apply exactly")
-
-            def confirm(row, program):
-                measured = seq
-                if row["tree"] != task["tree"]:
-                    fresh()
-                    run = evaluate(ws, program, fingerprint=report["fingerprint"])
-                    measured = ledger.measure(program, report["fingerprint"], run)
-                    records.append(run)
-                    if run["error"] or run["checks"] != row["checks"]:
-                        raise ValueError("pair no longer reproduces, recover again")
-                return {"tree": row["tree"], "mask": row["mask"], "evidence": measured}
 
             extra["pair"] = {
                 "check": choice["check"],
@@ -384,6 +411,9 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
         raise ValueError("expected distinct agent names and a nonnegative reservation limit")
     for a in agents:
         _check_command(a["argv"])
+        demonstrations.check_budget(a.get("example_bytes", 0))
+        if paired and a.get("example_bytes"):
+            raise ValueError("independent repeat agents cannot receive example patches")
         if a.get("usd") is not None and money(a["usd"]) > a["reserve_usd"]:
             raise ValueError("fixed price exceeds agent reservation")
         if (
@@ -483,7 +513,9 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
         name = agent["name"]
         if used[name] >= limits[name] or reserved + costs[name] > budget + 1e-9:
             raise ValueError("agent action exceeds the authorized plan")
-        tree, task = resume_point(ledger, out / "next.json")
+        tree, task = resume_point(
+            ledger, out / "next.json", example_bytes=agent.get("example_bytes", 0)
+        )
         if choice:
             # The repeat estimator assumes a clean start for each draw.
             tree, task = None, None
@@ -506,6 +538,8 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
             meter=agent.get("meter"),
         )
         step["exit"] = outcome["exit"]
+        if "demonstrations" in outcome:
+            step["demonstrations"] = outcome["demonstrations"]
         if outcome["status"] == "timeout":
             timed_out = run
         if choice and sum(used.values()) == 1:

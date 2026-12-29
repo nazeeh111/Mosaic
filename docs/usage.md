@@ -540,6 +540,12 @@ with the witness. `minimum_cardinality` is true only when Mosaic proved
 the example count minimal. The worker receives this map in its resume
 data. A single tree combining these behaviors may still be missing.
 
+To [preview and share actual examples](agents.md#show-a-resumed-worker-how-a-missing-check-once-passed)
+with a trusted worker, use `--example-bytes 4096` on `reproduce` or
+`run --from-next`. The preview includes private Git patches. The byte
+budget makes a fresh selection from fully measured trees. It can differ
+from the fewest-tree cover in `examples.by_tree`.
+
 To inspect a smaller change that exhibits the tradeoff, run
 
 ```sh

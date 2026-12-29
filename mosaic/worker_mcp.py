@@ -57,6 +57,10 @@ def _context():
             for key in ("missing", "preserve", "incompatible", "core_minimum_cardinality", "scope")
             if key in resume
         }
+        if "demonstrations" in resume:
+            view["resume"]["demonstrations"] = {
+                k: resume["demonstrations"][k] for k in ("manifest", "sha256", "count", "bytes")
+            }
     return view
 
 

@@ -12,6 +12,7 @@ import time
 import uuid
 from pathlib import Path
 
+from . import demonstrations
 from .adapters import codex_usage
 from .distance import vector
 from .workspace import Workspace, canonical, digest, expand, git, read_tree, resolve, validate_tree
@@ -475,6 +476,10 @@ def capture(
                 prior = ledger.record(run, f"sample-{count}", current)
                 seen.add(prior)
 
+            examples = None
+            if task and "demonstrations" in task:
+                examples = demonstrations.stage(ledger, root, start, task["demonstrations"])
+                task = {**task, "demonstrations": examples}
             prompt = {
                 "goal": ws.spec["goal"],
                 "paths": ws.spec["paths"],
@@ -512,6 +517,8 @@ def capture(
                     start_tree=digest(start),
                     independent=task is None and start == ws.base,
                 )
+                if examples is not None:
+                    result["demonstrations"] = {**examples, **task["replay_cost"]}
                 try:
                     terminal = read_tree(root, ws.base)
                     seen.add(digest(terminal))

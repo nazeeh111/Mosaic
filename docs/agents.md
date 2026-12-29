@@ -133,6 +133,46 @@ Check `git_history.captured`, `skipped`, `truncated`, `unavailable` and
 An incomplete reflog can miss an edit. An uncommitted edit that
 disappears between polls still needs an explicit checkpoint.
 
+## Show a resumed worker how a missing check once passed
+
+A failed run can contain a good example of one behavior. Start with the
+current `next.json`. Set `R` to its result directory. Preview the examples
+locally, then decide whether the worker may see this code.
+
+```sh
+mosaic reproduce "$R/next.json" --example-bytes 4096
+mosaic run --from-next "$R/next.json" --example-bytes 4096 follow-up -- my-agent '{task}'
+```
+
+**The preview contains private source.** The default budget is zero.
+A positive limit lets the named worker read these diffs. Its client may
+forward code to a model provider. For `mosaic drive`, grant the budget to
+an individual agent with `"example_bytes": 4096`. Independent repeat plans
+start clean and cannot receive examples.
+
+The preview and the run each recheck the starting program and every
+selected example. A changed result blocks launch. The budget covers
+UTF-8 patch bytes. It excludes metadata, model tokens and test cost.
+Check `demonstrations.test_processes` and `test_wall_seconds` in the run
+receipt for this additional replay work.
+
+Inside the worker, `resume.demonstrations` in `MOSAIC_TASK` or the
+`mosaic_task` MCP reply points to `.mosaic/examples/manifest.json`.
+It includes the manifest digest, patch count and byte total. Each entry
+in the manifest lists a worker-relative patch path, gains, losses and
+the digest of the measured tree. Read these files before changing code.
+Every patch starts at the **same initial witness**. Applying one can
+break checks a different example passes. Never stack the patches blindly.
+Mosaic stages them in the ignored worker directory and applies none.
+
+The selection uses only fully checked, eligible programs in this report.
+It maximizes the number of distinct missing checks demonstrated within
+the limit. Ties favor fewer bytes, then fewer lost checks summed over
+the examples, fewer patches and sorted tree IDs. `optimal` is true only
+when the bounded search proves that choice. Unmeasured results cannot
+supply an example. An empty selection still leaves the worker a runnable
+witness. See the [selection study](../bench/EXAMPLE_PATCHES.md).
+
 ## Recover commits that an agent reverted
 
 Start a task at the shared base commit. The task file identifies the
