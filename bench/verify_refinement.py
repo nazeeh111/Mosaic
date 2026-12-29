@@ -18,7 +18,7 @@ EXTRA = "gate/bound"
 DRIVER = ROOT / "fixtures/display.py"
 
 
-def strip_measurements(report, state):
+def strip_measurements(report, state, *, diagnostics=False):
     """Bind public rows to execution records, omitting commands, logs and source code."""
     trace = []
     path = state / "mosaic.sqlite3"
@@ -56,6 +56,12 @@ def strip_measurements(report, state):
                 if k in r
             }
             keep["commands"] = 0 if r["cached"] else len(event["commands"])
+            if diagnostics and r["passed"] is None and event["commands"]:
+                last = event["commands"][-1]
+                keep["failed_exit"] = last["exit"]
+                # Keep the exception category without paths, source or traceback.
+                if last["stderr"].rstrip().endswith("\nSyntaxError: invalid syntax"):
+                    keep["exception"] = "SyntaxError"
             trace.append(keep)
         return trace
 
