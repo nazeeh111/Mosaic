@@ -59,3 +59,33 @@ original projects, not just these identifiers.
 | Algorithm protocol | `f5f1ed3c76baeabc465af4647d6e37a4343354d008c429367d321d963870ad5c` |
 | Algorithm controls | `edea90a576e76ca53d58df4447368aa414b93ce746011f9c3a1d9f11653065ed` |
 | Algorithm driver pins | `abf0454ba96ab59410ed0ece241d6ef2c0318f9a39925ad0f1cbccdcfcee9045` |
+
+### First run and follow-up protocol
+
+[The first implementation](https://github.com/nazeeh111/Mosaic/commit/c204254e71b0cae8bb49051c64815010f48befe9)
+produced these decisions before the independent grade.
+
+* [Library decisions](results/challenge/libraries.json) and [execution costs](results/challenge/library-costs.json)
+  show zero discoveries among five pairs, even with the function named.
+  This includes three automatic selection failures and a timeout when
+  the entry point was supplied. A separate control mutating real calls
+  from older tests distinguished two pairs. Supplied regressions count
+  only as diagnostics.
+* [Algorithm decisions](results/challenge/algorithms.json) include 19
+  differences, nine searches without a difference and one inconclusive
+  search. Input validity still needs separate scoring.
+
+For a follow-up, trace only the older tests to discover the entry point
+and arguments. Keep the same 128-input limit. Run both automatic and
+named entry points, with no hand-supplied values or case-dependent retries.
+The five original pairs are development evidence for this change.
+Aggregate counts and some library names and function paths in error
+diagnostics were visible to the implementer. The patches, individual
+examples and later input values were withheld.
+
+A separate prospective library panel targets six cases with at most
+two per project and one per function. The selection protocol was frozen
+before search at SHA-256
+`60d41167ef0607795b90b5ada5b49e19f9a6b303c569b7cc18000009875ff50c`.
+Keep project names, repairs, sample inputs and scoring material separate
+from policy development until the next implementation is pinned.
