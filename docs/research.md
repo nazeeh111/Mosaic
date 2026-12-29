@@ -1,6 +1,6 @@
 # Research position
 
-Evidence reviewed through 28 December 2026. Most recent papers below are
+Evidence reviewed through 29 December 2026. Most recent papers below are
 preprints. Their reported results come from different experiments. They
 are design inputs here, never head-to-head Mosaic scores.
 
@@ -194,6 +194,36 @@ no runtime model or guess about whether the new tests would pass.
 An [industrial study of intermittent failures](https://arxiv.org/abs/2612.14604)
 is a useful warning. A few agreeing confirmations give limited evidence
 about a flaky process. Current certifications assume deterministic tests.
+
+## What should adapt after a failure?
+
+[Harnesses That Improve Themselves](https://arxiv.org/abs/2611.22299)
+organizes adaptation around context, control, action interfaces and
+verification. [Test-Time Harness Evolution](https://arxiv.org/abs/2607.08124)
+changes the executable harness during evaluation using model proposals
+and judgments. Mosaic's narrower question is which changes follow
+from stored programs, traces and measurements under a fixed inference
+budget of zero for the recovery step. A person designing a new rule
+after seeing failures is development work, separate from this step.
+
+[Interpreting Coding Agents Through Their Behavioral Trajectories](https://arxiv.org/abs/2611.17440)
+analyzes traces by action type. [TestGRAD](https://arxiv.org/abs/2610.10242)
+seeks tests that help distinguish patches. The [evidence audit](https://arxiv.org/abs/2611.10837)
+motivates keeping the authority for each outcome visible. In our
+[question study](../bench/OBSERVATIONS.md), an agent can donate an input
+without donating its expected output. Reading the original issue supplied
+more useful distinctions on the selected task. The small denominator
+and overlap with the worker's own input prevent a wider conclusion.
+
+[Diagnosing State Validity in Agent-Generated Code](https://arxiv.org/abs/2612.05893)
+shows how accepted programs can retain the wrong state. A useful second
+check can use an implementation with different assumptions. For example,
+explicit Python tuples give a small reference for symbolic Cartesian
+products. [Type-directed repair](https://www.cs.yale.edu/homes/piskac/papers/2015ReinkingPiskacWinston.pdf)
+and [Julia promotion](https://docs.julialang.org/en/v1/manual/conversion-and-promotion/)
+supply precedents for combining operations across representations. The
+[SymPy experiment](../bench/PROMOTION.md) asks if failed implementations
+contain enough evidence to construct such a conversion and use it.
 
 ## Limits on interpretation
 
