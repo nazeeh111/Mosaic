@@ -242,6 +242,11 @@ def parser():
         "--text", action="store_true", help="show the call, answers and ready review commands"
     )
     output.add_argument("--json", action="store_true", help="emit machine-readable observations")
+    output.add_argument(
+        "--review",
+        action="store_true",
+        help="in a terminal, choose a behavior and verify a new test or child task",
+    )
     destination = ch.add_mutually_exclusive_group()
     destination.add_argument("--test", type=Path, help="write one new Python regression test")
     destination.add_argument(
@@ -501,13 +506,22 @@ def main(argv=None):
         if args.action == "challenge":
             from .challenge import challenge, describe
 
+            if args.review:
+                if args.to or args.test or args.accept:
+                    raise ValueError("use --review alone or --accept with --test or --to")
+                if not sys.stdin.isatty() or not sys.stdout.isatty():
+                    raise ValueError(
+                        "--review needs an interactive terminal. Use --json for scripts"
+                    )
             if args.git:
                 result = challenge(args)
             else:
                 with Ledger(args.state) as ledger:
                     result = challenge(args, ledger)
-            if args.text or (not args.json and sys.stdout.isatty()):
-                describe(result)
+            if args.review or args.text or (not args.json and sys.stdout.isatty()):
+                replay = describe(result, args.review)
+                if replay:
+                    return main([*replay[1:], "--text"])
             else:
                 emit(result)
             return 2 if result["status"] == "inconclusive" else 0

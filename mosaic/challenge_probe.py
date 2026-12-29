@@ -42,6 +42,15 @@ def portable(value, depth=0, remaining=None):
     if kind in (list, tuple) and len(value) <= 128:
         parts = [portable(x, depth + 1, remaining) for x in value]
         return parts if kind is list else {"tuple": parts}
+    if isinstance(value, tuple) and tuple.__len__(value) <= 128:
+        fields = vars(kind).get("_fields")
+        if (
+            type(fields) is tuple
+            and len(fields) == tuple.__len__(value)
+            and all(type(x) is str and x.isidentifier() for x in fields)
+        ):
+            parts = [portable(x, depth + 1, remaining) for x in tuple.__iter__(value)]
+            return {"record": [kind.__module__ + "." + kind.__qualname__, list(fields), parts]}
     if kind is dict and len(value) <= 128 and all(type(k) is str and len(k) <= 1024 for k in value):
         return {"dict": {k: portable(v, depth + 1, remaining) for k, v in value.items()}}
     raise ValueError

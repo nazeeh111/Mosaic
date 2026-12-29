@@ -252,6 +252,7 @@ def select(cases, rows, examples=()):
     usable = [i for i, values in enumerate(rows) if None not in values]
     profiles = {}
     known = set(map(inputs.key, examples))
+    ordered = inputs.order_hints(examples)
     if not usable:
         return None
     for i in range(len(rows[0])):
@@ -266,6 +267,7 @@ def select(cases, rows, examples=()):
         if len(groups) > 1:
             scores[k] = (
                 inputs.key(cases[k]) not in known,
+                not inputs.conforms(cases[k], ordered),
                 any("raises" in v for v in values) + all("raises" in v for v in values),
                 max(groups.values()),
                 -len(groups),
@@ -306,11 +308,13 @@ def compare(versions, call, functions, supplied, seeds, budget, cost, code, trac
         take([supplied], 1)
     else:
         # Only the older version's tests are available for input mining.
-        name = call.rsplit(":", 1)[1]
-        examples = inputs.examples(versions[0].ws.files, name, functions[0])
+        path, name = call.rsplit(":", 1)
+        first = versions[0]
+        source = first.tree.get(path) or first.ws.files.get(path, (None,))[0]
+        examples = inputs.examples(first.ws.files, name, functions[0], source)
         feed = list(islice(inputs.distinct(chain(seeds, examples)), 96 if traced else 24))
         tokens = islice(inputs.distinct(inputs.edit_tokens([v.tree for v in versions])), 32)
-        stream = inputs.generate(functions, feed, tokens)
+        stream = inputs.generate(functions, feed, tokens, source)
         take(stream, max(1, budget * 3 // 4))
     if not sample:
         raise ValueError("no usable calls, supply --input with a small JSON array")
@@ -360,7 +364,7 @@ def compare(versions, call, functions, supplied, seeds, budget, cost, code, trac
     return statistics, (args, row)
 
 
-def describe(result):
+def describe(result, review=False):
     """Terminal view. All commands preserve the exact input and observed versions."""
     from shlex import join
 
@@ -397,21 +401,39 @@ def describe(result):
         print("All versions below passed the current checks.")
     elif result["basis"] == "change_from_failing_base":
         print("The second version is the failing base. This difference may be intentional.")
-    for c in result["choices"]:
+    if result["basis"] == "git":
+        print("Git revisions are listed in command order.")
+    if result["exception_only"]:
+        print("All versions raised exceptions. Check whether the input is valid.")
+    for index, c in enumerate(result["choices"], 1):
         kind, value = next(iter(c["result"].items()))
         versions = ", ".join(x[:10] for x in c["versions"])
-        print(f"  {versions}  {kind} {native(value)!a}")
+        print(f"  {index}. {versions}  {kind} {native(value)!a}")
     if result["omitted_versions"]:
         print(f"Skipped {result['omitted_versions']} versions at the comparison limit.")
     print("\nCheck the input and intended behavior before recording one answer.")
+    commands = []
     for c in result["choices"]:
         dest = (
             ["--test", f"test_{call}_review.py"]
             if result["basis"] == "git"
-            else ["--to", f".mosaic/review-{c['id'][:8]}"]
+            else ["--to", str(Path(result["replay"][2]) / f"review-{c['id'][:8]}")]
         )
-        print(f"For {c['versions'][0][:10]}")
-        print(join([*result["replay"], "--accept", c["id"], *dest]))
+        commands.append([*result["replay"], "--accept", c["id"], *dest])
+    if not review:
+        for index, command_line in enumerate(commands, 1):
+            print(f"For answer {index}")
+            print(join(command_line))
+        return
+    try:
+        choice = input("Choose a number to review, or press Enter to skip > ").strip()
+        if choice in {str(i) for i in range(1, len(commands) + 1)}:
+            selected = commands[int(choice) - 1]
+            if input(f"Recheck and write {selected[-1]!a}? [y/N] ").strip().lower() in ("y", "yes"):
+                return selected
+    except (EOFError, KeyboardInterrupt):
+        print()
+    print("No test or task created.")
 
 
 def challenge(options, ledger=None):

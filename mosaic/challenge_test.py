@@ -12,28 +12,39 @@ def native(value):
     if isinstance(value, dict):
         if "tuple" in value:
             return tuple(native(x) for x in value["tuple"])
+        if "record" in value:
+            name, fields, parts = value["record"]
+            return {name: dict(zip(fields, map(native, parts), strict=True))}
         return {k: native(v) for k, v in value["dict"].items()}
     return value
 
 
 def render(call, args, expect, depth):
     path, name = call.rsplit(":", 1)
-    kind, value = next(iter(expect.items()))
     # Interpolate only Python literals from the validated JSON protocol.
     return f'''"""Regression test for {name}, from a reviewed difference."""
 
 import importlib
+import json
 import sys
 import unittest
 from pathlib import Path
 
 
 def exact(value):
-    if type(value) in (list, tuple):
-        return type(value), [exact(x) for x in value]
-    if type(value) is dict:
-        return dict, {{k: exact(v) for k, v in value.items()}}
-    return type(value), repr(value)
+    kind = type(value)
+    if kind is list:
+        return [exact(v) for v in value]
+    if kind is tuple:
+        return {{"tuple": [exact(v) for v in value]}}
+    if isinstance(value, tuple) and type(vars(kind).get("_fields")) is tuple:
+        name = kind.__module__ + "." + kind.__qualname__
+        return {{"record": [name, list(kind._fields), [exact(x) for x in tuple.__iter__(value)]]}}
+    if kind is dict and all(type(k) is str for k in value):
+        return {{"dict": {{k: exact(v) for k, v in value.items()}}}}
+    if value is None or kind in (bool, int, float, str):
+        return value
+    raise TypeError("unsupported return type")
 
 
 class TestReviewedBehavior(unittest.TestCase):
@@ -53,13 +64,17 @@ class TestReviewedBehavior(unittest.TestCase):
         self.assertEqual(Path(module.__file__).resolve(), path)
         function = getattr(module, {name!r})
 
-        expected = {(kind, native(value))!r}
+        expected = {expect!r}
         try:
-            actual = ("returns", function(*{args!r}))
+            result = function(*{args!r})
         except Exception as exc:
             cls = type(exc)
-            actual = ("raises", cls.__module__ + "." + cls.__qualname__)
-        self.assertEqual(exact(actual), exact(expected), "reviewed behavior changed")
+            actual = {{"raises": cls.__module__ + "." + cls.__qualname__}}
+        else:
+            actual = {{"returns": exact(result)}}
+        self.assertEqual(json.dumps(actual, sort_keys=True, allow_nan=False),
+                         json.dumps(expected, sort_keys=True, allow_nan=False),
+                         "reviewed behavior changed")
 
 
 if __name__ == "__main__":

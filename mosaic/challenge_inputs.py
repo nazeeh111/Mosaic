@@ -121,25 +121,42 @@ def identify(trees, call):
     return call, [d[call] for d in definitions]
 
 
-def literal(node, name):
-    if not isinstance(node, ast.Call) or node.keywords:
+def literal(node, name, fn=None):
+    if not isinstance(node, ast.Call):
         return
-    fn = node.func
-    if getattr(fn, "attr", None) == name or getattr(fn, "id", None) == name:
-        try:
-            yield arguments([ast.literal_eval(arg) for arg in node.args])
-        except (ValueError, TypeError, RecursionError, OverflowError):
+    target = node.func
+    if getattr(target, "attr", None) != name and getattr(target, "id", None) != name:
+        return
+    args = list(node.args)
+    if node.keywords:
+        if fn is None or len(args) < len(fn.args.posonlyargs):
             return
+        # Normalize only a contiguous sequence of known positional parameters.
+        names = [a.arg for a in fn.args.posonlyargs + fn.args.args]
+        given = {k.arg: k.value for k in node.keywords}
+        rest = names[len(args) : len(args) + len(node.keywords)]
+        if len(given) != len(node.keywords) or set(rest) != given.keys():
+            return
+        args.extend(given[n] for n in rest)
+    try:
+        yield arguments([ast.literal_eval(arg) for arg in args])
+    except (ValueError, TypeError, RecursionError, OverflowError):
+        return
 
 
-def examples(files, name, function=None):
+def examples(files, name, function=None, source=None):
     """Read positional inputs from the older source. Never use expected answers."""
-    if function:
-        for line in (ast.get_docstring(function) or "")[:32768].splitlines():
-            if line.lstrip().startswith(">>> "):
-                expr = parse(line.lstrip()[4:])
-                if expr and len(expr.body) == 1 and isinstance(expr.body[0], ast.Expr):
-                    yield from literal(expr.body[0].value, name)
+    # Usage examples also occur in module comments and after definitions.
+    if source is None and function:
+        source = ast.get_docstring(function) or ""
+    if isinstance(source, bytes):
+        source = source.decode(errors="replace")
+    for line in (source or "")[:262144].splitlines():
+        line = line.lstrip(" \t#")
+        if line.startswith(">>> "):
+            expr = parse(line[4:])
+            if expr and len(expr.body) == 1 and isinstance(expr.body[0], ast.Expr):
+                yield from literal(expr.body[0].value, name, function)
     count = 0
     for path, (data, _) in sorted(files.items()):
         if not path.endswith(".py") or "test" not in path.lower() or len(data) > 262144:
@@ -150,11 +167,9 @@ def examples(files, name, function=None):
         module = parse(data)
         if not module:
             continue
-        calls = (
-            node for node in ast.walk(module) if isinstance(node, ast.Call) and not node.keywords
-        )
+        calls = (node for node in ast.walk(module) if isinstance(node, ast.Call))
         for node in sorted(calls, key=lambda c: (c.lineno, c.col_offset)):
-            yield from literal(node, name)
+            yield from literal(node, name, function)
 
 
 def distinct(items):
@@ -425,6 +440,8 @@ def variations(args, tokens, other, rng):
     def vary(x, y):
         if isinstance(x, list):
             for index, item in enumerate(x[:8]):
+                yield x[:index] + [item, item] + x[index + 1 :]
+                yield x[:index] + [item, item, item] + x[index + 1 :]
                 for value in islice(vary(item, None), 6):
                     yield x[:index] + [value] + x[index + 1 :]
         elif isinstance(x, str):
@@ -507,7 +524,57 @@ def around_examples(seeds, tokens):
     )
 
 
-def generate(functions, seeds, tokens=()):
+def order_hints(examples):
+    """Infer monotone columns from the real inputs. A ranking hint, never a contract."""
+
+    def direction(seq):
+        if not (type(seq) is list and all(type(n) in (int, float, str) for n in seq)):
+            return 0
+        if len({type(n) for n in seq}) != 1 or len(set(seq)) < 2 or len(seq) < 3:
+            return 0
+        return 1 if seq == sorted(seq) else -1 if seq == sorted(seq, reverse=True) else 0
+
+    columns = {}
+    for example in examples:
+        for i, item in enumerate(example):
+            if type(item) is list and len(item) >= 3:
+                columns.setdefault(i, set()).add(direction(item))
+    return {i: 1 in dirs for i, dirs in columns.items() if len(dirs) == 1 and 0 not in dirs}
+
+
+def conforms(args, hints):
+    for pos, ascending in hints.items():
+        if pos >= len(args) or type(args[pos]) is not list:
+            return False
+        try:
+            if args[pos] != sorted(args[pos], reverse=not ascending):
+                return False
+        except TypeError:
+            return False
+    return True
+
+
+def numeric_calls(seeds, source):
+    """Move coordinates together, then cross module constants with other inputs fixed."""
+    examples = [s for s in seeds if any(type(x) in (int, float) for x in s)]
+    if not examples:
+        return
+    constants = [0, 1, -1]
+    module = parse(source) if source else None
+    for n in ast.walk(module) if module else ():
+        if isinstance(n, ast.Constant) and type(n.value) in (int, float) and abs(n.value) <= 4096:
+            constants.extend([n.value, -n.value])
+    for value in islice(distinct(constants), 32):
+        for example in examples[:4]:
+            convert = [type(x) for x in example]
+            for i, kind in enumerate(convert):
+                if kind in (int, float):
+                    yield example[:i] + [kind(value)] + example[i + 1 :]
+            if all(k in (int, float) for k in convert):
+                yield [kind(value) for kind in convert]
+
+
+def generate(functions, seeds, tokens=(), source=None):
     """Interleave observed calls, boundary changes and combinations of arguments."""
     fn = functions[0]
     parameters = fn.args.posonlyargs + fn.args.args
@@ -546,4 +613,6 @@ def generate(functions, seeds, tokens=()):
     if not seeds:
         return distinct(initial)
     variants = iter(around_examples(seeds, tokens))
-    return distinct(chain(seeds[:1], weave(variants, variants, variants, initial)))
+    return distinct(
+        chain(seeds[:1], weave(variants, variants, variants, initial, numeric_calls(seeds, source)))
+    )

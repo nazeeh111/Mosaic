@@ -35,18 +35,19 @@ def snapshot(frame):
     for name in names[n:end]:
         if local[name] is not (fn.__kwdefaults__ or {}).get(name, object()):
             return
-    for flag in (inspect.CO_VARARGS, inspect.CO_VARKEYWORDS):
-        if code.co_flags & flag:
-            if local[names[end]]:
-                return
-            end += 1
+    extra = ()
+    if code.co_flags & inspect.CO_VARARGS:
+        extra = local[names[end]]
+        end += 1
+    if code.co_flags & inspect.CO_VARKEYWORDS and local[names[end]]:
+        return
     args = [local[k] for k in names[:n]]
-    for default in reversed(fn.__defaults__ or ()):
+    for default in reversed(() if extra else fn.__defaults__ or ()):
         if args[-1] is not default:
             break
         args.pop()
     with contextlib.suppress(ValueError, RecursionError, OverflowError):
-        return key(arguments(args))
+        return key(arguments([*args, *extra]))
 
 
 class Calls:

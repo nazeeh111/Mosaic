@@ -7,13 +7,14 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import namedtuple
 from importlib.util import find_spec
 from pathlib import Path
 from unittest.mock import patch
 
 from mosaic import challenge_inputs as inputs
 from mosaic.audit import audit
-from mosaic.challenge import select
+from mosaic.challenge import describe, select
 from mosaic.challenge_probe import portable
 from mosaic.cli import main
 from mosaic.engine import recover
@@ -46,6 +47,16 @@ class Proposals(unittest.TestCase):
         values = ({"returns": 1}, {"returns": 0})
         self.assertEqual(select([[], [9, 4]], [values, values], [[9, 4]]), 1)
 
+    def test_module_examples_normalize_only_contiguous_literals(self):
+        src = (
+            "def add(a, /, b, c=0): return a+b+c\n"
+            "# >>> add(3, c=4, b=5)\n# 12\n# >>> add(3, c=5)\n"
+            "# >>> add(a=2,b=3)\n# >>> add(2,b=other())\n# >>> add(4, 5)\n"
+        )
+        fn = inputs.parse(src).body[0]
+        sample = list(inputs.examples({}, "add", fn, src))
+        self.assertEqual(sample, [[3, 5, 4], [4, 5]])
+
     def test_tried_string_edits_come_from_the_implementation_and_not_new_tests(self):
         base = {"lib.py": "def emit(s): return s.endswith('?')", "test_f.py": ""}
         new = {"lib.py": "def emit(s): return s.endswith('!')", "test_f.py": "emit('secret')"}
@@ -58,12 +69,28 @@ class Proposals(unittest.TestCase):
         self.assertEqual(sample, list(inputs.around_examples(seeds, edits)))
 
     def test_answer_types_and_unsupported_values(self):
+        point = namedtuple("Point", "row col")
+        self.assertNotEqual(portable(point(1, 2)), portable((1, 2)))
+        self.assertEqual(portable(point(1, 2))["record"][1:], [["row", "col"], [1, 2]])
         self.assertNotEqual(inputs.key(portable(1)), inputs.key(portable(True)))
         self.assertNotEqual(portable([[1]]), portable([(1,)]))
         self.assertNotEqual(portable((1,)), portable({"tuple": [1]}))
         for v in (object(), float("inf"), [[]] * 150, [[0] * 100] * 30):
             with self.assertRaises(ValueError):
                 portable(v)
+
+    def test_sorted_inputs_inform_ranking_without_excluding_other_shapes(self):
+        rows = [({"returns": 0}, {"returns": 1})] * 2
+        options = [[[1, 1, 0]], [[0, 2, 2, 5]]]
+        self.assertEqual(select(options, rows, [[[1, 2, 3, 4]]]), 1)
+        self.assertEqual(select(options, rows, [[[1, 2, 3]], [[1, 3, 2]]]), 0)
+        self.assertEqual(select(options[:1], rows[:1], [[[1, 2, 3]]]), 0)
+        self.assertIn([[1, 2, 2, 3]], list(inputs.around_examples([[[1, 2, 3]]], [])))
+
+    def test_cross_numeric_boundaries_without_dropping_correlated_arguments(self):
+        calls = list(inputs.numeric_calls([[64.0, 11, True], [3, 8, 4]], "BOUND = 432"))
+        self.assertIn([432.0, 11, True], calls)
+        self.assertIn([0, 0, 0], calls)
 
     def test_duplicates_cannot_turn_a_weaker_question_into_the_best_split(self):
         # The 2:2 split eliminates at least two behaviors. Duplicate the
@@ -193,6 +220,33 @@ class Workflow(unittest.TestCase):
         result = self.run_cli(*cmd, "--pytest", "test_user.py::test_good", "--budget", "8")
         self.assertEqual(result["trace"]["examples"], 1)
         self.assertNotIn("private-example", json.dumps(result))
+
+    @unittest.skipUnless(find_spec("pytest"), "requires pytest")
+    def test_review_traces_variadic_calls_and_exports_typed_records(self):
+        (self.repo / "test_api.py").write_text(
+            "from sample import grid\ndef test_positive(): assert grid(6, 9).n == 6\n"
+        )
+        for delta in (0, 1):
+            self.commit(
+                "from collections import namedtuple\n"
+                "Row = namedtuple('Row', 'n')\n"
+                "def grid(*args, **options):\n"
+                f"    return Row({delta} if args == (0, 0) else args[0])\n"
+            )
+        result = self.run_cli("challenge", "--git", "HEAD^", "HEAD", "--pytest", ".")
+        self.assertEqual(result["arguments"], [0, 0])
+        test = self.repo / "test_grid_review.py"
+        with contextlib.redirect_stdout(io.StringIO()):
+            for answers in ([""], ["1", ""], ["99"]):
+                with patch("builtins.input", side_effect=answers):
+                    self.assertIsNone(describe(result, review=True))
+            self.assertFalse(test.exists())
+            with patch("builtins.input", side_effect=["2", "y"]):
+                replay = describe(result, review=True)
+        self.assertEqual(replay[-1], test.name)
+        recorded = self.run_cli(*replay[1:])
+        self.assertEqual(recorded["test"]["versions_checked"], 2)
+        self.assertTrue(test.exists())
 
     def test_two_green_repairs_one_review_and_a_clean_recovery(self):
         self.commit("def rate(x): return 0\n")
