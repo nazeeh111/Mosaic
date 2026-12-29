@@ -74,6 +74,97 @@ python3 -B -m bench.stream_replay --compile
 python3 -B -m bench.stream_replay
 ```
 
+## What survived independent checks
+
+The two versions came from **one** archived job. The earlier version
+passed five public checks and the terminal passed seven. Both failed
+the upstream Tcl regression and differed from the historical repair
+on 12 of 76 scenarios. The union of the three edits was the only one
+of eight compatible programs to pass the eight checks, pass the Tcl
+regression and match the historical repair on all 76 scenarios. It
+did so twice. We checked the eight program identities separately by
+reapplying the nonoverlapping changes in the recorded Git output.
+
+Every scenario in that comparison began with a prior delivery.
+Inspection of the historical fix suggested testing deletion before
+the first delivery. We wrote down the follow-up before executing it.
+A separate build reproduced the first results. With zero prior
+deliveries we tried streams of three and five items, two delivery
+limits and seven deletion patterns. **The union regressed on 8 of 28
+new scenarios**, twice. The terminal version and base agreed with the
+reference on all 28. This is an exposed follow-up to the
+[original protocol](https://github.com/nazeeh111/Mosaic/tree/e9468989fc99ce866ec15abb749c29d4e0860a6b).
+
+### An executable counterexample
+
+The numbers below identify subsets of three edits. A value of five
+selects the first and third. Seven selects all three. Run the
+[source-free verifier](verify_stream.py) on the
+[recorded observations](results/redis-13338.json.gz).
+
+```sh
+python3 -B -m bench.verify_stream
+python3 -B -m bench.verify_stream --mask 5       # exit 1, prefix-hole
+python3 -B -m bench.verify_stream --mask 7       # exit 1, before-first
+python3 -B -m bench.verify_stream --reference    # exit 0
+```
+
+These commands check recorded results. They run no database. The
+verifier recounts deliveries, comparisons, repetitions, query orders,
+charges, the closest programs and a conflict of minimum size. Native
+compilation, independent source reconstruction and decision replay ran
+locally. The original private build paths inside the record are archival
+metadata. The public commands above replace them for observation replay.
+
+* Deliver two of four entries and delete the first three. The terminal
+  version misses the required unknown lag. The union handles it.
+* Create a group, add three entries and delete the first before any
+  delivery. The terminal version correctly gives lag two. The union
+  reports unknown. Reducing the stream to **two** entries also exposes
+  the discrepancy, with expected lag one. Deleting the sole entry
+  gave lag zero in all three fresh runs. We tried these three lengths.
+
+With the first new discrepancy added to the original eight obligations,
+each of the two conflicting checks passes separately. None of the
+eight tested programs passes both. The terminal version needs just
+the first behavior while preserving its eight passes. The union
+needs just the second. This is a minimum for this finite space only.
+
+### Costs and misses
+
+All times are measured seconds. The two values in each time column
+give elapsed time and CPU time. Validation charges checks on the
+base and relevant inputs, plus two fresh evaluations of any nominee.
+It includes search time. We charged each strategy every program it
+needed, including misses and reduction. Strategies shared observations.
+
+| Strategy | First hit | Extra programs | Search | Through validation |
+| --- | ---: | ---: | ---: | ---: |
+| Terminal | Miss | 0 | 142.86 / 6.04 | 229.11 / 11.91 |
+| Select | Miss | 0 | 185.22 / 8.89 | 313.80 / 17.72 |
+| Adaptive | 1 | 2 | 272.55 / 14.62 | 490.96 / 29.29 |
+| Paired | 1 | 2 | 271.86 / 14.62 | 490.27 / 29.29 |
+| Additive | 1 | 2 | 271.69 / 14.61 | 490.10 / 29.29 |
+| Whole union | 1 | 2 | 272.03 / 14.62 | 490.43 / 29.29 |
+| Random | 2 | 3 | 320.81 / 17.72 | 539.22 / 32.39 |
+| Crossover | 2 | 3 | 320.71 / 17.71 | 539.11 / 32.38 |
+
+All six methods that made proposals found the same union. The simple
+whole union tied adaptive search. Neither selection method succeeded.
+No method satisfied the stronger contract. Generation reported 38 API
+calls and $1.503735. The 410.86-second event span omits any time
+outside the log. Recovery made zero model calls. Machine cost in dollars
+and complete generation latency are unknown.
+
+Of 399.61 seconds for eight public evaluations, 396.80 went to building
+and linking. Two reference executions took 82.86 seconds and nine gate
+executions 385.01. Including preparation, compilation and overhead,
+the first run took 1,348.17 elapsed and 97.13 CPU seconds summed over
+three shell stages. The second checkout took 1,028.82 elapsed and 74.22
+CPU seconds, including eleven evaluations. Diagnosis and three fresh
+witness runs added 194.75 elapsed and 11.80 CPU seconds. Some stages
+overlapped on a shared host. Do not sum the rows as end-to-end latency.
+
 ## A separate comparison before another repair attempt
 
 The original runner has finished. The only passing combination in

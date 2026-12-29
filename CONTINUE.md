@@ -70,11 +70,11 @@ on a newer checkout before drawing conclusions about that version.
 * [Python warnings](bench/STATIC.md) exposed unavailable observations,
   but also flagged executable attempts. Run `python3 -B -m
   bench.static_screen` to check the scheduling tradeoff.
-* [Redis stream lag](bench/STREAM_LAG.md) tests a priced two-state C
-  trajectory. The source and trajectory were pinned and both states
-  imported. A socket-based launch was unavailable locally. The next
-  test uses a private standard-input driver linked to the source, with
-  no listener. Do not count a build or a structural match as a recovery.
+* [Redis stream lag](bench/STREAM_LAG.md) reached the same union with six
+  methods. It passed the first comparison twice but regressed on eight
+  additional scenarios. Run `python3 -B -m bench.verify_stream` to check
+  the evidence. The two-check conflict covers the eight recorded programs.
+  Keep the registered extra panel sealed until any new candidate is frozen.
 * [Cross-task ranking](bench/DISTANCE.md) improved early nominations
   with public distance hints. On 184 failed pools the default won
   after eight proposals, 113 to 111. Keep hints optional. A separate
