@@ -15,7 +15,7 @@ from mosaic.workspace import git
 
 from .capture_excerpt import HERE, ID, NAMES, PATH, REV, SOURCE, TAR, cli
 from .evidence import read, require, sha
-from .excerpt_compare import FILE, verify_bytes
+from .excerpt_compare import FILE, verify, verify_bytes
 from .fixtures.substitution_gate import NAMES as CHECKS
 from .fragment_screen import elapsed, now
 from .sources import DATA, source
@@ -61,7 +61,9 @@ def inputs(root):
 
 
 def versions(root):
-    public = read(FILE)["excerpt"]
+    sealed = read(root / "sealed.json" if (root / "sealed.json").exists() else FILE)
+    verify(sealed)
+    public = sealed["excerpt"]
     report_path = root / "excerpt/state/results" / public["report"][:20] / "report.json"
     report = read(report_path)
     require(

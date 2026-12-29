@@ -92,3 +92,131 @@ prefix or suffix is an assumption. Check quoted displays and anchored
 projections independently, including all reported additions. Neither
 failed anchoring nor a command outside this limited syntax establishes
 absence of an earlier edit.
+
+## Result on the archived run
+
+**The version recovered from eight printed lines passed all nine
+mapped upstream tests twice.** The base and the final submission
+each passed eight. Both failed `test_subs_CondSet`. The unmodified
+archive reports the same failure on the submission. The recovered
+version had already appeared inside this real Gemini 3.5 Flash run.
+The gate records `excerpt_match: true` and `new_over_failed_pool: false`.
+
+The submission handles an ordinary numerical substitution. It can still
+confuse a replacement symbol with the variable bound by the set. A
+substitution whose truth follows from the new symbol's assumptions
+illustrates this difference. The earlier implementation removes the
+special case and lets the usual constructor handle it. Applying the
+first literal edit to the pinned source reproduced the entire proposed
+file. Applying the next edit to those bytes reproduced the submission.
+These comparisons used string operations on data, without running the
+agent's shell or Python actions.
+
+| Program | Public checks | Mapped tests after the PR | Same names before the PR |
+| --- | ---: | ---: | ---: |
+| Base | 2/4 | 8/9 | 9/9 |
+| Submitted | 3/4 | 8/9 | 9/9 |
+| Recovered | 4/4 | 9/9 twice | 8/9 |
+| Upstream implementation | 4/4 | 9/9 | 8/9 |
+
+The [upstream change](https://github.com/sympy/sympy/pull/19495)
+revised an existing expectation and added the reported example. The
+old test expected the empty set in one case where the revised test
+expects an interval. Both the historical implementation and the recovered
+program fail the old assertion. They differ in source text. The
+[grade](results/excerpt-grade.json) retains both versions' results.
+
+These are local executions on CPython 3.9.6 using the historical
+SymPy source and mpmath 1.3.0. A [module loader](fixtures/load_version.py)
+asserts the path of the actual candidate module. We called the nine
+named functions from the [upstream test file](https://github.com/sympy/sympy/blob/ec61d9dbc8142121e3224b2c359a27925206ab1f/sympy/sets/tests/test_conditionset.py)
+directly. A tenth function marked as an expected failure was outside
+the archive mapping. No skipped test counts as a pass. The check is
+scoped to this issue and uses neither a full SymPy suite nor an
+official SWE-bench runner.
+
+### How much did the display add?
+
+[The public decisions](results/excerpt-public.json) were published at
+`a577e01` before grading. Selection and all eight search methods missed
+without excerpts. The complete diff provided a single edit, leaving
+only the original program and the submitted tree. With the excerpt
+there was one additional admissible program. Adaptive, paired, additive,
+greedy, evolutionary and random search tried it first. Selection, whole
+unions and repeated support still missed. Deleting the known changed
+conditional in the terminal file produced the identical passing answer.
+That informed baseline needs the location of the exception to remove.
+There is no demonstrated advantage from the order of search here.
+
+| Command path | Public test processes | Independent processes | Total CPU s | Total wall s |
+| --- | ---: | ---: | ---: | ---: |
+| Complete diffs, audit and reproduction | 5 | 0 | 24.48 | 529.51 |
+| Excerpt, audit and certification | 5 | 4 | 44.34 | 1,026.60 |
+
+Both rows include source preparation after download, initialization,
+import and two confirmations. The first also pays for reproducing the
+gap. The second includes 442.85 seconds for the certification command,
+including two fresh evaluations of the proposed bytes. The command
+itself for recovery took 389.34 and 542.55 seconds respectively.
+The original 42 model calls span 329.02 seconds. Total original
+generation time and price are unknown. The trajectory's zero price
+field has no corroborating price entry. All search and checks used
+zero new model calls. Host contention and importing the archived
+package anew on each check contributed to high latency.
+
+The shared positive controls cost an additional 226.25 elapsed and
+9.31 CPU seconds. An initial negative calibration used 117.28 elapsed
+and 4.52 CPU seconds. Checking the earlier expectations separately
+used 389.93 elapsed and 17.45 CPU seconds. The other methods reuse
+the measured query table. The [verifier](verify_excerpt.py) charges
+each the actual checks it would require plus confirmations of its
+answer or the closest witness. It reports their planning CPU separately.
+The informed baseline pays the measured proposal time of the matching
+program. These are replay costs. Only the two rows above ran through
+the full CLI.
+
+### Coverage across the archive
+
+The [screen](results/excerpt-screen.json.gz) covers 95 selected episodes.
+There were 218 matching line requests on the 39 Python traces. Two
+anchored changes survived, on Django 16502 and SymPy 19495. Only the
+latter was absent from that worker's other captured file versions.
+On the 56 multilingual traces none of 297 displays produced an
+anchored change under literal matching. Removing a corroborated
+diagnostic on 273 observations exposed two changes, on Gin 3227 and
+Jekyll 9141. Both appeared in captured diffs. No command from the
+traces was executed. The screen took 2.13 CPU and 21.88 elapsed
+seconds after acquiring inputs. A second reader using line indices
+checked each candidate against the substring implementation.
+
+### Reproduce
+
+No downloads are needed to check the compact records.
+
+```sh
+python3 -B -m bench.excerpt_screen
+python3 -B -m bench.verify_excerpt
+```
+
+For a fresh run use Python 3.11+ for the harness and supply an absolute
+path to the historical interpreter for the checks. The [source pins](excerpt-inputs.json)
+and the [driver](capture_excerpt.py) identify the required inputs.
+Prepare in a fresh disposable environment. Inspect the pinned programs,
+fixture and changes before running them. Retain the same tools and PATH
+throughout. The recovery CLI used `dab8140` and the independent runner
+used `80f63f3`. Use current source for a new measurement in its own folder.
+
+```sh
+python3 -B -m bench.excerpt_screen --sources work/displays
+python3 -B -m bench.capture_excerpt prepare --python /usr/bin/python3
+# Review the extracted source, archived changes and test dependencies.
+python3 -B -m bench.capture_excerpt plain
+python3 -B -m bench.capture_excerpt excerpt
+python3 -B -m bench.excerpt_compare --pack work/conditions --file work/conditions/sealed.json
+python3 -B -m bench.excerpt_grade prepare
+# Review the upstream tests and positive control.
+python3 -B -m bench.excerpt_grade grade
+python3 -B -m bench.excerpt_grade previous
+python3 -B -m bench.verify_excerpt --pack work/conditions \
+  --public work/conditions/sealed.json --file work/conditions/graded.json
+```
