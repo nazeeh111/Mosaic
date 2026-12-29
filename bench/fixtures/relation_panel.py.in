@@ -1,0 +1,227 @@
+"""Small finite extensional comparisons. Run with Python 3.11 -IB gate.py ROOT DEPS."""
+import contextlib
+import itertools
+import json
+import operator
+import pathlib
+import signal
+import sys
+from fractions import Fraction
+
+STATES = ("correct", "wrong", "exception", "unknown")
+counts = {}
+rows = []
+
+
+def checkout():
+    root, deps = map(pathlib.Path, sys.argv[1:])
+    if not all(p.is_absolute() and p.is_dir() for p in (root, deps)):
+        raise ValueError("ROOT and DEPS must be absolute directories")
+    package = (root.resolve() / "sympy")
+    if not (package / "__init__.py").is_file() or package.resolve() != package:
+        raise ValueError("Missing checkout package or unexpected package symlink")
+    sys.path[:0] = [str(root.resolve()), str(deps.resolve())]
+    return package
+
+
+def verify_modules(package):
+    for name, module in tuple(sys.modules.items()):
+        if name == "sympy" or name.startswith("sympy."):
+            source = getattr(module, "__file__", None)
+            if source and not pathlib.Path(source).resolve().is_relative_to(package):
+                raise ImportError("Unexpected module origin: " + name)
+    if pathlib.Path(s.__file__).resolve() != package / "__init__.py":
+        raise ImportError("Wrong SymPy checkout")
+
+
+class SuiteTimeout(TimeoutError):
+    pass
+
+
+def timeout(signum, frame):
+    if signum == signal.SIGPROF:
+        raise SuiteTimeout("comparison suite CPU limit exceeded")
+    raise TimeoutError("probe exceeded time limit")
+
+
+def classify(section, case, api, expected, thunk):
+    row = dict(section=section, case=case, api=api, expected=expected)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 4)
+        value = thunk()
+        if value is True or value is s.S.true:
+            observed = True
+        elif value is False or value is s.S.false:
+            observed = False
+        elif value is None or isinstance(value, s.logic.boolalg.Boolean):
+            observed = None
+            row["unresolved"] = type(value).__name__
+        else:
+            observed = "invalid:" + type(value).__name__
+        row["observed"] = observed
+        row["status"] = ("unknown" if observed is None else
+                         "correct" if observed is expected else "wrong")
+    except SuiteTimeout:
+        raise
+    except Exception as exc:
+        row.update(status="exception", error=type(exc).__name__)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+    counts.setdefault(section, dict.fromkeys(STATES, 0))[row["status"]] += 1
+    rows.append(row)
+
+
+def native(value):
+    if isinstance(value, (tuple, s.Tuple)):
+        return tuple(map(native, value))
+    if isinstance(value, s.Rational):
+        return Fraction(int(value.p), int(value.q))
+    if type(value) is int:
+        return value
+    raise TypeError("non-rational coordinate")
+
+
+def has_elements(expr, expected):
+    if not isinstance(expr, s.Set):
+        return False
+    if expr.is_iterable is not True:
+        return None
+    # Limit consumption independently of the implementation's length.
+    elems = list(itertools.islice(iter(expr), 33))
+    return len(elems) < 33 and frozenset(map(native, elems)) == expected
+
+
+def rewritten(product, expected):
+    result = product.rewrite(s.FiniteSet)
+    if result is s.S.EmptySet or isinstance(result, s.FiniteSet):
+        return has_elements(result, expected)
+    if isinstance(result, s.Set) and has_elements(result, expected) is not False:
+        return None
+    return False
+
+
+def compare(group, case, a, b, x, y):
+    for direction, left, right, p, q in (("forward", a, b, x, y),
+                                          ("reverse", b, a, y, x)):
+        label = case + "/" + direction
+        if group == "square" and case not in {"mask_00", "mask_01", "mask_07",
+                                              "mask_15", "mask_23", "mask_31"}:
+            # Keep exhaustive inclusion, sample the costlier derived APIs.
+            classify(group, label, "is_subset", p <= q, lambda: left.is_subset(right))
+            continue
+        for api, expected in (("is_subset", p <= q), ("is_superset", p >= q),
+                              ("is_proper_subset", p < q), ("is_proper_superset", p > q)):
+            classify(group, label, api, expected, lambda: getattr(left, api)(right))
+        classify(group, label, "Eq", p == q, lambda: s.Eq(left, right))
+        classify(group, label, "Eq.simplify", p == q, lambda: s.Eq(left, right).simplify())
+        # The historical library defines rich comparisons on FiniteSet.
+        if isinstance(left, s.FiniteSet) or isinstance(right, s.FiniteSet):
+            for op in (operator.le, operator.ge, operator.lt, operator.gt):
+                classify("operators", label, op.__name__, op(p, q), lambda: op(left, right))
+        classify("intersection", label, "intersection.elements", True,
+                 lambda: has_elements(left.intersection(right), p & q))
+
+
+def grid(*axes):
+    return frozenset(itertools.product(*axes))
+
+
+def finite(values):
+    return s.FiniteSet(*sorted(values, key=repr))
+
+
+def run():
+    A = (1, 2)
+    B = (-3, 0, 6)
+    C = (5,)
+    quad = tuple(itertools.product(A, A))
+    square = s.ProductSet(finite(A), finite(A))
+    # Exhaust every choice of retained corners, with or without an exterior point.
+    # A hole with unchanged coordinate projections catches projections-only tests.
+    for mask in (15, *(i for i in range(32) if i != 15)):
+        points = frozenset(pt for i, pt in enumerate(quad + ((2, 3),)) if mask & (1 << i))
+        compare("square", "mask_%02d" % mask, square, finite(points), frozenset(quad), points)
+
+    for name, axes in (
+        ("singleton", (C, C)), ("unary", (B,)), ("empty", ((), B)), ("nullary", ()),
+        ("asymmetric", (A, B)), ("triple", (C, A, B)), ("four", (A, C, A, C)),
+        ("fractions", ((Fraction(-3, 2), Fraction(2, 5)), A)),
+        ("repetitions", ((1, 1, 2), (4, 4))), ("tuple_axis", (((1, 2), (3, 4)), C)),
+    ):
+        x = grid(*axes)
+        left = s.ProductSet(*map(finite, axes))
+        compare("shape", name, left, finite(x), x, x)
+        classify("rewrite", name, "rewrite.FiniteSet", True, lambda: rewritten(left, x))
+
+    x = grid(A, B)
+    rectangle = s.ProductSet(finite(A), finite(B))
+    for name, points in (
+        ("missing", x - {(1, 0)}), ("shift", (x - {(2, 6)}) | {(2, 7)}),
+        ("axis_order", grid(B, A)), ("arity", grid(A, B, C)),
+        ("extra_arity", x | {(1, 0, 5)}), ("scalar", x | {1}),
+    ):
+        compare("variants", name, rectangle, finite(points), x, points)
+    compare("variants", "flattened_unary", s.ProductSet(finite(A)), finite(A),
+            grid(A), frozenset(A))
+
+    r = s.ProductSet(s.Range(2, 0, -1), finite(B))
+    nested = s.ProductSet(rectangle, finite(C))
+    z = grid(x, C)
+    for name, left, right, p, q in (
+        ("range_list", r, finite(x), x, x),
+        ("range_axes", r, rectangle, x, x),
+        ("wider", rectangle, s.ProductSet(finite(A + (3,)), finite(B)), x, grid(A + (3,), B)),
+        ("disjoint", rectangle, s.ProductSet(finite(B), finite(A)), x, grid(B, A)),
+        ("nested", nested, finite(z), z, z),
+        ("nested_flat", nested, s.ProductSet(finite(A), finite(B), finite(C)), z, grid(A, B, C)),
+        ("nested_axis", nested, s.ProductSet(finite(x), finite(C)), z, z),
+    ):
+        compare("representations", name, left, right, p, q)
+
+    classify("rewrite", "square", "rewrite.FiniteSet", True,
+             lambda: rewritten(square, frozenset(quad)))
+    classify("rewrite", "range", "rewrite.FiniteSet", True, lambda: rewritten(r, x))
+    classify("rewrite", "nested", "rewrite.FiniteSet", True, lambda: rewritten(nested, z))
+    a, b = finite(A), finite(A + (4,))
+    for api, truth, thunk in (
+        ("scalar.subset", True, lambda: a.is_subset(b)),
+        ("scalar.reverse", False, lambda: b.is_subset(a)),
+        ("scalar.proper", True, lambda: a.is_proper_subset(b)),
+        ("scalar.Eq", False, lambda: s.Eq(a, b)),
+        ("interval.subset", True, lambda: s.Interval(-1, 1).is_subset(s.Interval(-2, 1))),
+        ("interval.Eq", False, lambda: s.Eq(s.Interval.open(0, 1), s.Interval(0, 1))),
+        ("tuple.contains", True, lambda: rectangle.contains((2, -3))),
+        ("tuple.wrong_arity", False, lambda: rectangle.contains((2, -3, 5))),
+        ("algebra.Eq", True, lambda: s.Eq(s.Integer(3)**2, 9)),
+    ):
+        classify("controls", "unchanged", api, truth, thunk)
+
+    # At t=0 these sets coincide, at t=1 they are disjoint. Neither constant
+    # truth value is justified. Keep abstentions visible outside concrete scores.
+    t = s.Symbol("t", integer=True)
+    u = s.ProductSet(s.FiniteSet(t), finite(C))
+    v = s.FiniteSet((0, 5))
+    for api, thunk in (
+        ("is_subset", lambda: u.is_subset(v)), ("is_superset", lambda: u.is_superset(v)),
+        ("Eq", lambda: s.Eq(u, v)), ("Eq.simplify", lambda: s.Eq(u, v).simplify()),
+    ):
+        classify("underdetermined", "depends_on_t", api, None, thunk)
+
+
+if __name__ == "__main__":
+    try:
+        with contextlib.redirect_stdout(sys.stderr):
+            package = checkout()
+            import sympy as s
+            verify_modules(package)
+            signal.signal(signal.SIGALRM, timeout)
+            signal.signal(signal.SIGPROF, timeout)
+            signal.setitimer(signal.ITIMER_PROF, 40)
+            run()
+            signal.setitimer(signal.ITIMER_PROF, 0)
+            verify_modules(package)
+        print(json.dumps(dict(schema=1, origin=str(package), counts=counts, probes=rows),
+                         sort_keys=True, separators=(",", ":")))
+    except Exception as exc:
+        print(json.dumps({"schema": 1, "fatal": type(exc).__name__}))
+        raise

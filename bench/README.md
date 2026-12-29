@@ -250,6 +250,12 @@ A [three-issue PHP follow-up](PHP.md) found no new recovery. The
 reference failed calibration on one issue. Carbon passed local checks
 even in the unsuccessful submitted version, exposing a gap in the tests.
 
+[Redis stream lag](STREAM_LAG.md#what-survived-independent-checks)
+yielded a union that passed the upstream regression and matched the
+reference on 76 scenarios twice. A simple merge tied it. It then
+regressed on eight additional scenarios. The recorded replay isolates
+a minimum two-check conflict across the eight compatible programs.
+
 ## When a fix introduces a regression
 
 Among 145 recent failures, [nine test reports](REGRESSION_STATES.md)

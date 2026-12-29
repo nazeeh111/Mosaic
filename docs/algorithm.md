@@ -66,6 +66,51 @@ candidate must run the tests. Peer imports, contract extensions and
 audits preserve the distinction. This is also why a collection of
 fragments alone cannot prove every original agent failed.
 
+## Joining isolated checks
+
+Consider two commands. One covers the reader and the schema. The
+other covers the writer and the schema. The reader check has passed
+on one worker's snapshot. The writer check has passed on another.
+They may have used different schemas. A union of everything they
+edited could silently replace one of the passing inputs.
+
+For a command with an explicit `isolate` list, [evaluation](../mosaic/execution.py)
+constructs a new checkout with only the listed candidate bytes
+overlaid on the commit. The unlisted files are the same on every
+invocation. Under the task's deterministic execution assumption, two
+snapshots that agree on those bytes give the same command input. This
+property comes from the physical checkout. Neither past correlations
+nor coverage on a particular run establish it.
+
+[The join](../mosaic/factors.py) groups commands by the editable
+locations they cover. For each group keep the observed choices on which
+all its checks passed. An unmeasured check cannot support a choice.
+Join these tables on the edit masks of the files they share, starting
+with the smallest table. Agreement includes the decision to **omit**
+an edit. Thus a worker using the original schema cannot support a
+join with a different schema. Different edit recipes for identical
+content can prevent a join. Command reuse separately compares content.
+Try unchanged files outside these groups first, then choices from
+other high-scoring programs. Check the normal conflicts and path
+requirements before proposing a tree.
+
+Each side and intermediate table retains at most 128 choices during
+combination. Unscoped paths have at most 16 alternative assignments.
+Adaptive search gives this step at most four new programs and at most
+half the proposal budget rounded up. A candidate still has to pass
+the full contract. If no join works, ordinary search can continue.
+A missing join never proves exhaustion. These are standard database
+join and memoization ideas applied to recorded work.
+
+Only `--reuse` enables sharing. A shared answer links directly to the
+earlier command, its recorded outcome, input program and measurement
+identity. [The ledger](../mosaic/ledger.py) checks those links and
+detects contradictory answers across otherwise different programs.
+[Audit](../mosaic/audit.py) checks the replay, cost and fresh
+confirmations. If the same isolated input produces opposite answers
+in certification, the grade is inconclusive. A proposed fix still
+needs a separate acceptance suite.
+
 ## What failure teaches
 
 For each eligible measured mask `m`, `P(m)` is the set of checks it

@@ -49,7 +49,7 @@ def rejection_cover(table):
     }
 
 
-def stronger(spec, extra):
+def stronger(spec, extra, *, isolate=None):
     """Only add independent individual commands. Old names retain their meaning."""
     if not isinstance(extra, dict) or not extra or set(extra) & set(validate_spec(spec)):
         raise ValueError("expected new check names mapped to command arrays")
@@ -58,6 +58,10 @@ def stronger(spec, extra):
         "checks": {**spec.get("checks", {}), **extra},
         "defer": sorted([*spec.get("defer", []), *extra]),
     }
+    if isolate:
+        if not isolate.keys() <= extra.keys():
+            raise ValueError("cannot change the scope of an existing check")
+        combined["isolate"] = {**spec.get("isolate", {}), **isolate}
     validate_spec(combined)
     commands = [*spec.get("checks", {}).values()]
     if "probe" in spec:
@@ -120,7 +124,8 @@ def validate_inherited(ledger, oid, record):
         digest(report) != origin["report"]
         or report["base"] != ws.revision
         or report["task"] != digest([ws.revision, data["spec"]])
-        or stronger(data["spec"], data["added"]) != ws.spec
+        or stronger(data["spec"], data["added"], isolate=(data.get("gate") or {}).get("isolate"))
+        != ws.spec
         or not 0 <= position < len(report["trace"])
     ):
         raise ValueError("inherited evidence has a different source or contract")
@@ -142,19 +147,25 @@ def extend(ledger, report_path, extra, destination, *, gate=None):
     dest = Path(destination).absolute()
     if dest.exists() or dest.is_symlink():
         raise ValueError("extension needs a new state directory")
-    spec = stronger(ledger.ws.spec, extra)
     _, report, _, _ = validated(ledger, report_path)
     parent = digest(report)
     proof = None
+    isolate = {}
     if gate is not None:
         observer, identity, columns = gate
+        scopes = observer.spec.get("isolate", {})
+        if scopes:
+            mapping = gate_names(ledger.ws.names, observer.spec["checks"])
+            isolate = {mapping[n]: paths for n, paths in scopes.items() if mapping[n] in extra}
         proof = {
             "report": parent,
             "fingerprint": identity,
             "added": extra,
             "columns": columns,
             "joined": time.time(),
+            **({"isolate": isolate} if isolate else {}),
         }
+    spec = stronger(ledger.ws.spec, extra, isolate=isolate)
     if report["status"] in {
         "unstable",
         "broken_base",

@@ -27,6 +27,7 @@ CREATE INDEX by_tree ON evidence(tree,fingerprint);
 
 class Ledger:
     def __init__(self, state, repo=None, spec=None, revision="HEAD"):
+        self._scopes = {}
         self.state = Path(state).resolve()
         path = self.state / "mosaic.sqlite3"
         if spec is not None:
@@ -209,14 +210,45 @@ class Ledger:
         if not row:
             return None
         record = json.loads(row[1])
-        if "inherited" in record or "extends" in record:
+        if "inherited" in record or "extends" in record or "shared" in record:
             self.evidence(oid, fingerprint, {"evidence": row[0], "record_digest": digest(record)})
         return row[0], record
+
+    def _scope_conflict(self, oid, fingerprint):
+        """Index opposite answers by the bytes the command could actually see.
+
+        Include other complete programs and earlier recoveries. A later
+        independent verification can contradict a live handoff too.
+        """
+        scopes = self.ws.spec["isolate"]
+        last, index = self._scopes.get(fingerprint, (0, {}))
+        for seq, key, raw in self.db.execute(
+            "SELECT seq,tree,record FROM evidence WHERE seq>? AND fingerprint=? ORDER BY seq",
+            (last, fingerprint),
+        ):
+            last = seq
+            rec = json.loads(raw)
+            if rec["passed"] is None:
+                continue
+            tree = self.tree(key)
+            source = {"evidence": seq, "tree": key, "record_digest": digest(rec)}
+            for name in scopes.keys() & rec["checks"].keys():
+                identity = name, digest({p: tree[p] for p in scopes[name]})
+                index.setdefault(identity, {}).setdefault(rec["checks"][name], source)
+        self._scopes[fingerprint] = last, index
+        tree = self.tree(oid)
+        for name, paths in sorted(scopes.items()):
+            pair = index.get((name, digest({p: tree[p] for p in paths})), {})
+            if True in pair and False in pair:
+                return {"scope": name, **pair[False], "against": pair[True]}
+        return None
 
     def contradiction(self, oid, fingerprint, passed, unknown=0):
         """Find opposing measurements even when this row deferred their check."""
         if passed is None:
             return None
+        if self.ws.spec.get("isolate") and (conflict := self._scope_conflict(oid, fingerprint)):
+            return conflict
         known, pending = passed, unknown
         sources = []
         for seq, data in self.db.execute(
@@ -307,19 +339,62 @@ class Ledger:
             raise ValueError("corrupted prior report")
         return result
 
+    def _record(self, oid, fingerprint, event):
+        row = self.db.execute(
+            "SELECT record FROM evidence WHERE seq=? AND tree=? AND fingerprint=?",
+            (event["evidence"], oid, fingerprint),
+        ).fetchone()
+        if row is None:
+            raise ValueError("missing evidence or different measurement identity")
+        record = json.loads(row[0])
+        if digest(record) != event["record_digest"]:
+            raise ValueError("evidence mismatch: record bytes")
+        return record
+
+    def _check_shared(self, oid, fingerprint, seq, record):
+        """A scoped result must cite an earlier real command on identical file bytes."""
+        isolated = self.ws.spec.get("isolate", {})
+        tree = self.tree(oid)
+        executed = {c["check"] for c in record["commands"]}
+        owners = {}
+        for name, link in record["shared"].items():
+            if (
+                name not in isolated
+                or name in executed
+                or type(link["evidence"]) is not int
+                or not 0 < link["evidence"] < seq
+            ):
+                raise ValueError("invalid scoped observation")
+            origin = link["tree"], link["evidence"], link["record_digest"]
+            if origin not in owners:
+                owners[origin] = (
+                    self.tree(link["tree"]),
+                    self._record(link["tree"], fingerprint, link),
+                )
+            original, row = owners[origin]
+            actual = [c for c in row["commands"] if c["check"] == name]
+            value = record["checks"].get(name)
+            if (
+                len(actual) != 1
+                or row["passed"] is None
+                or name in row.get("shared", {})
+                or type(value) is not bool
+                or row["checks"].get(name) is not value
+                or actual[0]["status"] != "exit"
+                or type(actual[0]["exit"]) is not int
+                or actual[0]["exit"] != int(not value)
+                or any(tree[p] != original[p] for p in isolated[name])
+                or actual[0].get("scope") != digest({p: tree[p] for p in isolated[name]})
+            ):
+                raise ValueError("scoped command evidence differs from its source")
+
     def evidence(self, oid, fingerprint, event):
         """Verify every link to the initial observation without a recursion limit."""
         latest = child = None
         while True:
-            row = self.db.execute(
-                "SELECT record FROM evidence WHERE seq=? AND tree=? AND fingerprint=?",
-                (event["evidence"], oid, fingerprint),
-            ).fetchone()
-            if row is None:
-                raise ValueError("missing evidence or different measurement identity")
-            record = json.loads(row[0])
-            if digest(record) != event["record_digest"]:
-                raise ValueError("evidence mismatch: record bytes")
+            record = self._record(oid, fingerprint, event)
+            if "shared" in record:
+                self._check_shared(oid, fingerprint, event["evidence"], record)
             if "inherited" in record:
                 from .extension import validate_inherited
 

@@ -188,7 +188,9 @@ def profile(ws, tree, *, fingerprint=None):
     }
 
 
-def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=None, focus=None):
+def evaluate(
+    ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=None, focus=None, scopes=None
+):
     """Execute the contract. Absence of evidence never counts as a failure bit."""
     checks = ws.spec.get("checks", {})
     fingerprint = fingerprint or ws.fingerprint()
@@ -213,15 +215,28 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=Non
             missing = {focus}
         checks = {name: checks[name] for name in missing}
     later = set(ws.spec.get("defer", ())) if lazy else set()
+    isolated = ws.spec.get("isolate", {})
+    shared = {}
     commands.extend((n, checks[n]) for n in sorted(checks, key=lambda n: (n in later, n)))
     for name, cmd in commands:
         if name in later and False in results.values():
             break
-        with ws.checkout(tree) as root:
+        view = tree
+        if name in isolated:
+            # Physically restore all other paths. Coverage alone cannot establish equivalence.
+            part = {p: tree[p] for p in isolated[name]}
+            key = digest(part)
+            if lazy and scopes is not None and (name, key) in scopes:
+                results[name], shared[name] = scopes[name, key]
+                continue
+            view = {**ws.base, **part}
+        with ws.checkout(view) as root:
             info = _checked(ws, fingerprint, root, cmd)
             info["check"] = name
+            if name in isolated:
+                info["scope"] = key
             try:
-                if read_tree(root, ws.base) != tree:
+                if read_tree(root, ws.base) != view:
                     raise ValueError("checker modified an editable source")
                 if info["status"] != "exit":
                     raise ValueError(f"command {info['status']}")
@@ -253,6 +268,8 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=Non
             break
     passed = None if error else sum(1 << i for i, n in enumerate(ws.names) if results.get(n))
     unknown = 0 if error else sum(1 << i for i, n in enumerate(ws.names) if n not in results)
+    if shared:
+        ws.require_fingerprint(fingerprint)
     return {
         "passed": passed,
         "unknown": unknown,
@@ -264,6 +281,7 @@ def evaluate(ws, tree, *, patch=None, lazy=False, observed=None, fingerprint=Non
             else {}
         ),
         "commands": evidence,
+        **({"shared": shared} if shared else {}),
         "elapsed": time.monotonic() - start,
     }
 
@@ -464,8 +482,9 @@ def capture(
                 "requires": ws.spec.get("requires", {}),
                 "resume": task,
             }
-            if "support" in ws.spec:
-                prompt["support"] = ws.spec["support"]
+            for option in ("support", "isolate"):
+                if option in ws.spec:
+                    prompt[option] = ws.spec[option]
             env = {k: os.environ[k] for k in inherit if k in os.environ}
             env.update(
                 MOSAIC_STATE=str(ledger.state),

@@ -49,6 +49,8 @@ def _context():
         raise ValueError("worker-mcp must run inside a Mosaic worker")
     task = _decode(os.environ["MOSAIC_TASK"])
     view = {key: task[key] for key in ("goal", "paths", "checks", "requires")}
+    if "isolate" in task:
+        view["isolate"] = task["isolate"]
     if resume := task.get("resume"):
         view["resume"] = {
             key: resume[key]

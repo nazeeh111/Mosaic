@@ -140,6 +140,7 @@ def validate_spec(spec):
         "checks",
         "probe",
         "requires",
+        "isolate",
         "timeout",
         "epoch",
         "defer",
@@ -194,6 +195,22 @@ def validate_spec(spec):
         names.extend(sorted(spec["checks"]))
         for argv in spec["checks"].values():
             _check_command(argv)
+    if "isolate" in spec:
+        isolated = spec["isolate"]
+        if not isinstance(isolated, dict) or not isolated:
+            raise ValueError("isolate must map individual check names to editable paths")
+        for name, scope in isolated.items():
+            if (
+                name not in spec.get("checks", {})
+                or not isinstance(scope, list)
+                or not scope
+                or not all(isinstance(p, str) for p in scope)
+                or len(set(scope)) != len(scope)
+                or not set(scope) < set(paths)
+            ):
+                raise ValueError("isolate needs a named command and a proper subset of paths")
+        if "probe" not in spec and isolated.keys() == spec["checks"].keys():
+            raise ValueError("keep at least one check on the integrated program")
     if (
         not names
         or not all(isinstance(n, str) and n.strip() for n in names)

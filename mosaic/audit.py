@@ -10,6 +10,7 @@ from . import experience
 from .diagnosis import contributors, labels, refine
 from .edits import bits
 from .engine import checked_profile, handoff, profile_identity, recall, recheck, solve
+from .factors import consistent
 from .fragments import assemble
 from .workspace import canonical, digest
 
@@ -176,6 +177,7 @@ def validated(ledger, path):
         )
     _require(all(_same(masks[s["tree"]], s["mask"]) for s in report["snapshots"]), "donor masks")
     _check_space(report, space, ws.spec)
+    _require(_same(report.get("isolate"), ws.spec.get("isolate")), "isolated checks")
     fresh = {}
 
     def charge(event, raw):
@@ -207,25 +209,75 @@ def validated(ledger, path):
 
         return raw
 
-    def check(obs, key):
+    answers = {}
+
+    def check(obs, key, *, confirmation=False):
         raw = evidence(obs, key)
         charge(obs, raw)
+        if confirmation:
+            _require(
+                not any(k in raw for k in ("shared", "inherited", "extends"))
+                and not raw.get("unknown"),
+                "incomplete confirmation",
+            )
+            if raw["passed"] is not None:
+                expected = ([None] if "probe" in ws.spec else []) + sorted(
+                    ws.spec.get("checks", {})
+                )
+                _require([c["check"] for c in raw["commands"]] == expected, "confirmation commands")
+        if ws.spec.get("isolate"):
+            tree = ledger.tree(key)
+            for name, paths in ws.spec["isolate"].items():
+                scope = digest({p: tree[p] for p in paths})
+                for cmd in raw["commands"]:
+                    if cmd["check"] == name:
+                        _require(cmd.get("scope") == scope, "wrong command scope")
+            if obs.get("passed") is not None:
+                _require(
+                    consistent(answers, ws.spec["isolate"], tree, raw["checks"]),
+                    "unresolved scope disagreement",
+                )
         _require(_same(obs["duration"], 0 if obs["cached"] else raw["elapsed"]), "duration")
         _require(_same(raw.get("unknown", 0), obs.get("unknown", 0)), "deferred checks")
         _require(_same(raw.get("distance"), obs.get("distance")), "distance hint")
         if obs.get("role") == "resolve":
             _require(raw.get("focus") == obs["decision"].get("check"), "resolution scope")
         _require(_same(raw.get("inherited"), obs.get("inherited")), "prior rejection")
+        _require(_same(raw.get("shared"), obs.get("shared")), "shared checks")
+        if raw.get("shared") and not obs["cached"]:
+            _require(obs.get("role") in ("input", "search", "reduce"), "fresh execution required")
+            _require(
+                all(
+                    link["evidence"] in fresh and link["evidence"] < obs["evidence"]
+                    for link in raw["shared"].values()
+                ),
+                "missing command in this search",
+            )
         if obs.get("contradiction"):
             conflict = obs["contradiction"]
-            prior = evidence(conflict, key)
-            other = evidence(conflict["against"], key) if "against" in conflict else raw
-            _require(
-                None not in (prior["passed"], raw["passed"], other["passed"])
-                and (prior["passed"] ^ other["passed"])
-                & ~(prior.get("unknown", 0) | other.get("unknown", 0)),
-                "contradiction",
-            )
+            if "scope" in conflict:
+                name = conflict["scope"]
+                paths = ws.spec.get("isolate", {}).get(name)
+                _require(paths and raw["passed"] is not None, "scope contradiction")
+                tree = ledger.tree(key)
+                for event, expected in ((conflict, False), (conflict["against"], True)):
+                    peer = evidence(event, event["tree"])
+                    other_tree = ledger.tree(event["tree"])
+                    _require(
+                        peer["passed"] is not None
+                        and peer["checks"].get(name) is expected
+                        and all(tree[p] == other_tree[p] for p in paths),
+                        "scope contradiction",
+                    )
+            else:
+                prior = evidence(conflict, key)
+                other = evidence(conflict["against"], key) if "against" in conflict else raw
+                _require(
+                    None not in (prior["passed"], raw["passed"], other["passed"])
+                    and (prior["passed"] ^ other["passed"])
+                    & ~(prior.get("unknown", 0) | other.get("unknown", 0)),
+                    "contradiction",
+                )
             raw = {**raw, "passed": None, "error": "contradictory measurements"}
         _require(all(_same(raw[k], obs[k]) for k in ("passed", "error", "checks")), "verdict")
 
@@ -329,6 +381,7 @@ def validated(ledger, path):
             replay_poll=poll,
             distance=distance,
             preferences=advice,
+            isolate=ws.spec.get("isolate"),
             partial_propagation=report.get("propagation_version") in (2, 3, 4, 5, 6),
             coverage=recorded_coverage if "profiles" in report else None,
             eager_profiles=report.get("profile_plan", "eager") == "eager",
@@ -379,10 +432,13 @@ def validated(ledger, path):
         expected = report.get("tree") or row.get("tree")
         _require(expected and any(t["tree"] == expected for t in trace), "confirmation tree")
         _require(row.get("tree", expected) == expected, "target drift")
-        check(row, expected)
+        check(row, expected, confirmation=True)
         _require(not row["cached"] and row["evidence"] > previous, "confirmation order")
         previous = row["evidence"]
     cost = report["cost"]
+    if "isolate" in ws.spec:
+        shared = sum(len(r.get("shared", {})) for r in trace if not r["cached"])
+        _require(_same(cost.get("shared_checks"), shared), "shared check count")
     _require(_same(cost["recovery_model_calls"], 0), "recovery model calls")
     _require(_same(cost["cache_hits"], sum(row["cached"] for row in trace)), "cache hits")
     _require(_same(cost["test_processes"], sum(n for n, _ in fresh.values())), "test processes")
