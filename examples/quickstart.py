@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -46,7 +47,7 @@ def call(cmd, cwd, expected=0):
     return done.stdout
 
 
-def run(command, root):
+def run(command, root, *, codex_mcp=False):
     repo = root / "sample"
     repo.mkdir()
 
@@ -97,10 +98,30 @@ def run(command, root):
         code = (
             f"from pathlib import Path;Path('pages.py').write_text({attempt!r});raise SystemExit(1)"
         )
+        if codex_mcp:
+            helper = ROOT / "examples/codex_mcp.py"
+            worker = [sys.executable, "-B", helper, str(i), attempt]
+        else:
+            worker = [sys.executable, "-c", code]
         out = mosaic(
-            "run", "--usd", "0", f"worker-{i}", "--", sys.executable, "-c", code, expected=1
+            "run",
+            "--usd",
+            "0",
+            "--interval",
+            "240",
+            "--timeout",
+            "150",
+            f"worker-{i}",
+            "--",
+            *worker,
+            expected=1,
         )
         assert out["exit"] == 1
+        if codex_mcp:
+            assert out["events"] == 1 and not out["skipped"] and not out["samples"], out
+            assert out["start_tree"] == out["terminal"] and out["independent"]
+            assert out["git_history"]["captured"] == 0
+            print(f"Worker {i} reverted its edit. One checkpoint arrived through Codex.")
         if i == 0:
             gap = mosaic("recover", "--budget", "6", expected=1)
             print("First gap", gap["residual"]["missing"])
@@ -120,6 +141,10 @@ def run(command, root):
     )
     receipt = mosaic("certify", folder / "report.json", "--gate", gate)
     assert receipt["new_over_failed_pool"] and len(receipt["confirmations"]) == 2
+    report = json.loads((folder / "report.json").read_bytes())
+    assert report["cross_run_required"] and receipt["contributors"]["minimum_cardinality"]
+    assert set(receipt["contributors"]["by_run"]) == {"worker-0", "worker-1"}
+    (root / "certificate.json").write_text(json.dumps(receipt, indent=2) + "\n")
     assert mosaic("verify", "--patch", folder / "solution.patch")["passed"]
     assert not git("status", "--porcelain")
     git("apply", "--check", str(folder / "solution.patch"))
@@ -134,12 +159,21 @@ def run(command, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--installed", action="store_true", help="exercise mosaic from PATH")
+    parser.add_argument(
+        "--codex-mcp",
+        action="store_true",
+        help="capture two reverted edits via installed Codex and Mosaic, without a model turn",
+    )
     parser.add_argument("--keep", type=Path, help="create this directory and keep the demo")
     options = parser.parse_args()
-    command = ["mosaic"] if options.installed else [sys.executable, "-m", "mosaic"]
+    if options.codex_mcp and not all(shutil.which(cmd) for cmd in ("mosaic", "codex")):
+        parser.error("--codex-mcp requires mosaic and codex on PATH")
+    command = (
+        ["mosaic"] if options.installed or options.codex_mcp else [sys.executable, "-m", "mosaic"]
+    )
     if options.keep:
         options.keep.mkdir(parents=True, exist_ok=False)
-        print("Results", run(command, options.keep.resolve()))
+        print("Results", run(command, options.keep.resolve(), codex_mcp=options.codex_mcp))
     else:
         with tempfile.TemporaryDirectory(prefix="mosaic-demo-") as tmp:
-            run(command, Path(tmp).resolve())
+            run(command, Path(tmp).resolve(), codex_mcp=options.codex_mcp)

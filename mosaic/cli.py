@@ -92,6 +92,7 @@ def parser():
     )
     cp = sub.add_parser("checkpoint", help="save an edit from inside a running agent")
     cp.add_argument("label")
+    sub.add_parser("worker-mcp", help="serve task and checkpoint tools on stdio inside a worker")
     run = sub.add_parser("run", help="launch an explicit command in a fresh monitored repository")
     run.add_argument(
         "--meter", choices=["codex"], help="record turn.completed usage from Codex JSONL"
@@ -401,6 +402,11 @@ def dispatch(args, ledger):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "worker-mcp":
+            from .worker_mcp import serve
+
+            serve()
+            return 0
         if args.action == "checkpoint":
             emit(checkpoint(args.label))
             return 0

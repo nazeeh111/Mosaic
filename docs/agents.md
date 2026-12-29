@@ -60,6 +60,55 @@ A run retains up to 128 intermediate snapshots plus its terminal state.
 Inspect `events`, `samples`, `git_history` and `skipped` in its outcome.
 Each run is local and may also be captured in a separate ledger and imported.
 
+### Give a worker two MCP tools
+
+If the coding client can start a local Model Context Protocol server,
+point it at the installed `mosaic worker-mcp` command. Start that client
+inside `mosaic run` or `mosaic drive`. For example, add this to a
+**worker-specific** Codex configuration, using the absolute path to your
+installation.
+
+```toml
+[mcp_servers.mosaic]
+command = "/path/to/venv/bin/mosaic"
+args = ["worker-mcp"]
+env_vars = ["MOSAIC_ROOT", "MOSAIC_TASK"]
+```
+
+* `mosaic_task({})` returns the goal, editable paths, check names and
+  dependencies. A resumed worker also sees what to fix and preserve,
+  the conflicting checks and the scope of the diagnosis.
+* `mosaic_checkpoint({"label":"before undo"})` queues the current files.
+  It takes no file paths or commands. A successful reply includes the
+  label and a digest. Check the parent's `events` and `skipped` counts
+  to confirm delivery. Each server can queue up to 128 events. The
+  parent applies the combined run limit described above.
+
+The server uses standard input and output. It reads neither the task
+ledger nor private test commands. The task text and labels can still
+be sensitive. A configured client may send tool results to a provider.
+Use a trusted worker in an isolated environment. This tool interface
+does not restrict what the worker itself can read or run.
+
+To test both tools without a model turn, install Mosaic from this
+checkout and put `codex` and `mosaic` on PATH. Run from the Mosaic root.
+
+```sh
+python3 -B examples/quickstart.py --codex-mcp --keep checkpoint-demo
+```
+
+The [scripted worker](../examples/codex_mcp.py) uses a disposable Codex
+home and a disabled local model endpoint. It calls the
+[Codex app server](https://learn.chatgpt.com/docs/app-server) directly.
+The example uses its experimental `mcpServer/tool/call` API, tested with
+Codex CLI 0.180.0-alpha.5.1. Two separate workers change different
+lines, checkpoint, undo the edit and exit with failure. Neither commits.
+The polling interval exceeds the timeout, so only the checkpoints can
+supply the repair. The first search misses the negative count case.
+The second uses both edits, removes a shared regression and passes
+224 pairs twice. Inspect `checkpoint-demo/certificate.json` for the
+independent checks and the smallest set of contributing workers.
+
 ### Commits between samples
 
 A worker can commit an edit and switch away before the next poll.

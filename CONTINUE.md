@@ -34,6 +34,11 @@ and audit its last report before another search or worker launch.
 A task ledger may contain private or discarded code. It does not belong
 in a GitHub issue or a public repository.
 
+With an installed checkout and a compatible Codex CLI, run
+`python3 -B examples/quickstart.py --codex-mcp` to exercise the
+[worker tools](docs/agents.md#give-a-worker-two-mcp-tools).
+It makes no model turn and writes no user configuration.
+
 ## What is established
 
 | Question | Evidence | Decision for the next experiment |
