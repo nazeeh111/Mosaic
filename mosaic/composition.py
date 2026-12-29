@@ -5,6 +5,8 @@ from __future__ import annotations
 import ast
 import itertools
 import re
+import symtable
+import warnings
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
@@ -14,6 +16,7 @@ from .propagation import _parse, _span
 # Bound both syntax work and the code included in the local report.
 MAX_FILE = 32_768
 MAX_PROPOSALS = 48
+BUILTINS = {"len", "range", "sorted", "abs", "sum", "min", "max"}
 
 
 @dataclass(frozen=True)
@@ -24,6 +27,7 @@ class Rule:
     line: int
     start: int
     end: int
+    dependencies: frozenset[str]
 
 
 @dataclass
@@ -32,30 +36,49 @@ class Body:
     mask: int
     line: int
     rules: list[Rule]
+    shadowed: set[str]
 
 
-def _rules(text, fn, body):
+def _symbols(text):
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            return symtable.symtable(text, "<operation>", "exec")
+    except (ValueError, SyntaxError, RecursionError, OverflowError):
+        return None
+
+
+def _writes(scope):
+    # The compiler accounts for imports, exception targets and match captures
+    # which need not contain a Name node in Store context.
+    return {
+        s.get_name()
+        for s in scope.get_symbols()
+        if s.is_assigned() or s.is_imported() or s.is_declared_global() or s.is_nonlocal()
+    }
+
+
+def _reads(guard):
+    # Reparse the detached guard under an empty signature. A comprehension
+    # binds its target only inside its own scope, never in an earlier test.
+    scope = _symbols("def _fragment():\n" + guard)
+    if scope is None:
+        return None
+    todo = scope.get_children()
+    names = set()
+    while todo:
+        current = todo.pop()
+        todo.extend(current.get_children())
+        names.update(
+            s.get_name() for s in current.get_symbols() if s.is_referenced() and s.is_global()
+        )
+    return frozenset(names)
+
+
+def _rules(text, fn, body, indent, shadowed):
     args = {a.arg for a in (*fn.args.posonlyargs, *fn.args.args, *fn.args.kwonlyargs)}
     nodes = list(ast.walk(ast.Module(body=body, type_ignores=[])))
-    if any(
-        isinstance(
-            n,
-            (
-                ast.FunctionDef,
-                ast.AsyncFunctionDef,
-                ast.ClassDef,
-                ast.Lambda,
-                ast.Yield,
-                ast.YieldFrom,
-                ast.NamedExpr,
-            ),
-        )
-        for n in nodes
-    ):
-        return
-    # A comprehension or local assignment can hide the original parameter.
-    bound_names = {n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
-    stable = args - bound_names
+    stable = args - shadowed
     # A leading early return can be moved without taking the other arm.
     # Only take a condition and result that need no earlier assignments.
     for stmt in body[:4]:
@@ -63,19 +86,12 @@ def _rules(text, fn, body):
             break
         if len(stmt.body) == 1 and isinstance(stmt.body[0], ast.Return):
             first = stmt.body[0]
-            term = ast.If(test=stmt.test, body=[first], orelse=[])
-            used = {n.id for n in ast.walk(term) if isinstance(n, ast.Name)}
-            bound = {
-                n.id
-                for child in ast.walk(term)
-                if isinstance(child, ast.comprehension)
-                for n in ast.walk(child.target)
-                if isinstance(n, ast.Name)
-            }
-            if used <= args | bound | {"len", "range", "sorted", "abs", "sum", "min", "max"}:
-                a, _ = _span(text, stmt)
-                _, b = _span(text, first)
-                yield Rule("guard", "", text[a:b], stmt.lineno, a, b)
+            a, _ = _span(text, stmt)
+            _, b = _span(text, first)
+            if b - a <= 512:
+                used = _reads(indent + text[a:b])
+                if used is not None and used <= stable | (BUILTINS - shadowed):
+                    yield Rule("guard", "", text[a:b], stmt.lineno, a, b, used)
         if stmt.orelse:
             break
     for node in nodes:
@@ -95,7 +111,11 @@ def _rules(text, fn, body):
                 arg = node.args[0]
             if isinstance(arg, ast.Name) and arg.id in stable and node.lineno == node.end_lineno:
                 a, b = _span(text, node)
-                yield Rule("normalize", arg.id, text[a:b], node.lineno, a, b)
+                names = {arg.id}
+                if isinstance(call, ast.Name):
+                    names.add(call.id)
+                if not names & shadowed:
+                    yield Rule("normalize", arg.id, text[a:b], node.lineno, a, b, frozenset(names))
         if isinstance(node, ast.Compare) and len(node.ops) == 1:
             rhs = node.comparators[0]
             if not (
@@ -103,6 +123,7 @@ def _rules(text, fn, body):
                 and rhs.id in stable
                 or isinstance(rhs, ast.Constant)
                 and type(rhs.value) is int
+                and rhs.value.bit_length() <= 128
             ):
                 continue
             _, a = _span(text, node.left)
@@ -110,7 +131,13 @@ def _rules(text, fn, body):
             if match := re.fullmatch(r"[ \t]*([<>]=?)[ \t]*", text[a:b]):
                 key = rhs.id if isinstance(rhs, ast.Name) else str(rhs.value)
                 yield Rule(
-                    "bound", key, match[1], node.lineno, a + match.start(1), a + match.end(1)
+                    "bound",
+                    key,
+                    match[1],
+                    node.lineno,
+                    a + match.start(1),
+                    a + match.end(1),
+                    frozenset({key} if isinstance(rhs, ast.Name) else ()),
                 )
 
 
@@ -154,7 +181,7 @@ def _variants(key, host, donor):
     known = {(r.kind, r.key, r.text) for r in host.rules}
     newline = "\r\n" if head.endswith("\r\n") else "\n"
     for r in donor.rules:
-        if (r.kind, r.key, r.text) in known or len(r.text) > 512:
+        if r.dependencies & host.shadowed or (r.kind, r.key, r.text) in known or len(r.text) > 512:
             continue
         if r.kind == "bound":
             for old in host.rules:
@@ -188,13 +215,48 @@ def alternatives(space, snapshots):
             original = _parse(old) if len(old) <= MAX_FILE else None
             bases[path] = {key for key, *_ in _bodies(old, original)} if original else set()
         used.add((path, source))
+        scopes = _symbols(source)
+        if scopes is None:
+            continue
+        bindings = _writes(scopes) & BUILTINS
+        if any(isinstance(n, ast.alias) and n.name == "*" for n in ast.walk(module)):
+            bindings = BUILTINS
         for key, line, fn, body in _bodies(source, module):
             if (old is None and len(module.body) != 1) or (
                 old is not None and key not in bases[path]
             ):
                 continue
-            rules = list(itertools.islice(_rules(source, fn, body), 16))
-            groups[path, key].append(Body(source, mask, line, rules))
+            nested = (
+                ast.FunctionDef,
+                ast.AsyncFunctionDef,
+                ast.ClassDef,
+                ast.Lambda,
+                ast.Yield,
+                ast.YieldFrom,
+                ast.NamedExpr,
+            )
+            nodes = list(ast.walk(ast.Module(body=body, type_ignores=[])))
+            if any(isinstance(n, nested) for n in nodes):
+                continue
+            scopes_for_fn = [
+                s
+                for s in scopes.get_children()
+                if s.get_name() == fn.name
+                and s.get_lineno() == fn.lineno
+                and s.get_type() == "function"
+            ]
+            if len(scopes_for_fn) != 1:
+                continue
+            scope = scopes_for_fn[0]
+            # Older Python versions give comprehensions their own symbol table.
+            targets = {
+                n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+            }
+            shadowed = (
+                bindings | _writes(scope) | targets | (set(scope.get_parameters()) & BUILTINS)
+            )
+            rules = list(itertools.islice(_rules(source, fn, body, key[3], shadowed), 16))
+            groups[path, key].append(Body(source, mask, line, rules, shadowed))
 
     def for_host(path, key, host, peers):
         old = space.base[path]

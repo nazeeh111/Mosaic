@@ -131,11 +131,50 @@ class CompositionTests(unittest.TestCase):
         first = head + "    return text[:3]\n"
         for other in (
             "    return [text.lower() for text in text]\n",
+            "    import os as text\n    return text.lower()\n",
+            "    from os import name as text\n    return text.lower()\n",
+            "    try:\n        return None\n    except ValueError as text:\n        return text.lower()\n",
+            '    match "HEL":\n        case text:\n            return text.lower()\n',
+            '    match {"x":"HEL"}:\n        case {"x":text}:\n            return text.lower()\n',
+            '    match ["HEL"]:\n        case [*text]:\n            return text.lower()\n',
+            "    match {}:\n        case {**text}:\n            return text.lower()\n",
             "    text = text[1:]\n    return text.lower()\n",
             "    def helper(text):\n        return text.lower()\n    return helper(text)\n",
         ):
             with self.subTest(other=other):
                 self.assertFalse(table(first, head + other).compositions)
+
+    def test_detached_guard_uses_the_effective_scope_in_both_implementations(self):
+        header = "def crop(text):\n"
+        guard = header + "    if len(text) == 0:\n        return None\n    return text\n"
+        first = header + "    return text[:3]\n"
+        self.assertTrue(table(first, guard).compositions)
+        for assign in ("len = 3", "import os as len", "from os import name as len"):
+            shadow = header + f"    {assign}\n    return text[:len]\n"
+            self.assertFalse(table(shadow, guard).compositions)
+            self.assertFalse(
+                table(
+                    first, guard.replace("    return text\n", f"    {assign}\n    return text\n")
+                ).compositions
+            )
+        prefix = "len = 3\n"
+        self.assertFalse(
+            table(prefix + first, prefix + guard, prefix + header + "    pass\n").compositions
+        )
+        escaped = (
+            header
+            + "    if text:\n        i = 2\n    if i:\n        return [i for i in text]\n    return text\n"
+        )
+        self.assertFalse(table(first, escaped).compositions)
+        inside = header + "    if text:\n        return [i for i in text]\n    return None\n"
+        self.assertTrue(table(first, inside).compositions)
+
+    def test_oversized_integer_does_not_abort_composition(self):
+        header = "def crop(text):\n"
+        left = header + "    return text[:3]\n"
+        right = header + "    return text < 0x" + "f" * 3600 + "\n"
+        self.assertFalse(table(left, right).compositions)
+        self.assertFalse(table(right, right.replace("<", "<=")).compositions)
 
 
 PROBE = """import json
