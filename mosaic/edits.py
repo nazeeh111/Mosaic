@@ -174,7 +174,13 @@ def _fragments(text, changes):
             module = ast.parse(text)
     except (ValueError, SyntaxError, RecursionError):
         return
-    parents = {node: outer for outer in ast.walk(module) for node in ast.iter_child_nodes(outer)}
+    # Build the parent map in the original breadth-first order with one traversal.
+    parents = {}
+    queue = [module]
+    for parent in queue:
+        for child in ast.iter_child_nodes(parent):
+            parents[child] = parent
+            queue.append(child)
     # Python counts physical CR, LF and CRLF lines. str.splitlines also
     # splits on formfeeds and a handful of other Unicode characters.
     offsets = [0, *(m.end() for m in re.finditer(r"\r\n?|\n", text)), len(text)]
@@ -219,6 +225,7 @@ def _fragments(text, changes):
 def _exchange(snapshots, sources, existing):
     """Pair guards with values witnessed in independent rewrites of one scope."""
     fragments = defaultdict(list)
+    seen = set()
     for tree, changes in zip(snapshots, sources):
         for path in sorted(
             {
@@ -230,6 +237,9 @@ def _exchange(snapshots, sources, existing):
                 and ("return" in e.text or "if " in e.text)
             }
         ):
+            if (path, tree[path]) in seen:
+                continue
+            seen.add((path, tree[path]))
             active = [e for e in changes if e.path == path]
             for edit, owner, guard, value, pos in _fragments(tree[path], active):
                 part = (edit, guard, value, pos)
@@ -291,11 +301,26 @@ class Space:
     ):
         self.base = base
         self.required = requires or {}
+        # A trajectory often changes one file at a time. Align a distinct
+        # version once, retaining every snapshot and its exact edit set.
+        versions = defaultdict(dict)
+
+        def decompose(tree):
+            result = set()
+            for path, text in tree.items():
+                if text == base[path]:
+                    continue
+                column = versions[path]
+                if text not in column:
+                    column[text] = tuple(edits(path, base[path], text))
+                result.update(column[text])
+            return result
+
         sources = []
         for tree in snapshots:
             if tree.keys() != base.keys():
                 raise ValueError("snapshot paths differ from task")
-            sources.append({e for p in base for e in edits(p, base[p], tree[p])})
+            sources.append(decompose(tree))
         unique = sorted(set().union(*sources), key=Edit.key)
         partial = []
         fragments = list(fragments)
@@ -315,7 +340,7 @@ class Space:
                 or any(part[p] == base[p] for p in part)
             ):
                 raise ValueError("invalid excerpt proposal")
-            partial.append({e for p in part for e in edits(p, base[p], part[p])})
+            partial.append(decompose(part))
         # Keep complete-input masks stable. File observations expand the edit
         # vocabulary without supplying an outcome on the unobserved files.
         unique.extend(sorted(set().union(*partial).difference(unique), key=Edit.key))
@@ -408,6 +433,7 @@ class Space:
                     ):
                         self.conflicts[b] |= other
                         self.conflicts[other] |= b
+        self._restricted = sum(b for b, conflicts in self.conflicts.items() if conflicts)
         self.needs = [
             (self.paths[p], self.paths[q]) for p, qs in (requires or {}).items() for q in qs
         ]
@@ -416,7 +442,7 @@ class Space:
         self.needs.extend(
             (b, site["provider"]) for b, site in self.propagated.items() if "provider" in site
         )
-        self.hints = self._dependencies(snapshots, observations)
+        self.hints = self._dependencies(versions, index)
         self._parses = {}
         for mask, tree in zip(self.originals, snapshots):
             if self.render(mask) != tree:
@@ -464,35 +490,42 @@ class Space:
     def drop(self, mask, bit):
         return mask & ~(bit | self.wrappers.get(bit, 0))
 
-    def _dependencies(self, snapshots, fragments):
+    def _dependencies(self, versions, index):
+        # Provider hints require both a new Python binding and a matching
+        # assignment/import/definition inside one edit. Reject edits lacking
+        # the necessary text before parsing a potentially large module.
+        possible = re.compile(r"\b(?:def|class|import|as)\s|\b\w+\s*=(?!=)")
         providers = defaultdict(int)
         existing = {}
-        for path, old in self.base.items():
+        for path, column in versions.items():
             if not path.endswith(".py"):
                 continue
-            known = existing[path] = _bindings(old)
-            for snap, mask in itertools.chain(
-                zip(snapshots, self.originals), zip(fragments, self.fragments)
-            ):
-                if path not in snap or old == snap[path]:
+            for source, changes in column.items():
+                candidates = [e for e in changes if e.text and possible.search(e.text)]
+                if not candidates:
                     continue
-                added = _bindings(snap[path]) - known
-                for bit in bits(mask & self.paths[path]):
-                    for name in added.intersection(re.findall(r"\w+", self.items[bit].text or "")):
-                        text = self.items[bit].text or ""
+                if path not in existing:
+                    existing[path] = _bindings(self.base[path])
+                added = _bindings(source) - existing[path]
+                for edit in candidates:
+                    for name in added.intersection(re.findall(r"\w+", edit.text)):
                         if re.search(
                             r"\b(?:def|class|import|as)\s+"
                             + re.escape(name)
                             + r"\b|\b"
                             + re.escape(name)
                             + r"\s*=(?!=)",
-                            text,
+                            edit.text,
                         ):
-                            providers[name] |= bit
+                            providers[name] |= index[edit]
+        if not providers:
+            return {}
         hints = {}
         for b, e in self.items.items():
-            if e.path not in existing:
+            if not e.path.endswith(".py"):
                 continue
+            if e.path not in existing:
+                existing[e.path] = _bindings(self.base[e.path])
             deps = 0
             for name in re.findall(r"\w+", e.text or ""):
                 if name in existing[e.path]:
@@ -549,7 +582,7 @@ class Space:
     def valid(self, mask: int) -> bool:
         return (
             not mask & ~self.full
-            and not any(self.conflicts[b] & mask for b in bits(mask))
+            and not any(self.conflicts[b] & mask for b in bits(mask & self._restricted))
             and all(not (mask & p) or mask & q for p, q in self.needs)
             and (not self.required or satisfies(self.base, self.render(mask), self.required))
         )
@@ -574,7 +607,9 @@ class Space:
         return left | right
 
     def render(self, mask: int) -> Tree:
-        if mask & ~self.full or any(self.conflicts[b] & mask for b in bits(mask)):
+        if mask & ~self.full or any(
+            self.conflicts[b] & mask for b in bits(mask & self._restricted)
+        ):
             raise ValueError("conflicting edits")
         result = self.base.copy()
         for path, selected in self.paths.items():

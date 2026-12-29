@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import random
 from collections import Counter
+from functools import cached_property
 
 from .diagnosis import explain
 from .edits import Space, bits
@@ -228,19 +229,23 @@ class Planner:
         self.universe, self.complete = space.universe()
         self.initial = None
         self.steps = 0
-        self.fallback = sorted(self.universe, key=_rank)
-        if method == "random":
-            self.rng.shuffle(self.fallback)
-        if method == "whole":
-            self.fallback = list(itertools.islice(_whole(space.originals), 8192))
-        elif method == "consensus":
-            self.fallback = list(itertools.islice(_consensus(space.originals), 8192))
-        elif not self.complete:
-            sample = list(_sample(space, self.rng, 1024))
-            if method == "random":
-                self.fallback = sample + self.fallback
-            else:
-                self.fallback = sorted(set(self.fallback + sample + list(space.items)), key=_rank)
+
+    @cached_property
+    def fallback(self):
+        # Originals and other early answers need no random fallback pool.
+        pool = sorted(self.universe, key=_rank)
+        if self.method == "random":
+            self.rng.shuffle(pool)
+        if self.method == "whole":
+            return list(itertools.islice(_whole(self.space.originals), 8192))
+        if self.method == "consensus":
+            return list(itertools.islice(_consensus(self.space.originals), 8192))
+        if self.complete:
+            return pool
+        sample = list(_sample(self.space, self.rng, 1024))
+        if self.method == "random":
+            return sample + pool
+        return sorted(set(pool + sample + list(self.space.items)), key=_rank)
 
     def exhausted(self, measured):
         return self.complete and set(self.universe).issubset(measured)
@@ -280,6 +285,9 @@ class Planner:
         return None
 
     def choose(self, rows, seen):
+        # Draw the fallback sample before any other use of this RNG.
+        fallback = self.fallback
+
         def eligible(m):
             return m not in seen and self.space.valid(m)
 
@@ -305,7 +313,7 @@ class Planner:
             if exchange:
                 return exchange
         if self.method == "additive":
-            choice = _additive(self.fallback, eligible, _means(rows, self.space))
+            choice = _additive(fallback, eligible, _means(rows, self.space))
             if choice is not None:
                 return choice, {"arm": "additive"}
         # Try a direct signed composition first when every check has a witness.
@@ -319,7 +327,7 @@ class Planner:
                 rows,
                 self.space,
                 eligible,
-                self.fallback,
+                fallback,
                 self.target,
                 self.policy,
                 self.method == "paired",
@@ -335,7 +343,7 @@ class Planner:
             proposal = self._plan(data, eligible)
             if proposal is not None:
                 return proposal
-        for m in self.fallback:
+        for m in fallback:
             if eligible(m):
                 return m, {"arm": "enumerate"}
         return None
