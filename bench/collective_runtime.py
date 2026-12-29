@@ -17,7 +17,10 @@ from pathlib import Path
 from .collective_data import BUILTINS
 from .evidence import require, sha
 
-LIMITS = ["-C", "cache=n", "-W", "fuel=50000000000", "-W", "max-memory-size=134217728"]
+# The largest public arithmetic programs exhaust a 50-billion-instruction
+# allowance before the comparison finishes. Bound the session and each reply.
+FUEL = 50_000_000_000_000
+LIMITS = ["-C", "cache=n", "-W", f"fuel={FUEL}", "-W", "max-memory-size=134217728"]
 
 
 def clock():
@@ -111,7 +114,7 @@ class Runtime:
             def request(data):
                 proc.stdin.write(json.dumps(data).encode() + b"\n")
                 proc.stdin.flush()
-                if not waiter.select(120):
+                if not waiter.select(1800):
                     raise TimeoutError("guest reply")
                 line = proc.stdout.readline(4096)
                 if not line.endswith(b"\n"):
@@ -133,5 +136,5 @@ class Runtime:
                     proc.kill()
                 proc.wait()
                 log.seek(0)
-                error.add_note(log.read(1000).decode(errors="replace"))
+                error.add_note(log.read(4000).decode(errors="replace"))
                 raise

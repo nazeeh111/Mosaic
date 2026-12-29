@@ -38,7 +38,8 @@ programs out of the public evidence.
 * Order extra inputs by the SHA-256 of their compact JSON. Use the base
   examples and first 12 extras for public checks. Reserve up to the next
   128 for a separate grade. Use reference answers and require the right
-  return type. The task measures return values. It does not check all
+  outer return type. Compare sequence elements and dictionary values
+  recursively. Dictionary keys and set members use Python equality. The task measures return values. It does not check all
   side effects, performance or equivalence outside these inputs.
 
 Use task numbers divisible by four for development (20 tasks). Freeze
@@ -116,7 +117,8 @@ python3 -B -m bench.collective transfer work/teams-transfer
 
 The [runner](collective_runtime.py) passes JSON over pipes. Its guest
 receives the Python standard library, an empty environment and no
-network capability. It has a memory limit and an instruction budget.
+network capability. It has a 128 MiB memory limit, a fuel budget of 50 trillion Wasmtime
+units for the whole guest session and a 30-minute timeout per reply.
 A guest failure stops the experiment. Never supply a precompiled Wasm
 cache from another party. Use [independent isolation](../SECURITY.md)
 for untrusted code.
@@ -159,3 +161,82 @@ observations. A separate comparison function rechecks every original
 and public nomination on the complete public and reserved examples
 in two new guests per task. This is an independently implemented
 check on the same host. The reference implementation is shared.
+
+## Corrected development results
+
+The [sealed choices](results/collective-development-public.json.gz)
+and [fresh observations](results/collective-development-grade.json.gz)
+cover 20 tasks. The revised scope checks changed the set of programs
+tried on eight. The number of public passes stayed the same. An
+independent scoring function regenerated all 3,646 program identities
+and checked 288 original, base or proposed programs twice, with
+81,772 example comparisons in all. Every public nomination passed both
+grades. All candidates are from the archived submissions and mechanical
+transformations of them. These are development outcomes.
+
+| Method | Intact teams, 21 | Failed subsets, 19 | Pairs, 840 | Proposals | Wall s | CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Whole combinations | 0 | 0 | 0 | 0 | 55.79 | 3.18 |
+| Consensus | 0 | 0 | 0 | 0 | 54.14 | 3.20 |
+| Greedy | 0 | 0 | 4 | 1,629 | 61.05 | 4.38 |
+| Crossover | 0 | 0 | 2 | 1,633 | 63.80 | 4.66 |
+| Additive | 0 | 0 | 4 | 1,629 | 71.75 | 4.74 |
+| Paired | 0 | 0 | 4 | 1,629 | 69.21 | 4.94 |
+| Adaptive | 0 | 0 | 2 | 1,638 | 89.26 | 6.45 |
+| Propagation | 0 | 0 | 1 | 2,431 | 115.86 | 8.05 |
+| Rebase | 0 | 1 | 0 | 199 | 30.16 | 2.02 |
+| Local edits | 0 | 2 | 12 | 6,950 | 93.79 | 6.40 |
+| Composition | 0 | 4 | 10 | 2,205 | 130.29 | 8.62 |
+
+Of 80 intact teams, 56 already had a public pass and three had too few
+distinct failures. All 21 eligible searches missed. On failed subsets,
+composition missed 15 times. One of its four solutions matched bytes
+from a program outside that subset. On pairs it missed 830 times and
+six successes matched another archived program. Local edits gained seven
+pairs relative to composition and lost five, with nine matches elsewhere
+in the archive. Its twelve accepted pairs came from two tasks. Composition's
+ten came from four. In every solved group some other program in the full
+archive passed both the public and reserved inputs. The comparison
+measures recovery for a particular group. It provides no evidence of a
+previously unsolved task across the whole model collection.
+
+The eleven methods include fresh public replays of best witnesses.
+Propagation produced 273 invalid proposals, included in its total.
+The search used 993.08 seconds of wall time and 68.76 CPU seconds,
+including 147.00 and 11.75 for setup. Reconstruction and grading took
+1,320.94 seconds of wall time and 59.91 CPU seconds. The total for the
+corrected search and grade was 2,314.02 wall seconds and 128.67 CPU
+seconds on a busy host. The earlier development search with the
+superseded rules took 908.39 wall seconds and 65.43 CPU seconds. An
+interruption before the first completed grade produced no receipts
+and its duration is unknown. These numbers exclude that interruption,
+earlier prototyping, downloads and original model inference.
+
+Run the offline checks with
+
+```sh
+python3 -B -m bench.verify_collective \
+  bench/results/collective-development-public.json.gz \
+  bench/results/collective-development-grade.json.gz
+```
+
+The reader rederives group membership from the task and owner pins,
+validates the budget and recorded observations, checks repeated grades
+and rejects per-method times shorter than the trials inside them.
+It cannot verify a wall clock independently or reconstruct source text
+from hashes. Use the grader with the pinned inputs for source replay.
+
+## Resource correction before finishing transfer
+
+The original resource allowance stopped the first transfer attempt
+while evaluating the inputs on task 139. At that point 41 of 48 tasks
+in the whole-combinations baseline had run. No completed method was
+saved. The failed attempt took 375.24 wall seconds and 25.02 CPU
+seconds. A separate attempt on task 139 reproduced the stop. With
+the larger allowance, tasks 139 and 147 both completed their original
+program checks. Keep the algorithms, examples, groups, budgets and
+grade unchanged from `b3c4c0b`. The retry records each completed
+method and task separately so an interruption cannot erase an
+already completed task. Independent method runs can overlap. Add
+their elapsed times as work charged to the comparison and report
+elapsed calendar time separately.
