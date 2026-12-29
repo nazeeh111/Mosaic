@@ -280,6 +280,8 @@ class Space:
         assignments=False,
         simplify=False,
         propagate=False,
+        compose=False,
+        composition_version=2,
         scoped=True,
         fragments=(),
         excerpts=(),
@@ -364,6 +366,19 @@ class Space:
                 index[edit] = bit
                 if len(self.propagated) >= 16:
                     break
+        self.compositions = {}
+        if compose and expand:
+            from .composition import MAX_PROPOSALS
+            from .composition import alternatives as combine
+
+            for edit, site in itertools.islice(
+                combine(self, snapshots, version=composition_version), MAX_PROPOSALS
+            ):
+                if edit not in index:
+                    bit = 1 << len(self.items)
+                    self.items[bit] = edit
+                    self.compositions[bit] = site
+                    index[edit] = bit
         self.full = (1 << len(self.items)) - 1
         self.conflicts = {b: 0 for b in self.items}
         self.paths = defaultdict(int)
@@ -519,6 +534,10 @@ class Space:
         # Simplifications reuse base text. Supporting votes are not donor bytes.
         result = mask & ~sum(self.branches) & ~sum(self.propagated)
         for b in bits(mask):
+            if b in self.compositions:
+                site = self.compositions[b]
+                kept = site["anchor"] & ~site.get("overwritten", 0)
+                result = (result ^ b) | kept | site["origins"]
             for source in self.propagated.get(b, {}).get("origins", ()):
                 result |= source
             rule = self.recipes.get(b) or self.swaps.get(b) or self.assignments.get(b, ())[:2]

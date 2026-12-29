@@ -10,6 +10,7 @@ from dataclasses import asdict
 from . import experience as lessons
 from .analogy import propose as assignment_proposals
 from .branches import propose as branch_proposals
+from .composition import proposals as composition_proposals
 from .diagnosis import contrast, next_check, refine
 from .distance import LIMIT
 from .distance import propose as distance_proposal
@@ -228,10 +229,17 @@ def solve(
                 winner = mask
                 status = "recovered"
                 break
-    if method == "adaptive" and space.fragments and winner is None and attempts < budget:
+    if (
+        method == "adaptive"
+        and (space.fragments or space.compositions)
+        and winner is None
+        and attempts < budget
+    ):
         complete = {m: v for m, v in rows.items() if m not in unknown}
         limit = min(budget, attempts + min(8, (budget + 1) // 2))
-        for mask, why in overlays(space, complete):
+        for mask, why in itertools.chain(
+            overlays(space, complete), composition_proposals(space, complete, target)
+        ):
             if attempts >= limit or expired():
                 break
             if mask in seen or digest(space.render(mask)) in cache:
@@ -491,6 +499,7 @@ def recover(
     coverage=False,
     experience=None,
     propagate=False,
+    compose=False,
 ):
     if repeat < 1:
         raise ValueError("at least one fresh confirmation required")
@@ -498,6 +507,8 @@ def recover(
     ws = ledger.ws
     if type(propagate) is not bool:
         raise ValueError("propagate must be a boolean")
+    if type(compose) is not bool:
+        raise ValueError("compose must be a boolean")
     fingerprint = ws.fingerprint()
     snaps = ledger.snapshots()
     space, masks, unique = assemble(
@@ -506,6 +517,7 @@ def recover(
         assignments=coverage,
         simplify=coverage,
         propagate=propagate,
+        compose=compose,
     )
     observations = []
     partial = {}
@@ -718,6 +730,9 @@ def recover(
         result["cost"]["fragment_queries"] = sum(
             r["decision"].get("arm") == "fragment" and not r["cached"] for r in result["trace"]
         )
+    if compose:
+        result["composition_version"] = 2
+        result["compositions"] = {str(b): site for b, site in space.compositions.items()}
     if propagate:
         result["propagation_version"] = 6
         result["propagated"] = {str(b): site for b, site in space.propagated.items()}

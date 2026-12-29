@@ -129,17 +129,32 @@ def validated(ledger, path):
     )
     simplify = report.get("profile_plan") == "on-demand-v3"
     extended = simplify or report.get("profile_plan") == "on-demand-v2"
+    composition_version = report.get("composition_version")
+    if "compositions" in report or "composition_version" in report:
+        _require(
+            type(composition_version) is int and composition_version in (1, 2),
+            "composition origins",
+        )
     space, masks, pool = assemble(
         ledger,
         report["snapshots"],
         assignments=extended,
         simplify=simplify,
         propagate="propagated" in report,
+        compose="compositions" in report,
+        composition_version=composition_version,
         scoped=report.get("propagation_version") in (3, 4, 5, 6),
         project=report.get("propagation_version") in (4, 5, 6),
         align=report.get("propagation_version") in (5, 6),
         hooks=report.get("propagation_version") == 6,
     )
+    if "compositions" in report or "composition_version" in report:
+        _require(
+            _same(
+                report.get("compositions"), {str(b): site for b, site in space.compositions.items()}
+            ),
+            "composition origins",
+        )
     if "propagated" in report or "propagation_version" in report:
         version = report.get("propagation_version", 1)
         _require(type(version) is int and version in (1, 2, 3, 4, 5, 6), "propagation version")

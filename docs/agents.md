@@ -109,6 +109,11 @@ The second uses both edits, removes a shared regression and passes
 224 pairs twice. Inspect `checkpoint-demo/certificate.json` for the
 independent checks and the smallest set of contributing workers.
 
+For a client using the official TypeScript SDK, try the
+[two-worker handoff](sdk-example.md). The second client starts from
+the verified witness, reads the remaining check and saves another
+revision before reverting both files.
+
 ### Commits between samples
 
 A worker can commit an edit and switch away before the next poll.

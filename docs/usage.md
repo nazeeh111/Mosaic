@@ -212,6 +212,24 @@ proposal is unavailable. Name matching and duplicated conditions can be
 misleading. Keep a separate acceptance check. [The experiments](../bench/PROPAGATION.md)
 preserve an answer that passed the first grade and failed a later one.
 
+### Recover from conflicting function implementations
+
+When two workers wrote different bodies for the same Python function,
+try `mosaic recover --compose --budget 8` or set `"compose": true`
+in a `drive` plan. A worker that mishandles ordinary inputs can still
+have the right response to an empty sequence. Mosaic can keep the
+other worker's implementation and insert that early return. It can
+also reuse a normalization of the same argument or change the
+strictness of a comparison using a bound from a peer.
+
+Open `compositions` in the report for the host implementation, the
+provider of each operation and its original location. The
+[search rules](algorithm.md#combining-competing-function-bodies)
+add complete alternatives to the local search. They require no test
+instrumentation. Each proposed program still has to pass the complete
+contract. Include cases where a new guard could suppress good behavior
+in your independent gate.
+
 ### Use test coverage to choose edits
 
 When an attempt fixes some behaviors and breaks others, try
@@ -364,6 +382,10 @@ and different commands. It must reject the base. It replays every distinct
 recorded input and the proposed tree. A fresh gate failure stops certification.
 It does not influence the sealed search. Review the patch and use your
 usual CI and merge process. Mosaic never applies it to your source checkout.
+
+For a long gate, [give the certification a checkpoint name](certification.md).
+After an interruption you can inspect what finished, reuse completed
+original-input measurements and reconfirm the base and proposed patch.
 
 `audit` reads the original result folder and the same ledger. It checks
 content identifiers, origin records, decisions, candidate bytes and
