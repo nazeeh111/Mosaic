@@ -29,7 +29,9 @@ set. **The original issue also mentions rewriting the product.**
 An advantage here could come from the issue alone. No test of novelty
 or performance on unseen tasks is possible on this example.
 
-Reapply all 18 submissions and match each tree and patch to the
+Of 30 submission archives, 18 met the eligibility and application
+criteria. Retain the other 12 exclusions in the original roster.
+Reapply the 18 and match each tree and patch to the
 [archived measurements](results/expansion.jsonl). The 18 programs
 failed the five-method suite, including five that passed all six public
 checks. Record an unmodified base as well. In fresh processes compare
@@ -72,9 +74,15 @@ had equal totals. Equal totals can hide different failures.
 | Worker type and display | 1 | 3 | 1 | 0 |
 | Other issue expressions | 3 | 13 | 3 | 2 |
 
-The worker supplied a distinction beyond the existing checks. The issue
-also supplied it, and supplied two more. This small comparison gives no
-reason to put archived questions ahead of the issue. It does motivate
+Among pairs with **unequal failure totals**, the worker distinguished
+one extra pair after the raw values. The issue also distinguished it,
+plus two others. Among pairs with **equal failure totals**, perturbations,
+worker questions and issue expressions separated 0, 3 and 12 additional
+pairs after raw values. Of these, one pair was unique to the worker and
+ten to the issue. Neither outcome indicates which program is correct.
+
+This small comparison gives no reason to put archived questions ahead
+of the issue on the unequal-total criterion. It does motivate
 looking at requirements dropped during test writing. In the
 [representation experiment](PROMOTION.md) we check equality and explicit
 conversion against independently specified set semantics. No answer

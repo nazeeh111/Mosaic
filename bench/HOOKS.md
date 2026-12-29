@@ -76,7 +76,8 @@ from multiple workers or an improvement on unseen tasks.
 
 The two moves and the historical implementation produced stable
 observations on two independent checkouts. Exact agreement compares
-complete call outcomes, events and options. It does not measure truth.
+the recorded outcomes, events and four selected option keys when present.
+It does not establish correctness.
 The checks used by the solver missed all three distinctions below.
 
 * An application that already defined `--skip-checks` worked on the

@@ -314,6 +314,22 @@ def main():
     args = p.parse_args()
     data = measure() if args.measure else read_gz(args.file)
     print(data["python"], data["ruff"])
+    if args.file == OUTPUT and not args.measure:
+        pilot = read_gz(RESULTS / "static-pilot.json.gz")
+        summary(pilot)
+        require(
+            all(r["flags"] == pilot["rows"][k]["flags"] for k, r in data["rows"].items()),
+            "warnings changed",
+        )
+        for label, run in (("pilot", pilot), ("final", data)):
+            print(
+                label,
+                "reconstruction",
+                {
+                    unit: round(sum(r["reconstruction"][unit] for r in run["rows"].values()), 2)
+                    for unit in ("seconds", "cpu")
+                },
+            )
     for group, counts in summary(data).items():
         for label, values in counts.items():
             print(group, label, {k: round(x, 2) for k, x in values.items()})

@@ -227,10 +227,18 @@ class ComposedProject(Project):
         self.assertEqual(set(receipt["contributors"]["by_run"]), {"a", "b"})
         self.assertTrue(receipt["contributors"]["minimum_cardinality"])
         self.assertTrue(audit(ledger, earlier / "report.json")["consistent"])
-        bad = json.loads(path.read_bytes())
-        bad["compositions"][str(result["winner"])]["from"] += 1
-        altered = folder.parent / digest(bad)[:20]
-        altered.mkdir()
-        (altered / "report.json").write_text(json.dumps(bad))
-        with self.assertRaisesRegex(ValueError, "composition origins"):
-            audit(ledger, altered / "report.json")
+        for issue in ("line", "version", "source"):
+            with self.subTest(issue=issue):
+                bad = json.loads(path.read_bytes())
+                site = bad["compositions"][str(result["winner"])]
+                if issue == "line":
+                    site["from"] += 1
+                elif issue == "version":
+                    bad["composition_version"] = True
+                else:
+                    site["anchor"] = float(site["anchor"])
+                altered = folder.parent / digest(bad)[:20]
+                altered.mkdir()
+                (altered / "report.json").write_text(json.dumps(bad))
+                with self.assertRaisesRegex(ValueError, "composition origins"):
+                    audit(ledger, altered / "report.json")

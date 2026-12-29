@@ -58,9 +58,18 @@ on a newer checkout before drawing conclusions about that version.
 
 ## Active research
 
-* [Five further Django issues](bench/REBASE.md) test using a different
-  failed attempt as the merge base. Check the protocol and sealed
-  decisions before grading. Preserve the original case list.
+* The [five Django decisions](bench/REBASE.md) and [later four-issue
+  study](bench/ALIGNMENT.md) are closed. Keep their original proposals
+  and denominators. [A rejected selection](bench/HOOKS.md) led to a
+  new rule for an overridden method. One worker supplied all its code.
+* [Unlabelled questions](bench/OBSERVATIONS.md) prompted a
+  [representation experiment](bench/PROMOTION.md). Reproduce the
+  public decisions and repeated grades with `python3 -B -m
+  bench.verify_promotion`. Three different patches passed the public
+  contract. All three failed the independent suite twice.
+* [Python warnings](bench/STATIC.md) exposed unavailable observations,
+  but also flagged executable attempts. Run `python3 -B -m
+  bench.static_screen` to check the scheduling tradeoff.
 * [Redis stream lag](bench/STREAM_LAG.md) tests a priced two-state C
   trajectory. The source and trajectory were pinned and both states
   imported. A socket-based launch was unavailable locally. The next

@@ -9,14 +9,43 @@ from pathlib import Path
 from . import experience
 from .diagnosis import contributors, labels, refine
 from .edits import bits
-from .engine import checked_profile, handoff, recall, recheck, solve
+from .engine import checked_profile, handoff, profile_identity, recall, recheck, solve
 from .fragments import assemble
-from .workspace import digest
+from .workspace import canonical, digest
 
 
 def _require(condition, what):
     if not condition:
         raise ValueError(f"evidence mismatch: {what}")
+
+
+def _same(left, right):
+    """Match persisted JSON, where true, 1 and 1.0 have distinct encodings."""
+    return canonical(left) == canonical(right)
+
+
+def _read(path):
+    def unique(pairs):
+        obj = dict(pairs)
+        _require(len(obj) == len(pairs), "duplicate key")
+        return obj
+
+    return json.loads(Path(path).read_bytes(), object_pairs_hook=unique)
+
+
+def _check_space(report, space, spec):
+    """Rebuild metadata even if the replay never exercises the conflicting edit."""
+    expected = {
+        "edits": {str(b): vars(e) for b, e in space.items.items()},
+        "conflicts": {str(b): c for b, c in space.conflicts.items() if c},
+        "hints": {str(b): c for b, c in space.hints.items()},
+        "wrappers": {str(b): c for b, c in space.wrappers.items()},
+        "inversions": {str(b): pair for b, pair in space.recipes.items()},
+        "exchanges": {str(b): pair for b, pair in space.swaps.items()},
+        "requires": spec.get("requires", {}),
+    }
+    for field, value in expected.items():
+        _require(_same(report.get(field), value), "coordinates" if field == "edits" else field)
 
 
 def _legacy_residual(report, space):
@@ -75,18 +104,26 @@ def validated(ledger, path):
     """Return the exact report, edit space and card that passed the audit."""
     ws = ledger.ws
     folder = Path(path).parent
-    report = json.loads(Path(path).read_bytes())
+    report = _read(path)
     _require(folder.name == digest(report)[:20], "report ID")
+    _require(_same(report.get("version"), 1), "report version")
+    for name in ("budget", "seed"):
+        _require(type(report[name]) is int, name)
+    _require(type(report["reduce"]) is bool, "reduce")
     _require(
         (ws.key, ws.revision, ws.names) == (report["task"], report["base"], report["names"]), "task"
     )
     _require(
         report.get("diagnosis", "v1") in ("v1", "bounds-v2", "selective-v3"), "diagnosis version"
     )
-    _require(report.get("handoff_version", 1) in (1, 2, 3), "handoff version")
+    handoff_version = report.get("handoff_version", 1)
+    _require(type(handoff_version) is int and handoff_version in (1, 2, 3), "handoff version")
     origins = ledger.snapshots()[: len(report["snapshots"])]
     _require(
-        origins == [{k: v for k, v in snap.items() if k != "mask"} for snap in report["snapshots"]],
+        _same(
+            origins,
+            [{k: v for k, v in snap.items() if k != "mask"} for snap in report["snapshots"]],
+        ),
         "origin",
     )
     simplify = report.get("profile_plan") == "on-demand-v3"
@@ -105,31 +142,42 @@ def validated(ledger, path):
     )
     if "compositions" in report or "composition_version" in report:
         _require(
-            report.get("composition_version") == 1
-            and report.get("compositions")
-            == {str(b): site for b, site in space.compositions.items()},
+            _same(report.get("composition_version"), 1)
+            and _same(
+                report.get("compositions"), {str(b): site for b, site in space.compositions.items()}
+            ),
             "composition origins",
         )
-    if "propagated" in report:
-        _require(report.get("propagation_version", 1) in (1, 2, 3, 4, 5, 6), "propagation version")
+    if "propagated" in report or "propagation_version" in report:
+        version = report.get("propagation_version", 1)
+        _require(type(version) is int and version in (1, 2, 3, 4, 5, 6), "propagation version")
         _require(
-            report["propagated"] == {str(b): site for b, site in space.propagated.items()},
+            _same(report.get("propagated"), {str(b): site for b, site in space.propagated.items()}),
             "propagation origins",
         )
     if simplify:
         _require(
-            report.get("branches") == {str(bit): site for bit, site in space.branches.items()},
+            _same(report.get("branches"), {str(bit): site for bit, site in space.branches.items()}),
             "branch support",
         )
     if extended:
         _require(
             "profiles" in report
-            and report["assignments"]
-            == {str(bit): list(data) for bit, data in space.assignments.items()},
+            and _same(
+                report["assignments"], {str(bit): data for bit, data in space.assignments.items()}
+            ),
             "assignment origins",
         )
-    _require(all(masks[s["tree"]] == s["mask"] for s in report["snapshots"]), "donor masks")
-    _require(report["edits"] == {str(b): vars(e) for b, e in space.items.items()}, "coordinates")
+    _require(all(_same(masks[s["tree"]], s["mask"]) for s in report["snapshots"]), "donor masks")
+    _check_space(report, space, ws.spec)
+    fresh = {}
+
+    def charge(event, raw):
+        seq = event["evidence"]
+        _require(type(seq) is int and type(event["cached"]) is bool, "measurement identity")
+        if not event["cached"]:
+            _require(seq not in fresh, "duplicate measurement")
+            fresh[seq] = len(raw["commands"]), raw["elapsed"]
 
     def evidence(obs, key):
         raw = ledger.evidence(key, report["fingerprint"], obs)
@@ -155,11 +203,13 @@ def validated(ledger, path):
 
     def check(obs, key):
         raw = evidence(obs, key)
-        _require(raw.get("unknown", 0) == obs.get("unknown", 0), "deferred checks")
-        _require(raw.get("distance") == obs.get("distance"), "distance hint")
+        charge(obs, raw)
+        _require(_same(obs["duration"], 0 if obs["cached"] else raw["elapsed"]), "duration")
+        _require(_same(raw.get("unknown", 0), obs.get("unknown", 0)), "deferred checks")
+        _require(_same(raw.get("distance"), obs.get("distance")), "distance hint")
         if obs.get("role") == "resolve":
             _require(raw.get("focus") == obs["decision"].get("check"), "resolution scope")
-        _require(raw.get("inherited") == obs.get("inherited"), "prior rejection")
+        _require(_same(raw.get("inherited"), obs.get("inherited")), "prior rejection")
         if obs.get("contradiction"):
             conflict = obs["contradiction"]
             prior = evidence(conflict, key)
@@ -171,11 +221,11 @@ def validated(ledger, path):
                 "contradiction",
             )
             raw = {**raw, "passed": None, "error": "contradictory measurements"}
-        _require(all(raw[k] == obs[k] for k in ("passed", "error", "checks")), "verdict")
+        _require(all(_same(raw[k], obs[k]) for k in ("passed", "error", "checks")), "verdict")
 
     trace = report["trace"]
     distance = ws.spec.get("probe", {}).get("distance", False)
-    _require(report.get("distance_version") == (1 if distance else None), "distance version")
+    _require(_same(report.get("distance_version"), 1 if distance else None), "distance version")
     if distance:
         count = sum(r["decision"].get("arm") == "distance" and not r["cached"] for r in trace)
         _require(report["cost"]["distance_queries"] == count, "distance queries")
@@ -195,6 +245,7 @@ def validated(ledger, path):
         )
     memory = recall(ledger, report.get("carried_from"), space, report["fingerprint"], origins)
     for row in trace:
+        _require(type(row["mask"]) is int, "trace mask")
         if row["role"] == "retained":
             earlier = memory.get(row["mask"])
             _require(
@@ -217,6 +268,7 @@ def validated(ledger, path):
         }
         for key, entry in report["profiles"].items():
             _require(key in eligible, "profile source")
+            charge(entry, ledger.evidence(key, profile_identity(report["fingerprint"]), entry))
             profiles[key] = checked_profile(
                 ledger, report["fingerprint"], key, eligible[key], entry
             )
@@ -283,17 +335,21 @@ def validated(ledger, path):
         _require(used == profiles.keys(), "unused profile")
         _require(next(stream, None) is None, "unused observations")
         for a, b in zip(trace, replay["trace"], strict=True):
-            _require((a["mask"], a["decision"]) == (b["mask"], b["decision"]), "decision")
+            _require(_same((a["mask"], a["decision"]), (b["mask"], b["decision"])), "decision")
         if report["status"] != "unstable":
             for name in (
                 "winner",
+                "first_winner",
+                "first_hit",
                 "residual",
                 "status",
                 "attempts",
+                "universe",
+                "invalid_observations",
                 "exhaustive",
                 "single_deletion_minimal",
             ):
-                _require(replay.get(name) == report.get(name), name)
+                _require(_same(replay.get(name), report.get(name)), name)
     elif report["residual"]:
         _require((report["status"] == "exhausted") == report["exhaustive"], "search scope")
         _legacy_residual(report, space)
@@ -304,7 +360,7 @@ def validated(ledger, path):
         _require(not (folder / "next.json").exists(), "unexpected handoff")
         wanted = recheck(ledger, report)
         if wanted:
-            _require(json.loads((folder / "recheck.json").read_bytes()) == wanted, "recheck")
+            _require(_same(_read(folder / "recheck.json"), wanted), "recheck")
             for row in wanted["programs"]:
                 ledger.tree(row["tree"])
         else:
@@ -312,11 +368,25 @@ def validated(ledger, path):
     chosen = report["winner"]
     if chosen is None and report["residual"]:
         chosen = report["residual"]["witness"]
+    previous = max((r["evidence"] for r in trace), default=0)
     for row in report["confirmations"]:
         expected = report.get("tree") or row.get("tree")
         _require(expected and any(t["tree"] == expected for t in trace), "confirmation tree")
         _require(row.get("tree", expected) == expected, "target drift")
         check(row, expected)
+        _require(not row["cached"] and row["evidence"] > previous, "confirmation order")
+        previous = row["evidence"]
+    cost = report["cost"]
+    _require(_same(cost["recovery_model_calls"], 0), "recovery model calls")
+    _require(_same(cost["cache_hits"], sum(row["cached"] for row in trace)), "cache hits")
+    _require(_same(cost["test_processes"], sum(n for n, _ in fresh.values())), "test processes")
+    _require(
+        type(cost["test_wall_seconds"]) in (int, float)
+        and math.isclose(
+            cost["test_wall_seconds"], math.fsum(t for _, t in fresh.values()), rel_tol=1e-12
+        ),
+        "test time",
+    )
     if chosen is not None:
         _require(space.valid(chosen), "inadmissible result")
         tree = space.render(chosen)
@@ -339,25 +409,23 @@ def validated(ledger, path):
                 report.get("excerpt_match", False) is space.matches_excerpt(tree),
                 "excerpt provenance",
             )
-            _require(
-                not (report.get("excerpt_match") and report["new_over_failed_pool"]),
-                "excerpt novelty",
+            failed = {
+                r["tree"]
+                for r in trace
+                if r["role"] == "input" and r["passed"] not in (None, ws.target)
+            }
+            novel = bool(
+                pool
+                and report["tree"] not in pool
+                and set(pool) - {digest(ws.base)} <= failed
+                and not report.get("excerpt_match")
             )
-            if report["new_over_failed_pool"]:
-                _require(
-                    pool
-                    and report["tree"] not in pool
-                    and set(pool) - {digest(ws.base)}
-                    <= {
-                        r["tree"]
-                        for r in trace
-                        if r["role"] == "input" and r["passed"] not in (None, ws.target)
-                    },
-                    "unsuccessful pool",
-                )
+            _require(
+                report["new_over_failed_pool"] is novel, "unsuccessful pool or excerpt novelty"
+            )
         elif not diagnostic:
-            card = json.loads((folder / "next.json").read_bytes())
-            _require(card == handoff(ledger, report, space), "handoff")
+            card = _read(folder / "next.json")
+            _require(_same(card, handoff(ledger, report, space)), "handoff")
         # Check exact attribution, including the absence of donors for base-only
         # simplifications. Compute necessity independently via the donor sets.
         sources = {

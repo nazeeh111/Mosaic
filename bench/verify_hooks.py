@@ -56,7 +56,7 @@ def run_record(root, stage):
     )
     result = {k: report.get(k) for k in keys}
     result.update(
-        trace=strip_measurements(report, path.parents[1]),
+        trace=strip_measurements(report, path.parents[1], diagnostics=True),
         report=sha(report),
         site=report.get("propagated", {}).get(winner),
         decision=report["trace"][-1]["decision"],
@@ -244,7 +244,14 @@ def check(data):
                     "inheritance",
                 )
             if k == "previous" and i == 3:
-                require(r["passed"] is None and not r["checks"] and r["commands"] == 1, "unknown")
+                require(
+                    r["passed"] is None
+                    and not r["checks"]
+                    and r["commands"] == 1
+                    and r.get("failed_exit") == 2
+                    and r.get("exception") == "SyntaxError",
+                    "missing exception evidence",
+                )
                 continue
             checks = dict.fromkeys(names, True)
             if r["tree"] in ids:

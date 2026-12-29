@@ -133,7 +133,17 @@ def main():
     data = read_gz(args.file)
     base, workers, roster = witnesses(args.data)
     trees = rebuild(base, workers, data["plan"])
-    for label, key in data["plan"]["proposals"].items():
+    expected = read_gz(RESULTS / "promotion-roster.json.gz")
+    evidence = summary(base, trees, roster)
+    require(all(expected[n] == v for n, v in evidence.items()), "changed archive comparison")
+    # The sealed greedy proposal is a whole-file splice from two submitted versions.
+    other = "1909cbdbb340c4dbef2348170eb2f2fb09f24257c0e7679225bbe91b43aa0ecd"
+    relation = "sympy/core/relational.py"
+    combined = {**workers[data["plan"]["route"]["provider"]], relation: workers[other][relation]}
+    extra = data["decisions"]["greedy"]["winner"]
+    require(identity(combined) == extra, "greedy source changed")
+    trees[extra] = combined
+    for label, key in {**data["plan"]["proposals"], "greedy": extra}.items():
         delta = export(base, trees[key])
         require(sha(delta) == data["runs"][key]["patch"], "wrong patch")
         print(label, key, sum(r.get("tree") == key for r in roster.values()), "matches")

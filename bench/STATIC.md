@@ -109,5 +109,5 @@ reconstructed program and patch digest. No submitted source is executed.
 Ruff runs once per issue with proposals. The costs above include
 compilation for each alternative. Reconstructing the historical
 searches took another 1,185.90 elapsed and 44.34 CPU seconds before
-analysis. An earlier pass without caching repeated patch validation
+analysis. An [earlier pass](results/static-pilot.json.gz) without caching repeated patch validation
 took 1,269.15 elapsed and 46.70 CPU seconds for reconstruction.

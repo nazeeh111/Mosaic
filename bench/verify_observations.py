@@ -126,7 +126,18 @@ def check(d):
     original, ids, pairs, bits = coverage(d["scan"]["episodes"])
     panel = original["expanded"]
     inputs = [panel["base"], *ids]
-    require(len(ids) == 18 and panel["all_inputs_failed"], "different pool")
+    setup = d["preparation"]
+    require(
+        len(ids) == 18
+        and len(original["pool"]) == 30
+        and panel["all_inputs_failed"]
+        and setup["roster"] == sha(original["pool"])
+        and setup["base"] == panel["base"]
+        and sorted(setup["inputs"]) == ids
+        and type(setup["seconds"]) in (float, int)
+        and 0 <= setup["seconds"] < float("inf"),
+        "different pool",
+    )
     earlier = {}
     missing = {}
     charges = Counter()
@@ -187,6 +198,7 @@ def main():
         if not args.sources:
             p.error("packing requires the input directory")
         data = {k: folder(args.pack / k) for k in ("forward", "reverse")}
+        data["preparation"] = read(args.pack / "pool.json")
     else:
         data = read_gz(args.file)
     if args.sources:
@@ -206,6 +218,7 @@ def main():
         write(args.file, data)
     print("pairs", dict(sorted(counts.items())))
     print("omitted", missing)
+    print("input preparation seconds", data["preparation"]["seconds"])
     print("process totals", dict(charges))
 
 
