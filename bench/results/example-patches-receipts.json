@@ -1,0 +1,549 @@
+{
+  "git": {
+    "cpu_seconds": 0.47851399999999966,
+    "distinct_pairs": 1105,
+    "wall_seconds": 7.5612912500000675
+  },
+  "live": {
+    "easter-additive": {
+      "bytes": 263,
+      "covered": 3,
+      "cpu_seconds": 0.7056460000000002,
+      "fresh_rows": 2,
+      "limit": 2274,
+      "lost": 15,
+      "receipt_sha256": "7d9df40cb63b72ac126c22be48aa82403e528b11ca8d6e6082ce48b09a5bd377",
+      "report": "40e32c35df8f066067d9d7ea264194c00acfda2d872f26422809cc505b2be753",
+      "revision": "448b0097233c8642fc3041cf0e9e0a9001c97499",
+      "selected": [
+        "3185c043bdac31af7e178f0c34ceb146cfa386096b17aecfde7d7aaded78b104"
+      ],
+      "test_processes": 2,
+      "test_wall_seconds": 2.274120000001858,
+      "wall_seconds": 8.627471291998518,
+      "witness": "a5abc1adf9b368d05631ae597f935b54682daf73f26c5464ddb6714e195df1a7"
+    },
+    "easter-distance": {
+      "bytes": 303,
+      "covered": 5,
+      "cpu_seconds": 0.6828620000000001,
+      "fresh_rows": 2,
+      "limit": 303,
+      "lost": 32,
+      "receipt_sha256": "dbf631a4d4716f786e9d5b273b533ea0bd557d68818ccf764bbb5cd4ce91b1cf",
+      "report": "5bb520ae66edcda2ca7a5a37babfbfb5a2534675284b62d1e0cf529ff6dc2306",
+      "revision": "448b0097233c8642fc3041cf0e9e0a9001c97499",
+      "selected": [
+        "2cef7615ff39d52d44cb381323620298df8c84f3c4050e96100806847c129c81"
+      ],
+      "test_processes": 2,
+      "test_wall_seconds": 3.222128417000931,
+      "wall_seconds": 8.110668458000873,
+      "witness": "4ff82bd9563ee112ad2c6d943a3b3f4b9fe1b426fc25b4423cf9a7dff574be4e"
+    },
+    "jekyll-8771": {
+      "bytes": 2302,
+      "covered": 1,
+      "cpu_seconds": 3.090034,
+      "fresh_rows": 2,
+      "limit": 350686,
+      "lost": 1,
+      "receipt_sha256": "a8f9294096788cfca7fa406a693e69d1358c73ad033930b25abb5a797735d298",
+      "report": "6948459ca7f9ce779822b2c894c1ebef4d26910b89d0f3957d6e079caf924c70",
+      "revision": "448b0097233c8642fc3041cf0e9e0a9001c97499",
+      "selected": [
+        "69f166a2eb053b0431da406e44c92c39332ff08c9bc4818d1dd06ded3145f921"
+      ],
+      "test_processes": 2,
+      "test_wall_seconds": 6.482880083000055,
+      "wall_seconds": 63.60079879099794,
+      "witness": "c1272a717b0063cf23717d43f5c861ff34befced53af633913169f282a07a4ad"
+    }
+  },
+  "packet_sha256": "5f5d9e208fae20759827c0baceac3a70d607b4cee302c9fecffe055f8654a4b7",
+  "panels": {
+    "archive": {
+      "budgets": {
+        "1024": {
+          "current": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "exact": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "greedy": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "ratio": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          }
+        },
+        "256": {
+          "current": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "exact": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "greedy": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "ratio": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          }
+        },
+        "4096": {
+          "current": {
+            "bytes": 3126,
+            "covered": 1,
+            "different": 1,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          },
+          "exact": {
+            "bytes": 2302,
+            "covered": 1,
+            "different": 0,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          },
+          "greedy": {
+            "bytes": 2302,
+            "covered": 1,
+            "different": 0,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          },
+          "ratio": {
+            "bytes": 2302,
+            "covered": 1,
+            "different": 0,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          }
+        },
+        "all": {
+          "current": {
+            "bytes": 3126,
+            "covered": 1,
+            "different": 1,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          },
+          "exact": {
+            "bytes": 2302,
+            "covered": 1,
+            "different": 0,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          },
+          "greedy": {
+            "bytes": 2302,
+            "covered": 1,
+            "different": 0,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          },
+          "ratio": {
+            "bytes": 2302,
+            "covered": 1,
+            "different": 0,
+            "full": 1,
+            "lost": 1,
+            "patches": 1
+          }
+        }
+      },
+      "compare": {
+        "cpu_seconds": 0.0015479999999999938,
+        "wall_seconds": 0.0021396660013124347
+      },
+      "prepare": {
+        "cpu_seconds": 1.6134,
+        "wall_seconds": 36.28487945799861
+      },
+      "selection_cpu_ns": {
+        "current": 22000,
+        "exact": 148000,
+        "greedy": 116000,
+        "ratio": 625000
+      },
+      "totals": {
+        "available": 1,
+        "candidates": 120,
+        "misses": 2,
+        "missing": 2,
+        "useful": 1
+      }
+    },
+    "controlled": {
+      "budgets": {
+        "1024": {
+          "current": {
+            "bytes": 280531,
+            "covered": 1637,
+            "different": 83,
+            "full": 418,
+            "lost": 8368,
+            "patches": 716
+          },
+          "exact": {
+            "bytes": 273436,
+            "covered": 1651,
+            "different": 0,
+            "full": 418,
+            "lost": 8890,
+            "patches": 718
+          },
+          "greedy": {
+            "bytes": 273436,
+            "covered": 1651,
+            "different": 0,
+            "full": 418,
+            "lost": 8890,
+            "patches": 718
+          },
+          "ratio": {
+            "bytes": 274219,
+            "covered": 1650,
+            "different": 7,
+            "full": 418,
+            "lost": 8918,
+            "patches": 725
+          }
+        },
+        "256": {
+          "current": {
+            "bytes": 35324,
+            "covered": 437,
+            "different": 34,
+            "full": 65,
+            "lost": 1953,
+            "patches": 153
+          },
+          "exact": {
+            "bytes": 39235,
+            "covered": 490,
+            "different": 0,
+            "full": 71,
+            "lost": 2531,
+            "patches": 171
+          },
+          "greedy": {
+            "bytes": 39235,
+            "covered": 490,
+            "different": 0,
+            "full": 71,
+            "lost": 2531,
+            "patches": 171
+          },
+          "ratio": {
+            "bytes": 39235,
+            "covered": 490,
+            "different": 0,
+            "full": 71,
+            "lost": 2531,
+            "patches": 171
+          }
+        },
+        "4096": {
+          "current": {
+            "bytes": 376979,
+            "covered": 1831,
+            "different": 72,
+            "full": 523,
+            "lost": 10178,
+            "patches": 858
+          },
+          "exact": {
+            "bytes": 370064,
+            "covered": 1831,
+            "different": 0,
+            "full": 523,
+            "lost": 10654,
+            "patches": 858
+          },
+          "greedy": {
+            "bytes": 370064,
+            "covered": 1831,
+            "different": 0,
+            "full": 523,
+            "lost": 10654,
+            "patches": 858
+          },
+          "ratio": {
+            "bytes": 370915,
+            "covered": 1831,
+            "different": 6,
+            "full": 523,
+            "lost": 10671,
+            "patches": 864
+          }
+        },
+        "all": {
+          "current": {
+            "bytes": 376979,
+            "covered": 1831,
+            "different": 72,
+            "full": 523,
+            "lost": 10178,
+            "patches": 858
+          },
+          "exact": {
+            "bytes": 370064,
+            "covered": 1831,
+            "different": 0,
+            "full": 523,
+            "lost": 10654,
+            "patches": 858
+          },
+          "greedy": {
+            "bytes": 370064,
+            "covered": 1831,
+            "different": 0,
+            "full": 523,
+            "lost": 10654,
+            "patches": 858
+          },
+          "ratio": {
+            "bytes": 370915,
+            "covered": 1831,
+            "different": 6,
+            "full": 523,
+            "lost": 10671,
+            "patches": 864
+          }
+        }
+      },
+      "compare": {
+        "cpu_seconds": 0.23977700000000002,
+        "wall_seconds": 5.875946167005168
+      },
+      "prepare": {
+        "cpu_seconds": 2.7222789999999994,
+        "wall_seconds": 78.52524695800093
+      },
+      "selection_cpu_ns": {
+        "current": 5600000,
+        "exact": 27787000,
+        "greedy": 12477000,
+        "ratio": 31519000
+      },
+      "totals": {
+        "available": 1831,
+        "candidates": 2596,
+        "misses": 1175,
+        "missing": 36918,
+        "useful": 523
+      }
+    },
+    "field": {
+      "budgets": {
+        "1024": {
+          "current": {
+            "bytes": 1228,
+            "covered": 8,
+            "different": 1,
+            "full": 2,
+            "lost": 46,
+            "patches": 2
+          },
+          "exact": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          },
+          "greedy": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          },
+          "ratio": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          }
+        },
+        "256": {
+          "current": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "exact": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "greedy": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          },
+          "ratio": {
+            "bytes": 0,
+            "covered": 0,
+            "different": 0,
+            "full": 0,
+            "lost": 0,
+            "patches": 0
+          }
+        },
+        "4096": {
+          "current": {
+            "bytes": 1228,
+            "covered": 8,
+            "different": 1,
+            "full": 2,
+            "lost": 46,
+            "patches": 2
+          },
+          "exact": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          },
+          "greedy": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          },
+          "ratio": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          }
+        },
+        "all": {
+          "current": {
+            "bytes": 1228,
+            "covered": 8,
+            "different": 1,
+            "full": 2,
+            "lost": 46,
+            "patches": 2
+          },
+          "exact": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          },
+          "greedy": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          },
+          "ratio": {
+            "bytes": 566,
+            "covered": 8,
+            "different": 0,
+            "full": 2,
+            "lost": 47,
+            "patches": 2
+          }
+        }
+      },
+      "compare": {
+        "cpu_seconds": 0.0011120000000000019,
+        "wall_seconds": 0.001771583003574051
+      },
+      "prepare": {
+        "cpu_seconds": 0.5580579999999999,
+        "wall_seconds": 14.241505291000067
+      },
+      "selection_cpu_ns": {
+        "current": 36000,
+        "exact": 137000,
+        "greedy": 39000,
+        "ratio": 81000
+      },
+      "totals": {
+        "available": 8,
+        "candidates": 5,
+        "misses": 5,
+        "missing": 160,
+        "useful": 2
+      }
+    }
+  }
+}
