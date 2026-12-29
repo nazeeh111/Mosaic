@@ -120,6 +120,23 @@ repository issues.
   and recovery use zero inference calls. The timings measure local
   compute and omit commercial prices.
 
+## Correction after the public seal
+
+The [frozen trial](https://github.com/nazeeh111/Mosaic/commit/20e9244d6b8b3a06dafb3bd370cafb4ed6140488)
+and [public decisions](https://github.com/nazeeh111/Mosaic/commit/f125d9bd6da811f0919d610cb27a4319a1a09cb7)
+preceded the first grading attempt. It rechecked four packages and stopped
+at Rich before writing a grade. That run took 208.15 seconds elapsed and
+9.73 seconds of CPU time. The generator for Rich could produce only
+84 distinct inputs. All eight other packages reached 112.
+
+Keep all 84 Rich inputs in their original order. For grading only, append
+the first 28 new sizes given by the radix raised to the unit plus an
+offset. Iterate offsets from 2 through 9, then units 0 through 5, then
+radices 1000 and 1024. This leaves the original 48 public inputs and all
+search decisions unchanged. The [regression test](../tests/test_learned_order.py)
+checks the original 84 by digest and verifies all nine input splits
+without executing the target functions.
+
 ## Reproduction
 
 Run from this revision with Git and Python 3.14. Input files are fetched

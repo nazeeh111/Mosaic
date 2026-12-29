@@ -6,9 +6,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from bench.evidence import sha
 from bench.learned_order import fit, keys, offsets, propose
 from bench.learned_order_check import PANEL, PUBLIC, choice, contributors, identify, tally
-from bench.learned_order_inputs import PINS
+from bench.learned_order_inputs import PINS, examples
 from bench.learned_order_study import checkpoint, resume
 from mosaic.edits import Space
 
@@ -96,6 +97,21 @@ class LearnTests(unittest.TestCase):
             path.write_text(path.read_text().replace("[]", "[1]"))
             with self.assertRaises(ValueError):
                 resume(path, "a")
+
+    def test_full_panel_distinct_inputs_and_frozen_rich_prefix(self):
+        for name in PINS:
+            with self.subTest(name=name):
+                public = examples(name)
+                full = examples(name, grade=True)
+                self.assertEqual(len(public), 48)
+                self.assertEqual(full[:48], public)
+                self.assertEqual(len(full), 112)
+                self.assertEqual(len(set(full)), 112)
+                if name == "rich":
+                    self.assertEqual(
+                        sha(full[:84]),
+                        "273935bf9744b43c3d384152ef27ee42ad262c2c5212b7b753b11bf0e9e05691",
+                    )
 
     def test_disjoint_projects(self):
         refs = json.loads((Path(__file__).resolve().parents[1] / "bench/kernels.json").read_bytes())

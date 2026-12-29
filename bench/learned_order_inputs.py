@@ -11,6 +11,7 @@ import textwrap
 import unicodedata
 import warnings
 from collections.abc import Iterable
+from itertools import product
 from pathlib import Path
 from typing import Optional
 
@@ -58,6 +59,25 @@ def inputs(name, rng):
     raise ValueError(name)
 
 
+def examples(name, *, grade=False):
+    """Generate the complete input split before invoking any target code."""
+    limit = 112 if grade else 48
+    rng = random.Random("ordered:" + name)
+    cases = {}
+    for _ in range(10000):
+        cases[inputs(name, rng)] = None
+        if len(cases) == limit:
+            return list(cases)
+    if name == "rich" and grade:
+        # Keep every original example in order. The frozen sampler has only 84.
+        for offset, unit, radix in product(range(2, 10), range(6), (1000, 1024)):
+            args = radix**unit + offset, ("kB", "MB", "GB", "TB", "PB", "EB"), radix
+            cases[args] = None
+            if len(cases) == limit:
+                return list(cases)
+    raise ValueError(f"insufficient examples for {name}")
+
+
 class Transfer(Kernel):
     def __init__(self, name, *, grade=False):
         item = PINS[name]
@@ -98,19 +118,13 @@ class Transfer(Kernel):
             ]
             self.env["re_range_parts"] = re.compile(ast.literal_eval(assignment.value.args[0]))
         self.reference = function(self.text, self.fn, self.env)
-        rng = random.Random("ordered:" + name)
-        cases = {}
-        for _ in range(10000):
-            args = inputs(name, rng)
-            if args not in cases:
-                result = evaluate(self.reference, args)
-                require(result[0] == "value", "unexpected input failure")
-                cases[args] = result
-                if len(cases) == (112 if grade else 48):
-                    break
-        require(len(cases) == (112 if grade else 48), "insufficient examples")
-        self.public = list(cases.items())[:48]
-        self.private = list(cases.items())[48:]
+        cases = []
+        for args in examples(name, grade=grade):
+            result = evaluate(self.reference, args)
+            require(result[0] == "value", "unexpected input failure")
+            cases.append((args, result))
+        self.public = cases[:48]
+        self.private = cases[48:]
         self.sites = []
         for site in sites(self.text):
             changed = flip(self.text, site)
