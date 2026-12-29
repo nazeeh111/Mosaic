@@ -67,6 +67,10 @@ on a newer checkout before drawing conclusions about that version.
   public decisions and repeated grades with `python3 -B -m
   bench.verify_promotion`. Three different patches passed the public
   contract. All three failed the independent suite twice.
+* The [second SymPy experiment](bench/RELATIONS.md#results) passed five
+  upstream methods twice. The single-provider control tied the selected
+  program. Keep the six losses relative to the historical implementation
+  visible. Recount with `python3 -B -m bench.verify_relations`.
 * [Python warnings](bench/STATIC.md) exposed unavailable observations,
   but also flagged executable attempts. Run `python3 -B -m
   bench.static_screen` to check the scheduling tradeoff.

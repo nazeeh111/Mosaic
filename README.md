@@ -96,9 +96,12 @@ candidate in its edit space. Neither proves the issue impossible.
 | Does past experience help? | On [172 controlled failures](bench/EXPERIENCE.md), learned preferences recovered 101, ordinary search 90. | Counting repeated lines recovered 99 at lower cost. [Exact recurrence](bench/RECURRENCE.md) was rare in real jobs. |
 | How often does search fail? | [Four further Django issues](bench/ALIGNMENT.md) yielded zero accepted solutions across 14 policies. | One case had invalid controls. The later 11292 experiment used a known failure. |
 
-On [SymPy 20438](bench/PROMOTION.md#results), three different new
-patches passed all nine development checks. All three then failed two
-upstream tests twice. Keep an independent acceptance suite.
+On [SymPy 20438](bench/PROMOTION.md#results) all three original
+nominees failed independent tests. A [second experiment](bench/RELATIONS.md#results)
+used those failures and a case-specific adapter. Its selected patch
+passed all five upstream methods twice. On 682 further observations it
+gave 631 correct answers, 51 unresolved and no wrong answers. A simpler
+single-provider repair tied it.
 
 These are separate experiments. They provide no ranking of current
 models or harnesses. Reports distinguish execution time, recorded agent
