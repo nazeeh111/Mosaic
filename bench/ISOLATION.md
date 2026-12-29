@@ -67,3 +67,20 @@ old and new neighboring components. A real migration might need two
 changes to land at once. Unscoped joint checking is essential there.
 Use [the integration guide](../docs/usage.md#reuse-a-check-across-different-programs)
 to decide whether this contract is suitable.
+
+## Frozen choices before scoring the extra examples
+
+The [36 decisions per method](results/isolation-search.json.gz) include
+6,000 checkpoint observations. Five pools already contain a public
+pass. Of the 31 remaining, the scoped policy finds 14 public passes,
+direct first-file copying 13, paired search four and ordinary adaptive
+search two. No other arm finds a new public pass. The scoped policy's
+one additional success over copying comes from its fallback. On 18
+pools a component has no passing observed version.
+
+The canonical JSON digest is
+`6b08a88186546867b55de899c32db810ae52dffa00f8315f6df0c1d2224e43d4`.
+These are search observations. The next step is to check every public
+nomination on the 64 extra examples per component without changing the
+nominations. Generation, caches, traces and the public example masks
+can be checked with `python3 -B -m bench.verify_isolation`.
