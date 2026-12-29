@@ -389,8 +389,15 @@ query by this procedure.
 
 Local measurements are tied to a task and execution fingerprint. Opposing
 verdicts for the same tree and fingerprint invalidate the observation.
-The ledger keeps both records. Offline audit checks identities, source
-coordinates, measured verdicts and exported bytes. A soft deadline
+The ledger keeps both records. Offline audit reconstructs the edit
+coordinates, conflict and dependency maps, verdicts and exported bytes.
+It distinguishes JSON numbers from booleans and rejects duplicate keys.
+Each confirmation needs a separate, later ledger measurement. The
+auditor totals new test processes and their recorded durations, including
+coverage runs. This checks consistency with the local records. External
+billing and the accuracy of the underlying clock remain unverified.
+
+A soft deadline
 uses a monotonic clock. Once expired, every later query also sees it
 expired. Recording the first check that stops work (`deadline_poll`,
 numbered from one, or `null` if none) suffices to replay scheduling
