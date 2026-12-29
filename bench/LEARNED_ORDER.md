@@ -137,6 +137,133 @@ search decisions unchanged. The [regression test](../tests/test_learned_order.py
 checks the original 84 by digest and verifies all nine input splits
 without executing the target functions.
 
+## Held-out results
+
+**The learned ranking recovered 88 of 191 failures (46.1%).** Removing
+the prior recovered 89. The strongest method here used distances with
+no historical training and recovered 97 (50.8%). This evidence supports
+keeping the learned rule experimental.
+
+The 288 training draws produced 255 failed pools, 219 distinct failed
+sources and 81 keys. All nine transfer packages had enough sites. Of
+216 draws, 25 had a passing input. All 25 also passed the reserved
+checks. The remaining 191 pools contained 2,728 distinct worker
+proposals counted within pools. Every accepted recovery exactly
+restored its upstream function. No public winner failed the reserved
+checks. The [grade](results/learned-order-grade.json.gz) is tied to
+the [public choices](results/learned-order-public.json.gz).
+
+“Distinct” takes the first failure for each of 162 faulty sources.
+“First” counts recoveries on the first new proposal. “Multi” requires
+edits from multiple worker histories. Probes count additional programs.
+Times are in seconds for each method across the whole transfer run,
+including shared setup and checks. Learned rows also pay the full
+historical generation cost of 6.27 CPU seconds and 148.16 elapsed
+seconds, plus fitting. The host was shared, so elapsed time varied.
+
+| Search | Recovered | Missed | Distinct | First | Multi | Probes | CPU | Elapsed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Distance | 97 | 94 | 74 | 30 | 48 | 1,075 | 8.65 | 224.15 |
+| Ordinal | 93 | 98 | 71 | 27 | 45 | 1,096 | 8.65 | 221.17 |
+| Current evidence | 89 | 102 | 69 | 25 | 41 | 1,151 | 8.69 | 223.73 |
+| Best prior | 89 | 102 | 68 | 20 | 37 | 1,127 | 15.08 | 383.01 |
+| Learned votes | 88 | 103 | 68 | 24 | 36 | 1,112 | 15.03 | 381.04 |
+| Frequency prior | 84 | 107 | 64 | 26 | 35 | 1,124 | 15.04 | 382.14 |
+| Pass/fail with votes | 79 | 112 | 59 | 21 | 35 | 1,142 | 14.49 | 361.22 |
+| Adaptive | 69 | 122 | 50 | 9 | 26 | 1,243 | 9.88 | 266.41 |
+| Paired | 69 | 122 | 50 | 21 | 26 | 1,228 | 8.15 | 213.51 |
+| Pass/fail alone | 68 | 123 | 48 | 16 | 27 | 1,220 | 8.15 | 209.91 |
+| Greedy | 62 | 129 | 44 | 5 | 21 | 1,315 | 8.07 | 211.00 |
+| Additive | 48 | 143 | 32 | 11 | 13 | 1,312 | 9.77 | 266.77 |
+| Frozen | 25 | 166 | 16 | 1 | 9 | 1,441 | 13.29 | 364.82 |
+| Crossover and mutation | 23 | 168 | 15 | 2 | 6 | 1,457 | 8.13 | 217.75 |
+| Whole combinations | 15 | 176 | 6 | 0 | 1 | 1,488 | 8.35 | 209.13 |
+| Random | 15 | 176 | 9 | 1 | 3 | 1,483 | 8.04 | 208.44 |
+| Consensus | 3 | 188 | 2 | 3 | 0 | 450 | 7.60 | 195.37 |
+| Selection | 0 | 191 | 0 | 0 | 0 | 0 | 7.43 | 187.73 |
+
+Learned votes gained 10 and lost 11 against current evidence, gained
+18 and lost 27 against distance, and gained 30 and lost 11 against
+adaptive. With **only pass/fail feedback**, adding the votes gained 20
+and lost 9. The net improvement of 11 came from two packages. Convertdate
+gained eight and GeographicLib gained nine, offset by losses of one on
+Jellyfish, four on QRCode and one on XlsxWriter. Four packages tied.
+These draws share functions and many share sources.
+
+For the experiment as run, search cost 90.42 CPU seconds and 2,677.69
+elapsed. A public audit took 1.89 and 43.29 seconds. The corrected
+independent grading run took 19.79 and 538.62 seconds, followed by
+an offline audit at 2.15 and 51.17 seconds. Including the stopped
+attempt above, this totals 123.98 CPU and 3,518.92 elapsed seconds.
+The comparison used zero model calls. The case studies below are
+separate.
+
+### Which misses were avoidable?
+
+The [retrospective report](learned_order_report.py) replays the fault
+indices against the ordered set of changed lines across each function.
+Every possible site occurred somewhere on the panel. Each site offers
+one reversible choice. Therefore the original text can be restored
+exactly when every injected site is present in that pool. The report
+checks the reconstructed choices against every accepted answer.
+
+Of 191 failures, **175 had all the edits**. Restoring the original
+required at least one, two or three worker histories in 79, 94 and two
+pools respectively. Across all 18 methods, 129 pools were solved at
+least once. Another 46 had all the edits but every search missed,
+including 29 requiring multiple worker histories. Each of the other
+16 lacked exactly one line change. This last test concerns the
+original text. Different code could implement the same behavior.
+
+### Two package checks
+
+After [grading](https://github.com/nazeeh111/Mosaic/commit/cff42e83370eb900dc099355494286df46117247),
+take the first gain and the first loss of votes against **both** current
+and adaptive in package and seed order. The [replay](learned_order_field.py)
+substitutes the reconstructed function into its original module and
+runs one upstream test module in a fresh interpreter. It includes
+the original dependencies needed for those tests. Convertdate uses
+a namespace package so its unrelated calendar initializers do not
+require additional libraries. These are selected contrasts and give
+no further estimate of the recovery rate.
+
+* **Convertdate 92810.** The broken base and all 12 distinct worker
+  variants failed three of eight Julian tests. A separate day-by-day
+  walk over 1,461 dates found no correct date in any of those inputs.
+  Votes restored the original on probe six. All eight tests and all
+  dates passed. One worker's history already contained the three
+  changes separately. Current and adaptive exhausted their budgets.
+* **QRCode 92806.** Current and adaptive restored the original on
+  probes five and seven using edits from two workers. Votes missed.
+  The broken base and 10 of 11 worker variants passed all 29 upstream
+  tests. The base got every one of 528 small binary matrices wrong
+  under an independent count of solid two-by-two windows. The closest
+  votes witness got 164 wrong. The restored code passed all 29 tests
+  and all 528 matrices. Here the upstream suite alone would have
+  accepted a broken implementation.
+
+The [counts](results/learned-order-field.json.gz) include every input,
+the reference and each method's selected answer or closest witness.
+Answers and witnesses gave the same counts on a second run. The
+separate check cost 17.88 CPU and 312.52 elapsed seconds. An earlier
+run stopped during temporary directory cleanup after the first package,
+adding 8.49 CPU and 135.83 elapsed seconds.
+
+### Does the vocabulary reach real agent patches?
+
+A separate [text scan](learned_order_archive.py) applies the existing
+[archive filters](RECURRENCE.md) to 30 submission sets, omitting SymPy
+and Redis while those projects had other ongoing studies. Of 425 issues,
+374 had an eligible failed patch with reported application. Among
+1,245 distinct patch texts, just one contained an aligned one-token
+replacement from this reversible vocabulary with a single diff edit.
+**Zero received a nonzero vote.** Including submissions with unknown
+application gave 4,074 texts across 391 issues, two matches and one
+nonzero vote. The scan took 1.97 CPU and 36.30 elapsed seconds.
+No archived code ran. This narrow screen excludes edits embedded in
+larger rewrites. It gives little reason to deploy this table as a
+general agent patch prior.
+
 ## Reproduction
 
 Run from this revision with Git and Python 3.14. Input files are fetched
@@ -149,4 +276,23 @@ python3 -B -m bench.learned_order_study work/order
 python3 -B -m bench.learned_order_check work/order/public.json.gz
 python3 -B -m bench.learned_order_check work/order/public.json.gz --grade work/order/grade.json.gz
 python3 -B -m bench.learned_order_check work/order/public.json.gz --check work/order/grade.json.gz
+```
+
+Audit the published pair with no source downloads, then print the
+availability and paired counts.
+
+```sh
+python3 -B -m bench.learned_order_check bench/results/learned-order-public.json.gz --check bench/results/learned-order-grade.json.gz
+python3 -B -m bench.learned_order_report
+```
+
+For the optional module replays, use a separate interpreter with
+pytest. This run used Python 3.13.2 and pytest 9.1.1. Review the pinned
+archives before execution. For the text screen, prepare the existing
+[expanded archive](EXPANSION.md). Only its fetch step is needed.
+
+```sh
+python3 -B -m bench.learned_order_field --pytest-python /path/to/pytest-env/bin/python
+python3 -B -m bench.expand fetch
+python3 -B -m bench.learned_order_archive
 ```

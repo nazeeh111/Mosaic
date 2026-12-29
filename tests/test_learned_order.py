@@ -8,8 +8,12 @@ from pathlib import Path
 
 from bench.evidence import sha
 from bench.learned_order import fit, keys, offsets, propose
+from bench.learned_order_archive import replacements
+from bench.learned_order_archive import summary as coverage
 from bench.learned_order_check import PANEL, PUBLIC, choice, contributors, identify, tally
+from bench.learned_order_field import contrasts
 from bench.learned_order_inputs import PINS, examples
+from bench.learned_order_report import published, report
 from bench.learned_order_study import checkpoint, resume
 from mosaic.edits import Space
 
@@ -112,6 +116,54 @@ class LearnTests(unittest.TestCase):
                         sha(full[:84]),
                         "273935bf9744b43c3d384152ef27ee42ad262c2c5212b7b753b11bf0e9e05691",
                     )
+
+    def test_archived_substitution_requires_one_reversible_token(self):
+        def changes(old, new):
+            return list(replacements(f"--- a/f.py\n+++ b/f.py\n@@ -1 +1 @@\n-{old}\n+{new}\n"))
+
+        before, after = "return x - y", "return x + y"
+        self.assertEqual(changes(before, after), [change(before, after)])
+        self.assertEqual(changes(before, "return y + x"), [])
+        self.assertEqual(changes("# x - y", "# x + y"), [])
+        self.assertEqual(changes("'x - y'", "'x + y'"), [])
+        self.assertEqual(changes(before, "return x * y"), [])
+        pools = {"task": {"a": (True, [0]), "b": (False, [1]), "c": (False, [])}}
+        self.assertEqual(coverage(pools, True)["weighted_patches"], 0)
+        self.assertEqual(coverage(pools, False)["matched_patches"], 2)
+        self.assertEqual(coverage(pools, False)["weighted_patches"], 1)
+
+    def test_published_panel_and_field_contrasts(self):
+        public, grade, field = (published(part) for part in ("public", "grade", "field"))
+        self.assertEqual(field["public"], sha(public))
+        self.assertEqual(field["grade"], sha(grade))
+        facts = report(public, grade)
+        self.assertEqual((facts["training_sources"], facts["distinct_failed"]), (219, 162))
+        self.assertEqual(facts["availability"]["missing_1"], 16)
+        self.assertEqual(facts["availability"]["available_missed"], 46)
+        totals = facts["methods"]
+        for name, count in (("votes", 88), ("distance", 97), ("boolean-votes", 79)):
+            self.assertEqual(totals[name]["new"], count)
+            self.assertEqual(totals[name]["new"] + totals[name]["miss"], 191)
+        self.assertEqual((totals["current"]["gain"], totals["current"]["loss"]), (10, 11))
+        for (job, check), case in zip(contrasts(public, grade), field["cases"], strict=True):
+            self.assertEqual((case["name"], case["seed"]), (job["name"], job["seed"]))
+            values = case["results"]
+            reference = values["reference"]
+            masks = [m for m, _ in job["methods"]["select"]["trace"]]
+            self.assertEqual(masks, case["inputs"])
+            self.assertTrue(all(values[str(m)] != reference for m in masks))
+            for method in ("votes", "current", "adaptive"):
+                m = job["methods"][method]["answer"]
+                if m is None:
+                    m = check["methods"][method]["witness"][0]
+                    self.assertEqual(case["decisions"][method], {"witness": m})
+                    self.assertNotEqual(values[str(m)], reference)
+                else:
+                    self.assertEqual(case["decisions"][method], {"answer": m})
+                    self.assertEqual(values[str(m)], reference)
+        qr = field["cases"][1]["results"]
+        self.assertEqual(qr["0"], {"passed": 29, "disagree": 528})
+        self.assertEqual(qr["17"]["disagree"], 164)
 
     def test_disjoint_projects(self):
         refs = json.loads((Path(__file__).resolve().parents[1] / "bench/kernels.json").read_bytes())
