@@ -226,3 +226,26 @@ Run `python3 -B -m bench.verify_isolation` from the current checkout
 to check the published result offline. It derives executed command
 counts from the per-tree traces and the number of shared checks. The
 complete raw ledgers remain local.
+
+## Reverse order
+
+In the [repeat](results/isolation-reverse.json.gz) we ran cold, ordered,
+batch and shared. All four traces, winners, confirmations, held checks,
+process counts and reuse counts matched their first runs. The verifier
+compares every field apart from timings and run-specific report IDs.
+
+| Method | Decision | Processes | Search wall / CPU seconds | Import + search + audit wall / CPU seconds |
+| --- | --- | ---: | ---: | ---: |
+| Same scoped task without reuse | Recovered | 2,836 | 4,400.56 / 286.00 | 4,424.54 / 287.91 |
+| All individual commands deferred | Miss | 1,736 | 1,555.17 / 157.72 | 1,615.21 / 161.93 |
+| One batch per program | Miss | 236 | 297.22 / 28.19 | 322.52 / 29.93 |
+| Scoped reuse | Recovered | 192 | 183.42 / 19.23 | 215.20 / 21.75 |
+
+The matched ratio was 20.56× elapsed and 13.24× CPU, versus 12.24×
+and 11.64× in the original order. The unchanged count of 2,644 avoided
+processes is the most portable measurement. Kernel preparation, generation
+and the shared fixture took 2.76, 2.85 and 4.78 further elapsed seconds,
+or 0.17, 0.11 and 0.31 CPU seconds. As above, the timings exclude the
+common calibration and reserved checks. The repeated trial reuses the
+same inputs and reserved scores. It is a timing control on one machine,
+not an independent sample of repair tasks.

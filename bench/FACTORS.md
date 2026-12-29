@@ -113,3 +113,150 @@ changes another. In addition to the mapped upstream methods, run the
 the upstream change and every public success on 19783. Check every
 nominee twice even if it fails the first comparison. These are exposed
 reference checks. A match is limited to the observations tested.
+
+## Measured inventory
+
+The [full tables](results/factors.json.gz) now include all 458 programs.
+Both early seals still match. A second reconstruction from the archives
+matched the file choices, tree and patch identities of every program.
+All 65 overlaps with earlier probes reproduced their verdicts and patches.
+The final 14248 record digest is
+`18e7a30ee46122b8b2d36cb9237d675f3bc01c597a122cb0c75be7ee05293de5`.
+Here and below an input is one eligible archived submission. Duplicate
+programs only need one execution. See [sources](sources.json) and
+[the eligibility rules](sources.py).
+
+| Task | Inputs of 17 | Distinct inputs | Both pass | Local only | Joint only | Both fail | Differing answers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Django 14315 | 14 | 12 | 0 | 0 | 0 | 56 | 0 |
+| SymPy 19783 | 11 | 10 | 15 | 0 | 0 | 27 | 0 |
+| SymPy 14248 | 10 | 10 | 0 | 0 | 0 | 360 | 36 |
+
+Agreement about a complete pass hides mistakes. In 14248 an import
+error prevented 36 programs from loading. On 31 of those, the separate
+files predicted success for one or more checks. There were 30 differing
+pretty-print answers and six LaTeX answers. Another 54 programs raised a
+type error on both pretty checks. In 19783 seven programs raised a name
+error for both the plain product and the adjoint square. The contract
+counts these as failed behaviors. No timed-out or incomplete probes
+were dropped. Assigning the right unit test to the other file in 19783
+changed 28 predictions and incorrectly rejected **all 15** joint
+successes. Do not infer isolation from a plausible file name.
+
+### Replay costs
+
+These are sums of real public batch measurements under different query
+orders, including failed probes. Each unique program requested by a
+policy is charged once. Two columns give the cost of finding a first
+public success in lexicographic file order or finishing a miss. The
+other two inventory all qualifying programs. Every method below first
+charges the base and all eligible submissions. In the scoped rows a
+candidate must pass locally and together. This is a stronger contract.
+All four found 15 programs on one issue and missed two issues when
+inventorying. Their first joint pass was point (2, 1) on 19783.
+
+| Queries after the input pool | Inventory calls | Inventory wall / CPU seconds | First calls | First wall / CPU seconds |
+| --- | ---: | ---: | ---: | ---: |
+| All integrated programs | 458 | 15,302.17 / 1,036.76 | 435 | 14,199.12 / 969.34 |
+| All local views then integrated survivors | 69 | 2,414.51 / 151.26 | 55 | 1,706.08 / 109.58 |
+| Stop at first local failure in file order | 59 | 2,130.56 / 130.67 | 44 | 1,372.56 / 86.18 |
+| Fewest calls among file orders, hindsight | 58 | 2,028.30 / 126.74 | 43 | 1,270.30 / 82.25 |
+
+Without the pool charge, inventory required 458, 61, 44 and 40 calls
+respectively. The first-success comparison required 432, 47, 22 and 18.
+Predicting from local views alone took 54 calls including the pool, or
+46 without. It verified zero programs. The two negative issues dominate
+these differences. This does not measure an end-to-end speedup.
+
+In the [earlier study](COHORT.md), the adaptive and paired methods
+both repaired Django with finer edits. The whole-file search missed.
+On 19783 the first public hits took four, one and eleven proposals
+for adaptive, paired and whole respectively. All three missed 14248
+after twelve attempts. A cheap joint proposal can beat inventory.
+
+### Which result survives stronger checks?
+
+Every one of the 15 public successes passed the six upstream methods
+twice. Only **10 of 15** matched all 266 further comparisons twice.
+The base differed on 52. All five programs using version 3 of
+`dagger.py` produced exactly the same 31 differences. Versions 2 and
+5 matched the reference for all five passing operator files. Indices
+start at zero for the unchanged file. The differences included 20
+generic products, one rendering, and two each for left, right, chained,
+sandwiched and adjoint products. These compare observed values and
+representations. They need not represent 31 separate defects.
+
+The previously paired and whole search answer (3, 3) belongs to the
+weaker group. The previous adaptive answer is outside this whole-file
+table and [matched the additional comparisons](results/challenge.json).
+These checks were exposed. Ten programs for one issue are one issue
+recovered. They do not establish ten independent discoveries.
+
+### How much can a one-proposal search prove?
+
+[Replay the planner](factor_recovery.py) with each distinct file
+version as an indivisible alternative. Each local question tests that
+file on the base. A joint question tests whether any local pass was lost
+after assembly. This scoring counts a lost local pass once as an
+integration problem. Passing every question requires all local and
+all integrated checks. The solver can see only answers it requested.
+The verifier then enumerates the whole table separately.
+
+| Task | Observed programs | Unique batch probes | Wall / CPU seconds charged | One-proposal result |
+| --- | ---: | ---: | ---: | --- |
+| 14315 | 14 | 17 | 173.83 / 12.42 | Proved one unavoidable failure across 56 programs. The witness lacks `inherit-empty`. |
+| 19783 | 12 | 14 | 726.95 / 41.20 | Found (3, 3), which fails the broader comparison. |
+| 14248 | 12 | 26 | 844.77 / 58.21 | Proved `str-product` impossible in this space. The witness misses four checks. The optimum is three. |
+
+This is a retrospective replay using actual measurements. It tests the
+[proof](../docs/algorithm.md#proving-a-limit-without-running-every-combination)
+on a limited choice of whole files. A new edit or different check can
+change the answer. The weaker result on 14248 is intentional evidence
+of a search gap. The proof correctly declines to certify four as the
+minimum. The replay prints its own additional planning time.
+
+### Accounting and reproduction
+
+Public preparation and setup took 207.12 elapsed and 18.19 CPU seconds
+on top of the 458 measurements. The [separate grades](results/factor-grades.json.gz)
+charge 1,556.87 / 106.22 for 30 upstream runs and 2,790.27 / 148.45
+for all 32 panel measurements and panel setup. Across the six driver
+invocations, including interpreter and setup overhead, the local time
+utility reported **19,945.91 elapsed and 1,319.41 CPU seconds** in sum.
+Those outer timings are author-reported. Some invocations overlapped
+on a busy host. They are not the elapsed span of the campaign.
+Existing archives and dependencies were local. Download, human review,
+development, offline analysis and the original workers' costs are
+outside that sum. No new model calls were made by the search or graders.
+Historical agent costs and latency are unknown.
+
+Run the source-free checks with Python 3.11 or newer.
+
+```sh
+python3 -B -m bench.verify_factors
+python3 -B -m bench.verify_factors --json
+python3 -B -m bench.verify_factor_grades
+python3 -B -m bench.factor_recovery
+```
+
+For native execution follow the [setup guide](README.md#reproduce)
+and [execution boundaries](../SECURITY.md). Use 3.11.15 for 14315
+and 19783, 3.9.6 for 14248. Prepare an empty local directory. Review
+all generated patches before executing them in an isolated environment.
+
+```sh
+python3 -B -m bench.sources 14315 19783 14248
+python3 -B -m bench.factor_study prepare work/grid
+# Review work/grid/<case>/review first.
+python3 -B -m bench.factor_study measure work/grid
+python3 -B -m bench.factor_study pack work/grid
+python3 -B -m bench.verify_factors --public work/grid/factors.json.gz
+python3 -B -m bench.factor_study grade work/grid --case 19783
+python3 -B -m bench.factor_panel work/grid
+python3 -B -m bench.verify_factor_grades --pack work/grid --grades work/grid/grades.json.gz
+```
+
+The last three commands use the published selection. Repeated timings
+and the upstream test runner's timed log digests will naturally differ.
+The measured setup reads all receipts before combining them. Preserve
+original failures and do not mix incompatible interpreter or source pins.

@@ -4,6 +4,12 @@
 Sometimes. Even a perfect search cannot recover a solution outside its
 edit vocabulary. And passing a weak test can stop a search too early.
 
+[Every whole-file combination](FACTORS.md#measured-inventory) on
+three tasks yielded 15 public passes in 458 tries. All 15 passed six
+upstream checks twice. Ten matched the broader reference. Verify the
+complete inventory, including 36 load failures, with
+`python3 -B -m bench.verify_factors` and `python3 -B -m bench.verify_factor_grades`.
+
 In [five further Django cases](REBASE.md), every one of 56 distinct
 submitted programs failed the independent tests. Two three-way merge
 methods recovered the same new patch for one issue on their first

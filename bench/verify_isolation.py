@@ -14,6 +14,7 @@ from .verify_fresh import RESULTS, read_gz
 PUBLIC = RESULTS / "isolation-search.json.gz"
 GRADE = RESULTS / "isolation-checks.json.gz"
 LIVE = RESULTS / "isolation-live.json.gz"
+REVERSE = RESULTS / "isolation-reverse.json.gz"
 ARMS = {"select", "adaptive", "paired", "greedy", "whole", "random", "additive", "join", "file"}
 NAMES = list(read(ROOT / "kernels.json"))
 TRIALS = [f"{n}-{s}" for n in (3, 6, 12) for s in range(290001, 290013)]
@@ -300,7 +301,29 @@ def main():
     grades = read_gz(GRADE) if GRADE.exists() else None
     data = verify(public, grades)
     if LIVE.exists():
-        data["live"] = check_live(public, read_gz(LIVE), grades)
+        first = read_gz(LIVE)
+        data["live"] = check_live(public, first, grades)
+        if REVERSE.exists():
+            second = read_gz(REVERSE)
+            data["reverse"] = check_live(public, second, grades)
+            for arm, row in first["results"].items():
+                repeated = second["results"][arm]
+                require(
+                    repeated.keys() == row.keys()
+                    and all(
+                        repeated[k] == v
+                        for k, v in row.items()
+                        if k not in ("audit", "load", "report", "search")
+                    ),
+                    "different decision or execution in reverse order",
+                )
+            for name in ("live", "reverse"):
+                results = data[name]
+                data[name + "_ratio"] = {
+                    k: results["cold"]["load_search_audit"][k]
+                    / results["shared"]["load_search_audit"][k]
+                    for k in ("seconds", "cpu")
+                }
     print(json.dumps(data, indent=2))
 
 

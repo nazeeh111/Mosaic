@@ -58,6 +58,15 @@ on a newer checkout before drawing conclusions about that version.
 
 ## Active research
 
+* [Whole-file combinations](bench/FACTORS.md#measured-inventory) give a
+  complete answer table on three real issues. Run `python3 -B -m
+  bench.factor_recovery`. The 14248 witness misses four checks where
+  three are possible. The 19783 proposal fails the broader test. Keep
+  those baselines visible when changing the planner.
+* [Scoped command reuse](bench/ISOLATION.md#reverse-order) saved 2,644
+  process launches in each order on one controlled task. Verify both
+  traces with `python3 -B -m bench.verify_isolation`.
+
 * The [five Django decisions](bench/REBASE.md) and [later four-issue
   study](bench/ALIGNMENT.md) are closed. Keep their original proposals
   and denominators. [A rejected selection](bench/HOOKS.md) led to a
