@@ -153,8 +153,27 @@ joint choice still has to pass. The rule compares at most 64 eligible
 pairs among at most 128 distinct complete inputs, with at most 4,096
 characters per replacement. It shares the cap of 16 new edits. It skips
 unmatched contexts and can miss combinations needing several transfers.
-The report uses propagation version 5. Earlier reports replay without
-these additional choices.
+This rule entered in propagation version 5.
+
+### An override can hide a correct operation
+
+When two attempts replace the same empty customization method with
+a literal method call on its argument, they can agree about the operation
+and still both choose the wrong place. A subclass may never call that
+implementation. Version 6 of `--propagate` tries the operation just
+before the class dispatches to the customization method. It requires
+a matching first literal string, one direct call through the same
+receiver name, and a preceding operation of the same kind on the same
+local name. The original method stays empty. Other edits that would
+replace its body conflict with the move, even in fallback search.
+
+When a check is missing across the observed inputs, search prefers
+a version guarded by a field declared on the class. Two inputs can
+support a location even if only one contributes the transferred code.
+This is a syntactic hypothesis. Aliases, dynamic dispatch or an option
+already registered by a subclass can defeat it. Test a custom subclass
+as well as the ordinary path. See the [comparison](../bench/HOOKS.md).
+Older reports replay with the operations available at the time.
 
 ### Combining categories without skipping the rest of a function
 

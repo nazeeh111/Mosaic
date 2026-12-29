@@ -195,6 +195,10 @@ def alternatives(space, *, scoped=True):
         from .projection import conversions
 
         yield from conversions(space, modules)
+    if space.hooks:
+        from .projection import hook_moves
+
+        yield from hook_moves(space, modules, edits)
     if space.align:
         from .projection import alignments
 
@@ -259,6 +263,14 @@ def proposals(space, rows, incomplete, target, *, partial=True):
                 yield b, {"arm": "scope", "edit": b, **proof}
             continue
         if not missing:
+            continue
+        if site["kind"] == "hook":
+            if (
+                any(m & site["origins"][0] for m in supporters)
+                and space.valid(b)
+                and space.parses(b)
+            ):
+                yield b, {"arm": "hook", "edit": b, "voters": supporters, "missing": missing}
             continue
         if site["kind"] == "lift":
             parent = site["anchor"]
