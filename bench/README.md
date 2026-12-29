@@ -30,7 +30,10 @@ worker histories.
 On a [four-issue follow-up](ALIGNMENT.md#upstream-verdicts), 14
 policies delivered zero accepted solutions. One public success failed
 on a real management command that overrode the default hook. One task
-had invalid controls. See the sealed traces, grading attempts and costs.
+had invalid controls. A [later operation transfer](HOOKS.md#outcome-on-django-11292)
+moved the first worker's change before the override. The patch passed
+the three historical tests twice, tied a simple single-worker move
+and broke one preexisting command flag, as did the upstream fix.
 
 [Eight printed lines](EXCERPTS.md) preserved a working SymPy edit the
 worker later discarded. The submitted version passed eight of nine
