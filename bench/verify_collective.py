@@ -71,6 +71,28 @@ def accounting(total, parts):
     require(all(covers(original[k], [p[k] for p in used]) for k in original), "unaccounted time")
 
 
+def workers(public):
+    """Charge concurrent processes in full and keep calendar time separate."""
+    rows = public.get("shards")
+    require(rows and rows[0]["offset"] == 0, "start time")
+    arms = []
+    ends = []
+    for row in rows:
+        methods = row["methods"]
+        require(methods and set(methods) <= set(METHODS), "invalid worker methods")
+        arms.extend(methods)
+        accounting(row["total"], [row["setup"], *(public["time"][m] for m in methods)])
+        require(number(row["offset"]), "start time")
+        ends.append(row["offset"] + row["total"]["wall"])
+    require(sorted(arms) == sorted(METHODS), "duplicate or missing worker")
+    for key, total in (("setup", public["panel"]["setup"]), ("total", public["total"])):
+        for unit in ("wall", "cpu"):
+            expected = math.fsum(row[key][unit] for row in rows)
+            require(abs(total[unit] - expected) <= 1e-6, "worker total")
+    elapsed = public.get("elapsed")
+    require(number(elapsed) and abs(max(ends) - elapsed) <= 1e-6, "calendar time")
+
+
 def roster(row):
     keys = row["keys"]
     require(
@@ -247,6 +269,8 @@ def verify(public, grade=None):
     )
     require(set(public["time"]) == set(METHODS), "clocks")
     accounting(public["total"], [meta["setup"], *public["time"].values()])
+    if "shards" in public or "elapsed" in public:
+        workers(public)
     phase = meta["phase"]
     require(
         phase in ROSTER and sha([roster(r) for r in public["cases"]]) == ROSTER[phase],

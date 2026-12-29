@@ -115,7 +115,7 @@ def static(method, trees, root, known, target, observe):
     return tried, best, "observed", None
 
 
-def search(method, root, pool, programs, results, width, submit, seed):
+def search(method, root, pool, programs, results, width, submit, seed, spaces=None):
     target = (1 << width) - 1
     trees = {k: programs[k] for k in [root, *pool]}
     known = {k: results[k][0] for k in trees}
@@ -135,10 +135,19 @@ def search(method, root, pool, programs, results, width, submit, seed):
     if method in ("local", "rebase"):
         trials, selected, scope, site = static(method, trees, root, known, target, observe)
     else:
-        versions = [trees[k] for k in pool]
-        space = Space(
-            trees[root], versions, compose=method == "compose", propagate=method == "propagate"
-        )
+        # Sharing is opt-in and scoped to one problem. Only the edit
+        # vocabulary and syntax checks are reusable. Each solve starts over.
+        key = (root, tuple(pool), method == "compose", method == "propagate")
+        space = spaces.get(key) if spaces is not None else None
+        if space is None:
+            space = Space(
+                trees[root],
+                [trees[k] for k in pool],
+                compose=method == "compose",
+                propagate=method == "propagate",
+            )
+            if spaces is not None:
+                spaces[key] = space
 
         def measure(tree, role):
             return {"passed": known[sha(tree)] if role in ("base", "input") else observe(tree)}
@@ -185,7 +194,7 @@ def cohort(identities, passed, target):
     return groups
 
 
-def episode(case, method, submit):
+def episode(case, method, submit, *, spaces=None):
     """No hidden results enter the search. Each group receives only its own programs."""
     start = time.perf_counter()
     origin = base(case)
@@ -197,7 +206,9 @@ def episode(case, method, submit):
     groups = cohort(names, results, (1 << width) - 1)
     decisions = {}
     for i, (key, group) in enumerate(groups.items()):
-        row = search(method, root, group, programs, results, width, submit, 1000 * case["n"] + i)
+        row = search(
+            method, root, group, programs, results, width, submit, 1000 * case["n"] + i, spaces
+        )
         decisions[key] = row
     return {
         "id": case["n"],

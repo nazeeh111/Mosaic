@@ -226,6 +226,53 @@ and rejects per-method times shorter than the trials inside them.
 It cannot verify a wall clock independently or reconstruct source text
 from hashes. Use the grader with the pinned inputs for source replay.
 
+## What can overlapping teams share?
+
+On the corrected development panel, play back all eleven searches from
+scratch. The [shared runner](collective_shared.py) keeps one public
+measurement per exact program text in one problem. It also shares edit
+decomposition for the same ordered inputs and expansion flags. Every
+search still ranks its own proposals using only its own observations.
+The earlier decisions are used to check the finished replay.
+
+The [replay record](results/collective-development-shared.json.gz) matches
+all 20 decision tables after removing clocks. These include failed
+proposals, outcomes, named owners, tie choices, enumeration scope and
+composition origins. The cold run requested 3,091 input evaluations,
+19,943 proposals and 9,680 checks of selected answers and witnesses.
+Of these 32,714 requests, 3,646 had distinct program text within a
+problem. A separate guest reran the 365 distinct selections, including
+354 failing witnesses. Every check matched. In all, 4,011 executions
+replaced 32,714, a reduction of 87.7%.
+
+| Development replay | Wall seconds | CPU seconds |
+| --- | ---: | ---: |
+| Original separate searches | 993.08 | 68.76 |
+| Shared measurements only, exploratory | 664.42 | 39.72 |
+| Shared measurements and edit analysis | 608.64 | 32.76 |
+
+Times include preparation, guest compilation and the public replay.
+They exclude the final offline comparison, writing the result, reserved
+grading and model generation. The last replay including final comparison,
+write and interpreter startup took 616.36 wall and 33.17 CPU seconds.
+These were single runs on a busy host. The savings in executions cannot
+be read as an equivalent speedup. The 3,281 unselected programs had no
+second execution in the shared run. A repeated failure could change on
+another execution. This optimization assumes deterministic, isolated
+function checks. It does not change ordinary recovery or certification.
+
+Verify the recorded decisions and recheck digests offline with
+
+```sh
+python3 -B -m bench.collective_shared \
+  bench/results/collective-development-public.json.gz \
+  bench/results/collective-development-shared.json.gz --verify
+```
+
+For a live replay, use a new output path and omit `--verify`. Follow
+the guest setup instructions above. The offline command checks the
+record for consistency. Only the live command executes the programs.
+
 ## Resource correction before finishing transfer
 
 The original resource allowance stopped the first transfer attempt

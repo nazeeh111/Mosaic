@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from bench.collective_data import normalized
-from bench.verify_collective import METHODS, covers, inspect, load, verify
+from bench.verify_collective import METHODS, covers, inspect, load, verify, workers
 
 TEAMS = [["x", "y"], ["x"], ["y"], []]
 FULL = (1 << 15) - 1
@@ -86,6 +86,26 @@ class ArchivedPrograms(unittest.TestCase):
 
 
 class PublicDecisions(unittest.TestCase):
+    def test_concurrent_workers_charge_both_clocks(self):
+        def seconds(n):
+            return {"wall": n, "cpu": n}
+
+        rows = [
+            {"offset": 0, "methods": list(METHODS[:5]), "setup": seconds(1), "total": seconds(6)},
+            {"offset": 2, "methods": list(METHODS[5:]), "setup": seconds(1), "total": seconds(7)},
+        ]
+        public = {
+            "shards": rows,
+            "panel": {"setup": seconds(2)},
+            "time": dict.fromkeys(METHODS, seconds(1)),
+            "total": seconds(13),
+            "elapsed": 9,
+        }
+        workers(public)
+        for change in ({"elapsed": 13}, {"total": seconds(9)}, {"shards": [rows[0], rows[0]]}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                workers({**public, **change})
+
     @staticmethod
     def panel():
         folder = Path(__file__).resolve().parents[1] / "bench/results"
