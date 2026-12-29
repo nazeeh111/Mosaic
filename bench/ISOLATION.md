@@ -67,3 +67,162 @@ old and new neighboring components. A real migration might need two
 changes to land at once. Unscoped joint checking is essential there.
 Use [the integration guide](../docs/usage.md#reuse-a-check-across-different-programs)
 to decide whether this contract is suitable.
+
+## Frozen choices before scoring the extra examples
+
+The [36 decisions per method](results/isolation-search.json.gz) include
+6,000 checkpoint observations. Five pools already contain a public
+pass. Of the 31 remaining, the scoped policy finds 14 public passes,
+direct first-file copying 13, paired search four and ordinary adaptive
+search two. No other arm finds a new public pass. The scoped policy's
+one additional success over copying comes from its fallback. On 18
+pools a component has no passing observed version.
+
+The canonical JSON digest is
+`6b08a88186546867b55de899c32db810ae52dffa00f8315f6df0c1d2224e43d4`.
+These are search observations. The next step is to check every public
+nomination on the 64 extra examples per component without changing the
+nominations. Generation, caches, traces and the public example masks
+can be checked with `python3 -B -m bench.verify_isolation`.
+
+## What passed the extra checks
+
+All public nominations passed the [64 reserved examples per module](results/isolation-checks.json.gz).
+This includes the five input selections. For example, four workers in
+the first twelve-module case left 284 checkpoints and 233 distinct
+programs. None passed. The joined result passed all 768 extra examples.
+Choosing the first passing version of each module produced the same
+bytes. The live trial measures process costs separately.
+
+| Modules | Failed pools | Scoped + adaptive | First passing file | Paired | Ordinary adaptive |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3 | 7 | 3 | 2 | 3 | 1 |
+| 6 | 12 | 5 | 5 | 1 | 1 |
+| 12 | 12 | 6 | 6 | 0 | 0 |
+| Total | 31 | 14 | 13 | 4 | 2 |
+
+The scoped arm tried one new program per failed pool. It missed
+**17 of 31**. First-file copying could construct a proposal on 13
+pools and abstained on 18. It matched the exact scoped answer in every
+one of those 13. One additional three-module result came from ordinary
+search after no complete join was available. Selection, whole-program
+union, additive, random and greedy made no new recovery at this cap.
+Seventeen of the 18 pools lacking a passing component remained unresolved.
+
+The 36 tasks reuse the same functions and include 4,869 distinct non-base
+input programs counted within each task. The generator exposes a single
+fault per file and the task contract identifies the file for each local
+requirement. Production users may lack either advantage. These results
+support the utility of a declared decomposition on this workload. There
+is no substantial advantage over the simple copying baseline here.
+
+### In-memory charges
+
+Each row charges planning and every distinct component evaluation
+requested by that strategy, including all base and worker versions
+and any new proposal. A single invocation checks 48 examples. All
+arms except copying constructed an edit space, even selection. Copying
+used the module table directly. Planning here predates the
+[later construction optimization](PLANNING.md).
+
+| Method | Proposals | Component evaluations | Elapsed seconds | CPU seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Selection | 0 | 3,507 | 468.1 | 17.10 |
+| Adaptive | 31 | 3,510 | 510.4 | 18.01 |
+| Paired | 31 | 3,510 | 485.9 | 17.21 |
+| Greedy | 31 | 3,519 | 475.9 | 17.12 |
+| Whole union | 31 | 3,525 | 452.0 | 16.46 |
+| Random | 31 | 3,717 | 470.5 | 17.03 |
+| Additive | 31 | 3,706 | 519.6 | 18.35 |
+| Scoped + adaptive | 31 | 3,509 | 459.4 | 17.42 |
+| First passing file | 13 | 3,507 | 70.9 | 2.75 |
+
+Actual shared stages including setup and generation took 3,641.20
+elapsed and 132.18 CPU seconds. Of those, generating the attempts
+took 59.27 elapsed and 2.62 CPU seconds. Regenerating the inputs and
+checking reserved answers took another 190.02 elapsed and 6.25 CPU
+seconds. These are measured blocks within the scripts. Wall time was
+strongly affected by concurrent work. The experiment used no inference,
+network services or paid workers. Machine prices were unavailable.
+
+### Reproduction
+
+Run `python3 -B -m bench.verify_isolation` from the checkout with Python
+3.11 or newer. It derives **every** public pass from individual example
+masks, recounts file choices, reserved examples, misses and timing, and
+checks the public seal. No external code runs in that command.
+
+For new measurements, use a separate checkout at the
+[frozen search revision](https://github.com/nazeeh111/Mosaic/tree/e9f072556b6d4dca7c622dfeba33dc884583258e)
+with Python 3.14.7. Review the function sources and [protocol](CONTROLLED.md)
+and use isolation. The generator reads the files listed in
+`kernels.json` under `$MOSAIC_BENCH_DATA/kernels`, fetching absent
+sources by their pinned digests. Use a new output directory.
+
+```sh
+python3 -B -m bench.isolation_search search work/group-search
+# The grading driver reads the public seal from this disposable checkout.
+cp -n work/group-search/isolation-search.json.gz bench/results/
+python3 -B -m bench.isolation_search grade work/group-search
+```
+
+The commands retain source in the private directory. Compare per-program
+hashes, choices and example masks. Timings and digests that include
+timings will change.
+
+## First live run on the twelve-module task
+
+Scoped reuse saved **2,644 executions** and produced the same edit
+sequence, pass vectors and final Git tree as the same search without
+reuse. Each arm started from a new ledger. The 233 distinct programs,
+base and single additional proposal were the same for those two arms.
+Both reapplied their Git patch for two fresh confirmations. Both passed
+the 768 reserved examples. The [recorded trial](results/isolation-live.json.gz)
+includes attempted programs, decisions, missing answers and costs.
+
+| Execution | Result after one proposal | Processes | Recovery wall / CPU seconds | Load, recovery and audit wall / CPU seconds |
+| --- | --- | ---: | ---: | ---: |
+| Scoped reuse | Recovered | 192 | 199.45 / 17.67 | 233.23 / 19.84 |
+| Same scoped task without reuse | Recovered | 2,836 | 2,821.54 / 229.33 | 2,855.15 / 230.95 |
+| One batch per program | Miss | 236 | 402.51 / 28.08 | 440.96 / 29.81 |
+| All individual commands deferred | Miss | 1,736 | 1,566.06 / 143.52 | 1,662.23 / 147.78 |
+
+The controlled ablation gives 93.23% fewer processes and a **12.24×
+elapsed speedup** including ledger import and audit. The corresponding
+CPU ratio is 11.64×. This comparison holds the task and search fixed.
+It measures the value of not repeating identical component tests. The
+other two methods have different feedback and chose different programs.
+The batch result also shows the value of combining cheap tests when
+the project allows it. A single program can test many things at once.
+
+The twelve components have deliberate separation, many repeated file
+versions and cheap deterministic tests. Direct first-file copying found
+the same answer in memory. The elapsed ratio is specific to this
+replay, not an advantage over every alternative or a model-level score.
+
+The first order was shared, batch, ordered, cold. The host was busy.
+Kernel setup, generating the workers and preparing Git took another
+1.92, 2.23 and 2.05 elapsed seconds respectively. Their CPU costs were
+0.12, 0.08 and 0.22 seconds. Calibration used separate processes.
+Reserved examples were charged in the full in-memory comparison.
+There were zero model calls. Original generation and calibration were
+shared across arms. We started a reverse-order repeat on the same host
+after seeing this first result. Keep both results.
+
+To run the actual harness and checks on the same input, use Python
+3.14.7 and the [live revision](https://github.com/nazeeh111/Mosaic/tree/4083618bc02731e7e88f1640bf0cec2fe93a86c1).
+The script writes a sample Git repository and private ledgers. Review
+the functions before execution. Each arm expects a new ledger.
+
+```sh
+python3 -B -m bench.isolation_trial prepare work/modular
+for arm in shared batch ordered cold
+do
+  python3 -B -m bench.isolation_trial "$arm" work/modular || exit 1
+done
+```
+
+Run `python3 -B -m bench.verify_isolation` from the current checkout
+to check the published result offline. It derives executed command
+counts from the per-tree traces and the number of shared checks. The
+complete raw ledgers remain local.

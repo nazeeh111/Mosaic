@@ -512,6 +512,14 @@ matters. `observed` means the current evidence alone supports the finding.
 `enumerated` covers the finite compatible combinations under this
 decomposition. A new edit can change either conclusion.
 
+For [isolated commands](algorithm.md#joining-isolated-checks), look for
+an optional `scope_certificate`. Even with `scope: observed`, its
+`minimum_missing.count` can prove how many failures are unavoidable
+over all available edits. Its `conflict.checks` can prove which checks
+cannot pass together. Either claim may be absent. The nearest witness
+is one way to achieve the count. Another witness may need different
+fixes. See the [proof and limits](algorithm.md#proving-a-limit-without-running-every-combination).
+
 ```sh
 mosaic audit "$R/report.json"
 mosaic reproduce "$R/next.json"

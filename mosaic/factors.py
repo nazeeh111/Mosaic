@@ -94,3 +94,90 @@ def join(space, names, isolated, rows, unknown, seen):
                         "other_edits": tail,
                     },
                 )
+
+
+def _cover(space, failures, required, limit):
+    """Check a lower bound on failed names over a superset of the legal edit space.
+
+    Each table is indexed by the bits that can change a command's view.
+    Pending bits outside their union have no influence on these witnesses.
+    """
+    support = 0
+    for mask in failures:
+        support |= mask
+    stack = [(0, support)]
+    nodes = 0
+    while stack:
+        if nodes >= limit:
+            return None
+        chosen, free = stack.pop()
+        nodes += 1
+        failed = 0
+        branch = None
+        for mask, table in failures.items():
+            pending = mask & free
+            if pending:
+                # Settle a small table first. An observed failure can
+                # cover the rest of the branch without assigning its bits.
+                if branch is None or pending.bit_count() < branch.bit_count():
+                    branch = pending
+            else:
+                failed |= table.get(mask & chosen, 0)
+                if failed.bit_count() >= required:
+                    break
+        if failed.bit_count() >= required:
+            continue
+        if branch is None:
+            return None
+        b = branch & -branch
+        remaining = free ^ b
+        stack.append((chosen | b, remaining & ~space.conflicts[b]))
+        stack.append((chosen, remaining))
+    return {"nodes": nodes, "relevant_edits": support.bit_count()}
+
+
+def certificate(space, names, isolated, trace, residual, *, limit=4096):
+    """Strengthen an observed minimum only when failed local views cover every choice."""
+    if not isolated or not residual or residual["scope"] != "observed":
+        return None
+    if any(row["passed"] is None for row in trace):
+        return None
+    groups = {}
+    for i, name in enumerate(names):
+        if name in isolated:
+            mask = sum(space.paths[p] for p in isolated[name])
+            groups[mask] = groups.get(mask, 0) | 1 << i
+
+    def prove(wanted, threshold):
+        failures = {}
+        available = 0
+        for mask, tests in groups.items():
+            if not (tests & wanted):
+                continue
+            table = {}
+            for row in trace:
+                missed = tests & wanted & ~(row["passed"] | row.get("unknown", 0))
+                if missed:
+                    part = row["mask"] & mask
+                    table[part] = table.get(part, 0) | missed
+                    available |= missed
+            if table:
+                failures[mask] = table
+        if available.bit_count() < threshold:
+            return None
+        return _cover(space, failures, threshold, min(limit, 250_000 // len(failures)))
+
+    proof = {}
+    core = sum(1 << i for i, n in enumerate(names) if n in residual["incompatible"])
+    if bound := prove(core, 1):
+        proof["conflict"] = {
+            **bound,
+            "checks": residual["incompatible"],
+            "minimum_cardinality": residual["core_minimum_cardinality"],
+        }
+    count = len(residual["missing"])
+    if count and (bound := prove((1 << len(names)) - 1, count)):
+        proof["minimum_missing"] = {**bound, "count": count}
+    if proof:
+        return {"version": 1, "scope": "edit_space", **proof}
+    return None

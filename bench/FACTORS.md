@@ -91,3 +91,25 @@ combines candidate edits without test feedback. These are precedents
 for reusing work. The question here is when a failed multi-file
 submission can donate a behavior to another and how much evidence
 is needed to distinguish that from an interaction between files.
+
+## First two closed tables
+
+The first two complete public tables are fixed. These SHA-256 values
+cover the canonical JSON for each case including program identities,
+order, charges and observations, before additional grading.
+
+* Django 14315 has zero public passes among 56. The record digest is
+  `e7d2bcfa63dc73f3e7ea21cc042665c661dc060ba45a5cb0ed05e1a1727ee448`.
+* SymPy 19783 has 15 public passes among 42. The record digest is
+  `7d96afe168eefd643fa8974de4226938632e502d95beecdbde0109b966d2b8ea`.
+  Each passes every corresponding isolated check. All 15 go to the
+  mapped upstream tests. One was already a known success. The other
+  14 are new to this study's original search table. Other historic
+  studies of the same case can still overlap these combinations.
+
+The third public table is still being measured. No result from one case
+changes another. In addition to the mapped upstream methods, run the
+[existing 266 comparisons](challenge_cases.py) on the unchanged base,
+the upstream change and every public success on 19783. Check every
+nominee twice even if it fails the first comparison. These are exposed
+reference checks. A match is limited to the observations tested.

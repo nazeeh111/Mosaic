@@ -54,7 +54,14 @@ def _context():
     if resume := task.get("resume"):
         view["resume"] = {
             key: resume[key]
-            for key in ("missing", "preserve", "incompatible", "core_minimum_cardinality", "scope")
+            for key in (
+                "missing",
+                "preserve",
+                "incompatible",
+                "core_minimum_cardinality",
+                "scope",
+                "scope_certificate",
+            )
             if key in resume
         }
         if "demonstrations" in resume:

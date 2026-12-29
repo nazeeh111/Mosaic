@@ -151,6 +151,11 @@ def _replay(ledger, card, check=None, *, pair=False, example_bytes=0):
             "missing": task["missing"],
             "preserve": task["preserve"],
             "incompatible": task["incompatible"],
+            **(
+                {"scope_certificate": task["scope_certificate"]}
+                if "scope_certificate" in task
+                else {}
+            ),
             "contrast": choice,
             "examples": demonstrated,
             "evidence": seq,

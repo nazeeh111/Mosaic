@@ -16,7 +16,7 @@ from .distance import LIMIT
 from .distance import propose as distance_proposal
 from .edits import Edit, bits
 from .execution import evaluate, profile
-from .factors import join
+from .factors import certificate, join
 from .fragments import assemble, overlays
 from .influence import on_demand, proposals
 from .propagation import proposals as propagation_proposals
@@ -766,6 +766,11 @@ def recover(
         result["handoff_version"] = 3
     elif result["residual"]:
         result["handoff_version"] = 2
+        proof = certificate(
+            space, ws.names, ws.spec.get("isolate"), result["trace"], result["residual"]
+        )
+        if proof:
+            result["scope_certificate"] = proof
     ws.require_fingerprint(fingerprint)
     result["wall_seconds"] = time.monotonic() - start
     out = ledger.state / "results" / digest(result)[:20]
@@ -836,6 +841,11 @@ def handoff(ledger, result, space=None):
         "requires": ws.spec.get("requires", {}),
         **({"isolate": ws.spec["isolate"]} if "isolate" in ws.spec else {}),
         **residual,
+        **(
+            {"scope_certificate": result["scope_certificate"]}
+            if "scope_certificate" in result
+            else {}
+        ),
         "check": ["mosaic", "--state", str(ledger.state), "verify", "--worktree", "."],
     }
     if result.get("handoff_version") == 2:

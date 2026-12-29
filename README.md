@@ -64,9 +64,9 @@ decision offline.
 | A stable search missed | Run `mosaic reproduce "$R/next.json"`. The witness shows what still fails and which checks to preserve. |
 | A checker crashed or confirmations disagreed | Inspect `recheck.json` when present and [retry the exact program](docs/usage.md#5-handle-an-unsuccessful-search). |
 
-A search can identify the smallest conflict in its observations.
-Only an exhausted finite search can extend that conclusion to every
-candidate in its edit space. Neither proves the issue impossible.
+By default a conflict describes the observed programs. Exhaustive
+search or a [proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
+can extend a finding to the available edits. A new edit can still fix the issue.
 
 ## Connect an agent
 
@@ -90,7 +90,7 @@ candidate in its edit space. Neither proves the issue impossible.
 
 | Question | Observed result | Limitation |
 | --- | --- | --- |
-| Can two failed submissions yield a passing patch? | [Django formsets](bench/REBASE.md) passed all 75 mapped tests twice. | One recovery in five predeclared cases. A simpler merge tied it. Seven excluded submissions already contained the file. |
+| Can checks be reused across different programs? | [Twelve-module trial](bench/ISOLATION.md#first-live-run-on-the-twelve-module-task) used 192 launches instead of 2,836 for the same patch. Import, recovery and audit took 233 seconds versus 2,855. | One controlled workload. Batching took 441 seconds and missed. Simple file copying also found the answer. |\n| Can two failed submissions yield a passing patch? | [Django formsets](bench/REBASE.md) passed all 75 mapped tests twice. | One recovery in five predeclared cases. A simpler merge tied it. Seven excluded submissions already contained the file. |
 | Do reverted edits matter? | [SymPy](bench/EXCERPTS.md) passed 9 of 9 tests twice using an earlier display. The final submission passed 8. | Retrieval. Only one of 95 screened jobs gained a file version. |
 | Can new tests correct a bad choice? | On [Django 11292](bench/HOOKS.md), two apparent successes failed on a subclass. Moving a registration passed three upstream tests twice. | One donor sufficed. The proposal and historical fix broke an existing flag. |
 | Does past experience help? | On [172 controlled failures](bench/EXPERIENCE.md), learned preferences recovered 101, ordinary search 90. | Counting repeated lines recovered 99 at lower cost. [Exact recurrence](bench/RECURRENCE.md) was rare in real jobs. |
