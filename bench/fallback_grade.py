@@ -16,7 +16,7 @@ from .native import DATA, HERE, apply_bytes, checkout, prepare, python, read, ru
 from .study import atomic, patch
 from .verify_fresh import read_gz
 
-BLIND = HERE / "fixtures/fallback_independent.py"
+BLIND = HERE / "fixtures/fallback_independent.py.in"
 HIDDEN = "4590ce7fc11bbba43761defebeafe4ec3870ac29a282fef541432cf6453166f2"
 SEALED = "f00dc6054f8f18c9b5e23ffa79c6483f19e187af8942b789154f8926b4841fc1"
 

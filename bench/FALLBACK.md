@@ -176,7 +176,7 @@ and exported patch from the pinned sources without executing a submission.
 were published before opening the independent evaluator. The
 [grader](fallback_grade.py) replayed every decision, applied the
 exported patches with Git in new source trees and ran the three
-suites in separate interpreters. The [blinded check](fixtures/fallback_independent.py)
+suites in separate interpreters. The [blinded check](fixtures/fallback_independent.py.in)
 compared both a handwritten label template and Django's own rendering
 with expected IDs. Its nine cases include a widget that supplies a
 different ID for every option.

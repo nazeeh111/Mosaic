@@ -222,7 +222,7 @@ def verify_grade(public, grade):
     """Count each suite independently and require two applications of the new patch."""
     require(
         sha(PUBLIC.read_bytes()) == grade["public"] == PUBLIC_SHA
-        and sha((RESULTS.parent / "fixtures/fallback_independent.py").read_bytes())
+        and sha((RESULTS.parent / "fixtures/fallback_independent.py.in").read_bytes())
         == grade["oracle"]
         == BLIND_SHA,
         "sealed inputs changed",
