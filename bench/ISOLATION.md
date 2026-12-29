@@ -84,3 +84,88 @@ These are search observations. The next step is to check every public
 nomination on the 64 extra examples per component without changing the
 nominations. Generation, caches, traces and the public example masks
 can be checked with `python3 -B -m bench.verify_isolation`.
+
+## What passed the extra checks
+
+All public nominations passed the [64 reserved examples per module](results/isolation-checks.json.gz).
+This includes the five input selections. For example, four workers in
+the first twelve-module case left 284 checkpoints and 233 distinct
+programs. None passed. The joined result passed all 768 extra examples.
+Choosing the first passing version of each module produced the same
+bytes. The live trial measures process costs separately.
+
+| Modules | Failed pools | Scoped + adaptive | First passing file | Paired | Ordinary adaptive |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3 | 7 | 3 | 2 | 3 | 1 |
+| 6 | 12 | 5 | 5 | 1 | 1 |
+| 12 | 12 | 6 | 6 | 0 | 0 |
+| Total | 31 | 14 | 13 | 4 | 2 |
+
+The scoped arm tried one new program per failed pool. It missed
+**17 of 31**. First-file copying could construct a proposal on 13
+pools and abstained on 18. It matched the exact scoped answer in every
+one of those 13. One additional three-module result came from ordinary
+search after no complete join was available. Selection, whole-program
+union, additive, random and greedy made no new recovery at this cap.
+Seventeen of the 18 pools lacking a passing component remained unresolved.
+
+The 36 tasks reuse the same functions and include 4,869 distinct non-base
+input programs counted within each task. The generator exposes a single
+fault per file and the task contract identifies the file for each local
+requirement. Production users may lack either advantage. These results
+support the utility of a declared decomposition on this workload. There
+is no substantial advantage over the simple copying baseline here.
+
+### In-memory charges
+
+Each row charges planning and every distinct component evaluation
+requested by that strategy, including all base and worker versions
+and any new proposal. A single invocation checks 48 examples. All
+arms except copying constructed an edit space, even selection. Copying
+used the module table directly. Planning here predates the
+[later construction optimization](PLANNING.md).
+
+| Method | Proposals | Component evaluations | Elapsed seconds | CPU seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Selection | 0 | 3,507 | 468.1 | 17.10 |
+| Adaptive | 31 | 3,510 | 510.4 | 18.01 |
+| Paired | 31 | 3,510 | 485.9 | 17.21 |
+| Greedy | 31 | 3,519 | 475.9 | 17.12 |
+| Whole union | 31 | 3,525 | 452.0 | 16.46 |
+| Random | 31 | 3,717 | 470.5 | 17.03 |
+| Additive | 31 | 3,706 | 519.6 | 18.35 |
+| Scoped + adaptive | 31 | 3,509 | 459.4 | 17.42 |
+| First passing file | 13 | 3,507 | 70.9 | 2.75 |
+
+Actual shared stages including setup and generation took 3,641.20
+elapsed and 132.18 CPU seconds. Of those, generating the attempts
+took 59.27 elapsed and 2.62 CPU seconds. Regenerating the inputs and
+checking reserved answers took another 190.02 elapsed and 6.25 CPU
+seconds. These are measured blocks within the scripts. Wall time was
+strongly affected by concurrent work. The experiment used no inference,
+network services or paid workers. Machine prices were unavailable.
+
+### Reproduction
+
+Run `python3 -B -m bench.verify_isolation` from the checkout with Python
+3.11 or newer. It derives **every** public pass from individual example
+masks, recounts file choices, reserved examples, misses and timing, and
+checks the public seal. No external code runs in that command.
+
+For new measurements, use a separate checkout at the
+[frozen search revision](https://github.com/nazeeh111/Mosaic/tree/e9f072556b6d4dca7c622dfeba33dc884583258e)
+with Python 3.14.7. Review the function sources and [protocol](CONTROLLED.md)
+and use isolation. The generator reads the files listed in
+`kernels.json` under `$MOSAIC_BENCH_DATA/kernels`, fetching absent
+sources by their pinned digests. Use a new output directory.
+
+```sh
+python3 -B -m bench.isolation_search search work/group-search
+# The grading driver reads the public seal from this disposable checkout.
+cp -n work/group-search/isolation-search.json.gz bench/results/
+python3 -B -m bench.isolation_search grade work/group-search
+```
+
+The commands retain source in the private directory. Compare per-program
+hashes, choices and example masks. Timings and digests that include
+timings will change.
