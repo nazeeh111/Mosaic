@@ -68,3 +68,21 @@ five upstream methods and the previous 198 comparisons are all exposed.
 A successful result would support this adapter on the tested inputs.
 It would not show that the general harness can repair arbitrary relations
 or outperform other coding systems.
+
+## Public selection before opening the extra panel
+
+The [record](results/relation-search.json.gz) selects **local**
+(`b574135dc5`) on its first trial. Converted, general, single-provider
+and ordinary two-valued logic also pass all thirteen development checks.
+Dropping the strict change misses the strict check. Dropping the guard
+raises an exception on the symbolic check. The three previous public
+nominees pass nine each, the historical change eleven and the base three.
+There is no distinction between the five public passes on this evidence.
+
+The frozen selection digest is
+`786a7330690f8d6c5ba7dd1b246a2bbce04fa85bddd688c747490905b04f8e08`.
+Repeat the five passes on the five exposed upstream methods, the 198
+exposed comparisons and the independent panel. Include the unchanged
+base, historical change and three previous nominees as controls. Keep
+the original selection even if an alternative wins. Run the broader
+upstream set file on at least the base, historical change and local.
