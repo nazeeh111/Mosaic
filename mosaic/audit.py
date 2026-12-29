@@ -10,7 +10,7 @@ from . import experience
 from .diagnosis import contributors, labels, refine
 from .edits import bits
 from .engine import checked_profile, handoff, profile_identity, recall, recheck, solve
-from .factors import consistent
+from .factors import certificate, consistent
 from .fragments import assemble
 from .workspace import canonical, digest
 
@@ -412,6 +412,15 @@ def validated(ledger, path):
     elif report["residual"]:
         _require((report["status"] == "exhausted") == report["exhaustive"], "search scope")
         _legacy_residual(report, space)
+    if "scope_certificate" in report:
+        proof = certificate(space, ws.names, ws.spec.get("isolate"), trace, report["residual"])
+        _require(
+            proof
+            and replayed
+            and report["status"] in ("budget", "no_proposal", "time_limit")
+            and _same(proof, report["scope_certificate"]),
+            "scope certificate",
+        )
     card = None
     diagnostic = report.get("handoff_version") == 3
     if diagnostic:

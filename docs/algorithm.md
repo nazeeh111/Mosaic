@@ -359,6 +359,53 @@ admissible mask. The enumerator caps results at 4,096 masks and separately
 limits work. A time limit, empty queue or failed command cannot establish
 exhaustion.
 
+## Proving a limit without running every combination
+
+Suppose someone tried all three reader versions. Each one failed at
+least one of two isolated reader checks. Any choice of writer still
+leaves a reader failure. If one observed program fails just one check
+in total, we know the smallest number of checks a worker has to fix in
+that vocabulary. We might have tested only three of a million programs.
+The name of the failing check can differ across programs.
+
+For each group of isolated commands, [the verifier](../mosaic/factors.py)
+indexes known failures by the selected edits on those paths. Equal
+selections render equal bytes there. Different selections rendering
+equal bytes get separate entries, which can only lose evidence. A
+skipped result contributes nothing. The argument assumes the same clean
+commit, fixed checker inputs and deterministic execution as scoped
+reuse. An unscoped integration failure cannot supply this bound.
+
+Start with all relevant edits undecided. Branch on excluding or including
+one edit. Including it rules out its conflicts. Every legal program
+remains in at least one branch. Ignoring additional path requirements
+can leave extra branches. Once all edits for a group are decided, any
+failures in that entry apply to **every** completion of the branch.
+Accumulate distinct failed checks. Close a branch once their count
+reaches the target. If every branch closes, every admissible program
+fails at least that many checks. Reaching an uncovered leaf or hitting
+the work limit gives no proof. The default limit per claim is 4,096
+nodes, reduced to keep table visits at or below 250,000.
+
+The report can carry two independently verified claims in
+`scope_certificate` without changing `residual.scope` or `exhaustive`.
+
+* `minimum_missing.count` matches the lower bound to the reproduced
+  witness. This proves the minimum count in the edit space.
+* `conflict.checks` names a set that no program can satisfy together.
+  The same argument uses a target of one restricted to that set.
+  If `minimum_cardinality` is true, the observations already rule out
+  a smaller conflict. Adding more programs cannot invalidate an
+  observed passing witness for any smaller set.
+
+`mosaic audit` rebuilds the claims from the ledger. To check the
+algorithm against an independent exhaustive oracle run
+`python -B -m bench.verify_scope_proof`. It compares all 80,664 tested
+bounds with direct enumeration, then checks 57,120 traces with
+overlapping paths, dependencies and partial evidence. It also tests
+different edit recipes for the same bytes and synthesized edits.
+These finite tests do not verify arbitrary user checkers.
+
 ## What would a fix cost?
 
 The [contrast](../mosaic/diagnosis.py) compares a missing behavior with

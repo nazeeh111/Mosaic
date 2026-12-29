@@ -375,6 +375,11 @@ def dispatch(args, ledger):
                 "cost": result["cost"],
                 "wall_seconds": result["wall_seconds"],
                 "residual": result["residual"],
+                **(
+                    {"scope_certificate": result["scope_certificate"]}
+                    if "scope_certificate" in result
+                    else {}
+                ),
             }
         )
         if result["status"] in ("broken_base", "unstable", "inconclusive"):

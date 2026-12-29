@@ -215,6 +215,15 @@ without donating its expected output. Reading the original issue supplied
 more useful distinctions on the selected task. The small denominator
 and overlap with the worker's own input prevent a wider conclusion.
 
+[Test-equivalence classes for program repair](https://arxiv.org/abs/1707.03139)
+use runtime values and dependencies to group patches on one test. Mosaic
+uses a narrower condition that can be checked across languages. Give the
+command only the listed files on top of a fixed commit. A measured
+failure then excludes every combination with that same view under
+deterministic execution. The [proof](algorithm.md#proving-a-limit-without-running-every-combination)
+asks how many failures remain unavoidable. A test that needs an
+integrated environment must keep seeing the full candidate.
+
 [Diagnosing State Validity in Agent-Generated Code](https://arxiv.org/abs/2612.05893)
 shows how accepted programs can retain the wrong state. A useful second
 check can use an implementation with different assumptions. For example,

@@ -64,9 +64,9 @@ decision offline.
 | A stable search missed | Run `mosaic reproduce "$R/next.json"`. The witness shows what still fails and which checks to preserve. |
 | A checker crashed or confirmations disagreed | Inspect `recheck.json` when present and [retry the exact program](docs/usage.md#5-handle-an-unsuccessful-search). |
 
-A search can identify the smallest conflict in its observations.
-Only an exhausted finite search can extend that conclusion to every
-candidate in its edit space. Neither proves the issue impossible.
+By default a conflict describes the observed programs. Exhaustive
+search or a [proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
+can extend a finding to the available edits. A new edit can still fix the issue.
 
 ## Connect an agent
 
