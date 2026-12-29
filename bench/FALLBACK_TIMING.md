@@ -52,3 +52,68 @@ accurate fresh-process alternative for each metric. Record launches and
 results for both orders separately. This is a small paired measurement
 under variable machine load. It cannot establish statistical significance.
 Recovery makes zero model calls. The original agent costs are unknown.
+
+## Measured result
+
+Methods reduced wall time by **60%** and CPU time by **57%** against
+Bytecode, the fastest accurate alternative. This includes archive setup
+and four independent fresh-process winner checks per strategy. Results
+cover both orders of one public panel. They exclude the separate,
+unchanged [independent grade](FALLBACK.md#acceptance-protocol).
+
+| Runner | Forward wall / CPU | Reverse wall / CPU | Both with setup, wall / CPU | Test processes |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh | 258.94 / 19.92 | 243.18 / 19.97 | 545.71 / 42.77 | 46 |
+| Bytecode | 189.11 / 14.55 | 199.33 / 14.35 | 432.04 / 31.79 | 46 |
+| Methods | 64.86 / 5.53 | 64.15 / 5.24 | 172.60 / 13.66 | 6 |
+
+All times are seconds. The two direction columns include checkout, probes,
+decision replay, patch application, confirmations and cleanup. The combined
+column adds 43.59 wall and 2.89 CPU seconds to each pair for shared setup.
+The actual six-run experiment paid setup once and cost 1,063.52 wall and
+82.47 CPU seconds including the intermediate records.
+
+The 24 observations matched in all six runs, including three syntax
+rejections, five errors on disabled IDs and four on ordinary fields.
+Both replay orders reproduced all three policy decisions and all twelve
+fresh confirmations passed. Methods needed zero fallbacks. Bytecode
+cached 183 immutable modules per run. The public probes alone took
+292.17 wall seconds with Bytecode and 35.91 with Methods across both
+orders. Setup and other work still accounted for 136.69 seconds of the
+Methods total. Absolute times varied under concurrent machine load.
+
+## Reproduce
+
+The [protocol](https://github.com/nazeeh111/Mosaic/commit/353ff6dfab98e60ddd111324d0094b91be6a7045)
+was published before timing. From a checkout that includes the runner,
+verify the [record](results/fallback-timing.json.gz) offline without
+executing Django or submitted code.
+
+```sh
+python3 -B -m bench.fallback_timing --verify bench/results/fallback-timing.json.gz
+```
+
+To repeat the measurements, follow the [archive setup](FALLBACK.md#reproduce)
+through the review step. Use a disposable environment without credentials.
+Set `MOSAIC_BENCH_PYTHON` to the absolute path of Python 3.11. The measurement
+used Python 3.14 for the driver. Use an unused private output directory.
+
+```sh
+python3 -B -m bench.fallback_timing --run work/labels-timing
+python3 -B -m bench.fallback_timing --verify work/labels-timing/timing.json.gz
+```
+
+The [driver](fallback_timing.py) regenerates the panel from the reviewed
+archives. It stores a record after each complete run. Each timing pair is
+wall then CPU seconds. `probe_processes` excludes the two confirmations.
+The verifier recomputes the standalone totals and checks every result
+against the pinned public trace.
+
+The [worker](fallback_timing_worker.py) accepts only the fixed panel in
+either order for method replay. It swaps the code of a method or property
+getter temporarily. It does not reload the surrounding module. The
+reviewed bodies read widget data without mutating process state. More
+general edits can change globals, imports or other objects that persist
+after the original methods return. A reverse replay can detect some
+leaks and cannot rule them all out. This worker is confined to the study.
+It never handles user tasks, and the independent grade stays unchanged.
