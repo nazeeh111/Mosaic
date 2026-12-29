@@ -397,16 +397,25 @@ def capture(
             with (root / ".git/info/exclude").open("a") as ignore:
                 ignore.write("\n/.mosaic/\n")
             processed = set()
+            # Match the ledger's per-run (label, tree) identity. A client
+            # retry must not spend another slot, but parsing is still bounded.
+            checkpoints = set()
+            duplicate_events = 0
+            event_decode_limit = 4 * limit
 
             def drain():
-                nonlocal prior, delivered, skipped
+                nonlocal prior, delivered, skipped, duplicate_events
                 if events.parent.is_symlink() or events.is_symlink():
                     raise ValueError("worker replaced its event directory")
                 for path in sorted(events.glob("*.json")):
                     if path.name in processed:
                         continue
                     processed.add(path.name)
-                    if delivered + count >= limit or path.is_symlink() or not path.is_file():
+                    if (
+                        len(processed) > event_decode_limit
+                        or path.is_symlink()
+                        or not path.is_file()
+                    ):
                         skipped += 1
                         continue
                     try:
@@ -418,7 +427,16 @@ def capture(
                     except (OSError, ValueError, TypeError, KeyError):
                         skipped += 1
                         continue
+                    key = (label, digest(value))
+                    if key in checkpoints:
+                        duplicate_events += 1
+                        prior = key[1]
+                        continue
+                    if delivered + count >= limit:
+                        skipped += 1
+                        continue
                     prior = ledger.record(run, "event-" + label, value)
+                    checkpoints.add(key)
                     seen.add(prior)
                     delivered += 1
 
@@ -468,6 +486,8 @@ def capture(
                 result.update(
                     samples=count,
                     events=delivered,
+                    duplicate_events=duplicate_events,
+                    event_overflow=max(0, len(processed) - event_decode_limit),
                     skipped=skipped,
                     command_digest=digest(argv),
                     start_tree=digest(start),
