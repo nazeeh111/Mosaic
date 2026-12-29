@@ -208,6 +208,81 @@ def verify_public(trial, grid, screen):
     return summary
 
 
+BLIND_SHA = "4590ce7fc11bbba43761defebeafe4ec3870ac29a282fef541432cf6453166f2"
+PUBLIC_SHA = "f00dc6054f8f18c9b5e23ffa79c6483f19e187af8942b789154f8926b4841fc1"
+
+
+def covers(total, parts):
+    available = clock(total)
+    billed = sum(map(clock, parts), Counter())
+    require(all(billed[k] <= available[k] + 0.002 for k in billed), "unaccounted measurement")
+
+
+def verify_grade(public, grade):
+    """Count each suite independently and require two applications of the new patch."""
+    require(
+        sha(PUBLIC.read_bytes()) == grade["public"] == PUBLIC_SHA
+        and sha((RESULTS.parent / "fixtures/fallback_independent.py").read_bytes())
+        == grade["oracle"]
+        == BLIND_SHA,
+        "sealed inputs changed",
+    )
+    key = public["methods"]["agreement"]["best"]
+    identities = {"base": public["base"], "positive": key, "proposal-1": key, "proposal-2": key}
+    identities.update({f"donor-{n}": k for n, k in enumerate(public["inputs"])})
+    records = grade["results"]
+    require(identities.keys() == records.keys(), "grade population")
+    covers(grade["total"], [grade["setup"], *[row["total"] for row in records.values()]])
+    totals = {}
+    for name, rec in records.items():
+        require(rec["tree"] == identities[name], "candidate identity")
+        if name.startswith("proposal-"):
+            require(rec["patch"] == public["confirm"][key]["patch"], "exported patch")
+        require(len(rec["suite_time"]) == 3, "incomplete time")
+        covers(rec["total"], [rec["preparation"], *rec["suite_time"]])
+        suite, markup, blind = rec["upstream"], rec["markup"], rec["blind"]
+        # unittest counts methods in testsRun but can report several
+        # failing subtests of the same method, even with identical arguments.
+        cases = {test.partition(" ")[0] for test in suite["failed"] + suite["errors"]}
+        require(
+            suite["executed"] == 26
+            and suite["skipped"] == 0
+            and suite["passed"] is (not cases)
+            and len(cases) <= 26
+            and all(
+                case.startswith("forms_tests.tests.test_forms.FormsTestCase.") for case in cases
+            ),
+            "upstream verdict",
+        )
+        require(
+            markup["comparisons"] == 360
+            and all(type(markup[k]) is int and 0 <= markup[k] <= 360 for k in ("bad", "errors"))
+            and markup["bad"] + markup["errors"] <= 360,
+            "rendered inputs",
+        )
+        failed = blind["failed"]
+        require(
+            blind["total"] == 9
+            and type(blind["passed"]) is int
+            and blind["ok"] is (not failed)
+            and {i for i, _ in failed} <= set(range(1, 10))
+            and len({i for i, _ in failed}) == len(failed) == 9 - blind["passed"],
+            "independent verdict",
+        )
+        totals[name] = [26 - len(cases), 360 - markup["bad"] - markup["errors"], blind["passed"]]
+    require(totals["base"] == [24, 30, 1] and totals["positive"] == [26, 360, 9], "bad controls")
+    require(totals["proposal-1"] == totals["proposal-2"] == totals["positive"], "failed nomination")
+    require(
+        all(
+            all(n < limit for n, limit in zip(scores, [26, 360, 9], strict=True))
+            for name, scores in totals.items()
+            if name.startswith("donor-")
+        ),
+        "earlier solution",
+    )
+    return {"accepted": key, "scores": totals, "timing": clock(grade["total"])}
+
+
 def verify_views():
     grid, public, screen = map(read_gz, (GRID, PUBLIC, SCREEN))
     return {"grid": verify_grid(grid), "methods": verify_public(public, grid, screen)}
@@ -250,6 +325,8 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     summary = verify_views()
+    if GATE.exists():
+        summary["grade"] = verify_grade(read_gz(PUBLIC), read_gz(GATE))
     if args.replay:
         reconstruct(read_gz(PUBLIC))
     print(json.dumps(summary, indent=2, sort_keys=True))

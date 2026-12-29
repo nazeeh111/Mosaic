@@ -169,3 +169,44 @@ these searches.
 Run `python3 -B -m bench.fallback_verify` to check the stored decisions
 and charges offline. Add `--replay` to reconstruct every search trial
 and exported patch from the pinned sources without executing a submission.
+
+## Independent grade
+
+[The public decisions and blinded check digest](https://github.com/nazeeh111/Mosaic/commit/6c65ca397762f259ce053c40e0f05716bec5b987)
+were published before opening the independent evaluator. The
+[grader](fallback_grade.py) replayed every decision, applied the
+exported patches with Git in new source trees and ran the three
+suites in separate interpreters. The [blinded check](fixtures/fallback_independent.py)
+compared both a handwritten label template and Django's own rendering
+with expected IDs. Its nine cases include a widget that supplies a
+different ID for every option.
+
+| Program | Upstream methods passed | IDs matching rendered inputs | Blinded cases passed |
+| --- | ---: | ---: | ---: |
+| Unchanged Django | 24/26 | 30/360 | 1/9 |
+| Nine earlier programs, each | 25/26 | 330/360 | 8/9 |
+| Remaining earlier program | 17/26 | 30/360 | 1/9 |
+| Historical fix | 26/26 | 360/360 | 9/9 |
+| Exported patch, first application | 26/26 | 360/360 | 9/9 |
+| Exported patch, second application | 26/26 | 360/360 | 9/9 |
+
+Every earlier program failed all three suites. One raised 30 exceptions
+on the HTML grid and a key error on the blinded case with IDs disabled.
+A method with several failing subtests is counted once in the upstream
+column. The [grade record](results/fallback-grade.json.gz) preserves all
+subtest failures. This is one new recovery over a selected failed pool.
+Its successful one-worker alternative was slightly cheaper.
+
+Grading took 1,078.14 seconds and 92.16 CPU seconds, including replay
+and controls. The combined 15-way comparison and grading took
+1,904.08 seconds and 153.41 CPU seconds. The historical screen and
+finite-space analysis above were separate experiments.
+
+To repeat the acceptance checks, use a checkout containing the grader
+and the exact public decisions. The first command compares the archived
+record with the seal. The second executes the reviewed programs.
+
+```sh
+git show 6c65ca397762f259ce053c40e0f05716bec5b987:bench/results/fallback-public.json.gz | cmp - bench/results/fallback-public.json.gz
+python3 -B -m bench.fallback_grade work/labels-grade
+```

@@ -48,8 +48,7 @@ class FallbackRule(unittest.TestCase):
             implementation(
                 f"if self.active:\n            return {ACCESS}\n        return self.other"
             ),
-            implementation(f"return {ACCESS} if self.active else self.default").copy()
-            | {"entry.py": "if [\n"},
+            {"entry.py": "if [\n"},
             {"other.py": SECOND["entry.py"], "entry.py": BASE["entry.py"]},
             {"entry.py": SECOND["entry.py"].replace("class Row", "class Order")},
             {"entry.py": SECOND["entry.py"].replace("label(self)", "label(self, extra)")},
@@ -97,3 +96,35 @@ class Receipt(unittest.TestCase):
         grid["direct"]["1"] = "absent"
         with self.assertRaisesRegex(ValueError, "disabled"):
             verify_grid(grid)
+
+
+class IndependentGrade(unittest.TestCase):
+    def test_all_donors_and_both_fresh_applications(self):
+        from bench.fallback_verify import GATE, PUBLIC, read_gz, verify_grade
+
+        grade = read_gz(GATE)
+        result = verify_grade(read_gz(PUBLIC), grade)
+        self.assertEqual(len(result["scores"]), 14)
+        self.assertEqual(result["scores"]["donor-1"], [17, 30, 1])
+        self.assertEqual(result["scores"]["proposal-1"], [26, 360, 9])
+        self.assertEqual(result["scores"]["proposal-2"], [26, 360, 9])
+
+    def test_no_hidden_donor_or_changed_grade(self):
+        from bench.fallback_verify import GATE, PUBLIC, read_gz, verify_grade
+
+        trial = read_gz(PUBLIC)
+        for corruption in ("donor", "identity", "blind", "patch", "time"):
+            grade = read_gz(GATE)
+            row = grade["results"]["proposal-2"]
+            if corruption == "donor":
+                del grade["results"]["donor-2"]
+            elif corruption == "identity":
+                row["tree"] = trial["base"]
+            elif corruption == "patch":
+                row["patch"] = "0" * 64
+            elif corruption == "blind":
+                row["blind"]["passed"] = 8
+            else:
+                row["total"] = [0, 0]
+            with self.subTest(corruption=corruption), self.assertRaises(ValueError):
+                verify_grade(trial, grade)
