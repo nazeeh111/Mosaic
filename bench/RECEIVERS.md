@@ -73,3 +73,41 @@ A further claim of dependence on multiple workers requires a separate
 ablation. The source archives contain proposals and outcomes, without
 consistent prices or original inference timings. Report them as
 unknown. Keep raw code and private measurements local.
+
+## Frozen receiver proposals
+
+This step follows the initial public measurements and precedes the
+upstream diffs and both independent gates. The best measured input
+on 12489 passed 17 of 31. Five other inputs failed to load. On 14034
+no input improved the base's 10 of 15. We keep the five unavailable
+observations separate from usable failures.
+
+* A [factory rule](receiver_rules.py) follows a module alias to a
+  static constructor that allocates its owner. It changes allocation
+  to use a class argument and redirects calls according to whether
+  each site runs on an instance, class or static method. A copy
+  shortcut must preserve the requested type. Compare with omitting
+  that guard, moving only factory calls, and changing the spelling
+  of the runtime class lookup. SymPy's plan digest is
+  `b0706f895e450b99e902ade3c0a62db31631e2bc53a034abe7765f4323dae196`.
+* The second rule finds a switch between applying a flag to a group
+  and checking a property of each child. It finds another module
+  writing that flag for the whole group and proposes spreading the
+  assignment over paired inputs and outputs. It assumes matching
+  order, plural attribute names and a consistent eligibility check.
+  Compare with omitting that last condition. Django's plan digest is
+  `1cb545a8e749e496e75a44b49ae97f0ff21a3e80601bb678ee14a99fafee33bf`.
+
+These are small grammars designed for these cases. All three variants
+of the evidence supply, base alone, one measured donor and the entire
+pool, give **identical primary patches** on each task. This is known
+before executing the proposals. The pool helped us see which changes
+to investigate. A positive result cannot establish a benefit from
+pooling for this step. [The generator](receiver_lift.py) records the
+witnesses and all six distinct proposals.
+
+For SymPy the first program is `37684cce`. For Django it is `7cfb0f17`.
+Grade every public success, every eligible original, and the base and
+reference controls. Record every miss from the
+[other planners](receiver_search.py). Only the first program of each
+method counts for first-proposal comparisons.
