@@ -1,0 +1,45 @@
+{
+  "samples": {
+    "chatgpt": "456a49813ad3afac920b92e53d921cf0a2693f06cb980a85a2ef2e55a717dd47",
+    "code-llama-13b": "f73f004315dcab4fdf5a941c2429890de63e475b8873e4047fb0f9d26433f977",
+    "code-llama-34b": "ee68f6199704ead3586efcf17c38c772c3bac0f3011170367019aa9f17e919da",
+    "code-llama-7b": "3bebde78baf5b0ef1f7bbdb45bc31534195288abf20a691081ac91e11f6a42bf",
+    "codegen-16b": "48fa063e149f8c010d47440391701cbec93fd5e832d03151fb39f527e68c7e85",
+    "codegen-2b": "9e5a3c8327401098e8d85d1a079bc1d9aed76bef8edefdd704ee14782109bf4f",
+    "codegen-6b": "1d7df9ab9e2650ef2d16eeb1be3102ed6b00429c98c8708f4722a377c821dcc2",
+    "codegen2-16b": "33dfeb3fef72dd5693623fcaf914e4e8aea34533f8979ff4004a8f4c7bce4585",
+    "codegen2-1b": "5c31927d9cbd7355c7d5e077f35eb41c35b0729307efb5a81efe97445bf58af8",
+    "codegen2-3b": "96480a1293c3779a691d0e6e57bfb6a864d38a3d5d16b7284655536bec12e64c",
+    "codegen2-7b": "c30e704787c6c30bd45ea7fd7f7db196f5cc93a6b84631e3cd64db5796d25b8c",
+    "codet5p-16b": "74f11dfc2c8f267c6cbd861e9dd154ffee1c67436405d50d022335880b8dee8e",
+    "codet5p-2b": "3e169b8260ddd5a79c60642dcaf1cbc4ec01b842637ce3896d2f767064c06782",
+    "codet5p-6b": "f9da56e1f5300be50d64807e736dbf4d2379759e985d263d0e79f7beded15365",
+    "gpt-4": "7281a89bfd683ec83ea8bdaf19e2c2d230cda2a4818ddb0761974a52f1172520",
+    "gpt-4-1106-preview": "cad51c9c1d1f0491adc79cbb5739e10891472497e391d510cbd27ed9707b6015",
+    "gpt-j": "a6776aef71d46b12a1c59828e1c51e5bcb0374b0f04f6ef3484569265fedbf0e",
+    "gptneo-2b": "dcab5cbf4c916123101882b5d2709273b6ea9bafbd07533faf7ba2d0a092f431",
+    "incoder-1b": "4d631af1607fc6c8d4889a84aeb174dd648cffe7c44b0d2139f32845b212a0dd",
+    "incoder-6b": "768cbec182b70dae2a4552188d3674647bc76c8ac300dee6a562fd0c5c9288bb",
+    "mistral-7b": "5c66098f79234ec9e259145bf5c1f03070c2e6daa13e2833edf348ffbbebe24f",
+    "phind-code-llama-34b-v2": "f346e044f25c2c24f1f1affae58bfa1ad5cc375f22cd0dac1a1d2058890eea5b",
+    "polycoder": "cdfc309d35f60acd555969746c2e0ceb58194da94e48b424819beb9f1cd97426",
+    "santacoder": "b85e0bc6d4f756826f012db862f2429cdf0dd144a6eb4748ad919519b2bab7fa",
+    "stablelm-7b": "40b54a522b92ea2774c643dfb2754bbf8bed62217ff4f7624c1d2f9b3adfbcac",
+    "starcoder": "46194d49945f4954f2f51015ca1df7b5bba92ba89ed6391abcc08384d833da78",
+    "starcoderbase-1b": "f2caa38231bf64511481a48a5de8081f91b2c84ac39994adff7830f208916fb9",
+    "starcoderbase-3b": "9f2d99ef9c13633895afc47cecb9765c9f6683d0c6ce784a65a29ff839e15da8",
+    "starcoderbase-7b": "9ba0596d1ed717e1aba729bf2eae5cefba78e0597414b69cf59cb282b0a910f1",
+    "vicuna-13b": "87d416afa8c0f5f07cde42cac2a249b5a9e3e2072c2d99f616ab55f539eba98e",
+    "vicuna-7b": "3099aca52281ce976395fa5c4636909fd616af6b6d76d72dc2c44ba171124b46"
+  },
+  "inputs": {
+    "url": "https://github.com/evalplus/humanevalplus_release/releases/download/v0.1.10/HumanEvalPlus.jsonl.gz",
+    "sha256": "272720b90ac375502c8ed23cd791c2a93dfb22a911641a494da74a426c09f101"
+  },
+  "guest": {
+    "url": "https://github.com/brettcannon/cpython-wasi-build/releases/download/v3.14.7/python-3.14.7-wasi_sdk-24.zip",
+    "sha256": "2e064d3fb8172471d39d741348efa722349c40b96301f69968dff714999c584b"
+  },
+  "builtins": ["int", "str", "abs", "all", "any", "bool", "round", "bin", "chr", "dict", "divmod", "enumerate", "float", "hex", "len", "list", "max", "min", "ord", "range", "reversed", "set", "sorted", "sum", "tuple", "zip", "isinstance"],
+  "methods": ["split", "join", "index", "lower", "upper", "swapcase", "isalpha", "isupper", "islower", "isspace", "isnumeric", "isdigit", "count", "endswith", "startswith", "sort", "reverse", "append", "extend", "pop", "remove", "add", "items", "keys", "values", "get", "insert", "replace", "strip", "lstrip", "rstrip", "find", "capitalize", "title", "copy"]
+}
