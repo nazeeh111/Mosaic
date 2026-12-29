@@ -7,7 +7,7 @@ import itertools
 import re
 import textwrap
 from bisect import bisect_right
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import replace
 
 from .analogy import _locations
@@ -237,3 +237,156 @@ def project(space, rows, unknown, target, missing):
                 choice = space.drop(m, b)
                 if space.valid(choice) and space.parses(choice):
                     yield choice, {"arm": "overwrite", "anchor": m, "remove": b, "missing": missing}
+
+
+def _call(stmt, receiver):
+    match stmt:
+        case ast.Expr(value=ast.Call(func=ast.Attribute(value=ast.Name(id=obj))) as call) if (
+            obj == receiver
+        ):
+            return call
+    return None
+
+
+def _operation(text, owner, arg, fields):
+    """One literal operation, optionally guarded by an existing class field."""
+    module = _parse(textwrap.dedent(text))
+    if not module or len(module.body) != 1:
+        return None
+    stmt = module.body[0]
+    guarded = False
+    match stmt:
+        case ast.If(
+            test=ast.Attribute(value=ast.Name(id=obj), attr=field), body=[effect], orelse=[]
+        ):
+            if obj != owner or field not in fields:
+                return None
+            stmt = effect
+            guarded = True
+    call = _call(stmt, arg)
+    if not call or not call.args or not all(isinstance(n, ast.Constant) for n in call.args):
+        return None
+    first = call.args[0].value
+    if isinstance(first, str) and all(
+        k.arg and isinstance(k.value, ast.Constant) for k in call.keywords
+    ):
+        return (call.func.attr, first), guarded
+    return None
+
+
+def _dispatch(fns, owner, arg, hook, method):
+    """Accept a standalone dispatch after operations on the same object."""
+    for fn in fns:
+        args = fn.args.posonlyargs + fn.args.args
+        if not args or args[0].arg != owner:
+            continue
+        previous = False
+        for stmt in fn.body:
+            if (other := _call(stmt, arg)) and other.func.attr == method:
+                previous = True
+            call = _call(stmt, owner)
+            if not call or call.func.attr != hook:
+                continue
+            if not previous or len(call.args) != 1 or call.keywords:
+                return None
+            if not isinstance(call.args[0], ast.Name) or call.args[0].id != arg:
+                return None
+            return stmt
+    return None
+
+
+def hook_moves(space, modules, changes):
+    """Preserve an agreed effect before a subclass can replace the empty hook."""
+    from .propagation import _arguments
+
+    origins = defaultdict(list)
+    for bit, e in changes:
+        source = space.base[e.path]
+        if (
+            not source
+            or not e.text
+            or len(e.text) > 4096
+            or source[e.start : e.end].strip() != "pass"
+        ):
+            continue
+        # A single-line replacement is tokenized. A multi-line block
+        # includes its indentation and newline. Rebuild the physical line
+        # before comparing or transferring these two representations.
+        start = source.rfind("\n", 0, e.start) + 1
+        stop = source.find("\n", e.start) + 1 or len(source)
+        if stop >= e.end and source[start:stop].strip() == "pass":
+            replacement = source[start : e.start] + e.text + source[e.end : stop]
+            if not replacement.endswith("\n"):
+                replacement += "\r\n" if "\r\n" in source else "\n"
+            origins[e.path, start].append((bit, replace(e, text=replacement)))
+    if not origins:
+        return
+    for path, module in modules.items():
+        if not any(p == path for p, _ in origins):
+            continue
+        text = space.base[path]
+        starts = [0, *(m.end() for m in re.finditer(r"\r\n?|\n", text))]
+        for cls in module.body:
+            if not isinstance(cls, ast.ClassDef):
+                continue
+            fields = {
+                a.id
+                for n in cls.body
+                if isinstance(n, ast.Assign)
+                for a in n.targets
+                if isinstance(a, ast.Name)
+            }
+            fns = [n for n in cls.body if isinstance(n, ast.FunctionDef) and not n.decorator_list]
+            # Include calls inside returns, branches and decorated methods
+            # when ruling out a second dispatch. Only one may be relocated.
+            calls = Counter(
+                (n.func.value.id, n.func.attr)
+                for n in ast.walk(cls)
+                if isinstance(n, ast.Call)
+                and isinstance(n.func, ast.Attribute)
+                and isinstance(n.func.value, ast.Name)
+            )
+            for hook in fns:
+                args = _arguments(hook)
+                body = hook.body[1:] if ast.get_docstring(hook) is not None else hook.body
+                if len(args) != 2 or len(body) != 1 or not isinstance(body[0], ast.Pass):
+                    continue
+                owner, arg = (a.arg for a in args)
+                if calls[owner, hook.name] != 1:
+                    continue
+                variants = defaultdict(list)
+                for bit, e in origins.get((path, starts[body[0].lineno - 1]), ()):
+                    operation = _operation(e.text, owner, arg, fields)
+                    if operation:
+                        key, guarded = operation
+                        variants[key].append((not guarded, bit, e))
+                for (method, _), group in variants.items():
+                    if len(group) < 2:
+                        continue
+                    dest = _dispatch(fns, owner, arg, hook.name, method)
+                    if not dest or dest.col_offset != body[0].col_offset:
+                        continue
+                    pos = starts[dest.lineno - 1]
+                    support = sorted(
+                        {m for m in space.originals if any(m & b for _, b, _ in group)}
+                    )
+                    for _, bit, edit in sorted(group):
+                        indent = edit.text[: len(edit.text) - len(edit.text.lstrip(" \t"))]
+                        if indent == text[pos : pos + dest.col_offset]:
+                            yield (
+                                replace(edit, start=pos, end=pos),
+                                {
+                                    "kind": "hook",
+                                    "origins": [bit],
+                                    "support": support,
+                                    "path": path,
+                                    "from": body[0].lineno,
+                                    "to": dest.lineno,
+                                    "preserve": [
+                                        starts[hook.lineno - 1],
+                                        starts[hook.end_lineno]
+                                        if hook.end_lineno < len(starts)
+                                        else len(text),
+                                    ],
+                                },
+                            )

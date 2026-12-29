@@ -285,6 +285,7 @@ class Space:
         excerpts=(),
         project=True,
         align=True,
+        hooks=True,
     ):
         self.base = base
         self.required = requires or {}
@@ -349,6 +350,7 @@ class Space:
                 index[edit] = bit
         self.project = project and scoped and propagate and expand
         self.align = self.project and align
+        self.hooks = self.align and hooks
         self.propagated = {}
         if propagate and expand:
             from .propagation import alternatives as extensions
@@ -378,6 +380,19 @@ class Space:
             for origin in site.get("origins", ()):
                 self.conflicts[b] |= origin
                 self.conflicts[origin] |= b
+            if site["kind"] == "hook":
+                # Preserve the empty hook even during fallback search. A
+                # second registration can come from any donor or synthesis.
+                start, end = site["preserve"]
+                for other in bits(self.paths[site["path"]] & ~b):
+                    e = self.items[other]
+                    if (
+                        e.file
+                        or (e.start < end and start < e.end)
+                        or (e.start == e.end and start <= e.start <= end)
+                    ):
+                        self.conflicts[b] |= other
+                        self.conflicts[other] |= b
         self.needs = [
             (self.paths[p], self.paths[q]) for p, qs in (requires or {}).items() for q in qs
         ]

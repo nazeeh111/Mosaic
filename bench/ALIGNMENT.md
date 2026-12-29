@@ -237,3 +237,76 @@ worker source are omitted from [the public archive](results/alignment-public.jso
 Recount with `python3 -B -m bench.verify_alignment`. Rebuild the archive
 from locally measured outcomes with `--pack work/alignment --file work/second.json.gz`.
 New measurements can have different timings.
+
+## Upstream verdicts
+
+[All 56 public choices](https://github.com/nazeeh111/Mosaic/commit/ce7fc07a3f4dec9428e07db79a8c750a49438735)
+were published before retrieving the test changes. No method delivered
+an accepted repair. Three of four assignments had valid controls and
+all 15 eligible programs on them failed an independent test. On the
+fourth, 11138, the reference itself missed two public checks and two
+target methods were unavailable. Its five input verdicts are inconclusive.
+
+| Django issue | Methods mapped | Targets | Methods skipped per input | Verdict |
+| --- | ---: | ---: | ---: | --- |
+| [11138](https://github.com/django/django/pull/11138) | 28 | 3 | 4 | Two target skips. Five programs failed one available method each. |
+| [11239](https://github.com/django/django/pull/11239) | 6 | 5 | 0 | All three missed passing the connection options to the shell. |
+| [11265](https://github.com/django/django/pull/11265) | 31 | 1 | 1 | All ten failed exclusion on a filtered relation. The skipped method was outside the target. |
+| [11292](https://github.com/django/django/pull/11292) | 3 | 1 | 0 | Both public passes failed. The selected input failed again in a fresh checkout. |
+
+On 11292 the public exercise added a flag to a default parser hook.
+Both workers changed that hook. The historical management command
+overrides it, so the real subprocess rejected the flag. All 14
+methods made the same selection. This is one repeated false positive
+on one issue, independent of search order.
+
+On 11138 the base and all five applied programs failed the available
+date conversion regression. The historical change also modified the
+SQLite and Oracle backends outside the worker file. The upstream code
+passed the available historical methods but failed both SQLite
+other-zone checks from the independent test author. We did not relax
+the contract. The original runner reported two invalid control results
+because a class raised `SkipTest` during setup. The [corrected reader](../tests/test_class_skip.py)
+accounts for the class's two methods as skips and rejects unexplained
+partial execution. The first invalid calibration is retained.
+
+### Costs and reproduction
+
+The full grade including controls required 33 executions, 726.38 elapsed
+seconds, 279.62 checkout seconds and 50.89 child CPU seconds including
+checkout. Adding that grade to the public work gives 1,405.29 elapsed
+seconds for selection, 1,701.07 for ordinary adaptive search and 1,742.22
+for version 5. All 14 methods use the same grade set. These are charges
+per comparison, with shared executions counted once per method. The
+initial invalid calibration separately used three calls, 111.49 elapsed
+seconds including setup and 4.11 child CPU seconds. The logged totals
+exclude controller overhead, the earlier pool preparation, downloads and
+original worker time and cost. No inference was used in recovery or grading.
+
+```sh
+python3 -B -m bench.verify_alignment_gate
+```
+
+[Per-method verdicts](results/alignment-grades.json.gz) include the
+original skipped class, setup and failed calibration. For native reruns
+use the same absolute `MOSAIC_BENCH_DATA` and `MOSAIC_BENCH_PYTHON`
+across checkouts. After the public steps, check out `b6b192e` for the
+first two commands below. The third and fourth use `aa261d6`, which
+changes only the treatment of class skips in the historical runner.
+Use the current verifier for the final command.
+
+```sh
+python3 -B -m bench.alignment_gate controls
+python3 -B -m bench.alignment_gate grade 11239 11265 11292
+python3 -B -m bench.alignment_gate controls 11138 --out "$MOSAIC_BENCH_DATA/alignment/class_aware"
+python3 -B -m bench.alignment_gate grade 11138 --out "$MOSAIC_BENCH_DATA/alignment/class_aware"
+python3 -B -m bench.verify_alignment_gate --pack "$MOSAIC_BENCH_DATA/alignment" \
+  --file "$MOSAIC_BENCH_DATA/independent-recount.json.gz"
+```
+
+The grade stage checks out unmodified upstream tests plus the pinned
+test changes and compares the pinned submissions against the published
+decisions. Public identities include local interpreter and dependency
+digests. To compare a newly generated public record under a different
+environment, compare its exact decisions, check names and source identities
+separately before drawing conclusions.
