@@ -12,7 +12,8 @@ from pathlib import Path
 
 from .excerpts import project, selection
 from .fragments import decode
-from .workspace import Workspace, canonical, digest, git, resolve
+from .history import branch_blobs, branch_updates, walk_branch
+from .workspace import canonical, digest
 
 
 def codex_usage(stream):
@@ -268,21 +269,14 @@ def import_branch(ledger, run, ref, *, usd=None):
     if not run.strip() or usd is not None and (usd < 0 or not math.isfinite(usd)):
         raise ValueError("expected a nonempty run ID and nonnegative cost")
     ws = ledger.ws
-    tip = resolve(ws.repo, ref)
-    chain = git(ws.repo, "rev-list", "--first-parent", "--max-count=129", tip).decode().splitlines()
-    if ws.revision not in chain:
-        raise ValueError("task base must be on the first-parent chain within 128 commits")
-    commits = list(reversed(chain[: chain.index(ws.revision)]))
-    if not commits:
-        raise ValueError("expected at least one commit newer than the task base")
-    spec = {**ws.spec, "support": []}
+    chain = branch_updates(ws.repo, ws.revision, ref, scope=ws.base)
+    commits = list(chain)
+    tip = commits[-1]
+    versions = branch_blobs(ws.repo, [chain], limit=128_000_000)
     snapshots = []
     distinct = {}
     size = 0
-    for commit in commits:
-        # Only read the permitted paths. Keep dependencies and tests pinned
-        # to the original task even if the agent committed its own checks.
-        tree = Workspace(ws.repo, ws.state, commit, spec).base
+    for commit, tree in walk_branch(ws.base, chain, versions):
         oid = digest(tree)
         if oid not in distinct:
             size += sum(len((text or "").encode()) for text in tree.values())

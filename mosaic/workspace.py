@@ -272,17 +272,27 @@ def _tracked(repo, revision, paths, support):
         entries.append((name, oid, mode == b"100755"))
     if missing:
         raise ValueError(f"support path has no tracked input: {min(missing)}")
-    # Git plumbing reads exact pinned bytes without filters, hooks or worktree writes.
-    raw = git(repo, "cat-file", "--batch", data=b"".join(oid + b"\n" for _, oid, _ in entries))
+    blobs = read_blobs(repo, [oid for _, oid, _ in entries])
+    for (name, _, executable), data in zip(entries, blobs, strict=True):
+        yield name, data, executable
+
+
+def read_blobs(repo, oids):
+    """Read size-checked object IDs as raw bytes, without worktree filters."""
+    if not oids:
+        return
+    raw = git(repo, "cat-file", "--batch", data=b"".join(oid + b"\n" for oid in oids))
     pos = 0
-    for name, oid, executable in entries:
+    for oid in oids:
         header = raw.index(b"\n", pos)
         actual, kind, length = raw[pos:header].split()
-        if actual != oid or kind != b"blob":
+        end = header + 1 + int(length)
+        if actual != oid or kind != b"blob" or raw[end : end + 1] != b"\n":
             raise ValueError("unexpected Git object")
-        pos = header + 1
-        yield name, raw[pos : pos + int(length)], executable
-        pos += int(length) + 1
+        yield raw[header + 1 : end]
+        pos = end + 1
+    if pos != len(raw):
+        raise ValueError("unexpected trailing Git data")
 
 
 def _diff(path, old, new, executable):

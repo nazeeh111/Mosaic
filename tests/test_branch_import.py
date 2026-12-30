@@ -77,6 +77,31 @@ class BranchTests(Project):
             import_branch(self.log, "worker", tip)
         self.assertEqual(self.log.snapshots(), rows)
 
+    def test_unrelated_blobs_are_excluded_before_loading(self):
+        self.commit(tree(1))
+        (self.repo / "not_in_task.bin").write_bytes(b"\0" * 2_000_001)
+        (self.repo / "other.py").symlink_to("check.py")
+        git(self.repo, "add", "--", "not_in_task.bin", "other.py")
+        tip = self.finish()
+        from mosaic.workspace import read_blobs
+
+        with patch("mosaic.history.read_blobs", wraps=read_blobs) as reader:
+            result = import_branch(self.log, "worker", tip)
+        self.assertEqual(result["terminal"], digest(tree(1)))
+        self.assertEqual(len(reader.call_args.args[1]), 1)
+        self.assertEqual(len(self.log.snapshots()), 2)
+
+    def test_file_replaced_by_directory_fails_before_recording(self):
+        source = self.repo / "code_under_test.py"
+        source.unlink()
+        source.mkdir()
+        (source / "nested.py").write_text("pass\n")
+        git(self.repo, "add", "--all")
+        tip = self.finish()
+        with self.assertRaisesRegex(ValueError, "conflicts"):
+            import_branch(self.log, "worker", tip)
+        self.assertEqual(self.log.snapshots(), [])
+
     def test_different_base_empty_and_ambiguous_sources(self):
         with self.assertRaisesRegex(ValueError, "newer"):
             import_branch(self.log, "empty", "HEAD")

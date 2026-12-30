@@ -11,6 +11,7 @@ from pathlib import Path
 from .audit import audit
 from .engine import recover
 from .execution import discover
+from .history import branch_blobs, branch_updates, walk_branch
 from .ledger import Ledger
 from .workspace import MAX_TOTAL, Workspace, digest, git, path_ok, resolve
 
@@ -26,34 +27,6 @@ def _paths(raw):
     if not records or any(len(s) != 3 or b"-" in s[:2] for s in records):
         raise ValueError("expected an ordinary text patch")
     return {s[2].decode() for s in records}
-
-
-def _chain(repo, base, branch):
-    tip = resolve(repo, branch)
-    ids = git(repo, "rev-list", "--first-parent", "--max-count=129", tip).decode().splitlines()
-    if base not in ids or tip == base:
-        raise ValueError(
-            "expected between 1 and 128 commits after the base on the first-parent chain"
-        )
-    commits = list(reversed(ids[: ids.index(base)]))
-    paths = set()
-    parent = base
-    for commit in commits:
-        raw = git(
-            repo,
-            "diff",
-            "--no-renames",
-            "--no-ext-diff",
-            "--no-textconv",
-            "--name-only",
-            "-z",
-            parent,
-            commit,
-            "--",
-        )
-        paths.update(n.decode() for n in raw.split(b"\0") if n)
-        parent = commit
-    return commits, paths
 
 
 def _check_scope(paths, start, pattern):
@@ -96,9 +69,9 @@ def prepare(repo, base, patches, branches, start, pattern):
         files.update(_paths(raw))
         data.append((file.name, raw))
     for ref in branches:
-        commits, changed = _chain(repo, base, ref)
-        files.update(changed)
-        chains.append(commits)
+        chain = branch_updates(repo, base, ref)
+        files.update(p for step in chain.values() for p in step)
+        chains.append(chain)
     _check_scope(files, start, pattern)
     paths = sorted(files)
     # Decode every input before creating or appending to the user's ledger.
@@ -131,10 +104,10 @@ def prepare(repo, base, patches, branches, start, pattern):
             if tree == ws.base:
                 raise ValueError(f"patch left the base unchanged: {name}")
             remember("patch-" + digest(raw), name, tree)
+        versions = branch_blobs(repo, chains)
         for chain in chains:
-            run = "branch-" + chain[-1]
-            for commit in chain:
-                tree = Workspace(repo, state, commit, spec).base
+            run = "branch-" + next(reversed(chain))
+            for commit, tree in walk_branch(ws.base, chain, versions):
                 remember(run, "git-" + commit, tree)
     return paths, snapshots
 

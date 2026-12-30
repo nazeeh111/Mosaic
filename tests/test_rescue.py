@@ -10,7 +10,7 @@ from pathlib import Path
 
 from mosaic.cli import main
 from mosaic.ledger import Ledger
-from mosaic.rescue import describe
+from mosaic.rescue import describe, prepare
 from mosaic.workspace import git, resolve
 
 SUITE = """import unittest
@@ -122,6 +122,75 @@ class Rescue(unittest.TestCase):
             labels = [s["label"] for s in ledger.snapshots()]
             self.assertIn("git-" + fixed, labels)
             self.assertIn("git-" + tip, labels)
+
+    def test_first_parent_deltas_match_exact_trees(self):
+        git(self.repo, "switch", "-qc", "side")
+        new = self.repo / "mód ule.py"
+        new.write_bytes(b"n = 7\r\n")
+        self.commit()
+        git(self.repo, "switch", "-qc", "attempt", self.revision)
+        first = self.repo / "alpha.py"
+        first.write_text("value = 1\n")
+        self.commit()
+        identity = ["-c", "user.name=Test", "-c", "user.email=test@localhost"]
+        git(self.repo, *identity, "merge", "--no-ff", "-qm", "import", "side")
+        git(self.repo, *identity, "commit", "--allow-empty", "-qm", "checkpoint")
+        git(self.repo, "mv", new.name, "again.py")
+        self.commit()
+        first.unlink()
+        self.commit()
+        tip = resolve(self.repo, "HEAD")
+        paths, snaps = prepare(self.repo, self.revision, [], ["attempt", "side"], "tests", None)
+        self.assertEqual(paths, sorted(["again.py", "alpha.py", new.name]))
+        self.assertEqual(len(snaps), 6)
+        self.assertTrue(all(s[0] == "branch-" + tip for s in snaps[:5]))
+        self.assertEqual(snaps[1][2], snaps[2][2])
+        self.assertNotEqual(snaps[1][1], snaps[2][1])
+        self.assertEqual(snaps[3][2][new.name], None)
+        self.assertEqual(snaps[3][2]["again.py"], "n = 7\r\n")
+        self.assertIsNone(snaps[4][2]["alpha.py"])
+        self.assertEqual(snaps[-1][2]["alpha.py"], "value = 0\n")
+        for _, label, tree, _ in snaps:
+            commit = label.removeprefix("git-")
+            files = (
+                git(self.repo, "ls-tree", "-r", "--name-only", "-z", commit).decode().split("\0")
+            )
+            self.assertEqual(
+                tree,
+                {
+                    p: git(self.repo, "show", commit + ":" + p).decode() if p in files else None
+                    for p in paths
+                },
+            )
+
+    def test_a_reverted_invalid_step_blocks_the_entire_import(self):
+        source = self.repo / "alpha.py"
+        source.write_bytes(b"x\0y")
+        self.commit()
+        source.write_text("value = 1\n")
+        self.commit()
+        self.assertIn("UTF-8", self.cmd("--base", self.revision, "--branch", "HEAD", code=2))
+        self.assertFalse(self.state.exists())
+
+    def test_history_rejects_nonregular_and_large_files(self):
+        git(self.repo, "switch", "-qc", "oversize")
+        (self.repo / "data").write_bytes(b"a" * 2_000_001)
+        self.commit()
+        self.assertIn("2 MB", self.cmd("--base", self.revision, "--branch", "oversize", code=2))
+        git(self.repo, "switch", "-qc", "links", self.revision)
+        (self.repo / "alias.py").symlink_to("alpha.py")
+        self.commit()
+        self.assertIn(
+            "unsupported Git entry", self.cmd("--base", self.revision, "--branch", "links", code=2)
+        )
+        self.assertFalse(self.state.exists())
+
+    def test_deletion_only_needs_no_new_blob(self):
+        (self.repo / "beta.py").unlink()
+        self.commit()
+        paths, snaps = prepare(self.repo, self.revision, [], ["HEAD"], "tests", None)
+        self.assertEqual(paths, ["beta.py"])
+        self.assertEqual(snaps[0][2], {"beta.py": None})
 
     def test_record_batch_preserves_closed_runs_and_rolls_back(self):
         from test_engine import SPEC, tree
