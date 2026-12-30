@@ -107,6 +107,7 @@ mosaic challenge --git HEAD~1 HEAD --review
 | Question | Observed result | Limitation |
 | --- | --- | --- |
 | Can checks be reused across different programs? | [Twelve-module trial](bench/ISOLATION.md#first-live-run-on-the-twelve-module-task) used 192 launches instead of 2,836 for the same patch. Import, recovery and audit took 233 seconds versus 2,855. | One controlled workload. Batching took 441 seconds and missed. Simple file copying also found the answer. |
+| Which edits turned a test green? | [Automatic experiments](bench/LOCATING.md#results) recovered 8 of 12 new pools at 48 proposals. Leaving out the split experiments recovered 4. | Generated faults on nine library functions. A supplied test map recovered 9. At the default 24 proposals automatic search recovered 3. |
 | Can two failed submissions yield a passing patch? | [Django formsets](bench/REBASE.md) passed all 75 mapped tests twice. | One recovery in five predeclared cases. A simpler merge tied it. Seven excluded submissions already contained the file. |
 | Do reverted edits matter? | [SymPy](bench/EXCERPTS.md) passed 9 of 9 tests twice using an earlier display. The final submission passed 8. | Retrieval. Only one of 95 screened jobs gained a file version. |
 | Can new tests correct a bad choice? | On [Django 11292](bench/HOOKS.md), two apparent successes failed on a subclass. Moving a registration passed three upstream tests twice. | One donor sufficed. The proposal and historical fix broke an existing flag. |

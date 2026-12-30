@@ -82,15 +82,29 @@ inside larger changes. Count how many distinct local versions contain it.
 Try higher counts first, then unseen pairs among the first 32 edits.
 When a check never passed and has no association, try these reductions
 on other files too. Test the combined program, obeying ordinary edit
-conflicts and dependencies. The method can try up to four new programs
-before returning to ordinary search. It cannot invent a missing edit.
+conflicts and dependencies. This first rule runs for up to four proposals.
+
+A new check may pass after several files changed together. In that
+case, consider every file whose local choices are consistent with the
+answers so far. If the same local choice passed and failed, that file
+alone cannot explain the answer. A single remaining file can supply a
+working choice. With several left, try to split them. For instance,
+replay the passing versions of A and B with failing versions of C and D.
+If the check passes, C and D cannot explain it individually. A failure
+rules out A and B instead. Other files can test new changes in that same
+program. An interaction might ultimately rule out every single file.
+
+For proposals five through 64 the planner tries these splits, subject
+to the overall budget. A fixed choice or dependency may prevent a
+balanced split. With explicit isolation it continues the earlier
+reductions on disjoint scopes. Each time a proposal is unavailable,
+ordinary search can use that turn. Reports predating this change use
+the four-proposal version during replay.
 
 These associations never authorize a skipped command, a cached answer
-or a proof. A multi-file interaction may break a prediction. If the
-task already has explicit isolation scopes, use those for joining,
-then consider independent reductions only on disjoint scopes.
-[The nine-library comparison](../bench/SEPARATION.md) includes a
-simpler mapped control and 24 harder failures.
+or a proof. The [four-proposal study](../bench/SEPARATION.md) and
+[longer comparison](../bench/LOCATING.md#results) include failed searches
+and controls that know the real test assignments.
 
 ## Joining isolated checks
 

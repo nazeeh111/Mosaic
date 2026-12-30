@@ -38,8 +38,10 @@ The command records the snapshots in a single transaction. It tries
 up to 24 additional programs by default. Use `--budget N` to change
 this. It uses [separate](algorithm.md#learning-which-files-to-combine)
 with ordinary adaptive fallback and fresh confirmation. It audits the
-report before returning it. A rerun first audits the previous result,
-keeps earlier snapshots, reuses matching evidence and checks the base
+report before returning it. For a difficult search, run the same command
+again with `--budget 24` to allow 24 more new proposals. A rerun first
+audits the previous result, keeps earlier snapshots, reuses matching evidence
+and checks the base
 and final result afresh. To start over or change the repository, base,
 editable file list, runner, timeout or test IDs, select a new task
 directory with `mosaic --state PATH rescue …`. Keep it private.

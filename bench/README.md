@@ -14,8 +14,10 @@ complete inventory, including 36 load failures, with
 produced new passing programs, including a Django repair after 17
 distinct submissions failed. The same base-only rule found both primary
 repairs. [Nine libraries with shuffled file and test names](SEPARATION.md#results)
-show where combining independent experiments helped and where all
-methods still failed.
+show where combining independent experiments helped. With more proposals,
+[deliberately splitting ambiguous changes](LOCATING.md#results) solved
+eight of twelve fresh two-fault pools. Providing the true test map solved
+nine. Verify the recorded decisions with `python3 -B -m bench.verify_locating`.
 
 In [five further Django cases](REBASE.md), every one of 56 distinct
 submitted programs failed the independent tests. Two three-way merge

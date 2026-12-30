@@ -38,7 +38,7 @@ def timing(row):
     return Counter({k: row[k] for k in ("seconds", "cpu")})
 
 
-def trial(row, grade):
+def trial(row, grade, *, expected_arms=ARMS, budget=4):
     order, modules = row["order"], row["modules"]
     programs, inputs, arms = row["programs"], row["inputs"], row["arms"]
     n = len(modules)
@@ -64,7 +64,7 @@ def trial(row, grade):
     target = (1 << (n + 1)) - 1
     selected = next((t for t in inputs if programs[t]["score"] == target), None)
     require(
-        selected == row["selected"] and arms.keys() == (set() if selected else ARMS),
+        selected == row["selected"] and arms.keys() == (set() if selected else expected_arms),
         "missing arm or winning original",
     )
     nominations = {selected} if selected else set()
@@ -74,7 +74,7 @@ def trial(row, grade):
         attempts = rec["trials"]
         chain = inputs + attempts
         require(
-            len(attempts) <= (1 if name == "copy" else 4) and len(chain) == len(set(chain)),
+            len(attempts) <= (1 if name == "copy" else budget) and len(chain) == len(set(chain)),
             "duplicate or excess trials",
         )
         seen.update(chain)
