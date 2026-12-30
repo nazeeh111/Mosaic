@@ -1,0 +1,162 @@
+"""Black-box form rendering checks. Run with the source root followed by the dependencies directory."""
+import contextlib
+from html.parser import HTMLParser
+import json
+import os
+from pathlib import Path
+import sys
+
+
+def require(condition):
+    if not condition:
+        raise AssertionError()
+
+
+class Inputs(HTMLParser):
+    """Compare HTML boolean attributes by presence, irrespective of spelling."""
+
+    def __init__(self, fragment):
+        super().__init__()
+        self.rows = {}
+        self.feed(str(fragment))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag != "input":
+            return
+        item = dict(attrs)
+        name = item.get("name")
+        require(name and name not in self.rows and len(item) == len(attrs))
+        self.rows[name] = ("required" in item, item.get("value", ""))
+
+
+def configure(root, deps):
+    deps = Path(deps).resolve(strict=True)
+    require(deps.is_dir())
+    sys.path.insert(0, str(deps))
+    root = Path(root).resolve(strict=True)
+    require((root / "django" / "__init__.py").is_file())
+    sys.path.insert(0, str(root))
+    import django
+    from django import forms
+    from django.conf import settings
+
+    for module in (django, forms, forms.fields, forms.widgets, forms.boundfield):
+        relative = Path(module.__file__).resolve().relative_to(root / "django")
+        require(relative.suffix == ".py")
+    require(django.VERSION[:2] == (4, 0))
+    settings.configure(SECRET_KEY="test", USE_I18N=False, INSTALLED_APPS=[])
+    django.setup()
+    require(Inputs(forms.TextInput().render("control", "x")).rows == {"control": (False, "x")})
+    return forms
+
+
+def checks(forms):
+    class Parts(forms.MultiWidget):
+        def decompress(self, value):
+            return list(value) if value else [None] * len(self.widgets)
+
+    class Compound(forms.MultiValueField):
+        def __init__(self, flags, required=True, all_parts=False):
+            children = [forms.CharField(required=flag) for flag in flags]
+            super().__init__(
+                fields=children,
+                widget=Parts([child.widget for child in children]),
+                required=required,
+                require_all_fields=all_parts,
+            )
+
+        def compress(self, values):
+            return tuple(values)
+
+    class Entry(forms.Form):
+        place = Compound((False, True, False))
+        code = Compound((True, False))
+        note = Compound((False, True), required=False)
+        title = forms.CharField()
+        pair = Compound((True, True), all_parts=True)
+
+    def match(fragment, flags, values=None):
+        values = values or {}
+        expected = {name: (required, values.get(name, "")) for name, required in flags.items()}
+        require(Inputs(fragment).rows == expected)
+
+    place = {"place_0": False, "place_1": True, "place_2": False}
+    code = {"code_0": True, "code_1": False}
+    note = {"note_0": False, "note_1": False}
+    other = {"title": True, "pair_0": True, "pair_1": True}
+    full = {**place, **code, **note, **other}
+    disabled = dict.fromkeys(full, False)
+
+    def mixed():
+        match(Entry()["place"].as_widget(), place)
+
+    def reversed_order():
+        match(Entry()["code"], code)
+
+    def optional():
+        match(Entry()["note"], note)
+
+    def siblings():
+        form = Entry()
+        first = form["code"]
+        # Retain references and render through different public entry points.
+        match(form["note"], note)
+        match(first, code)
+        match(form["place"], place)
+        match("".join(str(part) for part in first), code)
+        match(form.as_p(), full)
+
+    def stability():
+        class Single(forms.Form):
+            tag = Compound((True, False))
+
+        on = Single(prefix="a")
+        off = Single(prefix="b", use_required_attribute=False)
+        match(on.as_p(), {"a-tag_0": True, "a-tag_1": False})
+        match(off.as_p(), {"b-tag_0": False, "b-tag_1": False})
+        match(on.as_p(), {"a-tag_0": True, "a-tag_1": False})
+        match(Single()["tag"], {"tag_0": True, "tag_1": False})
+
+    def submitted():
+        values = {"place_1": "North", "code_0": "A", "title": "Item", "pair_0": "x", "pair_1": "y"}
+        form = Entry(data=dict(values))
+        match(form["place"], place, values)
+        require(form.is_valid())
+        before = dict(form.cleaned_data)
+        match(form.as_p(), full, values)
+        require(form.is_valid() and form.cleaned_data == before and form.data == values)
+        match(form["code"], code, values)
+
+    def controls():
+        match(Entry(use_required_attribute=False).as_p(), disabled)
+        form = Entry()
+        match(str(form["title"]) + str(form["pair"]), other)
+
+    return (mixed, reversed_order, optional, siblings, stability, submitted, controls)
+
+
+def main():
+    with open(os.devnull, "w") as sink, contextlib.redirect_stdout(sink), contextlib.redirect_stderr(sink):
+        try:
+            require(len(sys.argv) == 3)
+            tests = checks(configure(sys.argv[1], sys.argv[2]))
+        except (Exception, SystemExit):
+            return {"setup": "error", "tests": {}, "passed": False}, 2
+        outcomes = {}
+        for check in tests:
+            try:
+                check()
+            except (Exception, SystemExit):
+                outcomes[check.__name__] = False
+            else:
+                outcomes[check.__name__] = True
+        passed = bool(outcomes) and all(outcomes.values())
+        return {"setup": "ok", "tests": outcomes, "passed": passed}, 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    result, code = main()
+    print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+    raise SystemExit(code)
