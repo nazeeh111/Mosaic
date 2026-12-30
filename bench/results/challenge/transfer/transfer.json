@@ -1,0 +1,1435 @@
+{
+  "calibration": {
+    "aborted": 12,
+    "checks": {
+      "cpu_s": 19.056871,
+      "elapsed_s": 369.54508891496516,
+      "max_s": 12.860557084000902,
+      "n": 48
+    },
+    "expected_red": 12,
+    "intake": {
+      "cpu_s": 4.3784980000000004,
+      "elapsed_s": 110.93160804100626,
+      "max_s": 2.9988722080015577,
+      "n": 69
+    },
+    "panel": "24f7c0dbfd6093d35a9965ca77817da46462037dbb7e68741a9a1ffb27ddc6dc",
+    "search_plugin_ms": 54729,
+    "setup_attempts": {
+      "cpu_s": 18.538289,
+      "elapsed_s": 340.89634362499055,
+      "max_s": 15.142825082992204,
+      "n": 48
+    },
+    "setup_timeouts": 1,
+    "unexpected_red": 0
+  },
+  "cohort": {
+    "budget": 128,
+    "order": [
+      "auto",
+      "named"
+    ],
+    "pairs": {
+      "01-02": {
+        "early": "tests/test_funcs.py",
+        "entry": "mercantile.py:parent",
+        "files": {
+          "early/tests/test_funcs.py": {
+            "sha256": "19b4f13c7c3781bdbc3e4510666f065ef2dc4c0831949d1aadf8894dd1c71df4",
+            "spans": [
+              [
+                "import mercantile\n\n",
+                "tests/test_funcs.py",
+                "2939038f70e1c678e79fbd4fee3b0c4a53fd566b4d9cdd0ee2d32c31a07284ea",
+                215,
+                218
+              ]
+            ]
+          },
+          "fix/mercantile.py": {
+            "sha256": "8d94f4d5288988162b15be0e52ace996d1dd4ab548d5f7f6ead17cec22aece6c",
+            "spans": [
+              [
+                "from collections import namedtuple\nimport warnings\nfrom functools import lru_cache\n\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                63,
+                81
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                114,
+                115
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                122,
+                123
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                126,
+                127
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                134,
+                135
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                142,
+                166
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                550,
+                607
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "39fc5736464bc846db444b1bf19ea085e957f9a80f291086529c70d47be651f4",
+                909,
+                947
+              ]
+            ]
+          },
+          "old/mercantile.py": {
+            "sha256": "f24a867f799b3b3ba629d1bfa5a24753e1d9c23ce4127333158d88b0540739bc",
+            "spans": [
+              [
+                "from collections import namedtuple\nimport warnings\nfrom functools import lru_cache\n\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                52,
+                52
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                92,
+                93
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                100,
+                101
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                104,
+                105
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                112,
+                113
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                120,
+                144
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                516,
+                572
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "58003a0b8541553fd7e0d0591bf15e767c545e36113541e07175fe5f6bf3b2f1",
+                874,
+                908
+              ]
+            ]
+          },
+          "sealed/tests/test_funcs.py": {
+            "sha256": "8fbcef664e85d5f51a14f8ea650e7f28d915653416a3943f626ec1b26b4b6d77",
+            "spans": [
+              [
+                "import mercantile\n\n",
+                "tests/test_funcs.py",
+                "d4dcc15168f8dc82ef9ff8bf09d1261f602a3fbcfa7930bd87e370151f458f99",
+                208,
+                209
+              ]
+            ]
+          }
+        },
+        "fix": "8bd532ab9e93d64d837bca714b4b316b17683c39",
+        "old": "3f1dde314003c98be5d4c124ead8edc211cbf079",
+        "repo": "mapbox/mercantile",
+        "versions": {
+          "fix": "4a4fe22c41c3c224ef17f340d13b22b6f1c54fb8",
+          "old": "a30556a74ab41584799ee9e24c9282ebf7a99104"
+        }
+      },
+      "01-05": {
+        "early": "tests/test_funcs.py",
+        "entry": "mercantile.py:tile",
+        "files": {
+          "early/tests/test_funcs.py": {
+            "sha256": "5739f5ca82ea7fb112f5d41e9c943684e590277e58f2a6dca1d0af5611493740",
+            "spans": [
+              [
+                "import mercantile\n\n",
+                "tests/test_funcs.py",
+                "669bbb03387558f41df0dd188274519e422fd73cd63c57d70c3f9f80b1f8faea",
+                99,
+                103
+              ]
+            ]
+          },
+          "fix/mercantile.py": {
+            "sha256": "6a15a1ca48057b65117a7f029ee9883bfb8a998f029b2d0d2a2e77c3719c9e95",
+            "spans": [
+              [
+                "from collections import namedtuple\nimport math\n\n",
+                "mercantile/__init__.py",
+                "ca2f2ebdf7bba70d2004da25e539f6064716634fb077510be51a82a301029131",
+                39,
+                39
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "ca2f2ebdf7bba70d2004da25e539f6064716634fb077510be51a82a301029131",
+                44,
+                44
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "ca2f2ebdf7bba70d2004da25e539f6064716634fb077510be51a82a301029131",
+                84,
+                85
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "ca2f2ebdf7bba70d2004da25e539f6064716634fb077510be51a82a301029131",
+                88,
+                89
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "ca2f2ebdf7bba70d2004da25e539f6064716634fb077510be51a82a301029131",
+                195,
+                204
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "ca2f2ebdf7bba70d2004da25e539f6064716634fb077510be51a82a301029131",
+                295,
+                308
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "ca2f2ebdf7bba70d2004da25e539f6064716634fb077510be51a82a301029131",
+                311,
+                357
+              ]
+            ]
+          },
+          "old/mercantile.py": {
+            "sha256": "72cbbfec7ec96d040c6c2391ff2d11c1033f29d1d72360f902c5d6301d065a11",
+            "spans": [
+              [
+                "from collections import namedtuple\nimport math\n\n",
+                "mercantile/__init__.py",
+                "93ee09d73c6a74f3f3d5ea0c3dd28af8dccea03a648532b48372f04514358c7f",
+                37,
+                37
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "93ee09d73c6a74f3f3d5ea0c3dd28af8dccea03a648532b48372f04514358c7f",
+                77,
+                78
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "93ee09d73c6a74f3f3d5ea0c3dd28af8dccea03a648532b48372f04514358c7f",
+                81,
+                82
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "93ee09d73c6a74f3f3d5ea0c3dd28af8dccea03a648532b48372f04514358c7f",
+                179,
+                188
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "93ee09d73c6a74f3f3d5ea0c3dd28af8dccea03a648532b48372f04514358c7f",
+                266,
+                282
+              ],
+              [
+                "\n",
+                "mercantile/__init__.py",
+                "93ee09d73c6a74f3f3d5ea0c3dd28af8dccea03a648532b48372f04514358c7f",
+                285,
+                305
+              ]
+            ]
+          },
+          "sealed/tests/test_funcs.py": {
+            "sha256": "579d3fa19888cfe5d55e77a425e3f77155eeaac78763f949bc2aaed695777d2a",
+            "spans": [
+              [
+                "import mercantile\n\n",
+                "tests/test_funcs.py",
+                "8228fa9affd9299d1903742e869383840a418b54c5991ebe16ace531d1f47650",
+                439,
+                440
+              ]
+            ]
+          }
+        },
+        "fix": "3cde3b3b9657e3eca9ee32df56daee8170db6e7b",
+        "old": "dae32795f9da7a9f39d8ea52f2321af008f35ab9",
+        "repo": "mapbox/mercantile",
+        "versions": {
+          "fix": "a3de7c97144267eb68133158db52d22d799d83d9",
+          "old": "aa1df735c80a3a8784a81ab6991e027864fc3889"
+        }
+      },
+      "02-03": {
+        "early": "tests/test_arrays.py",
+        "entry": "pydash.py:zip_object",
+        "files": {
+          "early/tests/test_arrays.py": {
+            "sha256": "43c64725ec4179980a35146b21c1be43b8a907619c42a6073921b8193eaa3dba",
+            "spans": [
+              [
+                "import pytest\nimport pydash as _\n\n",
+                "tests/test_arrays.py",
+                "a65c00bf3fefcd332e09b5ec17cc82a2e762d5ea1e207e9b13f19135a540059a",
+                8,
+                8
+              ],
+              [
+                "\n",
+                "tests/test_arrays.py",
+                "a65c00bf3fefcd332e09b5ec17cc82a2e762d5ea1e207e9b13f19135a540059a",
+                913,
+                921
+              ]
+            ]
+          },
+          "fix/pydash.py": {
+            "sha256": "eb17e2ed928fd37dc4bb7800d467b24d4b8b779f488c8e5a13aa5b82e42d8db5",
+            "spans": [
+              [
+                "",
+                "src/pydash/arrays.py",
+                "3f68ce73bcd43ccb38cbd245ebbaa48521a27705cfe15a7a209190712a0cac5a",
+                2361,
+                2382
+              ],
+              [
+                "\n",
+                "src/pydash/arrays.py",
+                "3f68ce73bcd43ccb38cbd245ebbaa48521a27705cfe15a7a209190712a0cac5a",
+                2636,
+                2657
+              ],
+              [
+                "\n",
+                "src/pydash/arrays.py",
+                "3f68ce73bcd43ccb38cbd245ebbaa48521a27705cfe15a7a209190712a0cac5a",
+                2674,
+                2704
+              ]
+            ]
+          },
+          "old/pydash.py": {
+            "sha256": "2ef617b6f1bccec771719c279a32b7dd0abcf8b495dfccb4bea1f7cc15493fe1",
+            "spans": [
+              [
+                "",
+                "src/pydash/arrays.py",
+                "7ae91a95443606b4708c1494a040d348b7dc034e41dd17db1a269006aaa9421e",
+                2361,
+                2382
+              ],
+              [
+                "\n",
+                "src/pydash/arrays.py",
+                "7ae91a95443606b4708c1494a040d348b7dc034e41dd17db1a269006aaa9421e",
+                2636,
+                2657
+              ],
+              [
+                "\n",
+                "src/pydash/arrays.py",
+                "7ae91a95443606b4708c1494a040d348b7dc034e41dd17db1a269006aaa9421e",
+                2674,
+                2701
+              ]
+            ]
+          },
+          "sealed/tests/test_arrays.py": {
+            "sha256": "15ff2fa7f32bf4d54f354ec8e70eb8e07768fcdcdf993e8bff1de2768a3ff9e0",
+            "spans": [
+              [
+                "import pytest\nimport pydash as _\n\n",
+                "tests/test_arrays.py",
+                "627c48f97daaa5ec0fba378b57af0543f467a28821ea59c77bbfcb914b468104",
+                8,
+                8
+              ],
+              [
+                "\n",
+                "tests/test_arrays.py",
+                "627c48f97daaa5ec0fba378b57af0543f467a28821ea59c77bbfcb914b468104",
+                913,
+                923
+              ]
+            ]
+          }
+        },
+        "fix": "cdd84b4fe4c5d750c2786503666b7d77d789f2e2",
+        "old": "1c63bda9248e2d5194889012f715c5c22dae6687",
+        "repo": "dgilland/pydash",
+        "versions": {
+          "fix": "658c0c8ca87869d42c80f577caa83163c780f886",
+          "old": "fbb6300c8e1b08490ce5729fbe5900233efde1de"
+        }
+      },
+      "02-09": {
+        "early": "tests/test_numerical.py",
+        "entry": "pydash.py:multiply",
+        "files": {
+          "early/tests/test_numerical.py": {
+            "sha256": "a62a54ce0ed7b7c6af8c5820769390a2eac5b6a5a971186a72543672e1f36810",
+            "spans": [
+              [
+                "import pytest\nimport pydash as _\n\n",
+                "tests/test_numerical.py",
+                "ebf2e413639bc04a7a2193afc52374b251e499ae0ad9019ad141eb17b5d7bc33",
+                6,
+                6
+              ],
+              [
+                "\n",
+                "tests/test_numerical.py",
+                "ebf2e413639bc04a7a2193afc52374b251e499ae0ad9019ad141eb17b5d7bc33",
+                201,
+                206
+              ]
+            ]
+          },
+          "fix/pydash.py": {
+            "sha256": "7bb12cd37c81b2d18296d033eda468476e71423eb75f1e8cb1591df39278cb24",
+            "spans": [
+              [
+                "import operator\nimport typing as t\nfrom typing import TypeGuard\nfrom decimal import Decimal\nimport pydash as pyd\n\n",
+                "src/pydash/helpers.py",
+                "a4909f4a1fcadc28046e1d61020cd336ae356ad26a3a8dd0ac4c66e7e9f17a6a",
+                22,
+                22
+              ],
+              [
+                "\n",
+                "src/pydash/predicates.py",
+                "e57a4af5d5609cde25fbb304b6958f82821de3442426327e8bdfa53e1da983ee",
+                480,
+                507
+              ],
+              [
+                "\n",
+                "src/pydash/predicates.py",
+                "e57a4af5d5609cde25fbb304b6958f82821de3442426327e8bdfa53e1da983ee",
+                1392,
+                1423
+              ],
+              [
+                "\n",
+                "src/pydash/numerical.py",
+                "ea00a1541cd0157d9319f775a22c9e5ba6cdfcc633530f5e098a4c728f7e7632",
+                834,
+                858
+              ],
+              [
+                "\n",
+                "src/pydash/numerical.py",
+                "ea00a1541cd0157d9319f775a22c9e5ba6cdfcc633530f5e098a4c728f7e7632",
+                1211,
+                1231
+              ]
+            ]
+          },
+          "old/pydash.py": {
+            "sha256": "2110644a9ca4b64e9372916b7a97560ffc8209cdf8b38631fc35f8ff1adc28fb",
+            "spans": [
+              [
+                "import operator\nimport typing as t\nfrom typing import TypeGuard\nfrom decimal import Decimal\nimport pydash as pyd\n\n",
+                "src/pydash/helpers.py",
+                "a4909f4a1fcadc28046e1d61020cd336ae356ad26a3a8dd0ac4c66e7e9f17a6a",
+                22,
+                22
+              ],
+              [
+                "\n",
+                "src/pydash/predicates.py",
+                "e57a4af5d5609cde25fbb304b6958f82821de3442426327e8bdfa53e1da983ee",
+                480,
+                507
+              ],
+              [
+                "\n",
+                "src/pydash/predicates.py",
+                "e57a4af5d5609cde25fbb304b6958f82821de3442426327e8bdfa53e1da983ee",
+                1392,
+                1423
+              ],
+              [
+                "\n",
+                "src/pydash/numerical.py",
+                "9d214d5c5dfb9f0d07c39c1015c53bd62c6254c466837b45b8c75a85d2486a4e",
+                834,
+                858
+              ],
+              [
+                "\n",
+                "src/pydash/numerical.py",
+                "9d214d5c5dfb9f0d07c39c1015c53bd62c6254c466837b45b8c75a85d2486a4e",
+                1211,
+                1231
+              ]
+            ]
+          },
+          "sealed/tests/test_numerical.py": {
+            "sha256": "1fb50ed227d24910fd8ad3caef72af74452b39fe67183914bb8a659fd4a98842",
+            "spans": [
+              [
+                "import pytest\nimport pydash as _\n\n",
+                "tests/test_numerical.py",
+                "8b618abab4ee7174ef9fd79868f24d5886aebbe762174c6a8d2828826187c85a",
+                6,
+                6
+              ],
+              [
+                "\n",
+                "tests/test_numerical.py",
+                "8b618abab4ee7174ef9fd79868f24d5886aebbe762174c6a8d2828826187c85a",
+                201,
+                214
+              ]
+            ]
+          }
+        },
+        "fix": "40f21a1874b70262587a2cdafa0dd2ca74bb4eb1",
+        "old": "0dfc47d4de3b7101c0c663f79a260a5a3314c3ae",
+        "repo": "dgilland/pydash",
+        "versions": {
+          "fix": "7650efce7c007b73973f8841ec185115f0c4645d",
+          "old": "978374cb6383179fe6909d04f8fc6df0bd7089e0"
+        }
+      },
+      "06-03": {
+        "early": "tests/test_search.py",
+        "entry": "search_range.py:search_range",
+        "files": {
+          "early/tests/test_search.py": {
+            "sha256": "1472efa75078a2ae17c2da7cc050624efd1b0766b5b29d70ad24b38b7044cc1d",
+            "spans": [
+              [
+                "import unittest\nfrom search_range import search_range\n\n",
+                "tests/test_search.py",
+                "66c0d00971531167c3027c698bab036fe82be015ac96c8d3d38bbf3b35ee6d01",
+                20,
+                20
+              ],
+              [
+                "\n",
+                "tests/test_search.py",
+                "66c0d00971531167c3027c698bab036fe82be015ac96c8d3d38bbf3b35ee6d01",
+                88,
+                92
+              ]
+            ]
+          },
+          "fix/search_range.py": {
+            "sha256": "dc4dfb15333e234b14b889a62746b93c836cad763e197e8f6217a3c08ed89001",
+            "spans": [
+              [
+                "",
+                "algorithms/search/search_range.py",
+                "2d50fb81a349e65849e5fc1fd8b83a92b1d586e6142f30032f621f0fc1ea0741",
+                12,
+                33
+              ]
+            ]
+          },
+          "old/search_range.py": {
+            "sha256": "8ae3495217bbd9a16edb52c4db28336d3d43a40461eeec3b119ef92dca0ac4d1",
+            "spans": [
+              [
+                "",
+                "algorithms/search/search_range.py",
+                "6cfe3aa4efb54617d5c921807ed0334cc43608e5e8df82df0f1cd83602e64c27",
+                12,
+                33
+              ]
+            ]
+          },
+          "sealed/tests/test_search.py": {
+            "sha256": "6fceb6dd91606d446c471a5271e73b19ba5ae71c183b972fb0f2b4d6fa854d99",
+            "spans": [
+              [
+                "import unittest\nfrom search_range import search_range\n\n",
+                "tests/test_search.py",
+                "210bfcfbcb1c877e4c5d3716eedc278d14b0e335c34374a55c93ccfb2cd49a53",
+                20,
+                20
+              ],
+              [
+                "\n",
+                "tests/test_search.py",
+                "210bfcfbcb1c877e4c5d3716eedc278d14b0e335c34374a55c93ccfb2cd49a53",
+                88,
+                97
+              ]
+            ]
+          }
+        },
+        "fix": "e24247fb1455bc2d1ddfcd5d8923f9a35cd2a27a",
+        "old": "fd86fd1e8a1ca585562382db59603ece58a31112",
+        "repo": "keon/algorithms",
+        "versions": {
+          "fix": "808895520c4959d05003835b513062e7917a9573",
+          "old": "1fb81bd79e9afb6adaffa0d5d5928fbd06be4581"
+        }
+      },
+      "06-20": {
+        "early": "tests/test_maths.py",
+        "entry": "gcd.py:gcd",
+        "files": {
+          "early/tests/test_maths.py": {
+            "sha256": "67d28bf2f686ff6e4d3a24242482f3cfe72dfbb005f7c7f1670dc817688f1339",
+            "spans": [
+              [
+                "import unittest\nfrom gcd import gcd\n\n",
+                "tests/test_maths.py",
+                "573d5691b7720e574f997ca8b132c621b4ecee9c46c0bc01dbeabb3156d3d879",
+                119,
+                119
+              ],
+              [
+                "\n",
+                "tests/test_maths.py",
+                "573d5691b7720e574f997ca8b132c621b4ecee9c46c0bc01dbeabb3156d3d879",
+                127,
+                129
+              ]
+            ]
+          },
+          "fix/gcd.py": {
+            "sha256": "8fb507c148e1a41d77cf8d48bbb2a454d033c218ace1c285b441abe680957061",
+            "spans": [
+              [
+                "",
+                "algorithms/maths/gcd.py",
+                "893ea978f68870906e86fdd6fd80e3a88c4ebe1011117642a2aff74d9c2ba9e1",
+                1,
+                19
+              ]
+            ]
+          },
+          "old/gcd.py": {
+            "sha256": "bda4b7e831f6ea8834e5424e16d4c741199c53abc1f5d81cdbc9441f4788491d",
+            "spans": [
+              [
+                "",
+                "algorithms/maths/gcd.py",
+                "688218e3c999ddc399c9c901ce3f28313d8a0d7ee7a7d18520d8044f7474c54c",
+                1,
+                7
+              ]
+            ]
+          },
+          "sealed/tests/test_maths.py": {
+            "sha256": "197f1b402cba4438bb9f9db3401c410693b5ab0a892f2f5ecae5c6ad73beab0a",
+            "spans": [
+              [
+                "import unittest\nfrom gcd import gcd\nimport pytest\n\n",
+                "tests/test_maths.py",
+                "a511afd1197bab35603a056b685e6bf90430def116a7f72bc4e4e69187d5c3a3",
+                120,
+                120
+              ],
+              [
+                "\n",
+                "tests/test_maths.py",
+                "a511afd1197bab35603a056b685e6bf90430def116a7f72bc4e4e69187d5c3a3",
+                132,
+                136
+              ],
+              [
+                "\n",
+                "tests/test_maths.py",
+                "a511afd1197bab35603a056b685e6bf90430def116a7f72bc4e4e69187d5c3a3",
+                138,
+                142
+              ],
+              [
+                "\n",
+                "tests/test_maths.py",
+                "a511afd1197bab35603a056b685e6bf90430def116a7f72bc4e4e69187d5c3a3",
+                144,
+                147
+              ]
+            ]
+          }
+        },
+        "fix": "3074384b640291e68114584ffbc13b14ff311a07",
+        "old": "68be49ca496afe1f084bfc93e67247a27f0519fa",
+        "repo": "keon/algorithms",
+        "versions": {
+          "fix": "dc718eaffc3fd6eb2fd86d019411be0d4a8c6f9f",
+          "old": "239d00af80ef60df1bfbbac770561f27a7492e72"
+        }
+      }
+    },
+    "policy": "8de143a67cf06d63ab9f69bba81a4970222c2005"
+  },
+  "corrected": "75873720d9a332f2b5a8f29117b60d7a0bafab1840de98bbb19d3d5f3e8fa434",
+  "cost": {
+    "corrected": {
+      "cpu": 28.108449999999998,
+      "invocations": 12,
+      "wall": 436.98275116700097
+    },
+    "diagnosis": {
+      "cpu": 4.267047,
+      "cpu_unavailable": 2,
+      "invocations": 4,
+      "wall": 70.59633566801494
+    },
+    "measured": {
+      "cpu": 93.750192,
+      "wall": 1689.5465312919775
+    },
+    "replay": {
+      "cpu": 1.253892,
+      "invocations": 16,
+      "wall": 17.436203790974105
+    },
+    "selection_and_calibration": {
+      "cpu": 41.973658,
+      "wall": 876.102040580962
+    },
+    "setup": {
+      "cpu": 18.147145,
+      "invocations": 12,
+      "wall": 288.4292000850255
+    }
+  },
+  "diagnosis": [
+    {
+      "cleanup": null,
+      "code": 2,
+      "cpu": 1.537116,
+      "mode": "local",
+      "test": "neutral",
+      "wall": 23.092082292001578
+    },
+    {
+      "cleanup": false,
+      "code": null,
+      "cpu": null,
+      "mode": "local",
+      "test": "tempfile-cleanup",
+      "wall": 0.05377037500147708
+    },
+    {
+      "cleanup": null,
+      "code": 0,
+      "cpu": 2.729931,
+      "mode": "system",
+      "test": "neutral",
+      "wall": 47.4404441670049
+    },
+    {
+      "cleanup": true,
+      "code": null,
+      "cpu": null,
+      "mode": "system",
+      "test": "tempfile-cleanup",
+      "wall": 0.010038834006991237
+    }
+  ],
+  "first_cohort": [
+    {
+      "arm": "auto",
+      "id": "01-02",
+      "returncode": 2,
+      "stderr": "b0e8f331ec3e7610e26db6296dd814f324e150aaa12477bcb68858ace0b0fed5",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.47009499999999993,
+      "user": 0.9071549999999999,
+      "wall": 25.584835000001476
+    },
+    {
+      "arm": "auto",
+      "id": "01-05",
+      "returncode": 2,
+      "stderr": "c83a1a022651cd2ddead0801c67668d7117f28c5690f6c10e629147f0a50b2c6",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5473970000000001,
+      "user": 1.003993,
+      "wall": 22.771995417002472
+    },
+    {
+      "arm": "auto",
+      "id": "02-03",
+      "returncode": 2,
+      "stderr": "076cfdf11775bfd65177a0d7dd0bfa4fcdc68d45564998d0185f1670862dbe21",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.543855,
+      "user": 0.97071,
+      "wall": 21.017166999998153
+    },
+    {
+      "arm": "auto",
+      "id": "02-09",
+      "returncode": 2,
+      "stderr": "38547204ba0cee9fd30463ba1c59a7f457381405d058402d5ce11b1837664b51",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5090400000000002,
+      "user": 1.014646,
+      "wall": 21.257841792001273
+    },
+    {
+      "arm": "auto",
+      "id": "06-03",
+      "returncode": 2,
+      "stderr": "266fad317db54fbad069a7117098b41963da229d32458679fe2ac03a521d0fba",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5591559999999998,
+      "user": 0.9843970000000004,
+      "wall": 25.85711637500208
+    },
+    {
+      "arm": "auto",
+      "id": "06-20",
+      "returncode": 2,
+      "stderr": "1bfeb8caf401e9a2edc4bc2f5254090175208c7cf10fc0cb8aba6e5a3f1b6c27",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5047839999999999,
+      "user": 0.9839589999999996,
+      "wall": 21.6382900000026
+    },
+    {
+      "arm": "named",
+      "id": "01-02",
+      "returncode": 2,
+      "stderr": "4995045a95ec50d9d8d73c1b742c0cf55b60edb478f006713e60424776e2ec0d",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5578270000000001,
+      "user": 1.0055110000000003,
+      "wall": 29.192692750002607
+    },
+    {
+      "arm": "named",
+      "id": "01-05",
+      "returncode": 2,
+      "stderr": "103bdd1fd27afba99e793568524b709456ba0c7c39df5fb32e93fa29663d93a0",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.4923709999999999,
+      "user": 0.9792889999999996,
+      "wall": 23.272700083005475
+    },
+    {
+      "arm": "named",
+      "id": "02-03",
+      "returncode": 2,
+      "stderr": "993fdc50de9e770f619f89fff53952fecca0685d4d0a6b3871bd6121e429b079",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5434350000000006,
+      "user": 1.0091359999999998,
+      "wall": 21.7068774169893
+    },
+    {
+      "arm": "named",
+      "id": "02-09",
+      "returncode": 2,
+      "stderr": "7de82ce69e68efe5c338292414e2de9734568e965839299ecd8ea1d0ed2ea693",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5110919999999997,
+      "user": 1.0107890000000008,
+      "wall": 24.125296917001833
+    },
+    {
+      "arm": "named",
+      "id": "06-03",
+      "returncode": 2,
+      "stderr": "f7a088ae2f6ec7a27b2d1d18f8371fbc747b91284dded08cc5506e058841e103",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.5218530000000001,
+      "user": 1.0043499999999987,
+      "wall": 25.12171562500589
+    },
+    {
+      "arm": "named",
+      "id": "06-20",
+      "returncode": 2,
+      "stderr": "f36d78d165012ba4255afc8fe61e33226dc7472b25e96169abd1af8898fb5667",
+      "stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "system": 0.49564399999999953,
+      "user": 1.016661000000001,
+      "wall": 26.882671709012357
+    }
+  ],
+  "observations": [
+    {
+      "arm": "auto",
+      "cpu": 1.46502,
+      "error": "mosaic: no shared positional function observed by pytest. Try another --pytest path, or omit --pytest and supply --call and --seed",
+      "exit": 2,
+      "id": "01-02",
+      "status": "no_json",
+      "wall": 20.370158042002004
+    },
+    {
+      "arm": "auto",
+      "cpu": 1.4733859999999996,
+      "error": "mosaic: no shared positional function observed by pytest. Try another --pytest path, or omit --pytest and supply --call and --seed",
+      "exit": 2,
+      "id": "01-05",
+      "status": "no_json",
+      "wall": 18.701243624993367
+    },
+    {
+      "arguments": [
+        []
+      ],
+      "arm": "auto",
+      "cost": {
+        "calls": 516,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 39.356054,
+        "tests": 2
+      },
+      "cpu": 2.750044,
+      "entry": "pydash.py:zip_object",
+      "exact": true,
+      "exit": 0,
+      "historical": "empty entries",
+      "id": "02-03",
+      "observations": {
+        "attempted": 128,
+        "comparable": 64,
+        "distinct_results": 2,
+        "from_examples": 3,
+        "selected_example": false,
+        "stable": 80,
+        "unavailable": 48,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "raises": "ValueError"
+        },
+        {
+          "returns": {}
+        }
+      ],
+      "replay_cpu": 0.155428,
+      "replay_wall": 2.300870208986453,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 2,
+        "phases": {
+          "passed": 2
+        },
+        "pytest": "9.1.1",
+        "version": "fbb6300c8e1b08490ce5729fbe5900233efde1de"
+      },
+      "wall": 43.79210725000303
+    },
+    {
+      "arguments": [
+        0,
+        0
+      ],
+      "arm": "auto",
+      "cost": {
+        "calls": 516,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 39.108559,
+        "tests": 5
+      },
+      "cpu": 2.7571270000000005,
+      "entry": "pydash.py:multiply",
+      "exact": false,
+      "exit": 0,
+      "historical": "zero factor",
+      "id": "02-09",
+      "observations": {
+        "attempted": 128,
+        "comparable": 128,
+        "distinct_results": 17,
+        "from_examples": 8,
+        "selected_example": false,
+        "stable": 128,
+        "unavailable": 0,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "returns": 1
+        },
+        {
+          "returns": 0
+        }
+      ],
+      "replay_cpu": 0.16232199999999997,
+      "replay_wall": 1.0598157919885125,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 5,
+        "phases": {
+          "passed": 5
+        },
+        "pytest": "9.1.1",
+        "version": "978374cb6383179fe6909d04f8fc6df0bd7089e0"
+      },
+      "wall": 43.83577937500377
+    },
+    {
+      "arguments": [
+        [
+          8,
+          8,
+          0
+        ],
+        8
+      ],
+      "arm": "auto",
+      "cost": {
+        "calls": 516,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 40.098258,
+        "tests": 1
+      },
+      "cpu": 2.7636339999999993,
+      "entry": "search_range.py:search_range",
+      "exact": false,
+      "exit": 0,
+      "historical": null,
+      "id": "06-03",
+      "observations": {
+        "attempted": 128,
+        "comparable": 128,
+        "distinct_results": 12,
+        "from_examples": 3,
+        "selected_example": false,
+        "stable": 128,
+        "unavailable": 0,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "returns": [
+            1,
+            1
+          ]
+        },
+        {
+          "returns": [
+            0,
+            1
+          ]
+        }
+      ],
+      "replay_cpu": 0.148961,
+      "replay_wall": 2.629057541998918,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 3,
+        "phases": {
+          "passed": 1
+        },
+        "pytest": "9.1.1",
+        "version": "1fb81bd79e9afb6adaffa0d5d5928fbd06be4581"
+      },
+      "wall": 43.30389499999001
+    },
+    {
+      "arguments": [
+        1,
+        -1
+      ],
+      "arm": "auto",
+      "cost": {
+        "calls": 368,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 45.932697,
+        "tests": 1
+      },
+      "cpu": 2.906589,
+      "entry": "gcd.py:gcd",
+      "exact": false,
+      "exit": 0,
+      "historical": "signed result",
+      "id": "06-20",
+      "observations": {
+        "attempted": 91,
+        "comparable": 91,
+        "distinct_results": 17,
+        "from_examples": 2,
+        "selected_example": false,
+        "stable": 91,
+        "unavailable": 0,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "returns": -1
+        },
+        {
+          "returns": 1
+        }
+      ],
+      "replay_cpu": 0.14221300000000003,
+      "replay_wall": 1.998043833009433,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 2,
+        "phases": {
+          "passed": 1
+        },
+        "pytest": "9.1.1",
+        "version": "239d00af80ef60df1bfbbac770561f27a7492e72"
+      },
+      "wall": 50.23661391600035
+    },
+    {
+      "arm": "named",
+      "cpu": 1.3813980000000008,
+      "error": "mosaic: no shared positional function observed by pytest. Try another --pytest path, or omit --pytest and supply --call and --seed",
+      "exit": 2,
+      "id": "01-02",
+      "status": "no_json",
+      "wall": 15.157253917001071
+    },
+    {
+      "arm": "named",
+      "cpu": 1.431824999999999,
+      "error": "mosaic: no shared positional function observed by pytest. Try another --pytest path, or omit --pytest and supply --call and --seed",
+      "exit": 2,
+      "id": "01-05",
+      "status": "no_json",
+      "wall": 18.491115124998032
+    },
+    {
+      "arguments": [
+        []
+      ],
+      "arm": "named",
+      "cost": {
+        "calls": 516,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 44.181559,
+        "tests": 2
+      },
+      "cpu": 2.860900000000001,
+      "entry": "pydash.py:zip_object",
+      "exact": true,
+      "exit": 0,
+      "historical": "empty entries",
+      "id": "02-03",
+      "observations": {
+        "attempted": 128,
+        "comparable": 64,
+        "distinct_results": 2,
+        "from_examples": 3,
+        "selected_example": false,
+        "stable": 80,
+        "unavailable": 48,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "raises": "ValueError"
+        },
+        {
+          "returns": {}
+        }
+      ],
+      "replay_cpu": 0.1443859999999999,
+      "replay_wall": 1.983319874998415,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 2,
+        "phases": {
+          "passed": 2
+        },
+        "pytest": "9.1.1",
+        "version": "fbb6300c8e1b08490ce5729fbe5900233efde1de"
+      },
+      "wall": 50.281585834003636
+    },
+    {
+      "arguments": [
+        0,
+        0
+      ],
+      "arm": "named",
+      "cost": {
+        "calls": 516,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 37.322397,
+        "tests": 5
+      },
+      "cpu": 2.8404289999999985,
+      "entry": "pydash.py:multiply",
+      "exact": false,
+      "exit": 0,
+      "historical": "zero factor",
+      "id": "02-09",
+      "observations": {
+        "attempted": 128,
+        "comparable": 128,
+        "distinct_results": 17,
+        "from_examples": 8,
+        "selected_example": false,
+        "stable": 128,
+        "unavailable": 0,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "returns": 1
+        },
+        {
+          "returns": 0
+        }
+      ],
+      "replay_cpu": 0.1788639999999999,
+      "replay_wall": 3.557729998996365,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 5,
+        "phases": {
+          "passed": 5
+        },
+        "pytest": "9.1.1",
+        "version": "978374cb6383179fe6909d04f8fc6df0bd7089e0"
+      },
+      "wall": 43.888221583009
+    },
+    {
+      "arguments": [
+        [
+          8,
+          8,
+          0
+        ],
+        8
+      ],
+      "arm": "named",
+      "cost": {
+        "calls": 516,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 39.020902,
+        "tests": 1
+      },
+      "cpu": 2.831373,
+      "entry": "search_range.py:search_range",
+      "exact": false,
+      "exit": 0,
+      "historical": null,
+      "id": "06-03",
+      "observations": {
+        "attempted": 128,
+        "comparable": 128,
+        "distinct_results": 12,
+        "from_examples": 3,
+        "selected_example": false,
+        "stable": 128,
+        "unavailable": 0,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "returns": [
+            1,
+            1
+          ]
+        },
+        {
+          "returns": [
+            0,
+            1
+          ]
+        }
+      ],
+      "replay_cpu": 0.1558250000000001,
+      "replay_wall": 1.0661878749961033,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 3,
+        "phases": {
+          "passed": 1
+        },
+        "pytest": "9.1.1",
+        "version": "1fb81bd79e9afb6adaffa0d5d5928fbd06be4581"
+      },
+      "wall": 46.182624791996204
+    },
+    {
+      "arguments": [
+        1,
+        -1
+      ],
+      "arm": "named",
+      "cost": {
+        "calls": 368,
+        "processes": 11,
+        "recovery_model_calls": 0,
+        "seconds": 38.605416,
+        "tests": 1
+      },
+      "cpu": 2.646725,
+      "entry": "gcd.py:gcd",
+      "exact": false,
+      "exit": 0,
+      "historical": "signed result",
+      "id": "06-20",
+      "observations": {
+        "attempted": 91,
+        "comparable": 91,
+        "distinct_results": 17,
+        "from_examples": 2,
+        "selected_example": false,
+        "stable": 91,
+        "unavailable": 0,
+        "unstable": 0
+      },
+      "outcomes": [
+        {
+          "returns": -1
+        },
+        {
+          "returns": 1
+        }
+      ],
+      "replay_cpu": 0.16589300000000007,
+      "replay_wall": 2.841178665999905,
+      "replayed": true,
+      "status": "difference",
+      "target": true,
+      "trace": {
+        "dropped": 0,
+        "examples": 2,
+        "phases": {
+          "passed": 1
+        },
+        "pytest": "9.1.1",
+        "version": "239d00af80ef60df1bfbbac770561f27a7492e72"
+      },
+      "wall": 42.7421527080005
+    }
+  ],
+  "panel": "24f7c0dbfd6093d35a9965ca77817da46462037dbb7e68741a9a1ffb27ddc6dc",
+  "pin": "8de143a67cf06d63ab9f69bba81a4970222c2005",
+  "receipts": {
+    "launcher": "3ae52429303ea5a672812a9d17d67b6c989cc27a939ce1f453c838dc5dcedd74",
+    "panel": "24f7c0dbfd6093d35a9965ca77817da46462037dbb7e68741a9a1ffb27ddc6dc",
+    "policy": "8de143a67cf06d63ab9f69bba81a4970222c2005",
+    "policy_tar_hash": "eb5c3f223bd10b19d05684ed3b8beba7015ebd4862088cc6a5ffcd40649de18f",
+    "records": {
+      "auto-01-02.json": "8bf4297ac98ab872e8fca63ba8ee601240005e515f55f361067ff02f532da67a",
+      "auto-01-05.json": "23cf4728d6d519a2ec10460c8d3e9f2af12fdc5bd0911a28b78a7af24412180e",
+      "auto-02-03.json": "78c9fababde70b80d1edadc4777e01c1305669fab030159e031b8f01719b53a9",
+      "auto-02-09.json": "350896ed47ebe9d67c5781976b70e65f59bfbd90fe7e3971ae597666e2e30404",
+      "auto-06-03.json": "ea5568250c69728d7d41520fa2425a1dce933fed61e37af1c333d2c458647182",
+      "auto-06-20.json": "f7f61aece2b11d79d74d4b7e5c9cfda6654e42bebcd819bbb7cbeefeca1b6f08",
+      "named-01-02.json": "a3c97a37fcb4bf8c63d0531f53259788767e2ff41e931cff8598bbac42d2f06d",
+      "named-01-05.json": "bca4b91d8526a8dac32cf30d96ffac5f58e0476d70814845306e4a05548b142b",
+      "named-02-03.json": "3396a65314a22d18f1917945e3efb5a6e749590f9087a314be2f5b099a007f6f",
+      "named-02-09.json": "3cc5e4420e681f674244b1c4e9268effaf325d3d075362cdbaca64195c974cc6",
+      "named-06-03.json": "fb972f1e9dc8181de657f320b56b900f4799b9514dd0eea53305fdc501da3806",
+      "named-06-20.json": "06ed7b83f66e4d2790fec78cb3e0c883c06f181c46b3e9366fe7ef1cc1e258f8"
+    }
+  },
+  "scorer": "ee24d47af639b2460d898b213e509646d1a698c3799ea9669560b04260880b3a",
+  "screening": {
+    "accepted": 6,
+    "commits_returned": 324,
+    "metadata_calls": 37,
+    "queried": 13,
+    "roster": 30,
+    "screened": 124,
+    "screened_projects": 6,
+    "unavailable_prefetch": 1
+  },
+  "setup": "583b146e18e844950edc890dc7b80f21438db6e1dbce4cae4edecf425d3e400e"
+}
