@@ -137,3 +137,45 @@ print(json.dumps(dict(p=p,q=q,r=r,all=p and q and r)))
         self.assertEqual((self.repo / "c").read_text(), sp.base["c"])
         self.assertFalse((self.repo / "a").exists())
         self.assertNotIn("scope_certificate", report)
+
+
+class PooledExperiments(unittest.TestCase):
+    def test_both_answers_halve_an_ambiguous_set(self):
+        from mosaic.separation import _views, locate
+
+        base = {str(i): None for i in range(6)}
+        space = Space(base, [{**base, key: "changed"} for key in base])
+        rows = {0: 0, space.full: 1}
+        for cause in space.originals:
+            table = rows.copy()
+            for left in (6, 3, 2):
+                guess, why = locate(space, ["q"], table, {}, set(table))
+                self.assertEqual(why["alternatives"], left)
+                self.assertEqual(why["positive_choices"], (left + 1) // 2)
+                table[guess] = int(bool(guess & cause))
+                if left == 3 and not table[guess]:
+                    break
+            eligible = [g for g in space.paths.values() if not _views(g, 1, table, {})[2]]
+            self.assertEqual(eligible, [cause])
+
+    def test_partial_and_cross_file_interactions(self):
+        from mosaic.separation import locate
+
+        space = fixture()
+        a, b, _ = space.originals
+        rows = {0: 0, a: 0, b: 0, a | b: 1}
+        test = locate(space, ["interaction"], rows, {}, set(rows))
+        self.assertTrue(test is None or "check" not in test[1])
+        deferred = locate(space, ["interaction"], rows, {a | b: 1}, set(rows))
+        self.assertTrue(deferred is None or "check" not in deferred[1])
+
+    def test_search_never_accepts_on_inference(self):
+        space = fixture()
+
+        def impossible(tree, role):
+            return {"passed": int(bool(tree["a"]) and not tree["b"])}
+
+        r = solve(space, ["local", "missing"], impossible, method="separate", budget=12)
+        self.assertIsNone(r["winner"])
+        self.assertLessEqual(r["attempts"], 12)
+        self.assertTrue(all(row["passed"] != 3 for row in r["trace"]))

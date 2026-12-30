@@ -116,3 +116,95 @@ def separate(space, names, rows, unknown, seen, isolated=None):
         "anchors": anchors,
         "probes": probes,
     }
+
+
+def locate(space, names, rows, unknown, seen, *, questions=True):
+    """Ask which file explains a new pass after a simultaneous experiment.
+
+    A local explanation remains possible until the same file selection has
+    opposite verdicts. Replay positive choices on half the possible files
+    and negative choices on the others. Either verdict rules out one side
+    under the one-file hypothesis. Interactions can invalidate all choices.
+    Actual execution is still required for every acceptance.
+    """
+    groups = sorted(set(space.paths.values()) - {0})
+    if len(groups) < 2 or not rows or len(groups) * (len(rows) + len(names)) > 250_000:
+        return None
+    positive = negative = 0
+    target = (1 << len(names)) - 1
+    for mask, outcome in rows.items():
+        known = target & ~unknown.get(mask, 0)
+        positive |= outcome & known
+        negative |= ~outcome & known
+    varying = positive & negative
+    tables = {group: _views(group, varying, rows, unknown) for group in groups}
+    possible = {group: varying & ~cell[2] for group, cell in tables.items()}
+    once = twice = 0
+    for tests in possible.values():
+        twice |= once & tests
+        once |= tests
+
+    anchors = {}
+    for group in groups:
+        tests = possible[group] & ~twice
+        if tests:
+            choices = [m for m, value in tables[group][0].items() if value & tests == tests]
+            if choices:
+                anchors[group] = min(choices, key=lambda m: (m.bit_count(), m))
+    question = None
+    for check in bits(twice if questions else 0):
+        domain = [g for g in groups if possible[g] & check]
+        if any(g not in anchors for g in domain) and (
+            question is None or len(domain) < len(question[1])
+        ):
+            question = (check, domain)
+    # Resolve one question first. Use any remaining unassigned files for
+    # new experiments. Fall back to exploration on a duplicate replay.
+    if question is not None:
+        check, domain = question
+        choices = dict(anchors)
+        kept = sum(1 for g in domain if g in choices and tables[g][0][choices[g]] & check)
+        for g in domain:
+            if g in choices:
+                continue
+            keep = kept < (len(domain) + 1) // 2
+            options = tables[g][0 if keep else 1]
+            choices[g] = min(
+                (m for m, value in options.items() if value & check),
+                key=lambda m: (m.bit_count(), m),
+            )
+            kept += int(keep)
+        proposal = _pack(space, groups, tables, possible, choices, seen)
+        if proposal is not None:
+            return proposal, {
+                "arm": "locate",
+                "check": names[check.bit_length() - 1],
+                "alternatives": len(domain),
+                "positive_choices": kept,
+            }
+    candidate = _pack(space, groups, tables, possible, anchors, seen)
+    if candidate is not None:
+        return candidate, {"arm": "locate", "fixed": len(anchors)}
+    return None
+
+
+def _pack(space, groups, tables, possible, choices, seen):
+    mask = sum(choices.values())
+    for g in groups:
+        if g in choices:
+            continue
+        good = tables[g][0]
+        part = _trial(space, g, good)
+        if part is None:
+            part = min(
+                good,
+                key=lambda m, table=good, tests=possible[g]: (
+                    -(table[m] & tests).bit_count(),
+                    m.bit_count(),
+                    m,
+                ),
+            )
+        mask |= part
+    if mask in seen or not space.valid(mask):
+        return None
+    return mask

@@ -21,7 +21,7 @@ from .fragments import assemble, overlays
 from .influence import on_demand, proposals
 from .propagation import proposals as propagation_proposals
 from .search import Planner
-from .separation import separate
+from .separation import locate, separate
 from .workspace import canonical, digest
 
 
@@ -104,6 +104,7 @@ def solve(
     replay_poll=None,
     distance=False,
     isolate=None,
+    separation_version=2,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -316,8 +317,14 @@ def solve(
             status = "time_limit"
             break
         step = None
-        if experiments and attempts < 4:
-            step = separate(space, names, rows, unknown, seen, isolate)
+        if experiments:
+            if attempts < 4:
+                step = separate(space, names, rows, unknown, seen, isolate)
+            elif attempts < 64 and separation_version == 2:
+                if isolate:
+                    step = separate(space, names, rows, unknown, seen, isolate)
+                else:
+                    step = locate(space, names, rows, unknown, seen)
         if step is None and distance and method == "adaptive":
             step = distance_proposal(space, rows, distances, seen)
         if step is None:
@@ -721,6 +728,8 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if method == "separate":
+        result["separation_version"] = 2
     if ws.spec.get("isolate"):
         result["isolate"] = ws.spec["isolate"]
         result["cost"]["shared_checks"] = sum(len(r.get("shared", {})) for r in observations)

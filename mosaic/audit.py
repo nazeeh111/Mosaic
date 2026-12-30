@@ -368,12 +368,19 @@ def validated(ledger, path):
             used.add(key)
             return profiles[key]
 
+        version = report.get("separation_version", 1)
+        _require(
+            type(version) is int
+            and (version == 1 or (version == 2 and report["method"] == "separate")),
+            "separation version",
+        )
         replay = solve(
             space,
             ws.names,
             recorded_measure,
             budget=report["budget"],
             method=report["method"],
+            separation_version=version,
             seed=report["seed"],
             policy=report["policy_order"],
             reduce=report["reduce"],

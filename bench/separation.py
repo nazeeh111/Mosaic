@@ -32,6 +32,7 @@ ARMS = (
     "dense-adaptive",
     "dense-automatic",
 )
+CAP = 4
 FULL = (1 << 48) - 1
 PUBLIC = RESULTS / "separation-search.json.gz"
 GRADE = RESULTS / "separation-grade.json.gz"
@@ -170,19 +171,19 @@ class Replay:
                         space,
                         names,
                         visit,
-                        budget=4,
+                        budget=CAP,
                         method=method,
                         seed=self.seed,
                         isolate=isolated,
                     )
             else:
                 solve(
-                    space, names, visit, budget=4, method=method, seed=self.seed, isolate=isolated
+                    space, names, visit, budget=CAP, method=method, seed=self.seed, isolate=isolated
                 )
         timing = {k: max(0, v - waits[k]) for k, v in spent(begin).items()}
         require(
             trials[: len(initial)] == initial
-            and len(trials) == len(set(trials)) <= len(initial) + 4,
+            and len(trials) == len(set(trials)) <= len(initial) + CAP,
             "query accounting",
         )
         hits = [key for key in trials if self.programs[key]["score"] == self.target]
