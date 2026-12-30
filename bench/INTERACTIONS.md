@@ -80,3 +80,72 @@ proposed 36. Removing the use of shared requirements left 24 nominations.
 The earlier file-based planner proposed 12, all in the local group.
 These counts precede independent checks. Every method missed the four
 cases deliberately missing an edit.
+
+## Reserved results
+
+Commit `44db26c` sealed the [public programs](results/interactions-search.json.gz)
+locally before the next process ran. GitHub publication was delayed.
+[The grade](results/interactions-grade.json.gz) rebuilt every decision.
+Every nominated program restored the upstream functions byte for byte and
+passed all reserved examples twice. Every input and base failed at least
+one reserved comparison. The same grader, test families and sources are
+shared. This is independent executable checking within the project.
+
+| Policy | Local / 12 | Pairs / 12 | Triples / 12 | Missing / 4 | Total / 40 | Misses | Programs | Search wall / CPU s | With setup and checks, wall / CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rescue | 12 | 12 | 11 | 0 | 35 | 5 | 903 | 546.84 / 10.40 | 688.62 / 13.67 |
+| Random complementary rows | 12 | 11 | 10 | 0 | 33 | 7 | 923 | 608.41 / 11.75 | 748.11 / 14.98 |
+| Without sharing requirements | 12 | 12 | 0 | 0 | 24 | 16 | 927 | 519.51 / 10.45 | 651.43 / 13.52 |
+| Pairs only | 12 | 12 | 0 | 0 | 24 | 16 | 927 | 668.63 / 12.84 | 800.54 / 15.91 |
+| Earlier file search | 12 | 0 | 0 | 0 | 12 | 28 | 975 | 780.73 / 14.85 | 900.33 / 17.71 |
+| Adaptive | 0 | 0 | 0 | 0 | 0 | 40 | 1,080 | 985.47 / 19.36 | 1,099.07 / 22.07 |
+| Paired effects | 0 | 0 | 0 | 0 | 0 | 40 | 1,080 | 574.15 / 11.09 | 687.75 / 13.80 |
+| Evolution | 0 | 0 | 0 | 0 | 0 | 40 | 1,080 | 552.16 / 10.81 | 665.75 / 13.51 |
+| Whole unions | 0 | 0 | 0 | 0 | 0 | 40 | 160 | 92.06 / 2.05 | 205.65 / 4.75 |
+| Given the real assignment | 12 | 12 | 12 | 0 | 36 | 4 | 332 | 252.84 / 4.67 | 395.24 / 7.95 |
+
+The most useful difference was on triples. Removing propagation **and**
+the step that holds unanimous choices fixed lost all eleven recoveries.
+The experiment does not separate those two effects. Random rows were
+competitive, so the small difference of two successes is weak evidence
+for the specific question design. Triple 400008 eluded every automatic
+policy. Supplying the assignment solved it. Every strategy missed the
+four tasks with a missing edit.
+
+The budget matters. Rescue solved **zero** at 12 proposals, 10 at 16,
+25 at 20 and 35 at 24. Earlier file search solved 11 local cases by
+16 and used 183 proposals for all twelve versus 236 for rescue.
+The known assignment solved all 36 attainable cases by eight. This
+suggests measuring the relevant files directly when tests support it.
+
+Programs include the base and two submissions on each task. The last
+column charges each strategy for both setup phases, its own search,
+independent checks on the base and submissions, and two passes on its
+nominations. It excludes data acquisition, development, offline decision
+replay and packaging. Strategies share the measurements for verification.
+These are attributed totals, with unusually high contention on the host.
+No inference calls or paid workers were used. Machine costs are unpriced.
+
+### Reproduce
+
+Recount all outcomes and charges with just Python.
+
+```sh
+python3 -B -m bench.verify_interactions
+```
+
+For fresh execution use Python 3.14.7 and a clean checkout at `ae9c905`.
+The public function files are pinned in the two source manifests above.
+Use `MOSAIC_BENCH_DATA` for a private cache under `learned_order/`
+and `kernels/`. The drivers can download missing files. Inspect the
+trusted sources and use an isolated environment. Choose new output
+paths and keep the search record before running the grade.
+
+```sh
+python3 -B -m bench.interaction_study search work/check --public work/choices.json.gz
+python3 -B -m bench.interaction_study grade work/check --public work/choices.json.gz --out work/grade.json.gz
+```
+
+From the current checkout, pass both files to `bench.verify_interactions`
+with `--public` and `--grade`. Wall times, CPU times and file digests
+including timing will vary. Compare decisions and verdicts.

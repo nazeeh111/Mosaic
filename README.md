@@ -127,6 +127,7 @@ mosaic challenge --git HEAD~1 HEAD --review
 
 | Question | Observed result | Limitation |
 | --- | --- | --- |
+| Can Mosaic find a repair when every check starts red? | [Joint experiments](bench/INTERACTIONS.md#reserved-results) restored 35 of 40 programs versus 24 without sharing requirements and 33 with randomized questions. | Controlled library mutations. Giving the true test map solved 36 with fewer trials. Four lacked a necessary edit. |
 | Can checks be reused across different programs? | [Twelve-module trial](bench/ISOLATION.md#first-live-run-on-the-twelve-module-task) used 192 launches instead of 2,836 for the same patch. Import, recovery and audit took 233 seconds versus 2,855. | One controlled workload. Batching took 441 seconds and missed. Simple file copying also found the answer. |
 | What if replaying every commit is too expensive? | [Budgeted recovery](bench/QUICK.md#results) matched the same 13 repairs in 24 histories with 1,216 non-base program evaluations versus 5,997. | Controlled faults on library functions. All methods missed 11 histories. Only one quick recovery at 24 trials. |
 | Which edits turned a test green? | [Automatic experiments](bench/LOCATING.md#results) recovered 8 of 12 new pools at 48 proposals. Leaving out the split experiments recovered 4. | Generated faults on nine library functions. A supplied test map recovered 9. At the default 24 proposals automatic search recovered 3. |

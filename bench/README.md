@@ -19,6 +19,12 @@ show where combining independent experiments helped. With more proposals,
 eight of twelve fresh two-fault pools. Providing the true test map solved
 nine. Verify the recorded decisions with `python3 -B -m bench.verify_locating`.
 
+[When all checks initially failed](INTERACTIONS.md#reserved-results),
+sharing requirements between checks restored 35 of 40 controlled
+programs. Disabling this step restored 24. Supplying the true file
+assignment restored 36 with fewer trials. Four cases lacked a needed
+edit, and the automatic method missed one further case.
+
 [A 216-commit integration trial](HISTORY.md) found an interruption bug.
 After the fix, eight proposals followed by sixteen yielded the same patch
 and all 202 decisions as 24 proposals at once. Preparing the branches
