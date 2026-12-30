@@ -435,3 +435,10 @@ This reconstructs each policy's choices from its public observations
 before it grades. It does not time another cold search. To measure
 that separately, run `bench.collective` and `bench.collective_pack`
 with the same frozen files as above. New timings change file digests.
+
+### Follow-up on the completely unsuccessful tasks
+
+[Three repairs from eight pools](LOOPS.md#results) use an experimental
+loop transformation grammar developed with knowledge of the failures.
+The eight tasks include four from each original cohort. Treat them as
+exposed in future studies.

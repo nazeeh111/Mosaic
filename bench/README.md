@@ -24,6 +24,11 @@ After the fix, eight proposals followed by sixteen yielded the same patch
 and all 202 decisions as 24 proposals at once. Preparing the branches
 took 17 Git processes, down from 875. Full testing still dominated cost.
 
+[Archived program failures](LOOPS.md#results) yielded three repairs in
+eight previously unsolved pools. The two-source sequence repair passed
+105 original checks and 24 new ones. A single-source rule produced
+the same program. All eight were development cases.
+
 In [five further Django cases](REBASE.md), every one of 56 distinct
 submitted programs failed the independent tests. Two three-way merge
 methods recovered the same new patch for one issue on their first
