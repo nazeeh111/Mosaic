@@ -5,6 +5,7 @@ Run as an isolated script. Only bounded data leaves the temporary checkout.
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import inspect
 import json
@@ -16,16 +17,51 @@ from pathlib import Path
 
 # -I omits this script's directory. Use the same input limits as search.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from challenge_inputs import arguments, key
+from challenge_inputs import arguments, key, parse
 from challenge_probe import portable
 
 sys.path.pop(0)
 
 
-def snapshot(frame):
+def forwarding(module):
+    """Find single-input public functions that forward to a constructed object."""
+    functions = [fn for fn in module.body if isinstance(fn, ast.FunctionDef)]
+    factory = {fn.name: getattr(fn.returns, "id", None) for fn in functions}
+    for fn in functions:
+        params = fn.args.posonlyargs + fn.args.args
+        if fn.name.startswith("_") or not params or len(params) - len(fn.args.defaults) > 1:
+            continue
+        if any(d is None for d in fn.args.kw_defaults):
+            continue
+        objects = {}
+        for stmt in ast.walk(fn):
+            if isinstance(stmt, ast.Assign) and isinstance(stmt.value, ast.Call):
+                name = getattr(stmt.value.func, "id", None)
+                for target in stmt.targets:
+                    if isinstance(target, ast.Name) and name:
+                        objects[target.id] = factory.get(name, name)
+        for node in ast.walk(fn):
+            if not (isinstance(node, ast.Call) and len(node.args) == 1 and not node.keywords):
+                continue
+            if getattr(node.args[0], "id", None) != params[0].arg:
+                continue
+            method = getattr(node.func, "attr", "__call__")
+            owner = node.func.value if isinstance(node.func, ast.Attribute) else node.func
+            cls = objects.get(getattr(owner, "id", None))
+            if cls:
+                yield cls + "." + method, fn.name
+
+
+def snapshot(frame, method=False):
     """Take the arguments at entry, before an implementation can mutate them."""
     code = frame.f_code
-    fn = frame.f_globals.get(code.co_name)
+    namespace = frame.f_globals
+    if method:
+        owner = namespace.get(code.co_qualname.partition(".")[0])
+        if type(owner) is not type:
+            return
+        namespace = vars(owner)
+    fn = namespace.get(code.co_name)
     if not inspect.isfunction(fn) or fn.__code__ is not code or code.co_argcount > 12:
         return
     local = frame.f_locals
@@ -46,6 +82,10 @@ def snapshot(frame):
         if args[-1] is not default:
             break
         args.pop()
+    if method:
+        if len(args) != 2 or extra:
+            return
+        args = args[1:]
     with contextlib.suppress(ValueError, RecursionError, OverflowError):
         return key(arguments([*args, *extra]))
 
@@ -56,6 +96,7 @@ class Calls:
         self.changed = {p: set(lines) for p, lines in changed.items()}
         self.call = call
         self.live = {}
+        self.links = {}
         self.examples = {}
         self.dropped = 0
         self.phases = Counter()
@@ -63,6 +104,26 @@ class Calls:
     def pytest_runtest_logreport(self, report):
         if report.when == "call":
             self.phases[report.outcome] += 1
+
+    def wrapper(self, path, method):
+        # Restrict discovery to the declaring module and its package entry point.
+        for candidate in (path, str(Path(path).with_name("__init__.py"))):
+            if candidate not in self.links:
+                links = {}
+                src = Path(self.root, candidate)
+                if (
+                    src.is_file()
+                    and src.stat().st_size <= 262144
+                    and (module := parse(src.read_bytes()))
+                ):
+                    for target, name in forwarding(module):
+                        call = candidate + ":" + name
+                        if self.call in (None, call):
+                            links.setdefault(target, set()).add(call)
+                self.links[candidate] = links
+            found = self.links[candidate].get(method, ())
+            if len(found) == 1:
+                return next(iter(found))
 
     def trace(self, frame, event, value):
         code = frame.f_code
@@ -74,11 +135,16 @@ class Calls:
         ):
             return
         name = path + ":" + code.co_name
-        if code.co_qualname == code.co_name and self.call in (None, name):
-            args = snapshot(frame)
+        method = code.co_qualname != code.co_name
+        if method:
+            name = (
+                self.wrapper(path, code.co_qualname) if code.co_qualname.count(".") == 1 else None
+            )
+        if name and self.call in (None, name):
+            args = snapshot(frame, method)
             if args is not None:
                 # Record the outermost callable as the user-facing entry.
-                self.live[frame] = [name, args, 0, not self.live]
+                self.live[frame] = [name, args, 0, not self.live, method]
         frame.f_trace_lines = path in self.changed and bool(self.live)
         if frame.f_trace_lines or frame in self.live:
             return self.step
@@ -92,7 +158,7 @@ class Calls:
                 row[2] = 1
             frame.f_trace_lines = False
         if event == "return" and frame in self.live:
-            name, args, reached, outer = self.live.pop(frame)
+            name, args, reached, outer, method = self.live.pop(frame)
             try:
                 portable(value)
             except (ValueError, RecursionError):
@@ -101,7 +167,7 @@ class Calls:
                 self.dropped += 1
             else:
                 # A call can reach an edit on only some invocations.
-                rank = (reached, int(outer), int(value is not None))
+                rank = (reached, int(outer), int(value is not None), int(not method))
                 self.examples[name, args] = max(rank, self.examples.get((name, args), ()))
         return self.step
 
@@ -125,11 +191,14 @@ class Calls:
         # Send only a short list of entry points and their inputs. Never
         # expose test output, expected results, frame locals or tracebacks.
         calls = {}
+        forwarded = {}
         for name in sorted(by_name, key=rank)[:6]:
             rows = sorted(by_name[name], key=lambda r: (r[0], -len(r[1])), reverse=True)
             calls[name] = [json.loads(s) for _, s in rows[:96]]
+            forwarded[name] = sum(not score[3] for score, _ in rows[:96])
         return {
             "calls": calls,
+            "forwarded": forwarded,
             "pytest": pytest_version,
             "phases": self.phases,
             "dropped": self.dropped + len(self.examples) - sum(map(len, calls.values())),

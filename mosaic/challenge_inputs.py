@@ -7,6 +7,7 @@ import json
 import random
 import re
 import warnings
+from calendar import monthrange
 from collections import Counter
 from itertools import chain, islice, pairwise, product, zip_longest
 
@@ -481,6 +482,62 @@ def variations(args, tokens, other, rng):
     return edits(args, [vary(x, other[i] if i < len(other) else None) for i, x in enumerate(args)])
 
 
+def structured(texts):
+    """Perturb linked fields and delimiters while preserving the surrounding syntax."""
+
+    def repeated():
+        seen = set()
+        for text in texts:
+            # If two fields share a name, update the definition and its use together.
+            for word, count in Counter(re.findall(r"\b\w+\b", text)).items():
+                if count < 2 or word in seen:
+                    continue
+                seen.add(word)
+                for delimiter in ("'", '"', "*", "_", "~", "|", chr(96), "\\"):
+                    framed = delimiter + word + delimiter
+                    yield text, re.sub(r"\b" + re.escape(word) + r"\b", lambda _, s=framed: s, text)
+                break
+
+    def numbers():
+        for text in texts:
+            for match in re.finditer(r"(?<!\d)(\d{4})([-/.])(\d{2})\2(\d{2})(?!\d)", text):
+                year, sep, month, _ = match.groups()
+                if 1 <= int(month) <= 12:
+                    # Keep field widths and cross a real calendar boundary.
+                    # Truncating the time can isolate a malformed date.
+                    lengths = {i: monthrange(int(year), i)[1] for i in range(1, 13)}
+                    for m in dict.fromkeys((int(month), min(lengths, key=lengths.get))):
+                        for day in (lengths[m] + 1, lengths[m]):
+                            head = text[: match.start()] + f"{year}{sep}{m:02}{sep}{day:02}"
+                            yield text, head
+                            yield text, head + text[match.end() :]
+        for text in texts:
+            for match in re.finditer(r"\d{1,8}", text):
+                n = int(match[0])
+                for neighbor in (n - 1, n + 1):
+                    yield text, text[: match.start()] + str(neighbor) + text[match.end() :]
+
+    def delimiters():
+        # Signs, escapes, quoting, trailing separators and their doubled forms.
+        for text in texts:
+            for i in dict.fromkeys((0, len(text) - 1)):
+                if text and not text[i].isalnum():
+                    yield text, text[:i] + text[i] + text[i:]
+                    yield text, text[:i] + text[i + 1 :]
+
+    def lines():
+        for text in texts:
+            if "\n" in text.strip():
+                start = text.strip().splitlines()[0]
+                for mark in ("-", "*", ">", "+", "1.", "#"):
+                    tail = text.strip().splitlines()[-1]
+                    bullet = mark + " " + tail
+                    yield text, f"{start}\n{bullet}\n\n{tail}"
+                    yield text, bullet + "\n\n" + text
+
+    return weave(delimiters(), repeated(), numbers(), lines())
+
+
 def around_examples(seeds, tokens):
     rng = random.Random(0)
     corpus = sorted(seeds, key=complexity)
@@ -498,28 +555,19 @@ def around_examples(seeds, tokens):
         )
     )
 
-    def nearby():
-        for args in pool:
-            for i, x in enumerate(args):
-                if type(x) is not str:
-                    continue
-                for j in range(len(x)):
-                    for value in (x[:j] + x[j + 1 :], x[:j] + x[j] + x[j:]):
-                        yield args[:i] + [value] + args[i + 1 :]
-                for c in alphabet[:96]:
-                    yield args[:i] + [c + x] + args[i + 1 :]
-                    yield args[:i] + [x + c] + args[i + 1 :]
+    examples = {}
+    for args in corpus:
+        for i, arg in enumerate(args):
+            if type(arg) is str:
+                examples.setdefault(arg, (args, i))
 
-    # Reservoir sampling bounds memory for large observed arguments.
-    sample = []
-    for i, args in enumerate(nearby()):
-        if i < 256:
-            sample.append(args)
-        elif (j := rng.randrange(i + 1)) < 256:
-            sample[j] = args
-    rng.shuffle(sample)
+    def nearby():
+        for old, new in structured(examples):
+            args, i = examples[old]
+            yield [*args[:i], new, *args[i + 1 :]]
+
     return weave(
-        sample,
+        nearby(),
         weave(*(variations(a, tokens, pool[i - 1], rng) for i, a in enumerate(pool))),
     )
 

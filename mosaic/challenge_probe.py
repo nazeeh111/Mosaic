@@ -109,7 +109,9 @@ def probe(request):
             resource.setrlimit(resource.RLIMIT_AS, (ceiling, hard))
     function = locate(request["path"], request["name"])
     timed = hasattr(signal, "ITIMER_PROF")
-    scan = request.get("batch", False)
+    # Per-line instrumentation can consume the entire budget during
+    # parser initialization. Use it only where the CPU timer is unavailable.
+    scan = not timed
 
     def cutoff(*_):
         raise Cutoff
@@ -135,7 +137,8 @@ def probe(request):
         except Cutoff:
             result = None
         finally:
-            sys.settrace(None)
+            if scan:
+                sys.settrace(None)
             if timed:
                 signal.setitimer(signal.ITIMER_PROF, 0)
         outcomes.append(result)

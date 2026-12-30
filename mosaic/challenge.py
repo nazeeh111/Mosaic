@@ -134,6 +134,7 @@ def observe_tests(versions, call, selectors, cost):
             )
     summary = json.loads(result["stdout"], object_pairs_hook=_unique)
     calls = summary.pop("calls")
+    forwarded = summary.pop("forwarded")
     cost["tests"] += sum(summary["phases"].values())
     for name, samples in calls.items():
         if call and name != call:
@@ -143,7 +144,7 @@ def observe_tests(versions, call, selectors, cost):
         except ValueError:
             continue
         observed = [inputs.arguments(args) for args in samples]
-        summary.update(examples=len(observed), version=v.identity)
+        summary.update(examples=len(observed), version=v.identity, forwarded=forwarded[name])
         return name, functions, observed, summary
     raise ValueError(
         "no shared positional function observed by pytest. Try another --pytest path, "
@@ -195,8 +196,6 @@ def reported(ledger, path, limit):
 def command(call, cases, expect=None):
     path, name = call.rsplit(":", 1)
     payload = {"path": path, "name": name, "inputs": cases}
-    if len(cases) > 1:
-        payload["batch"] = True
     if expect is not None:
         payload["expect"] = expect
     return [*RUN, inputs.key(payload)]
@@ -378,8 +377,10 @@ def describe(result, review=False):
     if "trace" in result:
         trace = result["trace"]
         print(
-            f"Observed {trace['examples']} calls during {trace['phases']['passed']} passing tests on {trace['version'][:10]}."
+            f"Collected {trace['examples']} inputs during {trace['phases']['passed']} passing tests on {trace['version'][:10]}."
         )
+        if trace["forwarded"]:
+            print(f"{trace['forwarded']} came from method calls. The public wrapper was inferred.")
     if result["status"] != "difference":
         print(
             "No reproducible difference in this sample."

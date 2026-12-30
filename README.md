@@ -61,6 +61,7 @@ decision offline.
 | Outcome | Next action |
 | --- | --- |
 | An input passed or Mosaic reconstructed a patch | Inspect `solution.patch` and [test it independently](docs/usage.md#4-add-a-counterexample-without-losing-earlier-work). |
+| Two solutions pass and you need to know where they disagree | Run [`mosaic challenge --review`](docs/challenge.md) to turn one difference into a new check. |
 | A stable search missed | Run `mosaic reproduce "$R/next.json"`. The witness shows what still fails and which checks to preserve. |
 | A checker crashed or confirmations disagreed | Inspect `recheck.json` when present and [retry the exact program](docs/usage.md#5-handle-an-unsuccessful-search). |
 

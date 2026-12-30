@@ -23,6 +23,14 @@ from mosaic.workspace import digest, git
 
 
 class Proposals(unittest.TestCase):
+    def test_linked_text_changes_keep_structure(self):
+        source = ["price=2024/09/01T09:11", "id: [join] = [join]", "+3"]
+        trials = {new for _, new in inputs.structured(source)}
+        self.assertIn("price=2024/09/31T09:11", trials)
+        self.assertIn("price=2024/02/29", trials)
+        self.assertIn("id: [*join*] = [*join*]", trials)
+        self.assertIn("++3", trials)
+
     def test_cross_the_actual_length_boundary_with_the_delimiter_intact(self):
         versions = [
             {"src/lib.py": f"def show(s): return len(s) {op} 37 and s.endswith('!')"}
@@ -247,6 +255,28 @@ class Workflow(unittest.TestCase):
         recorded = self.run_cli(*replay[1:])
         self.assertEqual(recorded["test"]["versions_checked"], 2)
         self.assertTrue(test.exists())
+
+    @unittest.skipUnless(find_spec("pytest"), "requires pytest")
+    def test_infers_public_wrapper_from_method_and_reports_the_inference(self):
+        (self.repo / "test_price.py").write_text(
+            "from sample import Price\ndef test_value(): assert Price().read('+3') == 3\n"
+        )
+        for check in (False, True):
+            self.commit(
+                "class Price:\n"
+                "    def read(self, text):\n"
+                f"        if {check} and text.startswith('++'): raise ValueError\n"
+                "        return int(text.lstrip('+'))\n"
+                "def parse_price(text):\n"
+                "    reader = Price()\n"
+                "    return reader.read(text)\n"
+            )
+        result = self.run_cli(
+            "challenge", "--git", "HEAD^", "HEAD", "--pytest", "test_price.py", "--budget", "24"
+        )
+        self.assertEqual(result["call"], "sample.py:parse_price")
+        self.assertEqual(result["trace"]["forwarded"], 1)
+        self.assertEqual(result["arguments"], ["++3"])
 
     def test_two_green_repairs_one_review_and_a_clean_recovery(self):
         self.commit("def rate(x): return 0\n")
