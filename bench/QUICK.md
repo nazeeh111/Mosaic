@@ -66,3 +66,11 @@ search. Freeze all choices before a separate replay and grade.
 These trials use source from real projects, synthetic faults, simulated
 workers and repeated test panels. They cannot establish a field success
 rate or a model ranking. No model inference is required.
+
+## Frozen public choices
+
+The [public record](results/quick-search.json.gz) has canonical digest
+`df3c1bc6269bf334bd94a87f25f359ffe2948694ac006a0507fdfb8f3e86d344`.
+It contains all 24 histories and the eight policies per history.
+The implementation and experiment were fixed at `1b25663`.
+The grade will rebuild all decisions before checking the other examples.
