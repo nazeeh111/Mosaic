@@ -115,6 +115,18 @@ def parser():
     )
     cp = sub.add_parser("checkpoint", help="save an edit from inside a running agent")
     cp.add_argument("label")
+    from .feedback import parse_predictions
+
+    ask = sub.add_parser(
+        "probe", help="ask the worker supervisor to test the current edit and possible improvements"
+    )
+    ask.add_argument("label")
+    ask.add_argument(
+        "--expect",
+        type=parse_predictions,
+        metavar="JSON",
+        help="optional check names mapped to predicted booleans",
+    )
     sub.add_parser("worker-mcp", help="serve task and checkpoint tools on stdio inside a worker")
     run = sub.add_parser("run", help="launch an explicit command in a fresh monitored repository")
     run.add_argument(
@@ -124,6 +136,13 @@ def parser():
     run.add_argument("--timeout", type=float, default=900)
     run.add_argument("--interval", type=float, default=0.25)
     run.add_argument("--from-next", type=Path)
+    run.add_argument(
+        "--feedback",
+        type=int,
+        default=0,
+        metavar="N",
+        help="allow N distinct live probes inside the worker (0–16)",
+    )
     run.add_argument(
         "--example-bytes",
         type=int,
@@ -158,9 +177,9 @@ def parser():
     r.add_argument("--seconds", type=float, help="soft wall cap checked between proposals")
     r.add_argument(
         "--method",
-        choices=(*METHODS, "separate", "quick"),
+        choices=(*METHODS, "separate", "quick", "intervene"),
         default="adaptive",
-        help="separate learns file assignments, quick also budgets the initial history",
+        help="intervene separates mixed edits, separate learns file assignments, quick budgets the history",
     )
     r.add_argument(
         "--coverage",
@@ -395,6 +414,7 @@ def dispatch(args, ledger):
             meter=args.meter,
             agent=args.agent,
             inherit=args.inherit,
+            feedback=args.feedback,
         )
         emit(outcome)
         return 0 if outcome["exit"] == 0 else 1
@@ -565,6 +585,12 @@ def main(argv=None):
 
             serve()
             return 0
+        if args.action == "probe":
+            from .feedback import probe
+
+            receipt = probe(args.label, args.expect)
+            emit(receipt)
+            return 0 if receipt.get("report") else 2
         if args.action == "checkpoint":
             emit(checkpoint(args.label))
             return 0

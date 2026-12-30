@@ -95,6 +95,10 @@ mosaic challenge --git HEAD~1 HEAD --review
 * [Wrap an existing CLI](docs/agents.md#wrap-a-command) or
   [run a bounded team](docs/agents.md#drive-a-bounded-team).
   A worker can call `mosaic checkpoint before-revert`.
+* [Get feedback while a worker is still editing](docs/agents.md#ask-for-an-experiment).
+  With `mosaic run --feedback 2`, a worker can ask which predictions
+  failed and get a tested patch built from several attempts. Try
+  `python3 -B examples/quickstart.py --live` offline.
 * [Connect Codex through MCP](docs/agents.md#give-a-worker-two-mcp-tools).
   With the current checkout installed and a compatible Codex CLI on
   `PATH`, run `python3 -B examples/quickstart.py --codex-mcp`.

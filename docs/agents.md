@@ -1,8 +1,8 @@
 # Working with coding agents
 
 Mosaic runs a command you choose. It samples editable files, keeps terminal
-state on nonzero exit or timeout, and stores the run outcome. Recovery is a
-separate operation with no built-in model client.
+state on nonzero exit or timeout, and stores the run outcome. A worker can also ask for tests and a better patch before it exits.
+Recovery has no built-in model client.
 
 ## Wrap a command
 
@@ -60,6 +60,64 @@ A run retains up to 128 intermediate snapshots plus its terminal state.
 Inspect `events`, `samples`, `git_history` and `skipped` in its outcome.
 Each run is local and may also be captured in a separate ledger and imported.
 
+## Ask for an experiment
+
+Give a worker permission to test up to two different edits during the run.
+For a team plan, set `"feedback": 2` on the relevant agent. Leave it at
+zero for independent attempts.
+
+```sh
+mosaic run --feedback 2 --timeout 900 first -- my-agent '{task}'
+```
+
+Inside the worker, ask about the current checkout before rewriting it.
+Use real names from `MOSAIC_TASK`. Predictions are optional.
+
+```sh
+mosaic probe pagination --expect '{"empty":true,"negative":true}'
+```
+
+Read `current` for gained, lost and missing checks. `prediction` separates
+contradicted expectations from unanswered questions. `contrasts` gives
+up to four observed pairs of programs one edit apart, with up to twelve
+gains and losses each. The effect belongs to that pair. A different
+combination may reverse it.
+
+If `best` preserves every current pass and adds at least one, Mosaic can
+supply a `patch.path` relative to the worker root. It checks the suggested
+bytes against the exact probed files and confirms the candidate twice.
+Read `best.missing` before calling it a solution. Review the patch and use
+`git apply --check <path>` in the same checkout. Mosaic never applies it.
+A changed checkout or a patch over 256,000 bytes suppresses the offer.
+The worker's temporary checkout disappears when it exits. Reports and
+snapshots remain in the supervisor's ledger. To verify all inputs and
+reuse a discovered solution after a failed worker, run
+
+```sh
+mosaic recover --reuse --budget 0
+```
+
+The supervisor takes a checkpoint and tests editable files over the
+pinned commit in a separate checkout. It runs only the configured checks.
+Each fresh request allows a base measurement, the current snapshot,
+up to four new candidates and two confirmations. A measurement can run
+many commands. The supervisor may also reuse earlier evidence and assemble
+edits from ungraded history. The initial panel can include up to 31
+previously graded snapshots. Check `unmeasured_history` before attributing
+novelty. A duplicate tree in one run receives the earlier result, even if
+the prediction or label changes. The per-run allowance is 0–16 distinct
+trees, subject also to checkpoint limits. A missing response is
+inconclusive. Inspect the ledger before retrying.
+
+Tests run serially alongside the worker. A timeout stops the worker and
+cancels queued experiments. An in-flight experiment can finish afterwards,
+subject to the task's own command timeouts. Worker wait time overlaps
+test time. In a subsequent report, `worker_test_processes` and
+`worker_test_wall_seconds` summarize completed runs separately from the
+current search. `worker_test_cost_complete: false` means some work lacked
+a reliable receipt. Model usage and money still depend on the configured
+meter and prices. Independent repeat plans reject live feedback.
+
 ### Give a worker two MCP tools
 
 If the coding client can start a local Model Context Protocol server,
@@ -83,6 +141,13 @@ env_vars = ["MOSAIC_ROOT", "MOSAIC_TASK"]
   label and a digest. Check the parent's `events` and `skipped` counts
   to confirm delivery. Each server can queue up to 128 events. The
   parent applies the combined run limit described above.
+
+With `--feedback` the server also offers
+`mosaic_probe({"label":"before undo","expect":{"empty":true}})`.
+It uses the same supervisor and allowance as `mosaic probe`. Very large
+tool responses carry counts and `abridged: true`. The local reports
+retain individual measurements. For a scripted end-to-end test, run
+`python3 -B examples/quickstart.py --codex-mcp --live`.
 
 The server uses standard input and output. It reads neither the task
 ledger nor private test commands. The task text and labels can still

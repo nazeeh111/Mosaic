@@ -1,4 +1,4 @@
-"""Two local MCP tools for a Mosaic worker. No access to the parent task ledger."""
+"""Local tools for a worker. Only the supervisor can measure a proposed experiment."""
 
 from __future__ import annotations
 
@@ -36,6 +36,22 @@ TOOLS = [
 ]
 
 
+PROBE = {
+    "name": "mosaic_probe",
+    "description": "Checkpoint current files, have the supervisor test them, and try counterfactual repairs. Returns measured gains, losses and a local patch path when a strict improvement is found. No source is applied.",
+    "inputSchema": {
+        "type": "object",
+        "properties": {
+            "label": {"type": "string", "minLength": 1, "maxLength": 200},
+            "expect": {"type": "object", "additionalProperties": {"type": "boolean"}},
+        },
+        "required": ["label"],
+        "additionalProperties": False,
+    },
+    "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False},
+}
+
+
 def _invalid_constant(value):
     raise ValueError("expected a JSON number")
 
@@ -49,6 +65,8 @@ def _context():
         raise ValueError("worker-mcp must run inside a Mosaic worker")
     task = _decode(os.environ["MOSAIC_TASK"])
     view = {key: task[key] for key in ("goal", "paths", "checks", "requires")}
+    if "feedback" in task:
+        view["feedback"] = task["feedback"]
     if "isolate" in task:
         view["isolate"] = task["isolate"]
     if resume := task.get("resume"):
@@ -78,9 +96,33 @@ def _content(value, failed=False):
     }
 
 
+def _probe_content(receipt):
+    # Leave space for JSON escaping and the protocol envelope. Do not let
+    # thousands of check names exhaust the worker's context window.
+    output = _content(receipt, not receipt.get("report"))
+    if len(json.dumps(output)) < LIMIT // 2:
+        return output
+    summary = {
+        k: v
+        for k, v in receipt.items()
+        if k not in ("contrasts", "conflict", "prediction", "current", "best")
+    }
+    summary["abridged"] = True
+    for key in ("current", "best", "prediction"):
+        if key in receipt:
+            summary[key] = {
+                (name + "_count" if isinstance(v, (dict, list)) else name): len(v)
+                if isinstance(v, (dict, list))
+                else v
+                for name, v in receipt[key].items()
+            }
+    return _content(summary, not summary.get("report"))
+
+
 class Worker:
     def __init__(self):
         self.task = _context()
+        self.tools = [*TOOLS, PROBE] if "feedback" in self.task else TOOLS
         self.root = Path(os.environ["MOSAIC_ROOT"])
         self.events = self.root / ".mosaic/events"
         if (
@@ -100,7 +142,7 @@ class Worker:
             return _content(self.task) if not args else _content("No arguments expected.", True)
         label = args.get("label")
         if (
-            set(args) != {"label"}
+            set(args) - ({"label", "expect"} if name == "mosaic_probe" else {"label"})
             or not isinstance(label, str)
             or not label.strip()
             or len(label) > 200
@@ -114,6 +156,14 @@ class Worker:
                 or not os.path.samestat(self.start, self.events.stat())
             ):
                 raise ValueError("worker changed")
+            if name == "mosaic_probe" and "feedback" in self.task:
+                from .feedback import probe
+
+                if "expect" in args and not isinstance(args["expect"], dict):
+                    return _content("Expected a map of check names to booleans.", True)
+                receipt = probe(label, args.get("expect"))
+                self.count += 1
+                return _probe_content(receipt)
             event = checkpoint(label)
         except (OSError, ValueError, KeyError, TypeError):
             return _content(
@@ -181,11 +231,11 @@ class Worker:
         elif method == "server/discover" and modern:
             result = {"supportedVersions": [MODERN, *LEGACY], "capabilities": {"tools": {}}}
         elif method == "tools/list":
-            result = {"tools": TOOLS}
+            result = {"tools": self.tools}
         elif method == "tools/call":
             name = params.get("name")
             args = params.get("arguments", {})
-            if name not in [t["name"] for t in TOOLS] or not isinstance(args, dict):
+            if name not in [t["name"] for t in self.tools] or not isinstance(args, dict):
                 return error(-32602, "Unknown tool or invalid arguments")
             result = self.call(name, args)
         else:

@@ -47,7 +47,7 @@ def call(cmd, cwd, expected=0):
     return done.stdout
 
 
-def run(command, root, *, codex_mcp=False):
+def run(command, root, *, codex_mcp=False, live=False):
     repo = root / "sample"
     repo.mkdir()
 
@@ -72,7 +72,13 @@ def run(command, root, *, codex_mcp=False):
         )
 
     (repo / "tests").mkdir()
-    (repo / "tests/test_pages.py").write_text(SUITE)
+    # In the live example the two value checks let a worker separately
+    # observe a successful fix and a regression in the container type.
+    suite = SUITE
+    if live:
+        suite = suite.replace('page("abcdef", -2, 2)', 'list(page("abcdef", -2, 2))')
+        suite = suite.replace('page("abcdef", 1, -2)', 'list(page("abcdef", 1, -2))')
+    (repo / "tests/test_pages.py").write_text(suite)
     (repo / "pages.py").write_text(SOURCE)
     git("init", "-q", "-b", "main")
     git("add", ".")
@@ -98,6 +104,21 @@ def run(command, root, *, codex_mcp=False):
         code = (
             f"from pathlib import Path;Path('pages.py').write_text({attempt!r});raise SystemExit(1)"
         )
+        if live:
+            code = f"""
+import json,subprocess
+from pathlib import Path
+source=Path("pages.py")
+source.write_text({attempt!r})
+try:
+    reply = json.loads(subprocess.check_output({command!r} + ["probe","before-revert-{i}"],cwd={str(ROOT)!r}))
+    assert reply["current"]["lost"] and reply["current"]["gained"]
+    assert reply["best"]["confirmed"] == 2
+    subprocess.run(["git","apply","--check",reply["patch"]["path"]],check=True)
+finally:
+    source.write_text({SOURCE!r})
+raise SystemExit(7)
+"""
         if codex_mcp:
             helper = ROOT / "examples/codex_mcp.py"
             worker = [sys.executable, "-B", helper, str(i), attempt]
@@ -105,6 +126,7 @@ def run(command, root, *, codex_mcp=False):
             worker = [sys.executable, "-c", code]
         out = mosaic(
             "run",
+            *(["--feedback", "1"] if live else []),
             "--usd",
             "0",
             "--interval",
@@ -116,16 +138,30 @@ def run(command, root, *, codex_mcp=False):
             *worker,
             expected=1,
         )
-        assert out["exit"] == 1
-        if codex_mcp:
+        assert out["exit"] == (7 if live else 1), out
+        if codex_mcp or live:
             assert out["events"] == 1 and not out["skipped"] and not out["samples"], out
-            assert out["start_tree"] == out["terminal"] and out["independent"]
+            assert out["start_tree"] == out["terminal"] and out["independent"] == (not live)
             assert out["git_history"]["captured"] == 0
-            print(f"Worker {i} reverted its edit. One checkpoint arrived through Codex.")
-        if i == 0:
+            print(f"Worker {i} reverted its edit. The checkpoint survived.")
+        if live:
+            (receipt,) = out["feedback"]["receipts"]
+            path = root / ".mosaic" / "results" / receipt["report"] / "report.json"
+            assert mosaic("audit", path)["decision_replay"]
+            active = json.loads(path.read_bytes())
+            if i == 0:
+                assert active["residual"]
+                print("First gap", active["residual"]["missing"])
+            else:
+                assert active["status"] == "recovered" and active["cross_run_required"]
+                print("Combined patch confirmed while the second worker was still running.")
+        elif i == 0:
             gap = mosaic("recover", "--budget", "6", expected=1)
             print("First gap", gap["residual"]["missing"])
-    result = mosaic("recover", "--budget", "12", "--reuse")
+    result = mosaic("recover", "--budget", "0" if live else "12", "--reuse")
+    if live:
+        assert result["attempts"] == 0 and result["cost"]["retained_trials"] == 1
+        print("Worker test processes", result["cost"]["worker_test_processes"])
     folder = Path(result["directory"])
     assert result["status"] == "recovered" and result["new_over_failed_pool"]
     gate = root / "gate.json"
@@ -164,6 +200,11 @@ if __name__ == "__main__":
         action="store_true",
         help="capture two reverted edits via installed Codex and Mosaic, without a model turn",
     )
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="return measurements and a proposed patch to each running worker",
+    )
     parser.add_argument("--keep", type=Path, help="create this directory and keep the demo")
     options = parser.parse_args()
     if options.codex_mcp and not all(shutil.which(cmd) for cmd in ("mosaic", "codex")):
@@ -173,7 +214,10 @@ if __name__ == "__main__":
     )
     if options.keep:
         options.keep.mkdir(parents=True, exist_ok=False)
-        print("Results", run(command, options.keep.resolve(), codex_mcp=options.codex_mcp))
+        print(
+            "Results",
+            run(command, options.keep.resolve(), codex_mcp=options.codex_mcp, live=options.live),
+        )
     else:
         with tempfile.TemporaryDirectory(prefix="mosaic-demo-") as tmp:
-            run(command, Path(tmp).resolve(), codex_mcp=options.codex_mcp)
+            run(command, Path(tmp).resolve(), codex_mcp=options.codex_mcp, live=options.live)

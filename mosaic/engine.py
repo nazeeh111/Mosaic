@@ -17,8 +17,10 @@ from .distance import propose as distance_proposal
 from .edits import Edit, bits
 from .execution import evaluate, profile
 from .factors import certificate, join
+from .feedback import accounting
 from .fragments import assemble, overlays
 from .influence import on_demand, proposals
+from .intervention import intervene
 from .propagation import proposals as propagation_proposals
 from .search import Planner
 from .separation import locate, separate
@@ -105,6 +107,7 @@ def solve(
     distance=False,
     isolate=None,
     separation_version=3,
+    input_masks=None,
 ):
     """The budget counts new proposals. Quick search includes history in this budget.
 
@@ -133,9 +136,12 @@ def solve(
                 cutoff = polls
         return cutoff is not None
 
+    active = method == "intervene"
+    if input_masks is not None and not active:
+        raise ValueError("a live probe needs intervention search")
     quick = method == "quick"
     experiments = method == "separate"
-    if quick or experiments:
+    if quick or experiments or active:
         method = "adaptive"
     planner = Planner(space, target, method, seed, policy)
     seen = set()
@@ -193,7 +199,7 @@ def solve(
         }
     if not quick:
         for mask in dict.fromkeys(space.originals):
-            if mask:
+            if mask and (input_masks is None or mask in input_masks):
                 visit(mask, "input", {})
     winner = next((m for m, v in rows.items() if v == target), None)
     status = "selected" if winner else "budget"
@@ -324,6 +330,8 @@ def solve(
             status = "time_limit"
             break
         step = None
+        if active and len(cache) - initial < 32:
+            step = intervene(space, names, rows, unknown, seen)
         if quick and len(cache) - initial < 64:
             step = propose(space, names, rows, unknown, seen, streams)
         if experiments:
@@ -481,6 +489,7 @@ def _account(ledger, snaps, measurements):
         if (r["outcome"] or {}).get("observed_span") is not None
     ]
     return {
+        **accounting(runs),
         "runs": len(sources),
         "agent_elapsed_seconds": None if untimed else sum(durations.values()),
         "recorded_agent_seconds": sum(durations.values()),
@@ -528,6 +537,7 @@ def recover(
     experience=None,
     propagate=False,
     compose=False,
+    probe_tree=None,
 ):
     if repeat < 1:
         raise ValueError("at least one fresh confirmation required")
@@ -547,6 +557,22 @@ def recover(
         propagate=propagate,
         compose=compose,
     )
+    live_evidence = {}
+    probe_inputs = None
+    if probe_tree is not None:
+        if method != "intervene" or not reuse or probe_tree not in unique:
+            raise ValueError("live feedback needs a recorded snapshot and evidence reuse")
+        # The worker pays for its edit. Other input trees need a full
+        # measurement in this environment before they can join the panel.
+        probe_inputs = [probe_tree]
+        for oid in reversed(masks):
+            if oid != probe_tree and oid in unique:
+                prior = ledger.previous(oid, fingerprint)
+                if prior and prior[1]["passed"] is not None and not prior[1].get("unknown"):
+                    live_evidence[oid] = prior
+                    probe_inputs.append(oid)
+                    if len(probe_inputs) >= 32:
+                        break
     observations = []
     partial = {}
     parent = None
@@ -556,6 +582,8 @@ def recover(
         # search space. Prefer a confirmed answer if it still renders.
         for parent in dict.fromkeys((ledger.latest(recovered_under=fingerprint), ledger.latest())):
             recalled = recall(ledger, parent, space, fingerprint, snaps)
+            if probe_inputs is not None:
+                recalled = {m: r for m, r in recalled.items() if not r.get("unknown")}
             if recalled:
                 break
     saved = {row["tree"]: row for row in recalled.values()}
@@ -570,8 +598,13 @@ def recover(
             if record["passed"] != source["passed"] or record["passed"] is None:
                 raise ValueError("prior search lacks a matching measurement")
             prior = source["evidence"], record
+        elif role == "input" and probe_inputs is not None:
+            # Freeze the panel. A newer partial run cannot cause an extra test.
+            prior = live_evidence.get(oid)
         elif reuse and role in ("search", "input", "reduce"):
             prior = ledger.previous(oid, fingerprint)
+            if probe_inputs is not None and prior and prior[1].get("unknown"):
+                prior = None
         if prior is not None and prior[1]["passed"] is not None:
             seq, rec = prior
             cached = True
@@ -591,7 +624,7 @@ def recover(
                     tree,
                     patch=patch,
                     fingerprint=fingerprint,
-                    lazy=role in ("input", "search", "reduce"),
+                    lazy=probe_inputs is None and role in ("input", "search", "reduce"),
                     scopes=scopes,
                 )
             observations.append(rec)
@@ -666,6 +699,7 @@ def recover(
         policy=policy["order"] if policy else None,
         seconds=seconds,
         memory=recalled,
+        input_masks={masks[k] for k in probe_inputs} if probe_inputs is not None else None,
         coverage=collect if coverage else None,
         preferences=advice,
         isolate=ws.spec.get("isolate"),
@@ -744,7 +778,9 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
-    if method == "quick":
+    if probe_inputs is not None:
+        result["live"] = {"tree": probe_tree, "inputs": probe_inputs}
+    if method == "quick" or probe_inputs is not None:
         inputs = unique - {digest(ws.base)}
         known = {r["tree"] for r in result["trace"] if r["passed"] is not None}
         result["cost"]["history_programs"] = len(inputs)

@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 
 from . import demonstrations
+from . import feedback as live
 from .audit import validated
 from .diagnosis import contrast, examples, isolate, labels
 from .edits import bits
@@ -417,6 +418,8 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
     for a in agents:
         _check_command(a["argv"])
         demonstrations.check_budget(a.get("example_bytes", 0))
+        if live.limit(a.get("feedback", 0)) and paired:
+            raise ValueError("independent repeat agents cannot use live feedback")
         if paired and a.get("example_bytes"):
             raise ValueError("independent repeat agents cannot receive example patches")
         if a.get("usd") is not None and money(a["usd"]) > a["reserve_usd"]:
@@ -541,8 +544,11 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
             inherit=agent.get("inherit", ()),
             interval=agent.get("interval", 0.25),
             meter=agent.get("meter"),
+            feedback=agent.get("feedback", 0),
         )
         step["exit"] = outcome["exit"]
+        if "feedback" in outcome:
+            step["feedback"] = outcome["feedback"]
         if "demonstrations" in outcome:
             step["demonstrations"] = outcome["demonstrations"]
         if outcome["status"] == "timeout":

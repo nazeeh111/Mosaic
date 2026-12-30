@@ -11,6 +11,7 @@ from .diagnosis import contributors, labels, refine
 from .edits import bits
 from .engine import checked_profile, handoff, profile_identity, recall, recheck, solve
 from .factors import certificate, consistent
+from .feedback import accounting
 from .fragments import assemble
 from .workspace import canonical, digest
 
@@ -284,6 +285,24 @@ def validated(ledger, path):
     trace = report["trace"]
     distance = ws.spec.get("probe", {}).get("distance", False)
     _require(_same(report.get("distance_version"), 1 if distance else None), "distance version")
+    input_masks = None
+    if "live" in report:
+        live = report["live"]
+        values = live["inputs"]
+        _require(
+            report["method"] == "intervene"
+            and type(values) is list
+            and 1 <= len(values) <= 32
+            and len(set(values)) == len(values)
+            and set(values) <= pool
+            and values[0] == live["tree"],
+            "live scope",
+        )
+        input_masks = {masks[k] for k in values}
+        _require(
+            all(r["cached"] == (r["tree"] != values[0]) for r in trace if r["role"] == "input"),
+            "live measurement",
+        )
     if distance:
         count = sum(r["decision"].get("arm") == "distance" and not r["cached"] for r in trace)
         _require(report["cost"]["distance_queries"] == count, "distance queries")
@@ -302,6 +321,9 @@ def validated(ledger, path):
             report["cost"]["experience_queries"] == experience.queries(trace), "experience queries"
         )
     memory = recall(ledger, report.get("carried_from"), space, report["fingerprint"], origins)
+    if "live" in report:
+        memory = {m: r for m, r in memory.items() if not r.get("unknown")}
+        _require(not any(r.get("unknown") for r in trace), "deferred live verdict")
     for row in trace:
         _require(type(row["mask"]) is int, "trace mask")
         if row["role"] == "retained":
@@ -385,6 +407,7 @@ def validated(ledger, path):
             policy=report["policy_order"],
             reduce=report["reduce"],
             memory=memory,
+            input_masks=input_masks,
             replay_poll=poll,
             distance=distance,
             preferences=advice,
@@ -452,7 +475,15 @@ def validated(ledger, path):
         _require(not row["cached"] and row["evidence"] > previous, "confirmation order")
         previous = row["evidence"]
     cost = report["cost"]
-    if report["method"] == "quick":
+    if "worker_test_receipts" in cost:
+        receipts = cost["worker_test_receipts"]
+        _require(type(receipts) is dict and receipts, "worker receipts")
+        recorded = accounting(r for r in ledger.runs() if r["run"] in receipts)
+        _require(
+            _same({k: v for k, v in cost.items() if k.startswith("worker_test_")}, recorded),
+            "worker test costs",
+        )
+    if report["method"] == "quick" or "live" in report:
         inputs = set(pool) - {digest(ws.base)}
         known = {r["tree"] for r in trace if r["passed"] is not None}
         _require(

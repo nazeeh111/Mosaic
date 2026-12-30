@@ -39,6 +39,14 @@ editable source inside the worker directory. Review bundles and reports
 before sharing them. Review absolute file arguments used in cache
 fingerprints. Never put keys or private data into a task or example.
 
+Enabling `--feedback` lets a worker trigger the pinned checks on the
+current editable files and on combinations with earlier work. This can
+expose test names, outcomes, locations and patches derived from other
+workers to the worker or its provider. Keep private acceptance tests
+outside the task. Only share a ledger among workers authorized to see
+that code. Set test and worker timeouts independently. Apply external
+resource limits to both.
+
 Keep memory directories and JSON Lines exports private too. They
 contain digests and directions. Someone who can guess lines may be
 able to confirm a match. Reports can include the records used for

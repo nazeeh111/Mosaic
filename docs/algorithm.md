@@ -139,6 +139,40 @@ Mosaic mixes fragments within a candidate and uses the individual check results 
 inform different regions. Counterexamples can change the schedule,
 but only actual observations establish that a program passes.
 
+## Separate useful edits from regressions
+
+`mosaic recover --method intervene` and [worker experiments](agents.md#ask-for-an-experiment)
+use [the same rule](../mosaic/intervention.py). Imagine two agents each
+make a useful change bundled with a regression. One test of half of each
+bundle can distinguish both pairs at once. The next program keeps the
+useful halves. No labels identifying the responsible files are needed.
+
+For every edit, record a column of bits indicating which fully measured,
+admissible programs contain it. For every check, record when it differs
+from the base. The same column may explain a restoration, a regression
+or both. Keep the whole group for a restoration alone. For each mixed
+group, try half its edits in the same experiment. Recompute columns after
+the verdict. Only actual executions count toward a solution. Deferred
+checks, unmatched columns and empty columns supply no evidence here.
+
+A limited guarantee explains when this helps. Assume every check is
+constant or determined by the presence of one edit, every combination
+can run, a solution exists, and every initially failing check changed
+at least once in the starting measurements. Each required edit then
+has a nonempty column and so does any forbidden edit grouped with it.
+Every split at least halves each mixed group up to rounding. Within
+`ceil(log2 k)` experiments for a largest mixed group of size `k`,
+each useful group is free of forbidden edits. One further trial suffices.
+The bound assumes enough budget, complete deterministic verdicts and
+the planner's size and step limits. The implementation caps this rule
+at 32 new or replayed search programs before falling back to the usual
+planner. A worker probe has a smaller budget.
+
+Multiple edits can interact, a check can be flaky, and edit dependencies
+can prevent a split. The rule then proposes experiments heuristically.
+Even a clean signature is insufficient to accept a patch or claim a
+cause outside the measured contexts.
+
 ## Joining isolated checks
 
 Consider two commands. One covers the reader and the schema. The

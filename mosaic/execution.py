@@ -342,7 +342,7 @@ def _commits(ledger, run, root, anchor, metadata, seen, limit):
     return stats
 
 
-def checkpoint(label):
+def checkpoint(label, *, request=None):
     """Queue immutable bytes locally, even if the parent ledger isn't writable."""
     if "MOSAIC_ROOT" not in os.environ or "MOSAIC_TASK" not in os.environ:
         raise ValueError("checkpoint must run inside a Mosaic worker")
@@ -356,7 +356,10 @@ def checkpoint(label):
     tree = read_tree(root, paths)
     event = events / f"{time.time_ns()}-{uuid.uuid4().hex}.part"
     with event.open("x") as f:
-        f.write(canonical({"label": label, "tree": tree}))
+        payload = {"label": label, "tree": tree}
+        if request is not None:
+            payload["request"] = request
+        f.write(canonical(payload))
     event.rename(event.with_suffix(".json"))
     return {"tree": digest(tree), "label": label}
 
@@ -375,8 +378,12 @@ def capture(
     inherit=(),
     limit=128,
     meter=None,
+    feedback=0,
 ):
     """Sample changes and preserve the terminal state even on nonzero exit."""
+    from . import feedback as live
+
+    live.limit(feedback)
     if not argv or timeout <= 0 or interval <= 0 or limit < 1:
         raise ValueError("agent argv, positive timeout, interval and capture limit required")
     ws = ledger.ws
@@ -402,7 +409,9 @@ def capture(
             duplicate_events = 0
             event_decode_limit = 4 * limit
 
-            def drain():
+            lab = None
+
+            def drain(*, closing=False):
                 nonlocal prior, delivered, skipped, duplicate_events
                 if events.parent.is_symlink() or events.is_symlink():
                     raise ValueError("worker replaced its event directory")
@@ -427,21 +436,35 @@ def capture(
                         skipped += 1
                         continue
                     key = (label, digest(value))
+                    query = event.get("request") if lab and not closing else None
                     if key in checkpoints:
                         duplicate_events += 1
+                        if query:
+                            lab.request(query, key[1])
                         prior = key[1]
                         continue
                     if delivered + count >= limit:
+                        if query:
+                            lab.request(query, key[1], rejected=True)
                         skipped += 1
                         continue
                     prior = ledger.record(run, "event-" + label, value)
                     checkpoints.add(key)
                     seen.add(prior)
                     delivered += 1
+                    if query:
+                        lab.request(query, prior)
+
+            next_sample = time.monotonic() + interval
 
             def observe():
-                nonlocal prior, count, skipped
+                nonlocal prior, count, skipped, next_sample
                 drain()
+                if lab:
+                    lab.deliver()
+                    if time.monotonic() < next_sample:
+                        return
+                    next_sample = time.monotonic() + interval
                 try:
                     current = read_tree(root, ws.base)
                 except (OSError, ValueError):
@@ -470,6 +493,13 @@ def capture(
             for option in ("support", "isolate"):
                 if option in ws.spec:
                     prompt[option] = ws.spec[option]
+            if feedback:
+                prompt["feedback"] = {
+                    "limit": feedback,
+                    "trials": live.TRIALS,
+                    "timeout": timeout,
+                    "instruction": "Use mosaic probe LABEL before a rewrite to test the edit and try combinations. A suggested patch is relative to the probed files.",
+                }
             env = {k: os.environ[k] for k in inherit if k in os.environ}
             env.update(
                 MOSAIC_STATE=str(ledger.state),
@@ -478,15 +508,27 @@ def capture(
                 MOSAIC_TASK=json.dumps(prompt, ensure_ascii=False),
             )
             args = [env["MOSAIC_TASK"] if a == "{task}" else a for a in argv]
+            if feedback:
+                lab = live.Lab(ledger, events, feedback)
             try:
                 result = execute(
-                    root, args, timeout, env=env, observe=observe, interval=interval, meter=meter
+                    root,
+                    args,
+                    timeout,
+                    env=env,
+                    observe=observe,
+                    interval=min(interval, 0.1) if feedback else interval,
+                    meter=meter,
                 )
                 # Command transcripts can contain secrets. Store digests only.
                 for key in ("stderr", "stdout"):
                     result[key + "_tail_digest"] = digest(result.pop(key))
             finally:
-                drain()
+                try:
+                    drain(closing=True)
+                finally:
+                    if lab:
+                        result["feedback"] = lab.close()
                 result.update(
                     samples=count,
                     events=delivered,
@@ -495,7 +537,7 @@ def capture(
                     skipped=skipped,
                     command_digest=digest(argv),
                     start_tree=digest(start),
-                    independent=task is None and start == ws.base,
+                    independent=task is None and start == ws.base and not (lab and lab.jobs),
                 )
                 if examples is not None:
                     result["demonstrations"] = {**examples, **task["replay_cost"]}

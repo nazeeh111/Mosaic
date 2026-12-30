@@ -68,9 +68,18 @@ def exercise(proc, root, index, attempt):
     label = "before-revert-" + index
     try:
         path.write_text(attempt)
-        receipt = tool("mosaic_checkpoint", {"label": label}, 4)
-        if not receipt["queued"] or receipt["label"] != label:
-            raise RuntimeError("no edit queued")
+        if "feedback" in task:
+            receipt = tool(
+                "mosaic_probe", {"label": label, "expect": dict.fromkeys(task["checks"], True)}, 4
+            )
+            assert receipt["prediction"]["contradicted"]
+            assert receipt["current"]["gained"] and receipt["current"]["lost"]
+            assert receipt["best"]["confirmed"] == 2
+            subprocess.run(["git", "apply", "--check", receipt["patch"]["path"]], check=True)
+        else:
+            receipt = tool("mosaic_checkpoint", {"label": label}, 4)
+            if not receipt["queued"] or receipt["label"] != label:
+                raise RuntimeError("no edit queued")
     finally:
         path.write_text(SOURCE)
 
@@ -100,6 +109,7 @@ command = {json.dumps(shutil.which("mosaic"))}
 args = ["worker-mcp"]
 env_vars = ["MOSAIC_ROOT", "MOSAIC_TASK"]
 startup_timeout_sec = 60
+tool_timeout_sec = 120
 """)
         env = {key: os.environ[key] for key in ("PATH", "MOSAIC_ROOT", "MOSAIC_TASK")}
         env.update(HOME=tmp, CODEX_HOME=str(home))
@@ -123,4 +133,4 @@ startup_timeout_sec = 60
 
 if __name__ == "__main__":
     worker(*sys.argv[1:])
-    raise SystemExit(1)
+    raise SystemExit(7 if "feedback" in json.loads(os.environ["MOSAIC_TASK"]) else 1)
