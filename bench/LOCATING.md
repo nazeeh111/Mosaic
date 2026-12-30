@@ -63,3 +63,16 @@ question in the same program. The practical hypothesis is that a
 small number of deliberately mixed reruns can recover the value of
 a manually supplied test map. No claim of a new general theorem or
 unprecedented technique is intended.
+
+## Record before grading
+
+Commit `28d60a7` fixed the planner. The canonical public record
+has SHA-256 `d8895c9c1f8b693b203434c0fd1ef86c506fb8a7beb78652a32d6715239fd369`.
+All 24 pools failed as submitted. Of 12 earlier pools with 2,154
+distinct initial trees summed across pools, automatic search nominated
+six, the version without split questions nominated two and each mapped
+search nominated seven. On 12 fresh pools with 2,135 initial trees these
+counts were eight, four and nine. The four remaining strategies nominated
+nothing on either set. These are public choices before reserved grading.
+The [record](results/locating-search.json.gz) contains the observations
+for **all** 9,119 distinct trees summed across the 24 pools.
