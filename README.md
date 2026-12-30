@@ -61,13 +61,23 @@ decision offline.
 | Outcome | Next action |
 | --- | --- |
 | An input passed or Mosaic reconstructed a patch | Inspect `solution.patch` and [test it independently](docs/usage.md#4-add-a-counterexample-without-losing-earlier-work). |
-| Two solutions pass and you need to know where they disagree | Run [`mosaic challenge --review`](docs/challenge.md) to turn one difference into a new check. |
 | A stable search missed | Run `mosaic reproduce "$R/next.json"`. The witness shows what still fails and which checks to preserve. |
 | A checker crashed or confirmations disagreed | Inspect `recheck.json` when present and [retry the exact program](docs/usage.md#5-handle-an-unsuccessful-search). |
 
 By default a conflict describes the observed programs. Exhaustive
 search or a [proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
 can extend a finding to the available edits. A new edit can still fix the issue.
+
+## When two solutions pass
+
+Run [`mosaic challenge --review`](docs/challenge.md) after recovery
+to see a small call where the passing solutions disagree. Choose the
+intended result to create a new task with that check, or skip it.
+You can also compare trusted Git revisions directly and export a test.
+
+```sh
+mosaic challenge --git HEAD~1 HEAD --review
+```
 
 ## Connect an agent
 

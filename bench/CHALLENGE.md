@@ -28,6 +28,10 @@ is separate from both. The protocol, comparator and judge were frozen
 independently of the implementation within one project. No external
 laboratory is claimed.
 
+One later [wrapper replay](#public-wrapper-replay) found four differences
+on the five text pairs. Those calls include an exception-class change.
+Only the table's original scores are used for the blind comparison.
+
 ## Freeze before execution
 
 The implementation and the two panels were prepared separately.
@@ -165,6 +169,33 @@ from the published records.
 python3 -I -B bench/results/challenge/transfer/transfer.py audit
 python3 -B -m bench.verify_algorithm_grade
 ```
+
+### Public wrapper replay
+
+Two suites passed text to objects while Mosaic chose an internal helper.
+The tracer now checks for a public wrapper that forwards the same
+argument. Text mutations include repeated fields, punctuation and
+calendar boundaries. These changes were motivated by inspecting the
+five pairs, including the later regression inputs.
+
+On the [first attempt](results/challenge/libraries/wrappers-timeout.json)
+three comparisons distinguished the versions, one missed and Mistune
+timed out. This cost 936.19 wall and 32.83 CPU seconds. After removing
+redundant line tracing on platforms with a CPU timer and expanding date
+mutations, the [next attempt](results/challenge/libraries/wrappers.json)
+selected all five intended APIs. Using the same 300 prior tests and
+128 inputs per pair, it found differences on mslex, tomli, pyjson5
+and Python-Markdown. Both tomli versions rejected an invalid date
+with different exception classes. Mistune finished without finding
+a difference. The second run took 327.62 wall and 21.81 CPU seconds.
+These are observed distinctions without a fresh blinded grade.
+
+To repeat the second run, use [601c733](https://github.com/nazeeh111/Mosaic/commit/601c7330b9ab6e75a213b03ee69166de7da18f50)
+and the [profiled fixtures](results/challenge/libraries/library.md#rebuild-without-importing-repositories).
+Run the automatic half of the commands. In these two diagnostic files
+`pin` is the first 40 hexadecimal characters of the SHA-256 digest
+of the concatenated `mosaic/challenge*.py` files in filename order.
+The earlier diagnostic used an intermediate working copy.
 
 ## What the first algorithm questions exposed
 
