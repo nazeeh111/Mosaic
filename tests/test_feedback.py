@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 from unittest.mock import patch
 
@@ -233,19 +234,26 @@ with data.open("w") as out, redirect_stdout(out):
         client = self.client(
             path,
             f"""file.write_text({tree(1)["code_under_test.py"]!r})
-path = Path(".mosaic/events")
 from mosaic.execution import checkpoint
-checkpoint("pending",request={{"id":"a"*32}})
 data.write_text("ready")
+checkpoint("pending",request={{"id":"a"*32}})
 import time
-time.sleep(60)
+time.sleep(180)
 """,
         )
-        with patch("mosaic.feedback.ThreadPoolExecutor") as pool:
+        # Advance the worker deadline only once the request is pending.
+        # Process startup itself can take several seconds on busy machines.
+        with (
+            patch("mosaic.feedback.ThreadPoolExecutor") as pool,
+            patch("mosaic.execution.time", wraps=time) as clock,
+        ):
             instance = pool.return_value
             instance.submit.return_value = job
             instance.shutdown.side_effect = lambda **_: job.cancel()
-            result = capture(self.log, "slow", client, feedback=1, timeout=5, interval=60)
+            clock.monotonic.side_effect = lambda: (
+                time.monotonic() + (180 if instance.submit.called else 0)
+            )
+            result = capture(self.log, "slow", client, feedback=1, timeout=120, interval=240)
         self.assertEqual(result["status"], "timeout")
         self.assertTrue(path.is_file())
         self.assertEqual(result["feedback"]["receipts"][0]["status"], "cancelled")

@@ -20,6 +20,7 @@ from .factors import certificate, join
 from .feedback import accounting
 from .fragments import assemble, overlays
 from .influence import on_demand, proposals
+from .interactions import Experiment
 from .intervention import intervene
 from .propagation import proposals as propagation_proposals
 from .search import Planner
@@ -107,6 +108,7 @@ def solve(
     distance=False,
     isolate=None,
     separation_version=3,
+    interactions=None,
     input_masks=None,
 ):
     """The budget counts new proposals. Quick search includes history in this budget.
@@ -215,6 +217,16 @@ def solve(
                 break
     attempts = 0
     initial = len(cache)
+    design = None
+    cold = False
+    if interactions is None:
+        interactions = active
+    if interactions and winner is None and budget:
+        # A cold start has no measured gain over the base. In this case
+        # single-edit attributions have no positive evidence to build on.
+        cold = not any(v & ~unknown.get(m, 0) & ~rows[0] for m, v in rows.items())
+        if active or (cold and len(space.items) >= 4 and (target ^ rows[0]).bit_count() >= 2):
+            design = Experiment.plan(space)
     if quick:
         from .quick import propose, schedule
 
@@ -330,11 +342,15 @@ def solve(
             status = "time_limit"
             break
         step = None
-        if active and len(cache) - initial < 32:
+        if design and cold:
+            step = design.propose(space, rows, unknown, seen, target)
+        if active and step is None and len(cache) - initial < 32:
             step = intervene(space, names, rows, unknown, seen)
+        if design and not cold and step is None:
+            step = design.propose(space, rows, unknown, seen, target)
         if quick and len(cache) - initial < 64:
             step = propose(space, names, rows, unknown, seen, streams)
-        if experiments:
+        if experiments and step is None:
             # A replayed proposal advances the policy, even though it costs
             # nothing against the fresh-test budget. Counting only fresh work
             # can restart the first four experiments on every invocation.
@@ -688,6 +704,20 @@ def recover(
     if experience is not None and method != "adaptive":
         raise ValueError("experience applies only to adaptive recovery")
     advice = lessons.preferences(space, experience, ws.key) if experience is not None else None
+    interactions = method in ("intervene", "separate") or (
+        method == "adaptive"
+        and not any(
+            (
+                policy,
+                coverage,
+                advice,
+                propagate,
+                compose,
+                ws.spec.get("isolate"),
+                ws.spec.get("probe", {}).get("distance"),
+            )
+        )
+    )
     result = solve(
         space,
         ws.names,
@@ -700,6 +730,7 @@ def recover(
         seconds=seconds,
         memory=recalled,
         input_masks={masks[k] for k in probe_inputs} if probe_inputs is not None else None,
+        interactions=interactions,
         coverage=collect if coverage else None,
         preferences=advice,
         isolate=ws.spec.get("isolate"),
@@ -787,6 +818,8 @@ def recover(
         result["cost"]["unmeasured_history"] = len(inputs - known)
     if method == "separate":
         result["separation_version"] = 3
+    if interactions:
+        result["interaction_version"] = 1
     if ws.spec.get("isolate"):
         result["isolate"] = ws.spec["isolate"]
         result["cost"]["shared_checks"] = sum(len(r.get("shared", {})) for r in observations)

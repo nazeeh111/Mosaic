@@ -31,6 +31,17 @@ in its own sample repository and checks **224 input pairs twice**.
 Inspect `work/trial/certificate.json`, or omit `--keep work/trial` to run without
 keeping files. No API key is needed.
 
+What if **every check fails on every attempt**? Try the [CSV migration](examples/migration.py).
+
+```sh
+python3 -B examples/migration.py
+```
+
+Both patches leave 12 fields broken. Mosaic runs group experiments,
+learns which choices can work together and checks a new combination.
+A separate test exercises all 4,096 subsets of fields. This example
+is constructed to have a solution among its edits.
+
 ## Use your repository
 
 Install the `mosaic` command from this checkout in a virtual environment.

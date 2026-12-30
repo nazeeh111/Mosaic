@@ -242,6 +242,27 @@ supply precedents for combining operations across representations. The
 [SymPy experiment](../bench/PROMOTION.md) asks if failed implementations
 contain enough evidence to construct such a conversion and use it.
 
+## Changing course within a run
+
+[Self-HPO](https://arxiv.org/abs/2610.22791) alternates harness and
+policy optimization. [HarnessFlow](https://arxiv.org/abs/2611.06254)
+searches a tree of harness revisions. [BOXBOX](https://arxiv.org/abs/2611.09218)
+revises a running harness during performance optimization. These
+results motivate an experiment at a smaller scale. Keep the checker
+and planner code fixed while the space of plausible explanations
+changes inside one run. A worker can [test predictions](agents.md#ask-for-an-experiment)
+and get the recombined patch back before it discards its edits.
+
+[NIST's interaction testing work](https://csrc.nist.gov/Projects/automated-combinatorial-testing-for-software/combinatorial-methods-in-testing/interactions-involved-in-software-failures)
+and [a study of combinatorial test metrics](https://arxiv.org/abs/2610.02560)
+motivate starting with pairs and testing beyond them. Interactions among
+input parameters need not correspond to dependencies among source edits.
+The [paired experiments](algorithm.md#when-no-attempt-improves-a-single-check)
+use established ideas from identifying designs, constraint propagation
+and active learning. The empirical question is how much of a failing
+program they can reconstruct together within a test budget. Coverage
+alone cannot answer it. No priority claim is intended.
+
 ## Limits on interpretation
 
 Public benchmarks are exposed. OpenAI's [analysis of SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)

@@ -396,6 +396,12 @@ def validated(ledger, path):
             and (version == 1 or (version in (2, 3) and report["method"] == "separate")),
             "separation version",
         )
+        if "interaction_version" in report:
+            _require(
+                _same(report["interaction_version"], 1)
+                and report["method"] in ("separate", "intervene", "adaptive"),
+                "interaction version",
+            )
         replay = solve(
             space,
             ws.names,
@@ -403,6 +409,7 @@ def validated(ledger, path):
             budget=report["budget"],
             method=report["method"],
             separation_version=version,
+            interactions="interaction_version" in report,
             seed=report["seed"],
             policy=report["policy_order"],
             reduce=report["reduce"],

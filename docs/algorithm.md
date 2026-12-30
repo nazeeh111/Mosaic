@@ -173,6 +173,90 @@ can prevent a split. The rule then proposes experiments heuristically.
 Even a clean signature is insufficient to accept a patch or claim a
 cause outside the measured contexts.
 
+## When no attempt improves a single check
+
+A test can need two changes at once. A successful test on one patch
+might also require *omitting* part of another. When the inputs gain no
+check over the base, ordinary recovery and `mosaic rescue` can try
+[complementary programs](../mosaic/interactions.py) automatically.
+The automatic trigger needs at least four edits and two initially
+failing checks. Custom planners, explicit guidance and quick history
+search have separate policies. `--method intervene` also tries this
+approach on smaller tasks and after single-edit experiments stall.
+
+Start with the base and the union of observed edits, when compatible.
+Otherwise consider the most different pair among the base and up to
+32 distinct valid submissions in mask order. Changes in a conflict or
+a dependency can move together as one group. This defines two choices
+for each group. A program switches any subset of them. Partial verdicts
+and programs outside this family cannot teach it a rule.
+
+### Learning arbitrary two-group checks
+
+Give each group a column of binary choices. Construct columns greedily
+so **every unordered pair differs on a different set of rows**. Measure
+the endpoints, each row and its complement. For example, with columns
+`00`, `01` and `10`, two groups differ on just the first question, two
+on just the second, and the remaining pair on both.
+
+For every pair, tabulate the observations with neither, either or both
+groups switched. Opposite answers for the same setting eliminate that
+pair as a complete explanation of a check. So do four failing settings
+if a passing assignment is required. A program is supported when each
+surviving explanation has a measured pass at the proposed setting.
+Forbidding one setting on two groups gives a clause with two literals.
+The solver follows implications to find an assignment. It can stop
+before identifying the exact pair if the surviving explanations agree
+on a program to try.
+
+Why does the schedule work? Assume a deterministic check depends on
+at most two groups. If it genuinely needs both, rows that choose
+different options for the two groups have a recognizable signature.
+When the endpoint verdicts agree, at least one member of a separating
+row and its complement changes the verdict. When the endpoints differ,
+a separating row and its complement give the same answer. Otherwise
+the check would depend on only one group. Thus a genuine pair has a
+unique signature. A one-group check is identified by its column and
+the base verdict. Each pair sees all four settings, so the table is
+fully known by the end of the schedule.
+
+If every program is admissible and runs, both endpoints are available,
+all checks meet that assumption and a common solution exists, the
+schedule plus one proposal suffices. Starting with the base measured,
+the bound is `2d + 2` additional programs for `d` rows, before reduction
+and confirmation. The greedy construction uses 11 rows for 32 groups
+and 15 for 96, the implementation limit. The [tests](../tests/test_interactions.py)
+check all column counts through 96 and compare the solver with brute
+force on all 4,096 combinations of three two-input tables. Broken
+programs, unavailable verdicts, broader dependencies and resource limits
+can invalidate the bound.
+
+### Letting one check teach another
+
+When a check contradicts every pair, try a different hypothesis.
+[Learn a conjunction](../mosaic/conjunctions.py) of up to three
+requirements per check, each asking for one option in a group. Keep
+every such rule consistent with measured answers. If all surviving
+rules for one check require a particular choice, remove rules for
+other checks that require its opposite. Repeat as long as this
+propagation narrows the possibilities. A contradiction stops this
+heuristic, leaving the other search methods available.
+
+Test a program likely to separate remaining explanations. For each
+distinct family, count the fraction `p` predicting success. Prefer
+large sums of `p(1-p)`, half the disagreement probability for two
+independent uniform draws. Use predicted passes to break ties. Try
+the scheduled questions and a bounded, reproducible sample of other
+combinations with the inferred choices held fixed. The report records
+the number of alternatives, the affected groups and the actual result.
+
+This wider heuristic handles up to 32 groups and 128 checks. It can
+ignore an unmodelled check while selecting an experiment. The real
+verifier still has to pass it. No inferred rule justifies eliminating
+a program from exhaustive search, accepting a repair, or certifying
+that no repair exists. The [migration demo](../examples/migration.py)
+exercises the two-group case from ordinary patch files.
+
 ## Joining isolated checks
 
 Consider two commands. One covers the reader and the schema. The
