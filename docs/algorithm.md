@@ -98,8 +98,12 @@ For proposals five through 64 the planner tries these splits, subject
 to the overall budget. A fixed choice or dependency may prevent a
 balanced split. With explicit isolation it continues the earlier
 reductions on disjoint scopes. Each time a proposal is unavailable,
-ordinary search can use that turn. Reports predating this change use
-the four-proposal version during replay.
+ordinary search can use that turn. The schedule counts distinct proposed
+programs even on a cache hit. Only a fresh evaluation consumes budget.
+This lets ordinary `rescue` replay a prefix and continue where it stopped
+on the same inputs. Version 1 of the report used just the four-proposal
+rule. Version 2 advanced its schedule only on fresh work. The audit keeps
+both policies available for replay of older reports.
 
 These associations never authorize a skipped command, a cached answer
 or a proof. The [four-proposal study](../bench/SEPARATION.md) and

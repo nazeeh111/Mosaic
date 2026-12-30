@@ -371,7 +371,7 @@ def validated(ledger, path):
         version = report.get("separation_version", 1)
         _require(
             type(version) is int
-            and (version == 1 or (version == 2 and report["method"] == "separate")),
+            and (version == 1 or (version in (2, 3) and report["method"] == "separate")),
             "separation version",
         )
         replay = solve(

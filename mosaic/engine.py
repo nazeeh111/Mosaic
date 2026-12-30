@@ -104,7 +104,7 @@ def solve(
     replay_poll=None,
     distance=False,
     isolate=None,
-    separation_version=2,
+    separation_version=3,
 ):
     """Replay all unique inputs first. The budget counts additional distinct trees.
 
@@ -206,6 +206,7 @@ def solve(
                 status = "recovered"
                 break
     attempts = 0
+    initial = len(cache)
     if method == "adaptive" and isolate and winner is None and attempts < budget:
         limit = min(4, (budget + 1) // 2)
         for mask, why in join(space, names, isolate, rows, unknown, seen):
@@ -318,9 +319,13 @@ def solve(
             break
         step = None
         if experiments:
-            if attempts < 4:
+            # A replayed proposal advances the policy, even though it costs
+            # nothing against the fresh-test budget. Counting only fresh work
+            # can restart the first four experiments on every invocation.
+            stage = len(cache) - initial if separation_version >= 3 else attempts
+            if stage < 4:
                 step = separate(space, names, rows, unknown, seen, isolate)
-            elif attempts < 64 and separation_version == 2:
+            elif stage < 64 and separation_version >= 2:
                 if isolate:
                     step = separate(space, names, rows, unknown, seen, isolate)
                 else:
@@ -729,7 +734,7 @@ def recover(
                 )
     result["cost"] = _account(ledger, snaps, observations)
     if method == "separate":
-        result["separation_version"] = 2
+        result["separation_version"] = 3
     if ws.spec.get("isolate"):
         result["isolate"] = ws.spec["isolate"]
         result["cost"]["shared_checks"] = sum(len(r.get("shared", {})) for r in observations)

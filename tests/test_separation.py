@@ -179,3 +179,52 @@ class PooledExperiments(unittest.TestCase):
         self.assertIsNone(r["winner"])
         self.assertLessEqual(r["attempts"], 12)
         self.assertTrue(all(row["passed"] != 3 for row in r["trace"]))
+
+
+class Resume(unittest.TestCase):
+    def test_every_nonempty_prefix_costs_nothing_and_advances_the_same_schedule(self):
+        a = "".join(f"x{i} = 0\n" for i in range(9))
+        base = {"a": None, "b": None, "values": a}
+        sp = Space(
+            base,
+            [{**base, "a": "ok"}, {**base, "b": "ok"}, {**base, "values": a.replace("= 0", "= 1")}],
+        )
+        goal = a.replace("x8 = 0", "x8 = 1")
+
+        def run(prior, budget, version=3):
+            def check(tree, role):
+                mask = (
+                    int(bool(tree["a"]))
+                    | 2 * int(bool(tree["b"]))
+                    | 4 * int(tree["values"] == goal)
+                )
+                return {"passed": mask, "cached": role == "search" and tree in prior}
+
+            return solve(
+                sp,
+                ["first", "second", "third"],
+                check,
+                budget=budget,
+                method="separate",
+                separation_version=version,
+            )
+
+        def trace(result):
+            return [(r["mask"], r["decision"]) for r in result["trace"] if r["role"] == "search"]
+
+        reference = run([], 16)
+        events = trace(reference)
+        self.assertEqual(reference["status"], "recovered")
+        self.assertGreater(len(events), 4)
+        old_diverged = False
+        for n in range(1, len(events)):
+            with self.subTest(interruption=n):
+                before = run([], n)
+                self.assertEqual(trace(before), events[:n])
+                cache = [sp.render(m) for m, _ in trace(before)]
+                resumed = run(cache, len(events) - n)
+                self.assertEqual(trace(resumed), events)
+                self.assertEqual(resumed["attempts"], len(events) - n)
+                self.assertEqual(resumed["winner"], reference["winner"])
+                old_diverged |= trace(run(cache, len(events) - n, 2)) != events
+        self.assertTrue(old_diverged)
