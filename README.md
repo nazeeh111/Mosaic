@@ -82,6 +82,8 @@ Run [`mosaic challenge --review`](docs/challenge.md) after recovery
 to look for a small call where passing solutions disagree. With a single
 pass, Mosaic compares it with the failing base. Choose the intended result
 to create a new task with that check, or skip it.
+To look for another passing combination, use `mosaic challenge --explore 4 --review`.
+Choose an answer to get a [checked patch and a stronger task](docs/challenge.md#look-for-a-second-passing-repair).
 You can also compare trusted Git revisions directly and export a test.
 
 ```sh

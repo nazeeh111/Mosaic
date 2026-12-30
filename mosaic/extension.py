@@ -142,7 +142,7 @@ def validate_inherited(ledger, oid, record):
         raise ValueError("inherited evidence differs from its source")
 
 
-def extend(ledger, report_path, extra, destination, *, gate=None):
+def extend(ledger, report_path, extra, destination, *, gate=None, reviewed=None):
     """Create a separate task. The caller still has to opt in to --reuse."""
     dest = Path(destination).absolute()
     if dest.exists() or dest.is_symlink():
@@ -238,6 +238,34 @@ def extend(ledger, report_path, extra, destination, *, gate=None):
                         (oid, fingerprint, observed, canonical(raw)),
                     )
                     exported += 1
+            approved = {}
+            if reviewed is not None:
+                from .execution import evaluate
+
+                # A program discovered during review is never an original
+                # submission. Reapply the patch against the new contract.
+                raw = child.ws.patch(reviewed)
+                if not raw:
+                    raise ValueError("a reviewed patch must change the base")
+                commands = 0
+                checks = []
+                for _ in range(2):
+                    result = evaluate(child.ws, reviewed, patch=raw, fingerprint=fingerprint)
+                    commands += len(result["commands"])
+                    if result["error"] or result["passed"] != child.ws.target:
+                        raise ValueError("reviewed program failed the extended task")
+                    seq = child.measure(reviewed, fingerprint, result)
+                    checks.append({"evidence": seq, "record_digest": digest(result)})
+                approved = {
+                    "reviewed": {
+                        "path": str(dest / "reviewed.patch"),
+                        "tree": digest(reviewed),
+                        "patch_sha256": digest(raw),
+                        "commands": commands,
+                        "measurements": checks,
+                        "fingerprint": fingerprint,
+                    }
+                }
             child.ws.require_fingerprint(fingerprint)
             key = child.ws.key
         current()
@@ -248,11 +276,15 @@ def extend(ledger, report_path, extra, destination, *, gate=None):
         pending = dest / ".pending"
         pending.touch(mode=0o600, exist_ok=False)
         shutil.copyfile(staging / "mosaic.sqlite3", pending)
+        if reviewed is not None:
+            with (dest / "reviewed.patch").open("xb") as output:
+                output.write(raw)
         pending.rename(dest / "mosaic.sqlite3")
     return {
         "state": str(dest),
         "task": key,
         "source": parent,
         "inherited_rejections": exported,
+        **approved,
         **({"gate_projection": digest(proof)} if proof is not None else {}),
     }

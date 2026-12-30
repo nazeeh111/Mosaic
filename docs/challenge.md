@@ -43,6 +43,41 @@ other side. A separate positive control checks that the other version
 can actually be imported and exercised. Existing files are never
 overwritten. Review the new test before committing it.
 
+## Look for a second passing repair
+
+Suppose a repair fixed the only visible failure, but a rejected patch
+also contains an uncertain boundary change. Try other combinations
+of the recorded edits before deciding what to keep.
+
+```sh
+mosaic challenge --explore 4 --review
+```
+
+For a pytest project you can add `--pytest tests`. Exploration works
+on an existing recovery report. Set a limit between 1 and 32 for the
+additional candidate programs. Mosaic first tries complete, previously
+observed changes to files untouched by the winner. It then tries adding,
+dropping or replacing individual edits and following their dependencies.
+It skips programs already in the report. A fresh public run must pass
+for the new program to enter the comparison. At most six programs are
+compared. If no second pass is available the usual comparison against
+the base still applies.
+
+Check `exploration` in the JSON output for the tested program IDs,
+outcomes and changes relative to the winner. The line numbers are in
+the base. A single edit can span several lines. This search cannot
+establish that the selected behavior is correct or unique.
+
+Choosing a behavior shared by one or more passing programs with
+`--explore` and `--to` also saves `reviewed.patch` in the new task.
+Mosaic takes the first passing program with your selected behavior,
+reapplies its patch and tests it twice against the extended suite.
+The source report stays intact. The new measurements retain their
+own identities and the program never becomes a worker submission.
+Inspect the patch before applying it. A choice involving only a failing
+base still needs a new repair. Replay repeats the exploration, so count
+its cost too.
+
 ## Compare passing recoveries
 
 ```sh

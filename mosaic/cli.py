@@ -255,6 +255,13 @@ def parser():
         metavar="PATH_OR_NODE",
         help="learn inputs by running selected trusted tests on the first version (repeatable)",
     )
+    ch.add_argument(
+        "--explore",
+        type=int,
+        default=0,
+        metavar="N",
+        help="test up to N other edit combinations near a passing repair before comparing behavior",
+    )
     ch.add_argument("--budget", type=int, default=128, help="distinct calls per version (1–512)")
     ch.add_argument(
         "--seed",

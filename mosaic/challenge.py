@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import challenge_inputs as inputs
 from .audit import validated
+from .edits import bits
 from .execution import _unique, evaluate, execute
 from .extension import extend
 from .workspace import Workspace, digest, git, path_ok, read_tree, resolve
@@ -152,7 +153,78 @@ def observe_tests(versions, call, selectors, cost):
     )
 
 
-def reported(ledger, path, limit):
+def neighbors(space, winner):
+    """Try removing, adding or replacing a change using only the existing vocabulary."""
+    # A repair may leave an entire submitted file untouched. Try that
+    # observed change as one intervention before splitting its internals.
+    intact = set()
+    for group in space.paths.values():
+        if group & winner or not group:
+            continue
+        for original in space.originals:
+            if part := original & group:
+                intact.add(winner | part)
+    choices = set()
+    for bit in space.items:
+        variant = space.drop(winner, bit) if winner & bit else space.overlay(winner, bit)
+        choices.add(variant)
+        if variant & bit:
+            choices.add(space.close(variant))
+    for group in (intact, choices - intact):
+        for mask in sorted(
+            group - {0, winner}, key=lambda m: ((m ^ winner).bit_count(), m.bit_count(), m)
+        ):
+            if space.valid(mask) and space.parses(mask):
+                yield mask
+
+
+def explore(ledger, report, space, ids, limit, budget, cost, current):
+    """Look for ambiguity, counting failed and inconclusive attempts against the limit."""
+    ws = ledger.ws
+    fingerprint = report["fingerprint"]
+    seen = {r["tree"] for r in report["trace"]}
+    attempts = []
+    for mask in neighbors(space, report["winner"]):
+        if len(attempts) >= budget or len(ids) >= limit:
+            break
+        tree = space.render(mask)
+        key = digest(tree)
+        if key in seen:
+            continue
+        seen.add(key)
+        current()
+        result = evaluate(ws, tree, fingerprint=fingerprint)
+        cost["tests"] += len(result["commands"])
+        event = ledger.measure(tree, fingerprint, result)
+        status = "failed"
+        if (
+            result["error"]
+            or result["passed"] is None
+            or ledger.contradiction(key, fingerprint, result["passed"])
+        ):
+            status = "inconclusive"
+        elif result["passed"] == ws.target:
+            status = "passed"
+            ids.append(key)
+        changes = []
+        for bit in bits(report["winner"] ^ mask):
+            e = space.items[bit]
+            line = (ws.base[e.path] or "").count("\n", 0, e.start) + 1
+            changes.append(
+                {
+                    "path": e.path,
+                    "line": line,
+                    "edit": bit,
+                    "action": "add" if mask & bit else "remove",
+                }
+            )
+        attempts.append(
+            {"tree": key, "mask": mask, "status": status, "evidence": event, "changes": changes}
+        )
+    return attempts
+
+
+def reported(ledger, path, limit, budget=0, cost=None):
     ws = ledger.ws
     _, report, space, _ = validated(ledger, path)
     if report["status"] not in ("selected", "recovered") or report["winner"] is None:
@@ -186,11 +258,12 @@ def reported(ledger, path, limit):
             ]
         )
     )
+    trials = explore(ledger, report, space, ids, limit, budget, cost, current) if budget else []
     basis = "passing_programs" if len(ids) > 1 else "change_from_failing_base"
     if len(ids) == 1:
         ids.append(digest(ws.base))
     versions = [Version(ws, ledger.tree(k), k, fingerprint) for k in ids[:limit]]
-    return versions, basis, len(ids), current
+    return versions, basis, len(ids), current, trials
 
 
 def command(call, cases, expect=None):
@@ -207,7 +280,11 @@ def check_programs(ledger, versions, basis, cost):
         cost["tests"] += len(result["commands"])
         ledger.measure(v.tree, v.fingerprint, result)
         should_pass = i == 0 or basis == "passing_programs"
-        if result["error"] or (result["passed"] == v.ws.target) != should_pass:
+        if (
+            result["error"]
+            or (result["passed"] == v.ws.target) != should_pass
+            or ledger.contradiction(v.identity, v.fingerprint, result["passed"])
+        ):
             raise ValueError("the public outcome changed or could not be rechecked, recover again")
 
 
@@ -381,6 +458,16 @@ def describe(result, review=False):
         )
         if trace["forwarded"]:
             print(f"{trace['forwarded']} came from method calls. The public wrapper was inferred.")
+    if "exploration" in result:
+        trials = result["exploration"]
+        passed = [p for p in trials if p["status"] == "passed"]
+        print(f"Tested {len(trials)} additional programs. {len(passed)} passed.")
+        for item in passed:
+            if len(item["changes"]) == 1:
+                edit = item["changes"][0]
+                print(
+                    f"  {item['tree'][:10]} differs by one edit at {edit['path']} line {edit['line']}."
+                )
     if result["status"] != "difference":
         print(
             "No reproducible difference in this sample."
@@ -393,6 +480,11 @@ def describe(result, review=False):
         print(result["test"]["path"])
         return
     if "extension" in result:
+        reviewed = result["extension"].get("reviewed")
+        if reviewed:
+            print("The reviewed patch passed the extended checks twice. Inspect it with")
+            print(join(["git", "apply", "--stat", reviewed["path"]]))
+            return
         print("The new task retains the earlier evidence. Run its checks with")
         print(join(["mosaic", "--state", result["extension"]["state"], "recover", "--reuse"]))
         return
@@ -439,6 +531,9 @@ def describe(result, review=False):
 
 def challenge(options, ledger=None):
     start = time.monotonic()
+    extra = getattr(options, "explore", 0)
+    if not 0 <= extra <= 32 or (extra and ledger is None):
+        raise ValueError("use --explore with a recovery report and a limit from 0 to 32")
     if not 1 <= options.budget <= 512:
         raise ValueError("use a budget between 1 and 512 calls per version")
     if options.accept and (options.input is None or not (options.to or options.test)):
@@ -472,8 +567,10 @@ def challenge(options, ledger=None):
         )
         if not report_path.is_file():
             raise ValueError("run mosaic recover first or compare --git OLD NEW")
-        versions, basis, total, current = reported(ledger, report_path, 6)
+        versions, basis, total, current, trials = reported(ledger, report_path, 6, extra, cost)
         replay = ["mosaic", "--state", str(ledger.state), "challenge", str(report_path.resolve())]
+        if extra:
+            replay.extend(["--explore", str(extra)])
     traced = None
     if options.pytest:
         call, functions, observed, traced = observe_tests(
@@ -498,6 +595,8 @@ def challenge(options, ledger=None):
         "observations": stats,
         "cost": cost,
     }
+    if extra:
+        reply["exploration"] = trials
     if traced:
         reply["trace"] = traced
     if not difference:
@@ -556,9 +655,18 @@ def challenge(options, ledger=None):
                         ):
                             raise ValueError("reviewed check did not reproduce on all versions")
                 current()
+                reviewed = None
+                if extra and basis == "passing_programs":
+                    reviewed = next(v.tree for v in versions if v.identity in chosen["versions"])
                 reply["extension"] = extend(
-                    ledger, report_path, {"review/" + chosen["id"]: check}, options.to
+                    ledger,
+                    report_path,
+                    {"review/" + chosen["id"]: check},
+                    options.to,
+                    reviewed=reviewed,
                 )
+                if reviewed is not None:
+                    cost["tests"] += reply["extension"]["reviewed"]["commands"]
             else:
                 from .challenge_test import export
 

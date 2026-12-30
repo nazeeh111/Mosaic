@@ -315,6 +315,61 @@ class Workflow(unittest.TestCase):
         with patch("mosaic.challenge.run", side_effect=AssertionError("stale probe")):
             self.assertIn("superseded", self.run_cli(*candidate["replay"][1:], expected=2))
 
+    def test_discover_a_second_pass_without_relabeling_it_as_a_submission(self):
+        self.commit("def rate(x): return x * 0 if x >= 0 else -10\n")
+        spec = {
+            "version": 1,
+            "goal": "Return the rate",
+            "paths": ["sample.py"],
+            "checks": {
+                "positive": ["{python}", "-c", "from sample import rate; assert rate(2)==4"]
+            },
+        }
+        original = {"sample.py": "def rate(x): return x * 2 if x >= 0 else -10\n"}
+        rejected = {"sample.py": "def rate(x): return x * 0 if x >= 0 else -20\n"}
+        combined = {"sample.py": "def rate(x): return x * 2 if x >= 0 else -20\n"}
+        state = self.repo / ".mosaic"
+        with Ledger(state, self.repo, spec) as log:
+            log.record("positive", "one", original)
+            log.record("negative", "two", rejected)
+            report, folder = recover(log, budget=0)
+        self.assertEqual(report["status"], "selected")
+        item = self.run_cli("challenge", "--explore", "1", "--input", "[-1]")
+        self.assertEqual(item["basis"], "passing_programs")
+        self.assertEqual(item["versions"], [digest(original), digest(combined)])
+        self.assertEqual(len(item["exploration"]), 1)
+        self.assertEqual(item["exploration"][0]["changes"][0]["line"], 1)
+        self.assertEqual(item["cost"]["tests"], 3)
+        choice = next(c for c in item["choices"] if c["result"] == {"returns": -20})
+        dest = self.root / "extended"
+        accepted = self.run_cli(*item["replay"][1:], "--accept", choice["id"], "--to", str(dest))
+        reviewed = accepted["extension"]["reviewed"]
+        self.assertEqual(reviewed["tree"], digest(combined))
+        self.assertEqual(reviewed["commands"], 4)
+        raw = Path(reviewed["path"]).read_bytes()
+        with Ledger(dest) as child:
+            self.assertEqual(child.ws.apply(raw), combined)
+            self.assertEqual(len(reviewed["measurements"]), 2)
+            for event in reviewed["measurements"]:
+                recorded = child.evidence(reviewed["tree"], reviewed["fingerprint"], event)
+                self.assertEqual(recorded["passed"], child.ws.target)
+            self.assertEqual(digest(raw), reviewed["patch_sha256"])
+            self.assertEqual(len(child.snapshots()), 2)
+            self.assertNotIn(digest(combined), {s["tree"] for s in child.snapshots()})
+        with Ledger(state) as log:
+            self.assertTrue(audit(log, folder / "report.json")["consistent"])
+            self.assertEqual(len(log.snapshots()), 2)
+        self.assertFalse((self.repo / "reviewed.patch").exists())
+
+    def test_exploration_requires_a_recovery_and_bounded_trials(self):
+        self.commit("def rate(x): return x\n")
+        self.commit("def rate(x): return x+1\n")
+        for n in ("1", "33", "-1"):
+            self.assertIn(
+                "explore",
+                self.run_cli("challenge", "--git", "HEAD^", "HEAD", "--explore", n, expected=2),
+            )
+
     def test_one_winner_can_only_show_a_change_from_the_base(self):
         self.commit("def two(x): return 0\n")
         spec = {
