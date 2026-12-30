@@ -68,3 +68,15 @@ The source and input families overlap prior experiments. Fresh identifiers
 test new arrangements within them. These tasks do not measure any model
 provider's performance. Data acquisition, development and CPU time still
 cost resources even though the scripts use no inference.
+
+## Public decisions before reserved checks
+
+[The frozen driver](https://github.com/nazeeh111/Mosaic/commit/ae9c905242500fd66dc6e0cf235e02df2c150ea2)
+ran in a clean archive on Python 3.14.7. The [record](results/interactions-search.json.gz)
+has canonical SHA-256 `5657b9f3301b8fcf34c6e1addd640381c1574341aad53b1f2441a1f814398166`.
+It contains 400 decisions on 40 tasks. Rescue proposed 35 solutions, random
+complementary trials proposed 33 and the method given the correct map
+proposed 36. Removing the use of shared requirements left 24 nominations.
+The earlier file-based planner proposed 12, all in the local group.
+These counts precede independent checks. Every method missed the four
+cases deliberately missing an edit.
