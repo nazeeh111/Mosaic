@@ -32,3 +32,5 @@ source-exclude = ["**/__pycache__/**", "**/*.pyc"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+# The published transfer audit verifies the exact historical scoring script.
+extend-exclude = ["bench/results/challenge/transfer/judge.py"]
