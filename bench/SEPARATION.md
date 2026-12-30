@@ -66,3 +66,13 @@ current frontier models requires separate measurements.
   the harness and the task. Keep the [live launches](ISOLATION.md)
   separate from these in-memory measurements. The generator, search
   and grade make zero model calls.
+
+## Before the reserved grade
+
+The [48 public decision records](results/separation-search.json.gz)
+have canonical digest
+`214dd6352751647d3c9fbc7f27fb1ce8259dca3b50197827abaf7e631926c07f`.
+The search code is pinned at `139de34`. Use only these programs for
+the separate grade. A successful trial must replay all public decisions
+from the input functions and check every selected program on 576
+additional examples.
