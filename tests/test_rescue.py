@@ -192,6 +192,27 @@ class Rescue(unittest.TestCase):
         self.assertEqual(paths, ["beta.py"])
         self.assertEqual(snaps[0][2], {"beta.py": None})
 
+    def test_quick_then_complete_without_losing_the_proposal(self):
+        first = self.cmd(*self.patches, "--quick", "--budget", "1")
+        self.assertEqual((first["status"], first["first_hit"]), ("recovered", 1))
+        self.assertEqual(first["cost"]["test_processes"], 4)
+        self.assertEqual(first["cost"]["unmeasured_history"], 3)
+        self.assertEqual(first["cost"]["history_programs"], 3)
+        self.assertFalse(first["new_over_failed_pool"])
+        self.assertIn("without --quick", describe(first))
+        full = self.cmd(*self.patches, "--budget", "0")
+        self.assertTrue(full["new_over_failed_pool"])
+        self.assertEqual(full["cost"]["retained_trials"], 1)
+        self.assertEqual(Path(full["patch"]).read_bytes(), Path(first["patch"]).read_bytes())
+
+    def test_quick_miss_retains_scope_and_executes_again(self):
+        result = self.cmd(*self.patches, "--quick", "--budget", "0", code=1)
+        self.assertEqual(result["cost"]["unmeasured_history"], 3)
+        self.assertEqual(result["checks"], 4)
+        self.assertEqual(result["cost"]["test_processes"], 3)
+        self.assertTrue(Path(result["next"]).is_file())
+        self.assertEqual(self.cmd(*self.patches, "--quick", "--budget", "1")["status"], "recovered")
+
     def test_record_batch_preserves_closed_runs_and_rolls_back(self):
         from test_engine import SPEC, tree
 

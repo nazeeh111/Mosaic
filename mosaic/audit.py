@@ -452,6 +452,14 @@ def validated(ledger, path):
         _require(not row["cached"] and row["evidence"] > previous, "confirmation order")
         previous = row["evidence"]
     cost = report["cost"]
+    if report["method"] == "quick":
+        inputs = set(pool) - {digest(ws.base)}
+        known = {r["tree"] for r in trace if r["passed"] is not None}
+        _require(
+            _same(cost.get("history_programs"), len(inputs))
+            and _same(cost.get("unmeasured_history"), len(inputs - known)),
+            "history accounting",
+        )
     if "isolate" in ws.spec:
         shared = sum(len(r.get("shared", {})) for r in trace if not r["cached"])
         _require(_same(cost.get("shared_checks"), shared), "shared check count")
@@ -490,7 +498,8 @@ def validated(ledger, path):
             failed = {
                 r["tree"]
                 for r in trace
-                if r["role"] == "input" and r["passed"] not in (None, ws.target)
+                if (r["role"] == "input" or report["method"] == "quick")
+                and r["passed"] not in (None, ws.target)
             }
             novel = bool(
                 pool

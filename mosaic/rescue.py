@@ -124,6 +124,7 @@ def rescue(
     pattern=None,
     timeout=60,
     budget=24,
+    quick=False,
 ):
     if budget < 0:
         raise ValueError("budget must be nonnegative")
@@ -156,7 +157,9 @@ def rescue(
         before = len(ledger.snapshots())
         ledger.record_many(snaps)
         captured = len(ledger.snapshots())
-        report, directory = recover(ledger, budget=budget, method="separate", reuse=True, repeat=2)
+        report, directory = recover(
+            ledger, budget=budget, method="quick" if quick else "separate", reuse=True, repeat=2
+        )
         path = directory / "report.json"
         receipt = audit(ledger, path)
         if not receipt["consistent"] or not receipt["decision_replay"]:
@@ -172,6 +175,8 @@ def rescue(
             "snapshots": captured,
             "added": captured - before,
             "attempts": report["attempts"],
+            "first_hit": report.get("first_hit"),
+            "new_over_failed_pool": report.get("new_over_failed_pool"),
             "audited": True,
             "cost": report["cost"],
             "discovery_seconds": discovery_seconds,
@@ -197,6 +202,11 @@ def describe(row):
     lines = [
         f"{row['status'].capitalize()} · {row['checks']} checks · {row['snapshots']} snapshots · {row['attempts']} new trials"
     ]
+    unmeasured = row["cost"].get("unmeasured_history", 0)
+    if unmeasured:
+        lines.append(
+            f"{unmeasured} distinct inputs lack a verdict here. Rerun without --quick to check them."
+        )
     command = ["mosaic", "--state", row["state"]]
     if "patch" in row:
         lines.extend(

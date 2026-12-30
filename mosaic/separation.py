@@ -118,18 +118,7 @@ def separate(space, names, rows, unknown, seen, isolated=None):
     }
 
 
-def locate(space, names, rows, unknown, seen, *, questions=True):
-    """Ask which file explains a new pass after a simultaneous experiment.
-
-    A local explanation remains possible until the same file selection has
-    opposite verdicts. Replay positive choices on half the possible files
-    and negative choices on the others. Either verdict rules out one side
-    under the one-file hypothesis. Interactions can invalidate all choices.
-    Actual execution is still required for every acceptance.
-    """
-    groups = sorted(set(space.paths.values()) - {0})
-    if len(groups) < 2 or not rows or len(groups) * (len(rows) + len(names)) > 250_000:
-        return None
+def hypotheses(groups, names, rows, unknown, *, unique=False):
     positive = negative = 0
     target = (1 << len(names)) - 1
     for mask, outcome in rows.items():
@@ -139,6 +128,19 @@ def locate(space, names, rows, unknown, seen, *, questions=True):
     varying = positive & negative
     tables = {group: _views(group, varying, rows, unknown) for group in groups}
     possible = {group: varying & ~cell[2] for group, cell in tables.items()}
+    if unique:
+        # Prefer a single winning local version when the data permit it.
+        # If none fits, retain the weaker single-file hypotheses.
+        sole = {}
+        supported = 0
+        for group, (good, _, _) in tables.items():
+            one = many = 0
+            for passing in good.values():
+                many |= one & passing
+                one |= passing
+            sole[group] = possible[group] & ~many
+            supported |= sole[group]
+        possible = {g: sole[g] | (v & ~supported) for g, v in possible.items()}
     once = twice = 0
     for tests in possible.values():
         twice |= once & tests
@@ -151,6 +153,22 @@ def locate(space, names, rows, unknown, seen, *, questions=True):
             choices = [m for m, value in tables[group][0].items() if value & tests == tests]
             if choices:
                 anchors[group] = min(choices, key=lambda m: (m.bit_count(), m))
+    return tables, possible, twice, anchors
+
+
+def locate(space, names, rows, unknown, seen, *, questions=True):
+    """Ask which file explains a new pass after a simultaneous experiment.
+
+    A local explanation remains possible until the same file selection has
+    opposite verdicts. Replay positive choices on half the possible files
+    and negative choices on the others. Either verdict rules out one side
+    under the one-file hypothesis. Interactions can invalidate all choices.
+    Actual execution is still required for every acceptance.
+    """
+    groups = sorted(set(space.paths.values()) - {0})
+    if len(groups) < 2 or not rows or len(groups) * (len(rows) + len(names)) > 250_000:
+        return None
+    tables, possible, twice, anchors = hypotheses(groups, names, rows, unknown)
     question = None
     for check in bits(twice if questions else 0):
         domain = [g for g in groups if possible[g] & check]

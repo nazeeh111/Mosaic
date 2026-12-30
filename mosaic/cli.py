@@ -53,6 +53,11 @@ def parser():
     quick.add_argument("--pattern")
     quick.add_argument("--timeout", type=float, default=60)
     quick.add_argument("--budget", type=int, default=24)
+    quick.add_argument(
+        "--quick",
+        action="store_true",
+        help="count submitted programs against the budget instead of testing every one up front",
+    )
     quick.add_argument("--json", action="store_true", help="emit a machine-readable receipt")
     scan = sub.add_parser(
         "discover", help="run reviewed tests on a pinned copy and print a JSON task"
@@ -153,9 +158,9 @@ def parser():
     r.add_argument("--seconds", type=float, help="soft wall cap checked between proposals")
     r.add_argument(
         "--method",
-        choices=(*METHODS, "separate"),
+        choices=(*METHODS, "separate", "quick"),
         default="adaptive",
-        help="use separate to infer independent file changes from earlier test runs",
+        help="separate learns file assignments, quick also budgets the initial history",
     )
     r.add_argument(
         "--coverage",
@@ -570,6 +575,7 @@ def main(argv=None):
                 pattern=args.pattern,
                 timeout=args.timeout,
                 budget=args.budget,
+                quick=args.quick,
             )
             if args.json or not sys.stdout.isatty():
                 emit(result)

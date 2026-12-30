@@ -110,6 +110,35 @@ or a proof. The [four-proposal study](../bench/SEPARATION.md) and
 [longer comparison](../bench/LOCATING.md#results) include failed searches
 and controls that know the real test assignments.
 
+## When a replay costs more than a repair
+
+The [quick policy](../bench/QUICK.md) starts with the base. It uses
+the edits in every submitted program, even when it has no verdict for
+that program. In an existing Python file, if every edit falls inside
+a top-level function or ordinary method, these can be tried separately.
+Otherwise, treat the complete file as one region. Grouping changes
+the schedule only. It cannot make a partial test authoritative.
+
+For each region, rank edits by the number of distinct submitted trees
+containing them. Interleave each edit with compatible pairs formed with
+earlier edits, up to 32 edits. Test one choice from each region in a
+single program. When there is only one region, give the first two
+submissions a chance before trying reductions.
+
+A passing result may have just one winning local version. In that model
+a second pass with a changed version rules out its region. Use this
+to repeat half the possible positive choices and spend the remaining
+slots on new trials. If no unique winner explains a check, fall back
+to the weaker single-region hypothesis. If the resulting program is
+invalid or already seen, try keeping only unambiguous regions, then
+try all new choices. Ordinary search can still take the turn. A test
+may depend on several functions or have many passing implementations.
+
+This borrows from [batch testing in continuous integration](https://arxiv.org/abs/2308.13129).
+Mosaic mixes fragments within a candidate and uses the individual check results to
+inform different regions. Counterexamples can change the schedule,
+but only actual observations establish that a program passes.
+
 ## Joining isolated checks
 
 Consider two commands. One covers the reader and the schema. The

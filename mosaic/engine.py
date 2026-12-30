@@ -106,7 +106,7 @@ def solve(
     isolate=None,
     separation_version=3,
 ):
-    """Replay all unique inputs first. The budget counts additional distinct trees.
+    """The budget counts new proposals. Quick search includes history in this budget.
 
     measure(tree, role) returns {'passed': bitset or None, ...}. The bitset
     indexes names, and None indicates a broken or missing observation.
@@ -133,8 +133,9 @@ def solve(
                 cutoff = polls
         return cutoff is not None
 
+    quick = method == "quick"
     experiments = method == "separate"
-    if experiments:
+    if quick or experiments:
         method = "adaptive"
     planner = Planner(space, target, method, seed, policy)
     seen = set()
@@ -190,9 +191,10 @@ def solve(
             "residual": None,
             "exhaustive": False,
         }
-    for mask in dict.fromkeys(space.originals):
-        if mask:
-            visit(mask, "input", {})
+    if not quick:
+        for mask in dict.fromkeys(space.originals):
+            if mask:
+                visit(mask, "input", {})
     winner = next((m for m, v in rows.items() if v == target), None)
     status = "selected" if winner else "budget"
     if winner is None:
@@ -207,6 +209,10 @@ def solve(
                 break
     attempts = 0
     initial = len(cache)
+    if quick:
+        from .quick import propose, schedule
+
+        streams = schedule(space)
     if method == "adaptive" and isolate and winner is None and attempts < budget:
         limit = min(4, (budget + 1) // 2)
         for mask, why in join(space, names, isolate, rows, unknown, seen):
@@ -318,6 +324,8 @@ def solve(
             status = "time_limit"
             break
         step = None
+        if quick and len(cache) - initial < 64:
+            step = propose(space, names, rows, unknown, seen, streams)
         if experiments:
             # A replayed proposal advances the policy, even though it costs
             # nothing against the fresh-test budget. Counting only fresh work
@@ -342,6 +350,8 @@ def solve(
         if rows.get(mask) == target:
             winner = mask
             status = "recovered"
+    if quick and winner is not None and winner in space.originals:
+        status = "selected"
     first_winner = winner
     first_hit = attempts if winner is not None else None
     minimal = None
@@ -711,12 +721,13 @@ def recover(
                 for b in bits(space.inputs(chosen))
             }
             if winner is not None:
-                passed_original = any(
-                    row["passed"] == ws.target for row in result["trace"] if row["role"] == "input"
-                )
-                failed_all = not passed_original and all(
-                    r["passed"] is not None for r in result["trace"] if r["role"] == "input"
-                )
+                failed = {
+                    r["tree"]
+                    for r in result["trace"]
+                    if (r["role"] == "input" or method == "quick")
+                    and r["passed"] not in (None, ws.target)
+                }
+                failed_all = unique - {digest(ws.base)} <= failed
                 if space.matches_excerpt(tree):
                     result["excerpt_match"] = True
                 result["new_over_failed_pool"] = bool(
@@ -733,6 +744,11 @@ def recover(
                     for mask in by_run.values()
                 )
     result["cost"] = _account(ledger, snaps, observations)
+    if method == "quick":
+        inputs = unique - {digest(ws.base)}
+        known = {r["tree"] for r in result["trace"] if r["passed"] is not None}
+        result["cost"]["history_programs"] = len(inputs)
+        result["cost"]["unmeasured_history"] = len(inputs - known)
     if method == "separate":
         result["separation_version"] = 3
     if ws.spec.get("isolate"):

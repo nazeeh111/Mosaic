@@ -56,6 +56,10 @@ intermediate commits, including ones the agent undid.
 mosaic rescue --base main --branch attempt-a --branch attempt-b --runner pytest
 ```
 
+Long history or slow suite? Add `--quick --budget 64`. Mosaic can try
+repairs before checking every submitted version. It records how many
+remain ungraded. See [how to verify them later](docs/usage.md#try-a-repair-before-testing-every-snapshot).
+
 Install the optional adapter with `python3 -m pip install '.[pytest]'`
 for the second example. The default runner is `unittest`.
 The command uses `tests/` and leaves your working files untouched.

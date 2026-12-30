@@ -60,6 +60,30 @@ is still a reason to use a separate acceptance suite.
 For another language, partial files, a custom gate or detailed control,
 use the steps below.
 
+### Try a repair before testing every snapshot
+
+A long Git history can take hundreds of test runs before the first
+repair. To bound that work, add `--quick` and pick a trial budget.
+
+```sh
+mosaic rescue --quick --budget 64 --base main --branch first --branch second
+```
+
+The command still imports every commit. Now submitted programs and
+new combinations share the same budget. Discovery, the base and two
+confirmations are separate. For the standard rescue runner a budget
+of 64 allows at most 68 test processes including those four. A passing
+patch still has to pass the whole committed suite twice in fresh copies.
+Mosaic makes no promise of finding it within that budget.
+
+Check `cost.unmeasured_history` in the JSON receipt. It counts distinct
+non-base programs without a verdict in this search. Some could already
+pass. A quick miss can also overlook a working submitted patch.
+To check all originals after a quick success, repeat the same command
+without `--quick` and set `--budget 0`. The previous solution can be
+reused and has to pass again. Read `new_over_failed_pool` only after
+that check. For an explicit task use `mosaic recover --method quick`.
+
 ## 1. Pin what counts as progress
 
 A task has one Git commit, an exact list of editable UTF-8 files and a
