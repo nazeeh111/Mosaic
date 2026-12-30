@@ -122,13 +122,35 @@ def plain(value):
     if isinstance(value, list):
         return list(map(plain, value))
     if isinstance(value, dict):
+        if "raises" in value:
+            return {"raises": value["raises"].removeprefix("builtins.")}
+        if "returns" in value:
+            return {"returns": plain(value["returns"])}
         if "record" in value:
             return plain(value["record"][2])
         if "tuple" in value:
             return plain(value["tuple"])
         if "dict" in value:
-            return plain(value["dict"])
+            return {k: plain(x) for k, x in value["dict"].items()}
     return value
+
+
+def independent(src, key, args):
+    """Run the original standalone historical judge on both exact module slices."""
+    start = timer()
+    answers = []
+    path, name = PAIRS[key]["entry"].split(":")
+    for rev in ("old", "fix"):
+        load(src, key, rev)
+        p = subprocess.run(
+            [sys.executable, "-IBS", str(SOURCE / "judge.py"), str(src / key / rev / path), name],
+            input=json.dumps(args).encode(),
+            capture_output=True,
+            timeout=120,
+            check=True,
+        )
+        answers.append(json.loads(p.stdout))
+    return answers, spent(start)
 
 
 def trial(src, key, folder, judge):
@@ -195,8 +217,15 @@ def trial(src, key, folder, judge):
         rejected = choices[sha(selected)]
         accepted = choices[sha(fixed)]
         args = reply["arguments"]
-        label = judge(key, args, plain(rejected["result"]), plain(accepted["result"]))
-        obs.update(input=sha(args), family=label)
+        actual, clock = independent(src, key, args)
+        require(
+            sha(actual) == sha([plain(rejected["result"]), plain(accepted["result"])]),
+            "independent outcome mismatch",
+        )
+        label = judge(key, args, *actual)
+        obs.update(
+            input=sha(args), family=label, arguments=args, versions_checked=actual, judge_time=clock
+        )
         if label and method == "explore":
             # The known fixed version simulates an expert supplying the answer.
             record, applied = run(

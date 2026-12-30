@@ -38,3 +38,59 @@ choices. A direct union has every upstream fix by construction. The
 question is whether the harness can expose the missing behavior,
 ask for an answer and retain a checked patch. No participant in
 this study is a live coding agent.
+
+## Results
+
+All six initial repairs combined two necessary changes and passed the
+visible tests. Each failed the remaining historical regression twice.
+The direct union passed that regression twice on every project.
+
+| Question selection | Matches out of six | Calls observed | Wall / CPU seconds |
+| --- | ---: | ---: | ---: |
+| Current winner versus failing base, with traces | 0 | 3,096 | 215.96 / 20.34 |
+| One extra program, without tracing | 3 | 2,576 | 167.13 / 16.10 |
+| One extra program, with traces | 6 | 2,424 | 217.09 / 21.60 |
+
+The passive comparison surfaced differences already covered by visible
+fixes. Static exploration encountered ambiguous function selection, an
+out-of-contract input and an inconclusive observation. With test tracing
+the extra comparison identified a root tile, the eastern boundary,
+empty entries, a zero factor, a duplicate range and a signed result.
+In this setup the omitted module was the only untouched one. An extra
+whole-file experiment therefore had especially favorable conditions.
+
+For each matched question we simulated a reviewer's answer by selecting
+the upstream implementation. The exported patch matched the union and
+passed the strengthened task twice in all six cases. The union needed
+no search to find the same bytes. These results measure finding a useful
+question and acting on an externally supplied answer. They do not
+measure whether a model knows the answer.
+
+**Scoring correction.** The first scorer missed returned records and
+dictionaries inside a result wrapper. A verification attempt caught
+a second mismatch between the qualified and short names of a built-in
+exception. The final run compared every eligible observation directly
+with the [earlier standalone judge](results/challenge/transfer/judge.py).
+All initial choices, versions, test counts and recorded question digests
+matched the corrected run. The [record](results/review.json.gz) keeps
+both complete runs. Use the corrected grades.
+
+The corrected trials took 1,416.74 wall and 137.18 CPU seconds across
+all stages, including setup, failures, all three selection methods and
+independent testing. The first recovery commands used 362.27 / 35.06
+and the six review replays 286.46 / 27.22. The original trial and the
+interrupted scoring correction also cost 2,096.76 / 127.14 and
+1,107.38 / 65.33 outer seconds. These two outer timings are author
+reported. The trials used zero model calls. Host load varied and no
+hardware price was available.
+
+Run `python3 -B -m bench.verify_review` for an offline recount. To
+repeat with Python 3.13 and pytest 9.1.1, first
+[restore the reviewed slices](results/challenge/transfer/README.md#reproduce).
+Inspect them before execution. Use two fresh directories.
+
+```sh
+python3 -I -B bench/results/challenge/transfer/transfer.py prepare work/review-input
+python3 -B -m bench.review_study work/review-input work/review-output
+python3 -B -m bench.verify_review --run work/review-output
+```

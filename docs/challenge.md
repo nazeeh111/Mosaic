@@ -74,7 +74,8 @@ Mosaic takes the first passing program with your selected behavior,
 reapplies its patch and tests it twice against the extended suite.
 The source report stays intact. The new measurements retain their
 own identities and the program never becomes a worker submission.
-Inspect the patch before applying it. A choice involving only a failing
+Inspect the patch before applying it. See [six historical examples](../bench/REVIEW.md#results).
+A choice involving only a failing
 base still needs a new repair. Replay repeats the exploration, so count
 its cost too.
 
