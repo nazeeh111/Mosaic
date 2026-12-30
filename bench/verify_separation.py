@@ -38,6 +38,21 @@ def timing(row):
     return Counter({k: row[k] for k in ("seconds", "cpu")})
 
 
+def observations(row, n):
+    programs = row["programs"]
+    for key, program in programs.items():
+        require(len(key) == 64 and len(program["files"]) == n, "file identity")
+        masks = [c[h]["mask"] for c, h in zip(row["cache"], program["files"], strict=True)]
+        require(all(type(x) is int and 0 <= x <= TARGET for x in masks), "invalid observation")
+        passed = sum(1 << i for i, x in enumerate(masks) if x == TARGET)
+        if all(x & 1 for x in masks):
+            passed |= 1 << n
+        agree = sum(x << (48 * j) for j, x in enumerate(masks))
+        require(program["dense"] == agree and passed == program["score"], "verdict drift")
+    for i, cache in enumerate(row["cache"]):
+        require({p["files"][i] for p in programs.values()} == cache.keys(), "unaccounted component")
+
+
 def trial(row, grade, *, expected_arms=ARMS, budget=4):
     order, modules = row["order"], row["modules"]
     programs, inputs, arms = row["programs"], row["inputs"], row["arms"]
@@ -50,17 +65,7 @@ def trial(row, grade, *, expected_arms=ARMS, budget=4):
         and len(row["cache"]) == n,
         "different tasks",
     )
-    for key, program in programs.items():
-        require(len(key) == 64 and len(program["files"]) == n, "file identity")
-        masks = [c[h]["mask"] for c, h in zip(row["cache"], program["files"], strict=True)]
-        require(all(type(x) is int and 0 <= x <= TARGET for x in masks), "invalid observation")
-        passed = sum(1 << i for i, x in enumerate(masks) if x == TARGET)
-        if all(x & 1 for x in masks):
-            passed |= 1 << n
-        agree = sum(x << (48 * j) for j, x in enumerate(masks))
-        require(program["dense"] == agree and passed == program["score"], "verdict drift")
-    for i, cache in enumerate(row["cache"]):
-        require({p["files"][i] for p in programs.values()} == cache.keys(), "unaccounted component")
+    observations(row, n)
     target = (1 << (n + 1)) - 1
     selected = next((t for t in inputs if programs[t]["score"] == target), None)
     require(

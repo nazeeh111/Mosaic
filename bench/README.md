@@ -29,6 +29,12 @@ eight previously unsolved pools. The two-source sequence repair passed
 105 original checks and 24 new ones. A single-source rule produced
 the same program. All eight were development cases.
 
+[Giving recovery a total program budget](QUICK.md#results) kept 13 of
+13 full-replay successes using 1,216 non-base evaluations versus 5,997.
+All methods missed the other eleven histories. In [a separate review
+study](REVIEW.md#results), checking one more program exposed an
+untested behavior on six controlled projects with historical bugs.
+
 In [five further Django cases](REBASE.md), every one of 56 distinct
 submitted programs failed the independent tests. Two three-way merge
 methods recovered the same new patch for one issue on their first
