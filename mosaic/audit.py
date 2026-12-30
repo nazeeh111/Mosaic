@@ -398,7 +398,8 @@ def validated(ledger, path):
         )
         if "interaction_version" in report:
             _require(
-                _same(report["interaction_version"], 1)
+                type(report["interaction_version"]) is int
+                and report["interaction_version"] in (1, 2)
                 and report["method"] in ("separate", "intervene", "adaptive"),
                 "interaction version",
             )
@@ -410,6 +411,7 @@ def validated(ledger, path):
             method=report["method"],
             separation_version=version,
             interactions="interaction_version" in report,
+            compact=report.get("interaction_version") == 2,
             seed=report["seed"],
             policy=report["policy_order"],
             reduce=report["reduce"],

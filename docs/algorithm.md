@@ -42,6 +42,13 @@ Both transformations are single-level, capped at 64 alternatives apiece.
 The search is consequently about a finite vocabulary. A missing edit or a
 different decomposition can change what is reachable.
 
+When all checks have at least one passing witness and two adaptive
+proposals otherwise tie, current recovery prefers touching fewer source
+characters, counting removals and insertions. This replaces edit-index
+order as the first tie breaker in that situation. It is a preference
+for a smaller change with the same support. A shorter patch can still
+be wrong. See [the Django worktree replay](../bench/REBASE.md#recovery-from-live-worktrees).
+
 ## Partial file observations
 
 A fragment has no values for unobserved paths. Its source identifier

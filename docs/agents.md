@@ -179,6 +179,23 @@ For a client using the official TypeScript SDK, try the
 the verified witness, reads the remaining check and saves another
 revision before reverting both files.
 
+### Staged changes and file saves
+
+On exit, a wrapped worker can donate a staged version even if the last
+file on disk differs. Only the task's editable paths are eligible.
+Look for the digest in `git_history.index`. A missing field means no
+additional staged version was recorded. `limit` and `unavailable`
+indicate a full capture budget or an unreadable index. Outside a
+wrapped worker, [read existing worktrees](usage.md#recover-uncommitted-work).
+
+Some writers briefly truncate a file and fill it in a second operation.
+When the only observed change is blanking existing files, Mosaic waits
+for a second matching poll before saving the intermediate version.
+`deferred_empty_polls` counts those waits. Explicit checkpoints and
+terminal snapshots preserve empty files immediately. A sustained
+incomplete edit can still break a check and stop a team with an
+inconclusive result. Prefer atomic file replacement when possible.
+
 ### Commits between samples
 
 A worker can commit an edit and switch away before the next poll.

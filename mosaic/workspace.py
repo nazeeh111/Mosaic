@@ -91,18 +91,23 @@ def resolve(repo, ref):
     )
 
 
+def source_path(root, name):
+    if not path_ok(name):
+        raise ValueError(f"unsafe source path {name!r}")
+    path = root
+    for part in name.split("/"):
+        path = path / part
+        if path.is_symlink():
+            raise ValueError(f"symlink on editable path {name}")
+    return path
+
+
 def read_tree(root, paths):
     if not root.is_dir():
         raise ValueError("worktree directory does not exist")
     tree = {}
     for name in paths:
-        if not path_ok(name):
-            raise ValueError(f"unsafe source path {name!r}")
-        path = root
-        for part in name.split("/"):
-            path = path / part
-            if path.is_symlink():
-                raise ValueError(f"symlink on editable path {name}")
+        path = source_path(root, name)
         if path.exists():
             if not path.is_file() or path.stat().st_size > MAX_FILE:
                 raise ValueError(f"expected a regular source file up to 2 MB at {name}")

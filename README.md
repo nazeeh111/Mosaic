@@ -60,6 +60,18 @@ files, tries a repair, confirms it twice, and audits the evidence.
 mosaic rescue ../first.patch ../second.patch
 ```
 
+If agents left changes in Git worktrees, point Mosaic at their roots.
+It can recover a version still staged after a worker rewrote the file.
+
+```sh
+mosaic rescue --base main --worktree ../agent-a --worktree ../agent-b
+```
+
+Use `--worktree .` for the current repository. Only tracked changes enter
+the [worktree search](docs/usage.md#recover-uncommitted-work).
+The exported patch applies to the committed base. Review it in a clean
+checkout.
+
 For branches, specify the shared starting commit. Mosaic reads the
 intermediate commits, including ones the agent undid.
 

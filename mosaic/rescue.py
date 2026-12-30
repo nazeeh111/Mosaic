@@ -14,6 +14,7 @@ from .execution import discover
 from .history import branch_blobs, branch_updates, walk_branch
 from .ledger import Ledger
 from .workspace import MAX_TOTAL, Workspace, digest, git, path_ok, resolve
+from .worktrees import Worktree
 
 GOAL = "Restore the failing committed tests without losing existing passes."
 
@@ -52,12 +53,15 @@ def _check_scope(paths, start, pattern):
             )
 
 
-def prepare(repo, base, patches, branches, start, pattern):
-    files = set()
+def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), previous=()):
+    files = set(previous)
     data = []
     chains = []
-    if not patches and not branches:
-        raise ValueError("supply at least one patch file or --branch REV")
+    if not patches and not branches and not worktrees:
+        raise ValueError("supply at least one patch file, --branch REV or --worktree DIR")
+    views = [Worktree.inspect(p, base) for p in dict.fromkeys(worktrees)]
+    for view in views:
+        files.update(view.paths())
     size = 0
     for file in patches:
         if not file.is_file():
@@ -109,6 +113,11 @@ def prepare(repo, base, patches, branches, start, pattern):
             run = "branch-" + next(reversed(chain))
             for commit, tree in walk_branch(ws.base, chain, versions):
                 remember(run, "git-" + commit, tree)
+        for view in views:
+            for run, label, tree in view.read(ws.base):
+                remember(run, label, tree)
+        if not snapshots and not previous:
+            raise ValueError("no tracked source changes in the selected worktrees")
     return paths, snapshots
 
 
@@ -125,13 +134,14 @@ def rescue(
     timeout=60,
     budget=24,
     quick=False,
+    worktrees=(),
 ):
     if budget < 0:
         raise ValueError("budget must be nonnegative")
     begin = time.monotonic()
     root = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve()
     revision = resolve(root, base)
-    paths, snaps = prepare(root, revision, patches, branches, start, pattern)
+    previous = ()
     existing = (state / "mosaic.sqlite3").exists()
     if existing:
         with Ledger(state) as prior:
@@ -143,6 +153,11 @@ def rescue(
                 raise ValueError(
                     "different task in this ledger. Use --state with a fresh directory."
                 )
+            if worktrees:
+                previous = list(prior.ws.base)
+    paths, snaps = prepare(
+        root, revision, patches, branches, start, pattern, worktrees=worktrees, previous=previous
+    )
     discovery = time.monotonic()
     task = discover(root, revision, paths, GOAL, start, pattern, timeout, runner=runner)
     discovery_seconds = time.monotonic() - discovery
@@ -183,6 +198,21 @@ def rescue(
             "discovery_processes": 1,
             "seconds": time.monotonic() - begin,
         }
+        if worktrees:
+            result["worktrees"] = [
+                {
+                    "id": run,
+                    "commits": sum(
+                        r == run and label.startswith("git-") for r, label, _, _ in snaps
+                    ),
+                    **{
+                        label: digest(tree)
+                        for r, label, tree, _ in snaps
+                        if r == run and label in ("staged", "working")
+                    },
+                }
+                for run in dict.fromkeys("worktree-" + digest(str(p.resolve())) for p in worktrees)
+            ]
         if report["winner"] is not None:
             result["patch"] = str(directory / "solution.patch")
         elif (directory / "next.json").is_file():
@@ -202,6 +232,10 @@ def describe(row):
     lines = [
         f"{row['status'].capitalize()} · {row['checks']} checks · {row['snapshots']} snapshots · {row['attempts']} new trials"
     ]
+    for i, work in enumerate(row.get("worktrees", []), 1):
+        versions = [f"{work['commits']} commits"] if work["commits"] else []
+        versions.extend(name for name in ("staged", "working") if name in work)
+        lines.append(f"Worktree {i} · " + (", ".join(versions) or "no changes"))
     unmeasured = row["cost"].get("unmeasured_history", 0)
     if unmeasured:
         lines.append(

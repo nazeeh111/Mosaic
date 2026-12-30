@@ -224,7 +224,9 @@ assert p.read_text()=={tree()["code_under_test.py"]!r}
 assert json.loads(os.environ["MOSAIC_TASK"])["resume"] is None
 x={tree(1, 0, 7)["code_under_test.py"]!r}
 y={tree(0, 2, 7)["code_under_test.py"]!r}
-p.write_text(x if os.environ["MOSAIC_RUN"].endswith("/1") else y)
+temp=p.with_suffix(".tmp")
+temp.write_text(x if os.environ["MOSAIC_RUN"].endswith("/1") else y)
+temp.replace(p)
 raise SystemExit(13)
 """
         plan = {

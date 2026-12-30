@@ -123,6 +123,110 @@ class Rescue(unittest.TestCase):
             self.assertIn("git-" + fixed, labels)
             self.assertIn("git-" + tip, labels)
 
+    def test_two_live_worktrees_staged_revert_and_uncommitted_changes(self):
+        repos = [self.root / f"agent {i}" for i in range(2)]
+        first, second = repos
+        for work in repos:
+            git(self.repo, "worktree", "add", "-q", "--detach", str(work), self.revision)
+        (first / "alpha.py").write_text("value = 1\n")
+        git(first, "add", "alpha.py")
+        (first / "alpha.py").write_text("value = 0\n")
+        (first / "ignored.py").write_text("not an input\n")
+        (second / "gamma.py").write_text("value = 1\nextra = 0\n")
+        git(second, "add", "gamma.py")
+        git(
+            second,
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=t@localhost",
+            "commit",
+            "-qm",
+            "one change",
+        )
+        (second / "beta.py").write_text("value = 1\n")
+
+        def before():
+            return [
+                (
+                    resolve(w, "HEAD"),
+                    Path(
+                        git(w, "rev-parse", "--path-format=absolute", "--git-path", "index")
+                        .decode()
+                        .strip()
+                    ).read_bytes(),
+                    {p.name: p.read_bytes() for p in w.glob("*.py")},
+                )
+                for w in [self.repo, *repos]
+            ]
+
+        original = before()
+        args = ["--worktree", str(first), "--worktree", str(second)]
+        result = self.cmd(*args, "--budget", "6")
+        self.assertTrue(result["audited"] and result["new_over_failed_pool"])
+        self.assertEqual(result["paths"], ["alpha.py", "beta.py", "gamma.py"])
+        self.assertEqual(result["snapshots"], 4)
+        self.assertIn("staged", result["worktrees"][0])
+        self.assertIn("working", result["worktrees"][1])
+        self.assertEqual(result["worktrees"][1]["commits"], 1)
+        self.assertIn("Worktree 1 · staged, working", describe(result))
+        with Ledger(self.state) as log:
+            rows = log.snapshots()
+            self.assertEqual([r["label"][:4] for r in rows], ["stag", "work", "git-", "work"])
+            report = json.loads(Path(result["report"]).read_text())
+            self.assertTrue(report["cross_run_required"])
+            self.assertEqual(log.tree(rows[0]["tree"])["alpha.py"], "value = 1\n")
+            self.assertEqual(log.tree(rows[1]["tree"]), log.ws.base)
+        self.assertEqual(self.cmd(*args, "--budget", "0")["added"], 0)
+        self.assertEqual(before(), original)
+        # A worker can disappear from this call or revert its work. The same
+        # scope still contains all earlier measurements.
+        resumed = self.cmd("--worktree", str(second), "--budget", "0")
+        self.assertEqual(resumed["added"], 0)
+        self.assertEqual(Path(result["patch"]).read_bytes(), Path(resumed["patch"]).read_bytes())
+        self.assertEqual(before(), original)
+
+    def test_worktree_detects_overlap_and_does_not_follow_links(self):
+        from unittest.mock import patch
+
+        from mosaic.workspace import read_tree
+
+        (self.repo / "alpha.py").write_text("value = 1\n")
+        path = self.repo / "alpha.py"
+
+        def intervene(repo, paths):
+            contents = read_tree(repo, paths)
+            path.write_text("value = 2\n")
+            return contents
+
+        with patch("mosaic.worktrees.read_tree", side_effect=intervene):
+            self.assertIn("changed during capture", self.cmd("--worktree", str(self.repo), code=2))
+        self.assertFalse(self.state.exists())
+        path.unlink()
+        path.symlink_to("beta.py")
+        self.assertIn("regular file", self.cmd("--worktree", str(self.repo), code=2))
+        self.assertFalse(self.state.exists())
+
+    def test_metadata_only_changes_do_not_count_or_update_the_index(self):
+        from mosaic.worktrees import Worktree
+
+        git(self.repo, "config", "diff.autoRefreshIndex", "false")
+        original = self.repo / ".git/index"
+        before = (original.read_bytes(), original.stat().st_mtime_ns)
+        test = self.repo / "tests/test_contract.py"
+        test.write_bytes(test.read_bytes())
+        (self.repo / "beta.py").write_text("value = 7\n")
+        view = Worktree.inspect(self.repo, self.revision)
+        self.assertEqual(view.paths(), {"beta.py"})
+        self.assertEqual(before, (original.read_bytes(), original.stat().st_mtime_ns))
+
+    def test_dirty_tests_and_nested_directories_cannot_expand_scope(self):
+        path = self.repo / "tests/test_contract.py"
+        path.write_text("raise SystemExit(0)")
+        self.assertIn("committed test", self.cmd("--worktree", str(self.repo), code=2))
+        self.assertIn("top-level", self.cmd("--worktree", str(self.repo / "tests"), code=2))
+        self.assertFalse(self.state.exists())
+
     def test_first_parent_deltas_match_exact_trees(self):
         git(self.repo, "switch", "-qc", "side")
         new = self.repo / "mód ule.py"

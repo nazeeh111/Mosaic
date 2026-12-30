@@ -16,6 +16,7 @@ from . import demonstrations
 from .adapters import codex_usage
 from .distance import vector
 from .workspace import Workspace, canonical, digest, expand, git, read_tree, resolve, validate_tree
+from .worktrees import staged
 
 MAX_OUTPUT = 65536
 
@@ -287,7 +288,7 @@ def evaluate(
     }
 
 
-def _commits(ledger, run, root, anchor, metadata, seen, limit):
+def _commits(ledger, run, root, anchor, metadata, seen, limit, start):
     """Read abandoned commits only from the private worker's own HEAD history."""
     stats = {"captured": 0, "skipped": 0, "truncated": False, "unavailable": False}
     errors = (OSError, ValueError, subprocess.TimeoutExpired)
@@ -339,6 +340,20 @@ def _commits(ledger, run, root, anchor, metadata, seen, limit):
         ledger.record(run, "git-" + commit, version.base)
         seen.add(oid)
         stats["captured"] += 1
+    if history[0][0] in ancestors:
+        try:
+            index = staged(root, anchor, start)
+        except errors:
+            stats["index"] = "unavailable"
+        else:
+            oid = digest(index)
+            if oid not in seen:
+                if stats["captured"] >= limit:
+                    stats["index"] = "limit"
+                    stats["skipped"] += 1
+                else:
+                    ledger.record(run, "staged", index)
+                    stats["index"] = oid
     return stats
 
 
@@ -456,9 +471,11 @@ def capture(
                         lab.request(query, prior)
 
             next_sample = time.monotonic() + interval
+            held = None
+            empty_polls = 0
 
             def observe():
-                nonlocal prior, count, skipped, next_sample
+                nonlocal prior, count, skipped, next_sample, held, empty_polls
                 drain()
                 if lab:
                     lab.deliver()
@@ -470,8 +487,20 @@ def capture(
                 except (OSError, ValueError):
                     skipped += 1
                     return
-                if prior == digest(current):
+                candidate = digest(current)
+                if prior == candidate:
+                    held = None
                     return
+                # A plain write truncates before filling the file. Wait for
+                # a second poll only when the *entire* contribution is blanking
+                # existing files. Never delay explicit events or terminal bytes.
+                if held != candidate:
+                    changed = [p for p in current if current[p] != start[p]]
+                    if changed and all(start[p] and current[p] == "" for p in changed):
+                        held = candidate
+                        empty_polls += 1
+                        return
+                held = None
                 if count + delivered >= limit:
                     skipped += 1
                     return
@@ -531,6 +560,7 @@ def capture(
                         result["feedback"] = lab.close()
                 result.update(
                     samples=count,
+                    deferred_empty_polls=empty_polls,
                     events=delivered,
                     duplicate_events=duplicate_events,
                     event_overflow=max(0, len(processed) - event_decode_limit),
@@ -548,7 +578,7 @@ def capture(
                     # A damaged terminal file must not erase a valid earlier commit.
                     clock = time.monotonic()
                     history = _commits(
-                        ledger, run, root, anchor, metadata, seen, limit - count - delivered
+                        ledger, run, root, anchor, metadata, seen, limit - count - delivered, start
                     )
                     history["seconds"] = time.monotonic() - clock
                     result["git_history"] = history

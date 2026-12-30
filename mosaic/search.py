@@ -218,13 +218,16 @@ class Planner:
     A proof of exhaustion uses the enumerator, never an empty proposal queue.
     """
 
-    def __init__(self, space: Space, target: int, method="adaptive", seed=0, policy=None):
+    def __init__(
+        self, space: Space, target: int, method="adaptive", seed=0, policy=None, *, compact=False
+    ):
         if method not in METHODS:
             raise ValueError(f"unknown method {method}")
         self.space = space
         self.target = target
         self.method = method
         self.policy = policy or {}
+        self.compact = compact
         self.rng = random.Random(seed)
         self.universe, self.complete = space.universe()
         self.initial = None
@@ -422,6 +425,14 @@ class Planner:
                 curiosity if unknown else 0,
                 -size,
                 -nearest,
+                # An edit bit can be a comma or a whole function. Resolve
+                # otherwise equal explanations by the amount of source touched.
+                -sum(
+                    s.items[b].end - s.items[b].start + len(s.items[b].text or "")
+                    for b in bits(mask)
+                )
+                if self.compact and not unknown
+                else 0,
                 -mask,
             )
 

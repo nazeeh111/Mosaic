@@ -258,3 +258,51 @@ issue. Each test starts a new interpreter. The driver checks the
 source before and after execution, restores the base and confirms
 successful nominations in a new checkout. This arrangement assumes
 trusted reviewed code.
+
+## Recovery from live worktrees
+
+We used the same three unsuccessful versions on **Django 14608** again
+during development. The known answer and the earlier observations
+informed the change here. Each program occupied a separate Git worktree.
+The first and third were staged and then reverted on disk. The second
+remained unstaged. The original commands and application times for the
+agents are unknown.
+
+The ordinary [worktree command](../docs/usage.md#recover-uncommitted-work)
+used the five public behaviors, first discovering their test IDs and
+then trying one new program. Both runs captured the same five views,
+including the two reversions to the base. Each performed one discovery
+and seven recovery processes including two fresh confirmations. In both,
+the branch heads, index contents and target files matched before and
+after capture and recovery. A separate test found that Git could refresh
+unchanged index metadata. The final reader uses plumbing and compares
+literal blob IDs. The two trials used different revisions of the reader.
+
+| One proposal | Checks passed | Status | Discovery through audit, s | Recovery checks, s |
+| --- | ---: | --- | ---: | ---: |
+| Earlier order | 4 / 5 | Miss | 500.59 | 380.82 |
+| Shorter source change breaks ties | 5 / 5 | Recovered | 322.14 | 271.40 |
+
+The earlier order changed an initializer, hiding an error involving
+missing management data. Preferring fewer touched characters kept the
+initializer intact and combined two keyword insertions. The different
+host loads, different readers and one observation per method preclude
+any latency claim. Both methods made zero recovery model calls.
+
+The earlier independent grade measured 71, 71 and 73 of 75 passes on
+the original programs. The new patch matched the simpler original-base
+transfer byte for byte. Fresh applications passed all 75 mapped methods
+twice with no skips. The two test processes took 115.94 and 130.20
+seconds, excluding checkout and setup. The seven previously excluded
+submissions still limit the novelty claim to this admitted pool.
+
+Check [the source-free record](results/worktrees.json.gz) locally.
+A fresh execution needs the [same input cache](#reproduce) as the
+earlier study, CPython 3.11.15 and a new output directory. The replay
+constructs disposable Git worktrees, discovers checks, runs recovery,
+audits the decision and calls the historical grader twice.
+
+```sh
+python3 -B -m bench.worktree_replay
+python3 -B -m bench.worktree_replay --replay work/django-worktrees
+```

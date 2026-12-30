@@ -60,6 +60,44 @@ is still a reason to use a separate acceptance suite.
 For another language, partial files, a custom gate or detailed control,
 use the steps below.
 
+### Recover uncommitted work
+
+Use this when an agent is already editing a repository and you have
+no transcript. Run at the root of a trusted repository with committed
+tests.
+
+```sh
+mosaic rescue --worktree .
+mosaic rescue --base main --worktree ../editor-a --worktree ../editor-b
+```
+
+These are separate examples. Each worktree root must share the requested
+base commit and have at most 128 commits after it along first parents.
+The worktrees can be linked checkouts or separate local clones.
+You can mix them with patches and branches on the same base.
+
+Mosaic records each commit, the staging area when it differs from the
+tip, and tracked working files when they differ from the index. Even
+`git add file.py` followed by editing it back to its original contents
+leaves a useful staged version. The worktree itself supplies the run
+identity. Two inputs from the same directory can be different versions
+of one run. They do not count as two independent workers.
+
+Use normal, fully populated checkouts. Git can hide changes to files
+marked assume-unchanged or skip-worktree. Untracked files are excluded.
+File modes, unresolved merges, changed tests, binary edits and symlinks
+can prevent capture. Mosaic compares literal contents without checkout
+filters. It checks the observed paths again during capture and declines
+the batch on detected drift. This cannot guarantee a point-in-time
+view of a changing directory. Let writers finish for a stable capture.
+
+The command never applies or stages a change. The output patch is relative
+to the committed base. Use a separate clean checkout to try it. In the
+JSON receipt `worktrees` lists the number of commits and the captured
+version digests in input order. Rerun to add new versions within the
+same scope. If an agent begins touching additional files, select a new
+`--state` and include all relevant inputs.
+
 ### Try a repair before testing every snapshot
 
 A long Git history can take hundreds of test runs before the first

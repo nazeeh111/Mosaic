@@ -159,6 +159,26 @@ class InteractionTests(unittest.TestCase):
             self.assertIsNone(r["winner"])
             self.assertLessEqual(r["attempts"], 12)
 
+    def test_compact_tie_uses_less_source_and_preserves_the_old_order_for_replay(self):
+        original = "memo=none\ncopy=0\nemit=0\n"
+        long = "memo=always_override"
+        a = original.replace("copy=0", "copy=1")
+        b = original.replace("memo=none", long).replace("emit=0", "emit=1")
+        s = Space({"service": original}, [{"service": a}, {"service": b}])
+
+        def check(tree, role):
+            data = tree["service"]
+            return {
+                "passed": int("emit=1" in data or long in data)
+                + 2 * int("copy=1" in data and long not in data)
+            }
+
+        for compact in (False, True):
+            r = solve(s, ["emits", "copies"], check, method="separate", compact=compact, budget=1)
+            self.assertEqual(r["winner"] is not None, compact)
+            self.assertEqual(r["attempts"], 1)
+        self.assertEqual(s.render(r["winner"])["service"], a.replace("emit=0", "emit=1"))
+
     def test_mixed_versions_use_atomic_swaps(self):
         s = Space({"f": "a=0\nb=0\nc=0\n"}, [{"f": "a=1\nb=1\nc=1\n"}, {"f": "a=2\nb=2\nc=2\n"}])
         exp = Experiment.plan(s)

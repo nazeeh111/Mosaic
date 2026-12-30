@@ -109,6 +109,7 @@ def solve(
     isolate=None,
     separation_version=3,
     interactions=None,
+    compact=False,
     input_masks=None,
 ):
     """The budget counts new proposals. Quick search includes history in this budget.
@@ -145,7 +146,7 @@ def solve(
     experiments = method == "separate"
     if quick or experiments or active:
         method = "adaptive"
-    planner = Planner(space, target, method, seed, policy)
+    planner = Planner(space, target, method, seed, policy, compact=compact)
     seen = set()
     # The planner may rank an optimistic upper bound. A measurement
     # with deferred bits must already contain a definite failure.
@@ -731,6 +732,7 @@ def recover(
         memory=recalled,
         input_masks={masks[k] for k in probe_inputs} if probe_inputs is not None else None,
         interactions=interactions,
+        compact=interactions,
         coverage=collect if coverage else None,
         preferences=advice,
         isolate=ws.spec.get("isolate"),
@@ -819,7 +821,7 @@ def recover(
     if method == "separate":
         result["separation_version"] = 3
     if interactions:
-        result["interaction_version"] = 1
+        result["interaction_version"] = 2
     if ws.spec.get("isolate"):
         result["isolate"] = ws.spec["isolate"]
         result["cost"]["shared_checks"] = sum(len(r.get("shared", {})) for r in observations)

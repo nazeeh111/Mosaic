@@ -65,6 +65,48 @@ class WorkerCommits(Project):
         self.assertTrue(certify(self.log, out / "report.json", GATE)["new_over_failed_pool"])
         self.assertEqual(dirty.read_text(), "unrelated edit")
 
+    def test_staged_change_survives_a_rewrite_between_samples(self):
+        staged = tree(1, 0, 8)
+        final = tree(0, 2, 8)
+        result = self.job(
+            "index",
+            f"""
+p.write_text({staged["code_under_test.py"]!r})
+Path("check.py").write_text("raise SystemExit(2)")
+git("add","code_under_test.py","check.py")
+p.write_text({final["code_under_test.py"]!r})
+raise SystemExit(1)
+""",
+        )
+        self.assertEqual(result["git_history"]["index"], digest(staged))
+        self.assertEqual(result["terminal"], digest(final))
+        self.assertEqual(result["samples"], 0)
+        self.assertEqual([r["label"] for r in self.log.snapshots()], ["staged", "terminal"])
+        report, folder = recover(self.log, budget=4)
+        self.assertTrue(report["new_over_failed_pool"])
+        self.assertFalse(report["cross_run_required"])
+        self.assertEqual(report["tree"], digest(tree(1, 2)))
+        self.assertTrue(audit(self.log, folder / "report.json")["decision_replay"])
+
+    def test_staged_invalid_or_over_budget_cannot_erase_terminal(self):
+        for run, value, status in (
+            ("bad", "bad\0data", "unavailable"),
+            ("limited", tree(1)["code_under_test.py"], "limit"),
+        ):
+            commands = f"""
+from pathlib import Path
+import os, json
+folder=Path(".mosaic/events")
+(folder/"one.json").write_text(json.dumps({{"tree":{tree(7)!r},"label":"first"}}))
+p.write_text({value!r})
+git("add","code_under_test.py")
+p.write_text({tree(0, 2)["code_under_test.py"]!r})
+"""
+            out = self.job(run, commands, limit=1)
+            self.assertEqual(out["git_history"]["index"], status)
+            self.assertEqual(out["terminal"], digest(tree(0, 2)))
+        self.assertEqual(len(self.log.snapshots()), 4)
+
     def test_respect_combined_limit_and_keep_terminal(self):
         result = self.job("two", change((1,)) + change((0, 2)) + END, limit=1)
         self.assertEqual(result["git_history"]["captured"], 1)

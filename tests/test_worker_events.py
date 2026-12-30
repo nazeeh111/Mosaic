@@ -68,6 +68,35 @@ class WorkerEvents(Project):
         self.assertEqual((out["samples"], out["skipped"]), (0, 0))
         self.assertEqual(out["terminal"], digest(tree(1)))
 
+    def test_hold_blank_only_writes_for_one_poll_but_retain_persistent_and_explicit_ones(self):
+        blank = {"code_under_test.py": ""}
+
+        def sequence(root, argv, timeout, *, observe, env, **kw):
+            with patch.dict(os.environ, env):
+                path = root / "code_under_test.py"
+                path.write_bytes(b"")
+                observe()
+                path.write_text(tree(1)["code_under_test.py"])
+                observe()
+                path.write_bytes(b"")
+                observe()
+                observe()
+                checkpoint("intentional")
+            return {"exit": 1, "status": "exit", "stdout": "", "stderr": ""}
+
+        with patch("mosaic.execution.execute", sequence):
+            outcome = capture(self.log, "blank", ["scripted-worker"])
+        self.assertEqual((outcome["deferred_empty_polls"], outcome["samples"]), (2, 2))
+        self.assertEqual(
+            [(r["label"], r["tree"]) for r in self.log.snapshots()],
+            [
+                ("sample-1", digest(tree(1))),
+                ("sample-2", digest(blank)),
+                ("event-intentional", digest(blank)),
+                ("terminal", digest(blank)),
+            ],
+        )
+
     def test_unique_snapshot_and_decode_limits_are_separate(self):
         out = self.send(
             [event("one", 1), event("two", 2), event("third", 3), event("one", 1), event("one", 1)],

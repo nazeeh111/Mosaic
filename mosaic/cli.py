@@ -38,13 +38,21 @@ def parser():
     sub = p.add_subparsers(dest="action", required=True)
     quick = sub.add_parser(
         "rescue",
-        help="test reviewed patches or branches against committed Python tests and audit the result",
+        help="test patches, branches or Git worktrees against committed Python tests and audit the result",
     )
     quick.add_argument(
         "patches", nargs="*", type=Path, help="reviewed source patches against the same base"
     )
     quick.add_argument(
         "--branch", action="append", default=[], help="also capture commits your agent reverted"
+    )
+    quick.add_argument(
+        "--worktree",
+        action="append",
+        type=Path,
+        default=[],
+        metavar="DIR",
+        help="include first-parent commits, staged and tracked working changes in a Git worktree (repeatable)",
     )
     quick.add_argument("--repo", type=Path, default=Path.cwd())
     quick.add_argument("--base", default="HEAD")
@@ -609,6 +617,7 @@ def main(argv=None):
                 timeout=args.timeout,
                 budget=args.budget,
                 quick=args.quick,
+                worktrees=args.worktree,
             )
             if args.json or not sys.stdout.isatty():
                 emit(result)
