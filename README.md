@@ -72,6 +72,17 @@ A conflict normally covers the observations. Exhaustive search or a
 [proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
 can extend a finding to the available edits. A new edit can still fix the issue.
 
+## When two solutions pass
+
+Run [`mosaic challenge --review`](docs/challenge.md) after recovery
+to see a small call where the passing solutions disagree. Choose the
+intended result to create a new task with that check, or skip it.
+You can also compare trusted Git revisions directly and export a test.
+
+```sh
+mosaic challenge --git HEAD~1 HEAD --review
+```
+
 ## Connect an agent
 
 * [Wrap an existing CLI](docs/agents.md#wrap-a-command) or

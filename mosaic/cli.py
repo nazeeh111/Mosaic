@@ -229,6 +229,52 @@ def parser():
         "audit", help="verify patch, evidence and search decisions without running tests"
     )
     audit_command.add_argument("report", type=Path)
+    ch = sub.add_parser(
+        "challenge",
+        help="find a small Python call that distinguishes passing repairs or Git commits",
+    )
+    source = ch.add_mutually_exclusive_group()
+    source.add_argument(
+        "report", nargs="?", type=Path, help="defaults to the latest local recovery"
+    )
+    source.add_argument(
+        "--git", nargs=2, metavar=("OLD", "NEW"), help="compare trusted revisions without a ledger"
+    )
+    ch.add_argument(
+        "--call", metavar="FILE:NAME", help="top-level function, inferred when unambiguous"
+    )
+    ch.add_argument(
+        "--pytest",
+        action="append",
+        default=[],
+        metavar="PATH_OR_NODE",
+        help="learn inputs by running selected trusted tests on the first version (repeatable)",
+    )
+    ch.add_argument("--budget", type=int, default=128, help="distinct calls per version (1–512)")
+    ch.add_argument(
+        "--seed",
+        action="append",
+        default=[],
+        metavar="JSON",
+        help="try these positional arguments and variants",
+    )
+    ch.add_argument("--input", metavar="JSON", help="replay just these positional arguments")
+    ch.add_argument("--accept", metavar="ID", help="choose an observed behavior on explicit replay")
+    output = ch.add_mutually_exclusive_group()
+    output.add_argument(
+        "--text", action="store_true", help="show the call, answers and ready review commands"
+    )
+    output.add_argument("--json", action="store_true", help="emit machine-readable observations")
+    output.add_argument(
+        "--review",
+        action="store_true",
+        help="in a terminal, choose a behavior and verify a new test or child task",
+    )
+    destination = ch.add_mutually_exclusive_group()
+    destination.add_argument("--test", type=Path, help="write one new Python regression test")
+    destination.add_argument(
+        "--to", type=Path, help="make a new task requiring the reviewed behavior"
+    )
     learn = sub.add_parser("learn", help="fit an auditable search order from local gate receipts")
     learn.add_argument("receipts", nargs="+", type=Path)
     d = sub.add_parser("drive", help="run an explicit bounded agent plan, recovering between calls")
@@ -480,6 +526,28 @@ def dispatch(args, ledger):
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "challenge":
+            from .challenge import challenge, describe
+
+            if args.review:
+                if args.to or args.test or args.accept:
+                    raise ValueError("use --review alone or --accept with --test or --to")
+                if not sys.stdin.isatty() or not sys.stdout.isatty():
+                    raise ValueError(
+                        "--review needs an interactive terminal. Use --json for scripts"
+                    )
+            if args.git:
+                result = challenge(args)
+            else:
+                with Ledger(args.state) as ledger:
+                    result = challenge(args, ledger)
+            if args.review or args.text or (not args.json and sys.stdout.isatty()):
+                replay = describe(result, args.review)
+                if replay:
+                    return main([*replay[1:], "--text"])
+            else:
+                emit(result)
+            return 2 if result["status"] == "inconclusive" else 0
         if args.action == "worker-mcp":
             from .worker_mcp import serve
 

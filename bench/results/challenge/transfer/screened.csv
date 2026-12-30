@@ -1,0 +1,125 @@
+project,search_rank,commit,screening_decision
+mapbox/mercantile,1,d2095ab544ac58467f64ecc2d4faf89ad82b5868,version or setup
+mapbox/mercantile,2,8bd532ab9e93d64d837bca714b4b316b17683c39,selected
+mapbox/mercantile,3,b4ccb958c019e154f74bedc8c9a5b07744ef9603,new API
+mapbox/mercantile,4,478e7e1c2291c828e52c381052f108ecec89989b,version or setup
+mapbox/mercantile,5,3cde3b3b9657e3eca9ee32df56daee8170db6e7b,selected
+dgilland/pydash,1,ad18a76ec7a85cd27c3257b430f8c74e07e16d13,typing only
+dgilland/pydash,2,b89fdb6ab45e0ba339586d13aae69df9a426c682,callback required
+dgilland/pydash,3,cdd84b4fe4c5d750c2786503666b7d77d789f2e2,selected
+dgilland/pydash,4,e6b2ffa230d3ddd2c2bcaaab17227aa13ce3ddb1,typing only
+dgilland/pydash,5,ed8a519f63978c7610e25ecfa81fe8c008d16a1d,typing only
+dgilland/pydash,6,0358c81c803ab840716a36413587a67eea28a96e,callback required
+dgilland/pydash,7,81b4a99a83a088ebe6749a08276b68a80fe7e761,new API
+dgilland/pydash,8,ef48d55fb5eecf5d3da3a69cab337e6345b1fc29,setup or mechanical
+dgilland/pydash,9,40f21a1874b70262587a2cdafa0dd2ca74bb4eb1,selected
+jquast/wcwidth,1,e3bcb1617784728ad8f7a7c825f548baea8f1f95,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,2,a753ba4c17bd8036a9571e790fff0c0ec2f26933,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,3,9640b4f29ac5c6525432fe6de742da7fe4609af5,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,4,cd6443817c8b97725fee752d4f06dc7187bfc5cb,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,5,082b9eb819f80ad42eeb53b9d171027b58bf6644,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,6,90812b5ba74f5b353c9aba274833522b5985d3eb,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,7,57cfbda2a87d9d6c5a2ba7b5018f3ce2c04b6383,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,8,36a625179ed2675287fe6b61c2ad319406449e60,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,9,3a9f471acc936740fbfd268ea9120eb1ca17822d,external script
+jquast/wcwidth,10,9e0cedbaf88c8bca14c8bf05a609ba3274e4067e,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,11,2708c81566c4b48f32062b3d8b8595c36dc9cd5c,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,12,d2a930e3b5b7a4c9e6f87fa8568f7beb454f320d,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,13,42e7af837b21e6627c79c2119a81c6041056e4e3,multiple production files or generated tables
+jquast/wcwidth,14,f4368e351cb4e02e28aa752366693c11476f56ff,merge
+jquast/wcwidth,15,0e885e4dacaaf490ff98db536b056fdb4f5ce57d,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,16,2059ee1952637c10a54a5a414ea1c3835f5c2879,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,17,8e310a7d5fdc8a2bb514eebfb162fb4ff42e3931,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,18,17b37685de46f8c3704c139cc1f43d8990a15428,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,19,b4cf4206e753bc5eca523eaadffa6fcdd4e86852,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,20,15acf3da869f8e50040da5af8516917f0b2b8e75,multiple production files or generated tables
+jquast/wcwidth,21,7151661fbe6e5cd7e234aa51e5c04e1089f45e59,external script
+jquast/wcwidth,22,a28f45c72810d89e3e680ac848656041ae2298eb,external script
+jquast/wcwidth,23,72109bea759e48f0e16cbfd559b1cdcdcde45ded,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,24,0b8f3f7d74a2c389901ffe9caaa6455056c05d49,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,25,b29897e5a1b403a0e36f7fc991614981cbc42475,merge
+jquast/wcwidth,26,480990fbbd00cb89f605d2edec80c1325c63d1ba,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,27,f2eb4b92639a3ad57efdc677eee5f89380ca4093,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,28,72ef7fe5137059ba88ea56715d1584bf07a4adcb,multiple production files or generated tables
+jquast/wcwidth,29,c0924b5e078751cf9ac22277de48043188406f02,"CI, docs, spelling, setup or lint"
+jquast/wcwidth,30,4dd9b4d863486581db6d82d536cd81fff1452125,"CI, docs, spelling, setup or lint"
+jmespath/jmespath.py,1,141734d98ac79c165ec31aa1c18dd29efc45ac49,"CI, docs or platform compatibility"
+jmespath/jmespath.py,2,cdb9327fd597dda1aff703e6e5b98d79503c6f4e,"CI, docs or platform compatibility"
+jmespath/jmespath.py,3,788430922aa28e50ba435125a1f2eec5c695ad70,merge
+jmespath/jmespath.py,4,8327e5603c993fb263770ffef77bde32676f2313,merge
+jmespath/jmespath.py,5,9eb120d75cab800117c2e6649f27e3a37a9b7748,merge
+jmespath/jmespath.py,6,bd6cdba2e184af7a2d2799f03a17eacc27ebd9d1,merge
+jmespath/jmespath.py,7,98ef11302a492f74c9cacdfbee442722285810ae,merge
+jmespath/jmespath.py,8,a7be7d3bab7579fc7716e7e9d5b40c9f021a7ad3,"CI, docs or platform compatibility"
+jmespath/jmespath.py,9,4b7802d9000a585db8bebb1d34f51d7fdc87c8a1,merge
+jmespath/jmespath.py,10,e8879b93734724a8721c4b86b2b29df63eee9a56,"CI, docs or platform compatibility"
+jmespath/jmespath.py,11,1419684bd1078e4cf64254db5a70e4f91e24fa31,"CI, docs or platform compatibility"
+jmespath/jmespath.py,12,b530ae5b56cf26965ef8a569a47badbcfc089bd3,merge
+jmespath/jmespath.py,13,79698136a0f232548690478f3ba286ac73672d25,"CI, docs or platform compatibility"
+jmespath/jmespath.py,14,c50175160605c4a4a5bc77bdd460061822416fa6,concurrency issue
+jmespath/jmespath.py,15,12caacbe22c8be06f7d0c008dc90e40124a9ddd5,merge
+jmespath/jmespath.py,16,4a0f1763049e54ff07fa821a91ad87818fe25e72,"CI, docs or platform compatibility"
+jmespath/jmespath.py,17,6b6d13f2ea4d8afad2928dcbc647b2986ec37360,"CI, docs or platform compatibility"
+jmespath/jmespath.py,18,f96162013a795e1c0f931476e23ac3e5db432c99,"CI, docs or platform compatibility"
+jmespath/jmespath.py,19,56263b84cdb0feb7c8d54e426ec472f4dd0de44f,"CI, docs or platform compatibility"
+jmespath/jmespath.py,20,52edfbb7eca8f8684e89c5a7aa61dcb6d9a6002e,"CI, docs or platform compatibility"
+jmespath/jmespath.py,21,f4c8806503ca5652890c1d3cd74bc66396f08200,merge
+jmespath/jmespath.py,22,437b015ecc8a99dbf35967f43d9d7d801040a9ae,merge
+jmespath/jmespath.py,23,5d1b2a44593a1bf57e6808502bcbc8e4c0f40e2f,"CI, docs or platform compatibility"
+jmespath/jmespath.py,24,52efa9dc9f32ef6445cba284996f5ef7cbc6fd71,"CI, docs or platform compatibility"
+jmespath/jmespath.py,25,96cc10ee846d07c7a8c0a39f199b2de2033ca780,merge
+jmespath/jmespath.py,26,a908dd0a443690abebd270f81815666d7b2b4c43,merge
+jmespath/jmespath.py,27,eb7d3d6938db42a57fcb04d74b1f1364fef03293,custom lexer or class type
+jmespath/jmespath.py,28,03cef163a3082fee40c3dafe44cd62594aae8e36,custom lexer or class type
+jmespath/jmespath.py,29,71f44854a35c5abcdb8fbd84e25d185d0ca53f92,merge
+jmespath/jmespath.py,30,38b6c8faf0c565581d68042f4f26028b019c3c38,"CI, docs or platform compatibility"
+carpedm20/emoji,1,d54b2f0efafa74800b49d73d08b6481d274a4534,"CI, docs, test-only, version or lint"
+carpedm20/emoji,2,45e5785b90368bd58f8742b1c8b667446ee57a7f,"CI, docs, test-only, version or lint"
+carpedm20/emoji,3,ed7facc1b108ceff12bcb412d7a98471509f41b0,"CI, docs, test-only, version or lint"
+carpedm20/emoji,4,f154602fa1a5d9df718bf516bb6f48853be0278c,merge
+carpedm20/emoji,5,740947f03f790f928f4e225715160dd5fa5ea329,"CI, docs, test-only, version or lint"
+carpedm20/emoji,6,e83cf4acf6de5e5918b9a34f079214cde2aab87c,merge
+carpedm20/emoji,7,732a796c0319d6de89e54905901abd7e3716d70e,"CI, docs, test-only, version or lint"
+carpedm20/emoji,8,fd4230cab1243781f176e9d8405a16208722ce4f,merge
+carpedm20/emoji,9,b95efe6c65584c7ffea1bc2da8e4a17898cce521,table or data update
+carpedm20/emoji,10,c1a6aadaed21eb6029da439d6a510643dd3fc70c,table or data update
+carpedm20/emoji,11,0c2308200bbd9026a37204759a75701ab79afcc9,table or data update
+carpedm20/emoji,12,8f4dba1e6c515b08bab8c78b73b4b25629cb2eab,table or data update
+carpedm20/emoji,13,560ebd63828efdd6013fab5b81ab2f039fc6adbb,merge
+carpedm20/emoji,14,3cb554cf70a7d5a3b9487bc26ca7bbe4df232d11,"CI, docs, test-only, version or lint"
+carpedm20/emoji,15,810a9079a3694293078471d25e6bb4d4222fac23,merge
+carpedm20/emoji,16,14a3a1621673a9e98f8b8976dfc6d99038bbe267,no new independent test
+carpedm20/emoji,17,da2f769649c7f862e9ca352457a581da6077dabc,"CI, docs, test-only, version or lint"
+carpedm20/emoji,18,53a88af4c642d28a2ae38eb4d99924052f5b7d82,"CI, docs, test-only, version or lint"
+carpedm20/emoji,19,d1f0066113825be98fbb68e83c7977ebcbb23a8c,"CI, docs, test-only, version or lint"
+carpedm20/emoji,20,fe6db0c42a8ff85549ad3fb290a5a90239a6a829,"CI, docs, test-only, version or lint"
+carpedm20/emoji,21,c398e0c5ff6ceff08c7860078b242765f093f285,merge
+carpedm20/emoji,22,d14bd51c3a66186981cdc56723f7fccc5de83a85,"CI, docs, test-only, version or lint"
+carpedm20/emoji,23,4d6129cd0c7e58d37d8651fab9018d88940bd964,merge
+carpedm20/emoji,24,bfebf06e9bbf80126f9f9d12ab93b5c16b24b0ab,"CI, docs, test-only, version or lint"
+carpedm20/emoji,25,4d89eb884cc02d3e635ea3b51897713548fd75cd,"CI, docs, test-only, version or lint"
+carpedm20/emoji,26,373202b8b4724ad1c04a9d9e56450fd80b013f68,"CI, docs, test-only, version or lint"
+carpedm20/emoji,27,b3b0dc6ccb62bbe8a0ab57bba8c6e786ced6d59f,"CI, docs, test-only, version or lint"
+carpedm20/emoji,28,89197c1c275bd493011ba36cb503df6096be00aa,merge
+carpedm20/emoji,29,58a447ab607fca1e30a4a8f2ddafec76d2ef231f,table or data update
+carpedm20/emoji,30,69c72d12b9b298f15c9d8826749196d9ca0be5df,merge
+keon/algorithms,1,5991e05d58daf461ed6a9fc05e47afafc851fd2f,performance or maintenance
+keon/algorithms,2,c0e5404a3303a4def1816f336af10eb56fd6a19c,new API
+keon/algorithms,3,e24247fb1455bc2d1ddfcd5d8923f9a35cd2a27a,selected
+keon/algorithms,4,fac67d6c828398171938754e810a36653c457bc5,performance or maintenance
+keon/algorithms,5,8aa29d7636cea5451a7a4f147a9f43a92aaa5b71,performance or maintenance
+keon/algorithms,6,980d95388dab87c96ab1c774aa33d83a487db767,performance or maintenance
+keon/algorithms,7,7d70e39c012a9fc8b0a94813786f85626b093941,out of scope
+keon/algorithms,8,5f1a7863818b016a62ff03a45980f7ec8a970a07,new API
+keon/algorithms,9,6440664a31822686b4fbf8282a7b34fa5d51118c,new API
+keon/algorithms,10,3259a07a955661b51082f2f933888eb62c277c22,performance or maintenance
+keon/algorithms,11,15e5292d21f1fde70a4cdb428c25db0192b5b7f0,performance or maintenance
+keon/algorithms,12,87eae9a25751a13d4ef48860fffa4df0998356eb,performance or maintenance
+keon/algorithms,13,617d2d5ad654b451aafadf90304358a0358c309e,performance or maintenance
+keon/algorithms,14,a3109408486ad22ddb563e6cd2f5b0921233543c,no new independent test
+keon/algorithms,15,339a0d276a2b216242c2828674e58e6043a4e708,no new independent test
+keon/algorithms,16,5995c053b41d0aeb922db908053fc6a1604d13cc,new API
+keon/algorithms,17,ab5de86b01fd7a8b166aadac92db056f8a048928,no new independent test
+keon/algorithms,18,8f6e5f0aa54fe82c00d677cda2f8bef345f001ad,out of scope
+keon/algorithms,19,6adcb360cd11108ae30dfca945e85fd3d35a869c,new API
+keon/algorithms,20,3074384b640291e68114584ffbc13b14ff311a07,selected
