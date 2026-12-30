@@ -19,6 +19,11 @@ show where combining independent experiments helped. With more proposals,
 eight of twelve fresh two-fault pools. Providing the true test map solved
 nine. Verify the recorded decisions with `python3 -B -m bench.verify_locating`.
 
+[A 216-commit integration trial](HISTORY.md) found an interruption bug.
+After the fix, eight proposals followed by sixteen yielded the same patch
+and all 202 decisions as 24 proposals at once. Preparing the branches
+took 17 Git processes, down from 875. Full testing still dominated cost.
+
 In [five further Django cases](REBASE.md), every one of 56 distinct
 submitted programs failed the independent tests. Two three-way merge
 methods recovered the same new patch for one issue on their first

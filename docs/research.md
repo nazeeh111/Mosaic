@@ -1,6 +1,6 @@
 # Research position
 
-Evidence reviewed through 29 December 2026. Most recent papers below are
+Evidence reviewed through 30 December 2026. Most recent papers below are
 preprints. Their reported results come from different experiments. They
 are design inputs here, never head-to-head Mosaic scores.
 
@@ -109,6 +109,14 @@ current witness. Compare it with programs that gain a particular check
 at the least measured loss. [Replaying both ends](../bench/HANDOFF.md#isolate-a-change)
 can expose one change hidden inside a longer diff. Equal results on
 these tests do not imply interchangeable behavior on other inputs.
+
+[Harness Transferability](https://arxiv.org/abs/2612.33451) distinguishes
+transferring a frozen system from adapting it on the target. In the
+[locating trial](../bench/LOCATING.md), only the random seeds are new.
+[What Resolve Rate Hides](https://arxiv.org/abs/2607.06184) highlights
+the workflow that precedes the final patch. In the [Git replay](../bench/HISTORY.md)
+we compared individual histories and decisions. A flat success label
+would have hidden the exact point at which two searches diverged.
 
 ## Borrowing tools from other fields
 
