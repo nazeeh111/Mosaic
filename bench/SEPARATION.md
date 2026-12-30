@@ -76,3 +76,89 @@ The search code is pinned at `139de34`. Use only these programs for
 the separate grade. A successful trial must replay all public decisions
 from the input functions and check every selected program on 576
 additional examples.
+
+## Results
+
+**The automatic search restored seven of eleven failed pools** with
+one injected fault per file on the new seeds. Giving it each public
+example separately restored eight. A simpler alternative supplied
+with the true assignment of files to tests also restored eight. An
+original program already passed on the twelfth seed. Every nominated
+program passed all 576 reserved examples in the
+[grade](results/separation-grade.json.gz). Repeated nominations of the
+same tree share one grade.
+
+| Method | Needs a map | After 1 / 2 / 4 new programs | Proposals | Component tests | Wall / CPU seconds |
+| --- | --- | ---: | ---: | ---: | ---: |
+| First working file | Yes | 4 / 4 / 4 | 4 | 1,403 | 17.02 / 0.58 |
+| Whole | No | 0 / 0 / 0 | 44 | 1,420 | 31.32 / 1.10 |
+| Additive | No | 0 / 0 / 0 | 44 | 1,597 | 77.30 / 2.45 |
+| Paired | No | 1 / 2 / 4 | 37 | 1,409 | 45.55 / 1.46 |
+| Adaptive | No | 0 / 1 / 4 | 40 | 1,413 | 77.72 / 2.55 |
+| Scoped join | Yes | 4 / 4 / 4 | 32 | 1,409 | 62.19 / 1.95 |
+| Index-order experiments | Yes | 6 / 8 / 8 | 22 | 1,423 | 34.57 / 1.18 |
+| Separate with explicit scopes | Yes | 5 / 8 / 8 | 23 | 1,424 | 28.54 / 1.04 |
+| Separate | No | 5 / 7 / 7 | 25 | 1,429 | 38.06 / 1.23 |
+| Adaptive, per example | No | 0 / 1 / 2 | 42 | 1,426 | 166.20 / 5.18 |
+| Separate, per example | No | 5 / 8 / 8 | 23 | 1,425 | 40.03 / 1.25 |
+
+Seven successes out of eleven here measure reconstruction on these
+generated inputs. Most of the work is simply retaining correct file
+choices. The unmapped method found useful assignments without extra
+calls. Input order still mattered on the first proposal. Dense answers
+are an option when a runner already reports tests individually.
+Reporting more answers did not consistently help the other methods.
+
+**Every method missed all twelve new two-fault pools.** Five lacked
+a known original component even after trying all supplied edits up to
+the injection depth. The remaining seven had all original components
+in reach. Across the twelve pools the best integrated scores summed
+to 56 of 120 for automatic separation, 59 with scopes, and 29 for
+adaptive. Copies could not be constructed for any. More passes are
+useful for diagnosis but insufficient to accept a patch.
+
+On the twelve single-fault development pools the automatic and mapped
+experiments restored nine, simple copying and joining two, and ordinary
+adaptive one. On the twelve development doubles all missed again.
+The complete comparison therefore includes 24 negative two-fault
+cases. The same nine functions appear on all seeds. Dependencies
+between independent real projects were not tested.
+
+Times in the table charge planning plus all unique file evaluations
+requested by each policy on the eleven eligible tasks, including
+initial attempts. Local evaluation times are shared across methods
+with the same inputs. Constructing the new single-fault pools took
+19.72 wall and 0.98 CPU seconds in total, including the already passing
+one. The two-fault pools took 21.94 / 1.01. The two development groups
+took 28.04 / 1.18 and 19.14 / 0.96. Physical measurements across all
+48 pools including shared work totalled 2,339.14 / 69.21 for the
+public search and 3,021.59 / 77.18 for regeneration, decision replay,
+diagnosis and the grade. The corresponding outer driver timings were
+2,387.65 / 71.12 and 3,055.59 / 78.28. Outer timings are author-reported.
+Host load varied. Software setup, previous explorations and downloads
+are outside these sums. No inference charges were incurred by the
+search or the controlled workers. No currency estimate for hardware
+is available.
+
+### Reproduction
+
+Run `python3 -B -m bench.verify_separation` to recalculate outcomes,
+paired costs and rejected nominations from the recorded answers. The
+checks use the standard library and need no repository downloads.
+Use `--json` for all four conditions. The additional columns include
+the best number of checks achieved per task, summed over the group.
+The official selection is checked by digest.
+
+For fresh execution use the [frozen driver](https://github.com/nazeeh111/Mosaic/tree/139de34571a277a91e76e5821df612c069a97be5),
+Python 3.14.7 and the [nine pinned inputs](learned_order_inputs.json).
+Review the inputs before running them. Use a fresh output directory.
+
+```sh
+python3 -B -m bench.separation search work/split
+python3 -B -m bench.separation grade work/split --public work/split/separation-search.json.gz
+```
+
+The grade reconstructs the worker history and replays the nominal
+programs from the public file measurements. On a current checkout use
+`python3 -B -m bench.verify_separation --public work/split/separation-search.json.gz --grade work/split/separation-grade.json.gz`
+to recount new timings. Keep the earlier unsuccessful searches.
