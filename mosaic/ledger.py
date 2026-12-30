@@ -122,19 +122,26 @@ class Ledger:
         return oid
 
     def record(self, run, label, tree, *, fragment=None):
-        if (
-            not isinstance(run, str)
-            or not run.strip()
-            or not isinstance(label, str)
-            or not label.strip()
-        ):
-            raise ValueError("nonempty run and label required")
+        return self.record_many([(run, label, tree, fragment)])[0]
+
+    def record_many(self, snapshots):
+        """Add reviewed snapshots atomically with the same run checks as record()."""
+        ids = []
         with self.db:
-            if self.db.execute(
-                "SELECT 1 FROM runs WHERE name=? AND finish IS NOT NULL", (run,)
-            ).fetchone():
-                raise ValueError("completed run is closed to further snapshots")
-            return self._insert(run, label, tree, fragment)
+            for run, label, tree, fragment in snapshots:
+                if (
+                    not isinstance(run, str)
+                    or not run.strip()
+                    or not isinstance(label, str)
+                    or not label.strip()
+                ):
+                    raise ValueError("nonempty run and label required")
+                if self.db.execute(
+                    "SELECT 1 FROM runs WHERE name=? AND finish IS NOT NULL", (run,)
+                ).fetchone():
+                    raise ValueError("completed run is closed to further snapshots")
+                ids.append(self._insert(run, label, tree, fragment=fragment))
+        return ids
 
     def snapshots(self):
         return [

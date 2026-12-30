@@ -36,6 +36,24 @@ def parser():
     )
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="action", required=True)
+    quick = sub.add_parser(
+        "rescue",
+        help="test reviewed patches or branches against committed Python tests and audit the result",
+    )
+    quick.add_argument(
+        "patches", nargs="*", type=Path, help="reviewed source patches against the same base"
+    )
+    quick.add_argument(
+        "--branch", action="append", default=[], help="also capture commits your agent reverted"
+    )
+    quick.add_argument("--repo", type=Path, default=Path.cwd())
+    quick.add_argument("--base", default="HEAD")
+    quick.add_argument("--runner", choices=("unittest", "pytest"), default="unittest")
+    quick.add_argument("--start", default="tests", help="committed test directory")
+    quick.add_argument("--pattern")
+    quick.add_argument("--timeout", type=float, default=60)
+    quick.add_argument("--budget", type=int, default=24)
+    quick.add_argument("--json", action="store_true", help="emit a machine-readable receipt")
     scan = sub.add_parser(
         "discover", help="run reviewed tests on a pinned copy and print a JSON task"
     )
@@ -470,6 +488,28 @@ def main(argv=None):
         if args.action == "checkpoint":
             emit(checkpoint(args.label))
             return 0
+        if args.action == "rescue":
+            from .rescue import describe, rescue
+
+            result = rescue(
+                args.state,
+                args.repo,
+                args.base,
+                args.patches,
+                args.branch,
+                runner=args.runner,
+                start=args.start,
+                pattern=args.pattern,
+                timeout=args.timeout,
+                budget=args.budget,
+            )
+            if args.json or not sys.stdout.isatty():
+                emit(result)
+            else:
+                print(describe(result))
+            if result["status"] in ("inconclusive", "unstable", "broken_base"):
+                return 2
+            return 0 if "patch" in result or result["status"] == "already_passes" else 1
         if args.action == "discover":
             emit(
                 discover(

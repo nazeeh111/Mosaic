@@ -66,6 +66,32 @@ candidate must run the tests. Peer imports, contract extensions and
 audits preserve the distinction. This is also why a collection of
 fragments alone cannot prove every original agent failed.
 
+## Learning which files to combine
+
+`mosaic rescue` and `mosaic recover --method separate` try a small
+number of joint experiments. For each check, compare pairs of programs
+where only one file changed. A changed result implicates that file.
+Any disagreement between two programs keeping its edits fixed rules
+it out. Grouping by the edits inside and outside each path computes
+both tests without materializing every pair. Only checks that ran can
+contribute. Recompute the associations after each experiment.
+
+Keep the choice with the most observed passes for each group. Where a
+whole version has never worked, try a single edit that has only appeared
+inside larger changes. Count how many distinct local versions contain it.
+Try higher counts first, then unseen pairs among the first 32 edits.
+When a check never passed and has no association, try these reductions
+on other files too. Test the combined program, obeying ordinary edit
+conflicts and dependencies. The method can try up to four new programs
+before returning to ordinary search. It cannot invent a missing edit.
+
+These associations never authorize a skipped command, a cached answer
+or a proof. A multi-file interaction may break a prediction. If the
+task already has explicit isolation scopes, use those for joining,
+then consider independent reductions only on disjoint scopes.
+[The nine-library comparison](../bench/SEPARATION.md) includes a
+simpler mapped control and 24 harder failures.
+
 ## Joining isolated checks
 
 Consider two commands. One covers the reader and the schema. The

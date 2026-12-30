@@ -41,31 +41,35 @@ uses Python's standard library.
 python3 -m pip install .
 ```
 
-From the target repository, start at a committed base with a failing
-`unittest` suite. Here `pages.py` is the editable file and `tests/`
-contains the committed checks. Supply two patches against that base.
+In a trusted Git repository with failing committed Python tests, give
+Mosaic the attempts you have. It discovers the tests, identifies changed
+files, tries a repair, confirms it twice, and audits the evidence.
 
 ```sh
-mosaic discover --path pages.py --goal 'Handle negative page arguments' > task.json
-mosaic init task.json
-mosaic snapshot first --patch ../first.patch
-mosaic snapshot second --patch ../second.patch
-mosaic recover --budget 24
+mosaic rescue ../first.patch ../second.patch
 ```
 
-The budget allows 24 additional programs after the base and inputs.
-The result gives a directory. Set `R` to that path. Start with
-`mosaic audit "$R/report.json"` to check the evidence and replay the
-decision offline.
+For branches, specify the shared starting commit. Mosaic reads the
+intermediate commits, including ones the agent undid.
 
-| Outcome | Next action |
+```sh
+mosaic rescue --base main --branch attempt-a --branch attempt-b --runner pytest
+```
+
+Install the optional adapter with `python3 -m pip install '.[pytest]'`
+for the second example. The default runner is `unittest`.
+The command uses `tests/` and leaves your working files untouched.
+Use a fresh `--state` directory when changing tasks. See
+[one-command recovery](docs/usage.md#one-command-recovery) for details.
+
+| Outcome | What you get |
 | --- | --- |
-| An input passed or Mosaic reconstructed a patch | Inspect `solution.patch` and [test it independently](docs/usage.md#4-add-a-counterexample-without-losing-earlier-work). |
-| A stable search missed | Run `mosaic reproduce "$R/next.json"`. The witness shows what still fails and which checks to preserve. |
-| A checker crashed or confirmations disagreed | Inspect `recheck.json` when present and [retry the exact program](docs/usage.md#5-handle-an-unsuccessful-search). |
+| A submitted or reconstructed program passed | A Git patch to review and [test independently](docs/usage.md#4-add-a-counterexample-without-losing-earlier-work). |
+| A stable search missed | A witness patch and an executable `next.json` showing which behaviors to fix and preserve. |
+| A checker crashed or confirmations disagreed | A diagnostic with [recheck commands](docs/usage.md#5-handle-an-unsuccessful-search) when available. |
 
-By default a conflict describes the observed programs. Exhaustive
-search or a [proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
+A conflict normally covers the observations. Exhaustive search or a
+[proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
 can extend a finding to the available edits. A new edit can still fix the issue.
 
 ## Connect an agent

@@ -5,6 +5,58 @@ install the command in your development environment. Everything below runs
 locally. Check [execution boundaries](../SECURITY.md) before handling
 someone else's code.
 
+## One-command recovery
+
+For reviewed source patches against one committed Git base, run
+
+```sh
+mosaic rescue patch-a.diff patch-b.diff
+```
+
+For a local branch history mixed with a patch, run
+
+```sh
+mosaic --state .mosaic rescue --base main --branch first second.diff --runner pytest
+```
+
+This uses the committed tests under `tests/` and the committed source
+at `HEAD` unless you supply `--base`. Every patch must apply directly
+to that base. Use `--start` for another test directory and `--pattern`
+to choose test files. The default is `unittest`. For pytest, install
+the optional adapter in the project environment. Use `--timeout` to
+change the default of 60 seconds per command.
+
+Mosaic takes the union of the source files changed in patches and
+on each first-parent branch step, including reverted edits. Each tip
+must descend from the base within 128 such commits. The command
+rejects changes under the specified test directory, common test file
+names, and common test runner configuration files. Keep the reviewed
+tests fixed. These checks cannot establish trust in arbitrary code.
+Use [a disposable environment](../SECURITY.md) for external inputs.
+
+The command records the snapshots in a single transaction. It tries
+up to 24 additional programs by default. Use `--budget N` to change
+this. It uses [separate](algorithm.md#learning-which-files-to-combine)
+with ordinary adaptive fallback and fresh confirmation. It audits the
+report before returning it. A rerun first audits the previous result,
+keeps earlier snapshots, reuses matching evidence and checks the base
+and final result afresh. To start over or change the repository, base,
+editable file list, runner, timeout or test IDs, select a new task
+directory with `mosaic --state PATH rescue …`. Keep it private.
+The normal `.mosaic` directory ignores its own files in Git.
+
+In a terminal, the receipt shows the patch or an exact command to
+reproduce a failure. Use `--json` for a machine-readable receipt.
+Redirection also selects JSON. `cost` covers recovery. The extra
+discovery process is reported separately. `seconds` includes setup,
+discovery, recovery and the final audit. Exit 0 means a passing
+result or a passing base. Exit 1 means an unresolved search. Exit 2
+means invalid input or inconclusive evidence. A passing public test
+is still a reason to use a separate acceptance suite.
+
+For another language, partial files, a custom gate or detailed control,
+use the steps below.
+
 ## 1. Pin what counts as progress
 
 A task has one Git commit, an exact list of editable UTF-8 files and a

@@ -10,6 +10,13 @@ upstream checks twice. Ten matched the broader reference. Verify the
 complete inventory, including 36 load failures, with
 `python3 -B -m bench.verify_factors` and `python3 -B -m bench.verify_factor_grades`.
 
+[Two harder archive tasks](RECEIVERS.md#results-from-fresh-checkouts)
+produced new passing programs, including a Django repair after 17
+distinct submissions failed. The same base-only rule found both primary
+repairs. [Nine libraries with shuffled file and test names](SEPARATION.md#results)
+show where combining independent experiments helped and where all
+methods still failed.
+
 In [five further Django cases](REBASE.md), every one of 56 distinct
 submitted programs failed the independent tests. Two three-way merge
 methods recovered the same new patch for one issue on their first
