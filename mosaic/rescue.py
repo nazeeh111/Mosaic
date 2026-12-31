@@ -318,6 +318,18 @@ def describe(row):
                     f"The failing equality went from {progress['base_differences']} to "
                     f"{len(different)} differences among {progress['positions']} values."
                 )
+                if focus := progress.get("focus"):
+                    goal = ", ".join(map(str, focus["fix"]))
+                    unit = "position" if len(focus["fix"]) == 1 else "positions"
+                    lines.append(
+                        f"  Start with {unit} {goal}. Preserve the other matches. "
+                        f"None of {focus['observations']} comparable observations met both conditions."
+                    )
+                    lines.append(
+                        shlex.join(
+                            command + ["verify", "--against", row["next"], "--worktree", "."]
+                        )
+                    )
                 positions = ", ".join(map(str, different[:12]))
                 lines.append(
                     f"  Differing positions (starting at 1) {positions}"

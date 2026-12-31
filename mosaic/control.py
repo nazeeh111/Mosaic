@@ -12,7 +12,7 @@ from . import feedback as live
 from .audit import validated
 from .diagnosis import contrast, examples, isolate, labels
 from .edits import bits
-from .engine import recover
+from .engine import recover, verify
 from .execution import capture, evaluate
 from .extension import extend, gate_names, rejection_cover, stronger
 from .factors import consistent
@@ -45,6 +45,37 @@ def resume_point(ledger, card, *, example_bytes=0, charges=None):
 def reproduce(ledger, card, check=None, *, pair=False, example_bytes=0):
     """Replay the witness without dispatching a worker or editing the checkout."""
     return _replay(ledger, card, check, pair=pair, example_bytes=example_bytes)[2]
+
+
+def verify_focus(ledger, card, tree, repeat=1, *, patch=None):
+    """Recheck the witness before scoring a candidate against the same failing equality."""
+    from .comparisons import assess
+
+    if repeat < 1:
+        raise ValueError("positive repeat required")
+    identity = ledger.ws.fingerprint()
+    _, task, previous = _replay(ledger, card)
+    progress = task.get("progress", {})
+    if "focus" not in progress:
+        raise ValueError("this handoff has no focused comparison")
+    ledger.ws.require_fingerprint(identity)
+    result = verify(ledger, tree, repeat, patch=patch)
+    ledger.ws.require_fingerprint(identity)
+    observations = [assess(progress, r, result["admissible"]) for r in result["runs"]]
+    stable = all(item == observations[0] for item in observations)
+    result["focus"] = {
+        "witness": previous["tree"],
+        "report": previous["report"],
+        "met": observations[0]["met"] if stable else None,
+        "runs": observations,
+    }
+    result["test_processes"] = previous["test_processes"] + sum(
+        len(r["commands"]) for r in result["runs"]
+    )
+    result["test_wall_seconds"] = previous["test_wall_seconds"] + sum(
+        r["elapsed"] for r in result["runs"]
+    )
+    return result
 
 
 def _replay(ledger, card, check=None, *, pair=False, example_bytes=0):

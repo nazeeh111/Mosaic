@@ -231,3 +231,14 @@ python3 -B -m bench.record_replay work/records-native
 ```
 
 Use a new destination. Add `--case statistics-412104` for the miss alone.
+
+### Focusing the missed comparison
+
+A later installed build replayed the same `statistics-412104` branches
+with the [position objective](../docs/usage.md#test-the-next-small-change).
+The witness reduced the disagreement from 48 to 44 examples. Position 1
+still differed on all 26 comparable programs, so a single position was
+a minimum conflict on those observations. Rechecking the witness twice
+kept the objective unmet. The unmodified reference module, supplied as
+a positive control, passed twice. Those rechecks are a development test.
+The search still counts as a miss.

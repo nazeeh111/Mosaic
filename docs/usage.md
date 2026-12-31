@@ -207,6 +207,35 @@ positions, **counting from one**. A mismatch at one position can have
 several causes. The item remains one failed test. Before resuming, Mosaic
 checks the recorded differences again. Keep [the ledger private](../SECURITY.md).
 
+### Test the next small change
+
+When `next.json` includes `progress.focus`, start with its one-based
+`fix` positions. Keep all previously matching positions and passing
+tests. With a candidate patch relative to the original base, run
+
+```sh
+mosaic verify --against path/to/next.json --patch candidate.patch
+```
+
+For edits in the current checkout, use `--worktree .` in place of
+`--patch candidate.patch`. Only editable files are read. Use the
+same `--state` as the recovery. Mosaic first rechecks the earlier
+witness. A changed comparison, stale task or contradictory measurement
+can block the comparison. The candidate then runs in another copy.
+
+* `focus.met` is true for the measured subgoal if the required positions
+  match without a regression. `focus.runs` shows newly matching positions,
+  losses and the remaining count. A different assertion or an unavailable
+  comparison can leave the result unknown. Inconsistent repeats also
+  leave `focus.met` unknown.
+* `passed` and exit code zero still require the full contract.
+  A partial success returns exit code one. Verification records evidence
+  without adding the patch to a worker history.
+* The [conflict](algorithm.md#the-next-position-to-fix) applies to the
+  observed comparisons. A loop can compare a different example at the
+  same assertion. A score measures observed agreement and cannot
+  establish the cause of the bug.
+
 ## 1. Pin what counts as progress
 
 A task has one Git commit, an exact list of editable UTF-8 files and a

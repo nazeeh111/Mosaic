@@ -126,3 +126,67 @@ def closest(rows, unknown, hints, target, names):
         "base_differences": base.count("1"),
         "different_positions": [i + 1 for i, value in enumerate(found) if value == "1"],
     }
+
+
+def focus(rows, unknown, hints, target, names, witness):
+    """Find a set of positions never jointly matched by the comparable observations."""
+    from .diagnosis import diagnose
+
+    records = aligned(rows, unknown, hints, target, names)
+    if witness not in records or len(records) < 2:
+        return None
+    width = len(records[witness])
+    passes = {m: sum((v == 0) << i for i, v in enumerate(values)) for m, values in records.items()}
+    # For wide outputs take the cheap common-position proof or abstain.
+    covered = 0
+    for value in passes.values():
+        covered |= value
+    if covered == (1 << width) - 1 and (width > 24 or len(records) > 64):
+        return None
+    diagnosis = diagnose(passes, list(range(1, width + 1)), False)
+    if not diagnosis:
+        return None
+    gaps = [i + 1 for i, v in enumerate(records[witness]) if v]
+    conflict = diagnosis["incompatible"]
+    return {
+        "check": hints[0][0],
+        "positions": width,
+        "base_differences": sum(bool(v) for v in records[0]),
+        "different_positions": gaps,
+        "focus": {
+            "site": hints[0][1],
+            "scope": "comparable observations",
+            "observations": len(records),
+            "conflict": conflict,
+            "minimum_cardinality": diagnosis["core_minimum_cardinality"],
+            "fix": [i for i in conflict if i in gaps],
+        },
+    }
+
+
+def assess(progress, record, admissible):
+    """Score only a measured subgoal. A positive result can still fail the original test."""
+    name = progress["check"]
+    goal = progress["focus"]
+    answer = {"check": name, "fix": goal["fix"], "met": None}
+    if not admissible or record.get("passed") is None or record.get("unknown"):
+        return {**answer, "status": "unavailable"}
+    if any(not value and k != name for k, value in record["checks"].items()):
+        return {**answer, "met": False, "status": "regression"}
+    if record["checks"].get(name):
+        return {**answer, "met": True, "status": "passed"}
+    detail = record.get("comparison")
+    if not detail or detail[:2] != [name, goal["site"]] or len(detail[2]) != progress["positions"]:
+        return {**answer, "status": "different assertion"}
+    before = set(progress["different_positions"])
+    now = {i + 1 for i, v in enumerate(detail[2]) if v}
+    lost = sorted(now - before)
+    pending = sorted(now.intersection(goal["fix"]))
+    return {
+        **answer,
+        "met": not lost and not pending,
+        "status": "regression" if lost else "pending" if pending else "partial",
+        "matched_now": sorted(before - now),
+        "lost": lost,
+        "remaining": len(now),
+    }

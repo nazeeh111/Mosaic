@@ -411,6 +411,13 @@ def validated(ledger, path):
             and (version == 1 or (version in (2, 3) and report["method"] == "separate")),
             "separation version",
         )
+        if "comparison_version" in report:
+            _require(
+                type(report["comparison_version"]) is int
+                and report["comparison_version"] == 2
+                and any(t.get("comparison") for t in trace),
+                "comparison version",
+            )
         if "interaction_version" in report:
             _require(
                 type(report["interaction_version"]) is int
@@ -425,6 +432,7 @@ def validated(ledger, path):
             budget=report["budget"],
             method=report["method"],
             separation_version=version,
+            comparison_version=report.get("comparison_version", 1),
             interactions="interaction_version" in report,
             compact=report.get("interaction_version") == 2,
             map_tests=report.get("map_version", 0),

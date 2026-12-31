@@ -570,7 +570,13 @@ def capture(
             )
             args = [env["MOSAIC_TASK"] if a == "{task}" else a for a in argv]
             if feedback:
-                lab = live.Lab(ledger, events, feedback, coverage=coverage)
+                lab = live.Lab(
+                    ledger,
+                    events,
+                    feedback,
+                    coverage=coverage,
+                    objective=(task or {}).get("progress"),
+                )
             try:
                 result = execute(
                     root,

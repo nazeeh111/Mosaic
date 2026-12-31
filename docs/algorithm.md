@@ -992,6 +992,27 @@ test fails. Every proposal runs in the ordinary checker. Position counts
 can break ties between identical verdicts. They never add tests to a
 certificate or prove that one remaining position is the minimum possible.
 
+### The next position to fix
+
+For each comparable observation, form the set of positions that differ.
+Find a small set of positions that intersects **every** such set.
+No observed program in this table matched all of them together.
+A position that always differed is enough. Otherwise the search can
+discover a conflict among several positions. If more than 24 positions
+or 64 comparable rows would require a combinatorial search, skip that
+search. The common-position test still works on wider rows.
+
+The task lists this conflict, whether its minimum size was proved,
+and the subset that the starting program still gets wrong. Fixing
+the subset while preserving all current matches would exceed the
+observed table on this conflict. A fresh worker may add edits outside
+the table. A test passing at the original site and failing somewhere
+else can hide the comparison. Mosaic marks a changed site unavailable.
+
+[Check a change](usage.md#test-the-next-small-change) against a freshly
+reproduced witness. A matching position in a record can reveal useful
+progress without turning a failed test into a successful one.
+
 ## Distances on failing checks
 
 An optional batch probe can give a distance from 0 to 10,000 alongside

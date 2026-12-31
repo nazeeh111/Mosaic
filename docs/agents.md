@@ -97,6 +97,13 @@ reuse a discovered solution after a failed worker, run
 mosaic recover --reuse --budget 0
 ```
 
+When resuming a task with `progress.focus`, a live `mosaic probe`
+also scores the [smaller objective](usage.md#test-the-next-small-change).
+The reply's `focus` refers to the worker's starting task. `progress` can
+describe a new handoff derived from this experiment. A worker can meet
+the original objective and still have a failing test. Position gains
+alone never authorize a patch suggestion.
+
 With the built-in Python runners, `mosaic run --feedback 2 --coverage`
 also allows up to four instrumented checks of the suite per fresh probe.
 For a team, combine `"coverage": true` on the plan with a feedback budget

@@ -1,17 +1,22 @@
 """A single failing equality can contain many distinguishable outcomes."""
 
+import contextlib
 import importlib.util
+import io
 import json
+import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from test_engine import Project
 
 from mosaic import comparisons, control
 from mosaic.audit import audit
+from mosaic.cli import main
 from mosaic.edits import Space
 from mosaic.engine import recover, solve
-from mosaic.execution import discover, evaluate
+from mosaic.execution import capture, discover, evaluate
 from mosaic.unittest_probe import comparison, response
 from mosaic.workspace import git
 
@@ -124,6 +129,25 @@ class Choices(unittest.TestCase):
         self.assertIsNone(comparison([0, 1], [float("nan"), 1]))
         self.assertIsNone(comparison(["a" * 5000, 0], ["b", 1]))
 
+    def test_joint_conflict_and_guarded_subgoal(self):
+        rows = {0: 0, 1: 0, 2: 0}
+        hints = {m: ["data", "site", [int(i == m) for i in range(3)]] for m in rows}
+        info = comparisons.focus(rows, {}, hints, 1, ["data"], 2)
+        self.assertEqual(info["focus"]["fix"], [3])
+        self.assertEqual(info["focus"]["conflict"], [1, 2, 3])
+        self.assertTrue(info["focus"]["minimum_cardinality"])
+        candidate = {"passed": 0, "checks": {"data": False}, "comparison": hints[1]}
+        decision = comparisons.assess(info, candidate, True)
+        self.assertFalse(decision["met"])
+        self.assertEqual(decision["lost"], [2])
+        self.assertIsNone(comparisons.assess(info, candidate, False)["met"])
+        candidate["comparison"] = ["data", "new-site", [1, 0, 0]]
+        self.assertIsNone(comparisons.assess(info, candidate, True)["met"])
+        candidate["checks"] = {"data": True, "guard": False}
+        self.assertFalse(comparisons.assess(info, candidate, True)["met"])
+        candidate["checks"]["guard"] = True
+        self.assertTrue(comparisons.assess(info, candidate, True)["met"])
+
     def test_no_promotion_when_the_real_check_still_fails(self):
         space = Space(record(0), [record(0xAAA), record(0x555)])
         positions = {str(record(n)): n for n in [0, 0xAAA, 0x555]}
@@ -202,6 +226,68 @@ class RealTests(Project):
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "optional adapter")
     def test_pytest_rewritten_equality(self):
         self.check_recovery("pytest")
+
+    def test_one_small_objective_can_be_met_while_the_suite_stays_red(self):
+        log = self.setup_record((2, 2, *values(4)[2:]), "unittest")
+        r, out = recover(log, budget=5, method="separate", reduce=False)
+        self.assertIsNone(r["winner"])
+        card = out / "next.json"
+        initial, task = control.resume_point(log, card)
+        info = task["progress"]
+        self.assertEqual(info["different_positions"], [1, 2])
+        self.assertEqual(info["focus"]["fix"], [1])
+        self.assertTrue(info["focus"]["minimum_cardinality"])
+        candidate = {"row.py": record(4)["row.py"].replace("0,  # 00", "2,  # 00")}
+        patch_file = self.root / "partial.patch"
+        patch_file.write_bytes(log.ws.patch(candidate))
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            rc = main(
+                [
+                    "--state",
+                    str(log.state),
+                    "verify",
+                    "--against",
+                    str(card),
+                    "--patch",
+                    str(patch_file),
+                    "--repeat",
+                    "2",
+                ]
+            )
+        self.assertEqual(rc, 1)
+        receipt = json.loads(output.getvalue())
+        self.assertFalse(receipt["passed"])
+        self.assertTrue(receipt["focus"]["met"])
+        self.assertEqual(receipt["test_processes"], 3)
+        self.assertEqual(receipt["focus"]["runs"][1]["remaining"], 1)
+        self.assertEqual(receipt["focus"]["runs"][0]["status"], "partial")
+        # A real worker sees the same objective with line tracing disabled.
+        output_file = self.root / "answer.json"
+        script = f"""import json,sys
+from pathlib import Path
+sys.path.insert(0,{str(Path(__file__).resolve().parents[1])!r})
+from mosaic.feedback import probe
+Path('row.py').write_text({candidate["row.py"]!r})
+answer=probe("first field")
+Path({str(output_file)!r}).write_text(json.dumps(answer))
+"""
+        result = capture(
+            log,
+            "try-one",
+            [sys.executable, "-B", "-c", script],
+            tree=initial,
+            task=task,
+            feedback=1,
+            timeout=300,
+            interval=360,
+        )
+        self.assertEqual(result["exit"], 0, result)
+        actual = json.loads(output_file.read_bytes())
+        self.assertEqual(actual["focus"], receipt["focus"]["runs"][0])
+        self.assertNotIn("patch", actual)
+        self.assertTrue(
+            audit(log, log.state / "results" / actual["report"] / "report.json")["decision_replay"]
+        )
 
     def test_report_the_actual_remaining_difference_and_recheck_it(self):
         answer = (*values(0xB37)[:11], 2)

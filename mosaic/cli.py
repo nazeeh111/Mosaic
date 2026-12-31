@@ -13,7 +13,7 @@ from pathlib import Path
 from . import __version__, experience
 from .adapters import import_branch, import_trace
 from .audit import audit
-from .control import certify, drive, history_row, read_json, reproduce, resume_point
+from .control import certify, drive, history_row, read_json, reproduce, resume_point, verify_focus
 from .engine import recover, verify
 from .execution import capture, checkpoint, discover
 from .extension import extend
@@ -265,6 +265,12 @@ def parser():
         "verify", help="execute a contract against a patch, a worktree or a recorded program"
     )
     v.add_argument("--repeat", type=int, default=1)
+    v.add_argument(
+        "--against",
+        type=Path,
+        metavar="next.json",
+        help="reproduce the handoff and check progress on its focused equality",
+    )
     opt = v.add_mutually_exclusive_group(required=True)
     opt.add_argument("--patch", type=Path)
     opt.add_argument("--worktree", type=Path)
@@ -553,7 +559,10 @@ def dispatch(args, ledger):
             tree = ledger.tree(args.tree)
         else:
             tree = ws.apply(patch) if patch is not None else read_tree(args.worktree, ws.base)
-        result = verify(ledger, tree, args.repeat)
+        if args.against:
+            result = verify_focus(ledger, args.against, tree, args.repeat, patch=patch)
+        else:
+            result = verify(ledger, tree, args.repeat)
         emit(result)
         if any(r["error"] for r in result["runs"]):
             return 2

@@ -147,7 +147,7 @@ def _revealed(report, space):
     return result
 
 
-def experiment(state, tree, *, coverage=False):
+def experiment(state, tree, *, coverage=False, objective=None):
     """Use the same audited recovery process as a completed run, on a restricted panel."""
     from .audit import validated
     from .engine import recover
@@ -180,8 +180,8 @@ def experiment(state, tree, *, coverage=False):
             reply["profiles"] = report["cost"]["profiles"]
             reply["profile_errors"] = report["cost"]["profile_errors"]
             reply["new_regions"] = _revealed(report, space)
-            if (report.get("residual") or {}).get("progress"):
-                reply["progress"] = report["residual"]["progress"]
+        if (report.get("residual") or {}).get("progress"):
+            reply["progress"] = report["residual"]["progress"]
         if (
             not current
             or current["passed"] is None
@@ -201,6 +201,10 @@ def experiment(state, tree, *, coverage=False):
             "missing": labels(log.ws.target ^ score),
             "eligible": space.valid(current["mask"]),
         }
+        if objective and "focus" in objective:
+            from .comparisons import assess
+
+            reply["focus"] = assess(objective, current, reply["current"]["eligible"])
         reply["contrasts"] = _comparisons(report, space)
         patch = None
         if "tree" in report and report["status"] != "inconclusive":
@@ -230,7 +234,8 @@ def experiment(state, tree, *, coverage=False):
 class Lab:
     """Serialize tests off the worker polling thread. Bound unique requests per run."""
 
-    def __init__(self, ledger, events, budget, *, coverage=False):
+    def __init__(self, ledger, events, budget, *, coverage=False, objective=None):
+        self.objective = objective
         self.ledger = ledger
         self.events = events
         self.start = events.stat()
@@ -292,7 +297,11 @@ class Lab:
         duplicate = tree in self.jobs
         if not duplicate:
             self.jobs[tree] = self.pool.submit(
-                experiment, self.ledger.state, tree, coverage=self.coverage
+                experiment,
+                self.ledger.state,
+                tree,
+                coverage=self.coverage,
+                **({"objective": self.objective} if self.objective else {}),
             )
         self.pending.append((tree, token, predicted, duplicate))
 

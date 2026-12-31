@@ -109,6 +109,7 @@ def solve(
     distance=False,
     isolate=None,
     separation_version=3,
+    comparison_version=2,
     interactions=None,
     compact=False,
     map_tests=False,
@@ -521,6 +522,12 @@ def solve(
         and (closer := comparisons.closest(rows, unknown, comparisons_seen, target, names))
     ):
         residual["witness"], residual["progress"] = closer
+    if residual and comparisons_seen and comparison_version >= 2:
+        detail = comparisons.focus(
+            rows, unknown, comparisons_seen, target, names, residual["witness"]
+        )
+        if detail:
+            residual["progress"] = detail
     # A broken probe could mask a success. It cannot support a negative claim.
     errors = [r["tree"] for r in trace if r["passed"] is None]
     if winner is None and errors and not exhaustive:
@@ -882,6 +889,8 @@ def recover(
         }
         if starts:
             result["handoff_starts"] = starts
+    if any(r.get("comparison") for r in result["trace"]):
+        result["comparison_version"] = 2
     result["cost"] = _account(ledger, snaps, observations)
     if probe_inputs is not None:
         result["live"] = {"tree": probe_tree, "inputs": probe_inputs}
