@@ -219,6 +219,7 @@ def solve(
                 break
     attempts = 0
     initial = len(cache)
+    progress = {}
     design = None
     cold = False
     if interactions is None:
@@ -314,7 +315,17 @@ def solve(
         if map_tests and not any(v & ~unknown.get(m, 0) & ~rows[0] for m, v in rows.items()):
             from .trace_map import experiments as mapped
 
-            for mask, why in mapped(space, rows, unknown, seen, target, observe):
+            for mask, why in mapped(
+                space,
+                rows,
+                unknown,
+                seen,
+                target,
+                observe,
+                names=names,
+                progress=progress if map_tests == 2 else None,
+                live=input_masks is not None,
+            ):
                 if expired():
                     break
                 attempts += int(visit(mask, "search", why))
@@ -480,6 +491,13 @@ def solve(
                 if remaining:
                     unknown[alternative] = remaining
         exhaustive = planner.exhausted(rows)
+    # Only break an exact tie. A trace may guide a handoff, never change
+    # its missing or preserved checks or its minimum-cardinality claim.
+    if residual and progress and rows[residual["witness"]] == rows[progress["witness"]]:
+        from .trace_map import advanced
+
+        residual["witness"] = progress["witness"]
+        residual["progress"] = advanced(space, progress)
     # A broken probe could mask a success. It cannot support a negative claim.
     errors = [r["tree"] for r in trace if r["passed"] is None]
     if winner is None and errors and not exhaustive:
@@ -751,7 +769,7 @@ def recover(
         input_masks={masks[k] for k in probe_inputs} if probe_inputs is not None else None,
         interactions=interactions,
         compact=interactions,
-        map_tests=coverage,
+        map_tests=2 if coverage else 0,
         coverage=collect if coverage else None,
         preferences=advice,
         isolate=ws.spec.get("isolate"),
@@ -868,7 +886,7 @@ def recover(
         result["cost"]["experience_queries"] = lessons.queries(result["trace"])
     if coverage:
         result["profile_plan"] = "on-demand-v3"
-        result["map_version"] = 1
+        result["map_version"] = 2
         result["branches"] = {str(bit): site for bit, site in space.branches.items()}
         result["assignments"] = {str(bit): list(data) for bit, data in space.assignments.items()}
         result["profiles"] = profiles

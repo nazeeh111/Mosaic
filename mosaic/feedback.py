@@ -180,6 +180,8 @@ def experiment(state, tree, *, coverage=False):
             reply["profiles"] = report["cost"]["profiles"]
             reply["profile_errors"] = report["cost"]["profile_errors"]
             reply["new_regions"] = _revealed(report, space)
+            if (report.get("residual") or {}).get("progress"):
+                reply["progress"] = report["residual"]["progress"]
         if (
             not current
             or current["passed"] is None

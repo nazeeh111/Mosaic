@@ -122,15 +122,114 @@ def _choice(space, group, tests, rows, unknown, histories):
     )
 
 
-def experiments(space, rows, unknown, seen, target, observe):
+def follow(space, blocks, rows, unknown, seen, test, observe, names, progress, limit):
+    """Follow one failing path using only set inclusion between visited regions.
+
+    Each step flips one observed edit. If the test now stops in a strict
+    subset, try the rest. If it reaches a strict superset, keep the
+    change for the next experiment. Never eliminate a program from the
+    general search based on this heuristic.
+    """
+
+    def visited(m):
+        profile = observe(m)
+        if not profile:
+            return 0
+        return links(shifted(space, blocks, m), profile).get(test, 0)
+
+    anchor = 0
+    initial = scope = visited(0)
+    if not scope:
+        return
+    original = rows[0]
+    settled = 0
+    profiled = {0}
+    shown = []
+    for _ in range(limit):
+        available = scope & ~settled
+        if not available:
+            return
+        # Code order often agrees with pipeline order. A failed guess
+        # can identify several earlier steps at once.
+        toggle = 1 << (available.bit_length() - 1)
+        trial = anchor ^ toggle
+        if trial in profiled or not space.valid(trial) or not space.parses(trial):
+            return
+        if trial not in seen:
+            yield (
+                trial,
+                {
+                    "arm": "follow",
+                    "anchor": anchor,
+                    "check": names[test.bit_length() - 1],
+                    "visited": scope,
+                    "question": available,
+                    "toggle": toggle,
+                    "revealed": shown,
+                },
+            )
+            shown = []
+        if (
+            len(profiled) >= limit
+            or trial not in rows
+            or unknown.get(trial)
+            or rows[trial] != original
+        ):
+            return
+        current = visited(trial)
+        profiled.add(trial)
+        if not current & toggle:
+            return
+        if current & scope == scope and current != scope:
+            new = current ^ scope
+            settled = scope
+            anchor, scope = trial, current
+            shown.append([anchor, test, new])
+            progress.clear()
+            progress.update(
+                witness=anchor,
+                check=names[test.bit_length() - 1],
+                base_reached=initial,
+                reached=scope,
+                new=new,
+            )
+        elif current & scope == current and current != scope:
+            settled |= current
+        else:
+            return
+
+
+def advanced(space, progress):
+    """Describe a measured extension without equating coverage and correctness."""
+    locations = []
+    for b in bits(progress["new"]):
+        edit = space.items[b]
+        line = (space.base[edit.path] or "").count("\n", 0, edit.start) + 1
+        entry = {"path": edit.path, "base_edit_line": line}
+        if entry not in locations:
+            locations.append(entry)
+        if len(locations) == 4:
+            break
+    return {
+        "check": progress["check"],
+        "base_edits_reached": progress["base_reached"].bit_count(),
+        "witness_edits_reached": progress["reached"].bit_count(),
+        "new_regions": locations,
+    }
+
+
+def experiments(
+    space, rows, unknown, seen, target, observe, *, names=(), progress=None, live=False
+):
     """Each accepted answer must come from a subsequent ordinary execution."""
     missing = target ^ rows[0]
-    if missing.bit_count() < 2 or target.bit_length() > 1024 or len(rows) > 1024:
+    if not missing or target.bit_length() > 1024 or len(rows) > 1024:
         return
     union = 0
     for m in space.originals:
         union |= m
-    if not 4 <= union.bit_count() <= 192:
+    single = missing.bit_count() == 1
+    if not (2 if single else 4) <= union.bit_count() <= 192:
         return
     blocks = {
         path: boundaries(space, path, group & union)
@@ -138,6 +237,21 @@ def experiments(space, rows, unknown, seen, target, observe):
         if group & union
     }
     if sum(map(len, blocks.values())) < 2:
+        return
+    if single:
+        if progress is not None:
+            yield from follow(
+                space,
+                blocks,
+                rows,
+                unknown,
+                seen,
+                missing,
+                observe,
+                names,
+                progress,
+                MAX_PROFILES if live else 16,
+            )
         return
     histories = {}
     reached = {}

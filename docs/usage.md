@@ -366,6 +366,13 @@ and can be slower than an ordinary test. The regular transfer search
 below can request additional profiles. Choose either coverage or
 `--quick` in `rescue`. Quick search can skip initial verdicts.
 
+A single failing check can hide several broken steps.
+[Following the same check](algorithm.md#one-test-can-hide-a-sequence-of-defects)
+can use up to 16 profiles offline, even when the exit status never
+changes. If the handoff contains `progress`, its locations refer to
+edits in newly visited regions relative to the base. Use them as leads.
+The witness still fails the named check.
+
 For a task already in the ledger, use
 
 ```sh

@@ -158,6 +158,7 @@ def _replay(ledger, card, check=None, *, pair=False, example_bytes=0):
                 else {}
             ),
             "contrast": choice,
+            **({"progress": task["progress"]} if "progress" in task else {}),
             "examples": demonstrated,
             "evidence": seq,
             "checks": current,

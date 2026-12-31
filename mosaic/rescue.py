@@ -229,6 +229,8 @@ def rescue(
                 missing=report["residual"]["missing"],
                 scope=report["residual"]["scope"],
             )
+            if "progress" in report["residual"]:
+                result["progress"] = report["residual"]["progress"]
             if "scope_certificate" in report:
                 result["scope_certificate"] = report["scope_certificate"]
         elif (directory / "recheck.json").is_file():
@@ -265,6 +267,12 @@ def describe(row):
                 shlex.join(command + ["reproduce", row["next"]]),
             ]
         )
+        if progress := row.get("progress"):
+            lines.append(
+                "The same failing check reached additional code. Inspect these locations in the base."
+            )
+            for location in progress["new_regions"]:
+                lines.append(f"  {location['path']}:{location['base_edit_line']}")
     elif "recheck" in row:
         lines.append("Inspect the inconclusive checks in " + repr(row["recheck"]))
     lines.append("Audit passed. Replay it with " + shlex.join(command + ["audit", row["report"]]))

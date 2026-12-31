@@ -107,6 +107,12 @@ the **base**. These locations suggest what to inspect. They do not prove
 an edit caused a change. The optional profiles count toward worker test
 processes and time. A repeated probe of the same tree reuses the result.
 
+For a single failing check, `progress` can identify the next region
+visited by a failed trial. If every check still has the same verdict,
+the next worker can resume from that trial after rechecking it.
+The live client receives a patch only for a strict gain in passing
+checks.
+
 The supervisor takes a checkpoint and tests editable files over the
 pinned commit in a separate checkout. It runs only the configured checks.
 Each fresh request allows a base measurement, the current snapshot,

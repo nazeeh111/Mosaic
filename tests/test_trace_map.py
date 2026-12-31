@@ -96,7 +96,7 @@ class TraceMapTests(Project):
         self.assertEqual(rc, 0, out.getvalue()[:500])
         answer = json.loads(out.getvalue())
         report = json.loads(Path(answer["report"]).read_bytes())
-        self.assertEqual(report["map_version"], 1)
+        self.assertEqual(report["map_version"], 2)
         self.assertEqual([r["passed"] for r in report["trace"][:3]], [0, 0, 0])
         self.assertEqual(
             [r["decision"]["arm"] for r in report["trace"][3:]], ["trace-map", "trace-map"]

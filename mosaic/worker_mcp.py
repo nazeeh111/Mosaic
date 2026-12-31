@@ -79,6 +79,7 @@ def _context():
                 "core_minimum_cardinality",
                 "scope",
                 "scope_certificate",
+                "progress",
             )
             if key in resume
         }

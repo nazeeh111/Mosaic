@@ -337,7 +337,8 @@ def validated(ledger, path):
     profiles = {}
     if "map_version" in report:
         _require(
-            _same(report["map_version"], 1)
+            type(report["map_version"]) is int
+            and report["map_version"] in (1, 2)
             and "profiles" in report
             and report.get("profile_plan") == "on-demand-v3",
             "trace map version",
@@ -424,7 +425,7 @@ def validated(ledger, path):
             separation_version=version,
             interactions="interaction_version" in report,
             compact=report.get("interaction_version") == 2,
-            map_tests="map_version" in report,
+            map_tests=report.get("map_version", 0),
             seed=report["seed"],
             policy=report["policy_order"],
             reduce=report["reduce"],

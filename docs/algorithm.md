@@ -300,6 +300,51 @@ proposals, the trial exposing a new region, and the resulting choices
 are replayable in `report.json`. Only ordinary executions establish
 outcomes. The map can neither justify pruning nor certify impossibility.
 
+### One test can hide a sequence of defects
+
+When only one check fails on the base and no input gains it, Mosaic can
+[follow that test](../mosaic/trace_map.py) through changes of execution
+path. This works with just sets of visited regions. The tracer need
+not observe variable values or the order of calls.
+
+Imagine a check verifies parsing, conversion and formatting in that
+order. Suppose it currently reaches conversion, then stops. Change one
+edit in a region it visited. If the check now stops in the parser,
+try the remaining regions from the earlier program. If instead it
+visits the formatter for the first time while still reaching both
+earlier regions, retain the change and try that new region. Both
+outcomes may have identical pass counts.
+
+There is a simple bound under a narrow assumption. Suppose the check
+executes a fixed sequence of independent assertions, stopping at the
+first failure. Each assertion requires one setting of a different edit.
+Tracing reveals exactly the visited prefix. All settings are runnable
+and the other checks stay constant. Flipping a correct earlier setting
+shortens the prefix, proving all the original settings through that
+point correct. Flipping the first wrong setting extends the prefix or
+finishes the repair. Each experiment therefore settles at least one
+previously unresolved choice in this model. With enough budget, at most
+one proposed program per edit suffices. This includes the final attempt
+and excludes observations of the starting programs and confirmations.
+[Exhaustive small tests](../tests/test_follow.py) check all 3,976
+orders and nontrivial answers for two through five edits, starting
+with both endpoints measured.
+
+Real traces can revisit shared helpers or enter irrelevant branches.
+The heuristic stops on equal or incomparable sets, unstable traces, a
+changed guard verdict or an invalid edit. It cannot exclude anything
+from subsequent search or establish that no solution exists. Offline
+search can use up to 16 profiles for this path, including the first.
+A live worker still has a limit of four. Ordinary transfer search
+can spend more profiles outside a worker.
+
+On a miss, an observed strict extension breaks a tie **only** when
+the ordinary pass and failure sets match the selected witness exactly.
+The closest measured failure and the size of its incompatible set keep
+their usual interpretation. The handoff reports the check and locations
+of edits in newly reached regions. Reaching more code can also mean
+taking a wrong branch. Mosaic never gives it credit as a passing check.
+
 ## Joining isolated checks
 
 Consider two commands. One covers the reader and the schema. The
