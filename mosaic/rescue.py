@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 from .audit import audit
+from .control import drive, validate_plan
 from .engine import recover
 from .execution import discover
 from .history import branch_blobs, branch_updates, walk_branch
@@ -53,11 +54,11 @@ def _check_scope(paths, start, pattern):
             )
 
 
-def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), previous=()):
-    files = set(previous)
+def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), previous=(), paths=()):
+    files = set(previous) | set(paths)
     data = []
     chains = []
-    if not patches and not branches and not worktrees:
+    if not patches and not branches and not worktrees and not files:
         raise ValueError("supply at least one patch file, --branch REV or --worktree DIR")
     views = [Worktree.inspect(p, base) for p in dict.fromkeys(worktrees)]
     for view in views:
@@ -77,6 +78,8 @@ def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), prev
         files.update(p for step in chain.values() for p in step)
         chains.append(chain)
     _check_scope(files, start, pattern)
+    if not patches and not branches and not views:
+        return sorted(files), []
     paths = sorted(files)
     # Decode every input before creating or appending to the user's ledger.
     spec = {
@@ -116,8 +119,6 @@ def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), prev
         for view in views:
             for run, label, tree in view.read(ws.base):
                 remember(run, label, tree)
-        if not snapshots and not previous:
-            raise ValueError("no tracked source changes in the selected worktrees")
     return paths, snapshots
 
 
@@ -132,14 +133,18 @@ def rescue(
     start="tests",
     pattern=None,
     timeout=60,
-    budget=24,
+    budget=None,
     quick=False,
     coverage=False,
     worktrees=(),
+    plan=None,
+    paths=(),
 ):
+    if quick and plan is not None:
+        raise ValueError("fully check attempts before dispatching a worker, omit --quick")
     if quick and coverage:
         raise ValueError("choose quick search or coverage tracing")
-    if budget < 0:
+    if budget is not None and budget < 0:
         raise ValueError("budget must be nonnegative")
     begin = time.monotonic()
     root = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve()
@@ -156,14 +161,24 @@ def rescue(
                 raise ValueError(
                     "different task in this ledger. Use --state with a fresh directory."
                 )
-            if worktrees:
+            if worktrees or plan is not None:
                 previous = list(prior.ws.base)
     paths, snaps = prepare(
-        root, revision, patches, branches, start, pattern, worktrees=worktrees, previous=previous
+        root,
+        revision,
+        patches,
+        branches,
+        start,
+        pattern,
+        worktrees=worktrees,
+        previous=previous,
+        paths=paths,
     )
     discovery = time.monotonic()
     task = discover(root, revision, paths, GOAL, start, pattern, timeout, runner=runner)
     discovery_seconds = time.monotonic() - discovery
+    if plan is not None:
+        validate_plan(plan, task["probe"]["names"])
     kwargs = {} if existing else {"repo": root, "spec": task, "revision": revision}
     with Ledger(state, **kwargs) as ledger:
         if ledger.ws.repo != root or ledger.ws.revision != revision or ledger.ws.spec != task:
@@ -174,15 +189,23 @@ def rescue(
             audit(ledger, ledger.state / "results" / key / "report.json")
         before = len(ledger.snapshots())
         ledger.record_many(snaps)
+        dispatch = None
+        if plan is not None:
+            dispatch = drive(
+                ledger, plan, method="separate", search_budget=budget, coverage=coverage
+            )
+            directory = Path(dispatch["history"][-1]["result"])
+            report = ledger.report(directory.name)
+        else:
+            report, directory = recover(
+                ledger,
+                budget=24 if budget is None else budget,
+                method="quick" if quick else "separate",
+                reuse=True,
+                repeat=2,
+                coverage=coverage,
+            )
         captured = len(ledger.snapshots())
-        report, directory = recover(
-            ledger,
-            budget=budget,
-            method="quick" if quick else "separate",
-            reuse=True,
-            repeat=2,
-            coverage=coverage,
-        )
         path = directory / "report.json"
         receipt = audit(ledger, path)
         if not receipt["consistent"] or not receipt["decision_replay"]:
@@ -206,6 +229,16 @@ def rescue(
             "discovery_processes": 1,
             "seconds": time.monotonic() - begin,
         }
+        if "after_handoff" in receipt:
+            result["after_handoff"] = receipt["after_handoff"]
+        if dispatch:
+            result["team"] = dispatch
+            invocation = dispatch["invocation"]
+            result["test_processes"] = 1 + invocation["test_processes"]
+            result["attempts"] = invocation["attempts"]
+            result["final_first_hit"] = result.pop("first_hit")
+        else:
+            result["test_processes"] = 1 + report["cost"]["test_processes"]
         if worktrees:
             result["worktrees"] = [
                 {
@@ -242,6 +275,17 @@ def describe(row):
     lines = [
         f"{row['status'].capitalize()} · {row['checks']} checks · {row['snapshots']} snapshots · {row['attempts']} new trials"
     ]
+    if team := row.get("team"):
+        cost = team["invocation"]
+        price = "unpriced" if cost["agent_usd"] is None else f"${cost['agent_usd']:.4f}"
+        count = (
+            str(row["test_processes"])
+            if cost["test_cost_complete"]
+            else f"at least {row['test_processes']}"
+        )
+        lines.append(
+            f"{cost['launches']} worker launches ({price}) · {count} test processes · {row['seconds']:.1f} s"
+        )
     for i, work in enumerate(row.get("worktrees", []), 1):
         versions = [f"{work['commits']} commits"] if work["commits"] else []
         versions.extend(name for name in ("staged", "working") if name in work)

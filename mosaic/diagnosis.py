@@ -160,6 +160,34 @@ def contributors(sources):
     return {"by_run": by_run, "minimum_cardinality": proved}
 
 
+def after_handoff(sources, starts, masks):
+    """Subtract a known starting state before covering the selected edits.
+
+    This measures the recorded derivation. Inputs without a captured
+    start remain sources without any claim of independent invention.
+    """
+    inherited = {}
+    unlocated = sorted(run for run, tree in starts.items() if tree not in masks)
+    offered = {}
+    for edit, runs in sources.items():
+        donors = []
+        for run in runs:
+            if run in unlocated:
+                continue
+            if run in starts and masks[starts[run]] & int(edit):
+                inherited.setdefault(run, []).append(edit)
+            else:
+                donors.append(run)
+        offered[edit] = donors
+    gaps = sorted(edit for edit, runs in offered.items() if not runs)
+    return {
+        "inherited": inherited,
+        "unlocated_starts": unlocated,
+        "unattributed": gaps,
+        "cover": None if gaps or unlocated else contributors(offered),
+    }
+
+
 def next_check(rows, unknown, mask, reason, names):
     """Choose one deferred check. None requests every remaining check."""
     missing = unknown[mask]

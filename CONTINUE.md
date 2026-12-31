@@ -13,6 +13,10 @@ Run the following commands in the repository root.
 ```sh
 python3 -B -m unittest discover -s tests -v
 python3 -B examples/quickstart.py
+python3 -B examples/handoff.py
+python3 -B -m bench.verify_interactions
+python3 -B -m bench.trace_study
+python3 -B -m bench.worktree_replay
 python3 -B examples/lineage.py --keep lineage-trial
 python3 -B -m bench.verify_experience --summary
 python3 -B bench/check_guards.py
@@ -20,7 +24,7 @@ python3 -B -m bench.witness_examples
 ```
 
 Use a new directory for each `--keep` run. The examples create their
-own temporary Git projects. The three evidence checks above use the
+own temporary Git projects. The evidence checks above use the
 committed measurements offline. A [native reproduction](bench/README.md#reproduce)
 also requires pinned external inputs, interpreters and sometimes
 substantial build time. Follow [execution boundaries](SECURITY.md).

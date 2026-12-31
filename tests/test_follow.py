@@ -8,6 +8,7 @@ from test_engine import Project
 
 from mosaic.audit import audit
 from mosaic.control import reproduce, resume_point
+from mosaic.diagnosis import after_handoff
 from mosaic.edits import Space
 from mosaic.engine import recover
 from mosaic.execution import discover
@@ -55,6 +56,18 @@ class Sequences(unittest.TestCase):
                 self.assertLessEqual(len(profiles), n)
                 count += 1
         self.assertEqual(count, 4 + 36 + 336 + 3600)
+
+    def test_inherited_credit_and_incomplete_attribution(self):
+        sources = {"1": ["a", "resume"], "2": ["b", "resume"], "4": ["resume"]}
+        inherited = after_handoff(sources, {"resume": "prior"}, {"prior": 3})
+        self.assertEqual(inherited["inherited"], {"resume": ["1", "2"]})
+        self.assertEqual(inherited["cover"]["by_run"], {"a": ["1"], "b": ["2"], "resume": ["4"]})
+        unknown = after_handoff(sources, {"resume": "prior"}, {})
+        self.assertIsNone(unknown["cover"])
+        self.assertEqual(unknown["unlocated_starts"], ["resume"])
+        missing = after_handoff(sources, {"resume": "prior"}, {"prior": 7})
+        self.assertEqual(missing["unattributed"], ["4"])
+        self.assertIsNone(missing["cover"])
 
     def test_incomparable_traces_and_changed_guards_stop_local_advice(self):
         s = pipeline(4)

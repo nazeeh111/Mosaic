@@ -4,6 +4,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -87,6 +88,117 @@ class Rescue(unittest.TestCase):
             )
         self.assertEqual(got, code, err.getvalue() + out.getvalue()[:220])
         return err.getvalue() if code == 2 else json.loads(out.getvalue())
+
+    def test_rescue_never_starts_a_worker_after_a_repair(self):
+        token = self.root / "unexpected"
+        args = [
+            "--then",
+            sys.executable,
+            "-c",
+            f"from pathlib import Path;Path({str(token)!r}).touch()",
+        ]
+        result = self.cmd(*self.patches, "--budget", "1", *args)
+        self.assertEqual(result["status"], "recovered")
+        self.assertFalse(token.exists())
+        self.assertEqual(result["team"]["invocation"]["launches"], 0)
+        self.assertEqual(result["test_processes"], 1 + result["cost"]["test_processes"])
+        self.assertEqual(result["team"]["invocation"]["agent_usd"], 0)
+
+    def test_one_explicit_worker_receives_the_measured_gap_and_can_fail(self):
+        mark = self.root / "stamp"
+        worker = f"""import json,sys
+from pathlib import Path
+task=json.loads(sys.argv[1])
+assert len(task["resume"]["missing"])==2
+assert Path("alpha.py").read_text()=="value = 1\\n"
+assert Path("beta.py").read_text()=="value = 1\\n"
+Path({str(mark)!r}).open("x").write("used")
+Path("gamma.py").write_text("value = 1\\nextra = 0\\n")
+raise SystemExit(13)
+"""
+        args = [
+            *self.patches[:2],
+            "--path",
+            "gamma.py",
+            "--then",
+            sys.executable,
+            "-B",
+            "-c",
+            worker,
+            "{task}",
+        ]
+        answer = self.cmd(*args)
+        self.assertEqual(answer["status"], "selected")
+        self.assertEqual(mark.read_text(), "used")
+        self.assertIn("unpriced", describe(answer))
+        self.assertEqual(answer["team"]["history"][0]["exit"], 13)
+        charge = answer["team"]["invocation"]
+        self.assertEqual(charge["launches"], 1)
+        self.assertIsNone(charge["agent_usd"])
+        self.assertEqual(charge["stages"]["handoff"]["test_processes"], 1)
+        self.assertEqual(charge["stages"]["feedback"]["test_processes"], 0)
+        self.assertTrue(charge["test_cost_complete"])
+        self.assertEqual(charge["recovery_model_calls"], 0)
+        with Ledger(self.state) as log:
+            records = [json.loads(r[0]) for r in log.db.execute("SELECT record FROM evidence")]
+        self.assertEqual(answer["test_processes"], 1 + sum(len(x["commands"]) for x in records))
+        self.assertAlmostEqual(charge["test_wall_seconds"], sum(r["elapsed"] for r in records))
+        self.assertEqual((self.repo / "alpha.py").read_text(), "value = 0\n")
+        again = self.cmd(*args)
+        self.assertEqual(again["team"]["invocation"]["launches"], 0)
+        self.assertEqual(len(again["team"]["history"]), 1)
+
+    def test_plan_starts_from_scratch_and_remembers_authorized_failures(self):
+        marker = self.root / "new-call"
+        script = f"""import sys,json
+from pathlib import Path
+task=json.loads(sys.argv[1])
+assert len(task["resume"]["missing"])==4
+with Path({str(marker)!r}).open('a') as f:f.write('x')
+Path("alpha.py").write_text("value = 1\\n")
+raise SystemExit(4)
+"""
+        plan = self.root / "team.json"
+        plan.write_text(
+            json.dumps(
+                {
+                    "reserve_usd": 1,
+                    "search_budget": 1,
+                    "agents": [
+                        {
+                            "name": "invited",
+                            "argv": [sys.executable, "-B", "-c", script, "{task}"],
+                            "timeout": 180,
+                            "limit": 1,
+                            "reserve_usd": 0.25,
+                            "usd": 0.12,
+                        }
+                    ],
+                }
+            )
+        )
+        args = ["--path", "alpha.py", "--path", "beta.py", "--plan", str(plan)]
+        first = self.cmd(*args, code=1)
+        self.assertEqual(marker.read_text(), "x")
+        self.assertEqual(first["team"]["invocation"]["agent_usd"], 0.12)
+        self.assertEqual(first["team"]["history"][0]["exit"], 4)
+        self.assertEqual(first["team"]["reserved_usd"], 0.25)
+        again = self.cmd(*args, "--budget", "3", code=1)
+        self.assertEqual(marker.read_text(), "x")
+        self.assertEqual(again["team"]["invocation"]["launches"], 0)
+        self.assertEqual(again["team"]["reserved_usd"], 0.25)
+        self.assertEqual(again["team"]["calls"], {"invited": 1})
+        self.assertTrue(Path(again["next"]).exists())
+
+    def test_preflight_stops_unintended_agent_execution(self):
+        self.assertIn(
+            "fully check", self.cmd(*self.patches, "--quick", "--then", "not-run", code=2)
+        )
+        self.assertIn("worker command", self.cmd(*self.patches, "--then", code=2))
+        self.assertIn(
+            "test runner", self.cmd("--path", "tests/test_contract.py", "--then", "not-run", code=2)
+        )
+        self.assertFalse(self.state.exists())
 
     def test_patches_then_resume_with_no_new_work(self):
         untouched = self.repo / "alpha.py"

@@ -79,6 +79,18 @@ intermediate commits, including ones the agent undid.
 mosaic rescue --base main --branch attempt-a --branch attempt-b --runner pytest
 ```
 
+To let a worker fill a gap, [run it only on a verified miss](docs/usage.md#run-a-worker-only-if-recovery-misses).
+Put the worker command last. It can use a paid provider if you configure one.
+
+```sh
+mosaic rescue first.patch second.patch --coverage --then my-agent '{task}'
+```
+
+Try that handoff offline with `python3 -B examples/handoff.py`. Every
+submitted version fails one test. A later worker adds the missing
+operation, breaks an earlier step and undoes its work. Mosaic recovers
+the combined repair and checks 780 more input lists twice.
+
 When every attempt fails the same checks, add
 [`--coverage`](docs/usage.md#use-test-coverage-to-choose-edits).
 Mosaic can see a test reach new code even when it still fails.
@@ -88,7 +100,7 @@ repairs before checking every submitted version. It records how many
 remain ungraded. See [how to verify them later](docs/usage.md#try-a-repair-before-testing-every-snapshot).
 
 Install the optional adapter with `python3 -m pip install '.[pytest]'`
-for the second example. The default runner is `unittest`.
+for the pytest example. The default runner is `unittest`.
 The command uses `tests/` and leaves your working files untouched.
 Use a fresh `--state` directory when changing tasks. See
 [one-command recovery](docs/usage.md#one-command-recovery) for details.

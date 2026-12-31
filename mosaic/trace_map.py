@@ -122,7 +122,7 @@ def _choice(space, group, tests, rows, unknown, histories):
     )
 
 
-def follow(space, blocks, rows, unknown, seen, test, observe, names, progress, limit):
+def follow(space, blocks, rows, unknown, seen, test, observe, names, progress, limit, coupled):
     """Follow one failing path using only set inclusion between visited regions.
 
     Each step flips one observed edit. If the test now stops in a strict
@@ -152,6 +152,12 @@ def follow(space, blocks, rows, unknown, seen, test, observe, names, progress, l
         # Code order often agrees with pipeline order. A failed guess
         # can identify several earlier steps at once.
         toggle = 1 << (available.bit_length() - 1)
+        if coupled:
+            # Paired delimiters are one choice. Retain the previously
+            # observed prefix, including when a worker wrapped an expression.
+            toggle |= space.wrappers.get(toggle, 0)
+            if toggle & ~available:
+                return
         trial = anchor ^ toggle
         if trial in profiled or not space.valid(trial) or not space.parses(trial):
             return
@@ -219,7 +225,17 @@ def advanced(space, progress):
 
 
 def experiments(
-    space, rows, unknown, seen, target, observe, *, names=(), progress=None, live=False
+    space,
+    rows,
+    unknown,
+    seen,
+    target,
+    observe,
+    *,
+    names=(),
+    progress=None,
+    live=False,
+    coupled=True,
 ):
     """Each accepted answer must come from a subsequent ordinary execution."""
     missing = target ^ rows[0]
@@ -251,6 +267,7 @@ def experiments(
                 names,
                 progress,
                 MAX_PROFILES if live else 16,
+                coupled,
             )
         return
     histories = {}

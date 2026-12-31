@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 
 from . import experience
-from .diagnosis import contributors, labels, refine
+from .diagnosis import after_handoff, contributors, labels, refine
 from .edits import bits
 from .engine import checked_profile, handoff, profile_identity, recall, recheck, solve
 from .factors import certificate, consistent
@@ -338,7 +338,7 @@ def validated(ledger, path):
     if "map_version" in report:
         _require(
             type(report["map_version"]) is int
-            and report["map_version"] in (1, 2)
+            and report["map_version"] in (1, 2, 3)
             and "profiles" in report
             and report.get("profile_plan") == "on-demand-v3",
             "trace map version",
@@ -589,4 +589,23 @@ def validated(ledger, path):
     }
     if chosen is not None:
         summary["contributors"] = contributors(sources)
+        if "handoff_starts" in report:
+            starts = report["handoff_starts"]
+            donors = {run for runs in sources.values() for run in runs}
+            available = {r["run"]: (r["outcome"] or {}).get("start_tree") for r in ledger.runs()}
+            _require(
+                isinstance(starts, dict)
+                and starts
+                and starts.keys() <= donors
+                and all(
+                    isinstance(oid, str) and oid == available.get(run) and oid != digest(ws.base)
+                    for run, oid in starts.items()
+                ),
+                "handoff origins",
+            )
+            versions = {r["tree"]: r["mask"] for r in trace}
+            versions.update(
+                {s["tree"]: s["mask"] for s in report["snapshots"] if "fragment" not in s}
+            )
+            summary["after_handoff"] = after_handoff(sources, starts, versions)
     return summary, report, space, card

@@ -323,7 +323,8 @@ def solve(
                 target,
                 observe,
                 names=names,
-                progress=progress if map_tests == 2 else None,
+                progress=progress if map_tests >= 2 else None,
+                coupled=map_tests >= 3,
                 live=input_masks is not None,
             ):
                 if expired():
@@ -769,7 +770,7 @@ def recover(
         input_masks={masks[k] for k in probe_inputs} if probe_inputs is not None else None,
         interactions=interactions,
         compact=interactions,
-        map_tests=2 if coverage else 0,
+        map_tests=3 if coverage else 0,
         coverage=collect if coverage else None,
         preferences=advice,
         isolate=ws.spec.get("isolate"),
@@ -847,6 +848,17 @@ def recover(
                     (mask & space.inputs(chosen)) == space.inputs(chosen)
                     for mask in by_run.values()
                 )
+    if result.get("donors"):
+        contributing = {run for runs in result["donors"].values() for run in runs}
+        starts = {
+            r["run"]: r["outcome"]["start_tree"]
+            for r in ledger.runs()
+            if r["run"] in contributing
+            and (r["outcome"] or {}).get("start_tree")
+            and r["outcome"]["start_tree"] != digest(ws.base)
+        }
+        if starts:
+            result["handoff_starts"] = starts
     result["cost"] = _account(ledger, snaps, observations)
     if probe_inputs is not None:
         result["live"] = {"tree": probe_tree, "inputs": probe_inputs}
@@ -886,7 +898,7 @@ def recover(
         result["cost"]["experience_queries"] = lessons.queries(result["trace"])
     if coverage:
         result["profile_plan"] = "on-demand-v3"
-        result["map_version"] = 2
+        result["map_version"] = 3
         result["branches"] = {str(bit): site for bit, site in space.branches.items()}
         result["assignments"] = {str(bit): list(data) for bit, data in space.assignments.items()}
         result["profiles"] = profiles

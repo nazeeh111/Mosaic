@@ -341,6 +341,7 @@ class Lab:
                         "report",
                         "status",
                         "prediction",
+                        "attempts",
                         "profiles",
                         "profile_errors",
                         "test_processes",
@@ -359,6 +360,7 @@ class Lab:
         unique = [r for r in self.records if not r["reused"]]
         return {
             "limit": self.budget,
+            "attempts": sum(r.get("attempts", 0) for r in unique),
             "receipts": self.records,
             "cost_complete": not any(r.get("cost_incomplete") for r in unique),
             "test_processes": sum(r.get("test_processes", 0) for r in unique),

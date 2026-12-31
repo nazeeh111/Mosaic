@@ -38,6 +38,7 @@ def parser():
     sub = p.add_subparsers(dest="action", required=True)
     quick = sub.add_parser(
         "rescue",
+        allow_abbrev=False,
         help="test patches, branches or Git worktrees against committed Python tests and audit the result",
     )
     quick.add_argument(
@@ -60,7 +61,27 @@ def parser():
     quick.add_argument("--start", default="tests", help="committed test directory")
     quick.add_argument("--pattern")
     quick.add_argument("--timeout", type=float, default=60)
-    quick.add_argument("--budget", type=int, default=24)
+    quick.add_argument(
+        "--budget", type=int, help="new proposals per search (default 24 or plan value)"
+    )
+    quick.add_argument(
+        "--path",
+        type=str,
+        dest="paths",
+        action="append",
+        default=[],
+        help="allow another editable file, or start with no attempts",
+    )
+    workers = quick.add_mutually_exclusive_group()
+    workers.add_argument(
+        "--plan", type=Path, help="on a verified miss, use an explicit Mosaic drive plan"
+    )
+    workers.add_argument(
+        "--then",
+        nargs=argparse.REMAINDER,
+        metavar="COMMAND",
+        help="after a verified miss run this command once in a new checkout, then retry recovery",
+    )
     policies = quick.add_mutually_exclusive_group()
     policies.add_argument(
         "--coverage",
@@ -617,6 +638,26 @@ def main(argv=None):
         if args.action == "rescue":
             from .rescue import describe, rescue
 
+            plan = None
+            if args.plan is not None:
+                plan = read_json(args.plan)
+                if not isinstance(plan, dict):
+                    raise TypeError("expected a worker plan object")
+            if args.then is not None:
+                if not args.then or not args.then[0]:
+                    raise ValueError("--then requires a worker command")
+                plan = {
+                    "reserve_usd": 0,
+                    "agents": [
+                        {
+                            "name": Path(args.then[0]).name,
+                            "argv": args.then,
+                            "limit": 1,
+                            "reserve_usd": 0,
+                            "timeout": 900,
+                        }
+                    ],
+                }
             result = rescue(
                 args.state,
                 args.repo,
@@ -631,6 +672,8 @@ def main(argv=None):
                 quick=args.quick,
                 coverage=args.coverage,
                 worktrees=args.worktree,
+                paths=args.paths,
+                plan=plan,
             )
             if args.json or not sys.stdout.isatty():
                 emit(result)

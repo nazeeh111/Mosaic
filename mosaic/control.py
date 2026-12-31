@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from pathlib import Path
 
 from . import demonstrations
@@ -24,9 +25,11 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def resume_point(ledger, card, *, example_bytes=0):
+def resume_point(ledger, card, *, example_bytes=0, charges=None):
     """Require a fresh reproduction before an external command is started."""
     tree, task, receipt = _replay(ledger, card, example_bytes=example_bytes)
+    if charges is not None:
+        charges.update({k: receipt[k] for k in ("test_processes", "test_wall_seconds")})
     if example_bytes:
         # The private preview can contain code. Never put it into a prompt.
         for entry in receipt["demonstrations"]["patches"]:
@@ -341,6 +344,7 @@ def _certify(ledger, report_path, spec, repeat, refine_to, progress):
         "new_over_failed_pool": new,
         **({"excerpt_match": True} if report.get("excerpt_match") else {}),
         "contributors": summary["contributors"],
+        **({"after_handoff": summary["after_handoff"]} if "after_handoff" in summary else {}),
         "votes": votes if new else {},
     }
     if refine_to is not None and complete and not passed and negative["passed"] is False:
@@ -381,14 +385,54 @@ def _select(plan, used, missing, remaining):
     return min(options)[3] if options else None
 
 
-def drive(ledger, plan, *, policy=None, router=None, experience=None):
-    """Alternate recovery and explicit, prepaid-in-the-plan agent calls.
+def _invocation(history, runs, start):
+    """Charge actual work in this call, excluding reservations and older searches."""
+    launched = {step["run"] for step in history if "run" in step}
+    agents = [r for r in runs if r["run"] in launched]
+    if len(agents) != len(launched):
+        raise ValueError("worker receipt missing")
+    feedback = [r["outcome"]["feedback"] for r in agents if "feedback" in r["outcome"]]
+    parts = {
+        "search": [s["search"] for s in history],
+        "handoff": [s["handoff"] for s in history if "handoff" in s],
+        "feedback": feedback,
+    }
+    fields = ("test_processes", "test_wall_seconds")
+    charges = {
+        stage: {k: sum(v[k] for v in costs) for k in fields} for stage, costs in parts.items()
+    }
+    return {
+        "seconds": time.monotonic() - start,
+        "attempts": sum(s["search"]["attempts"] for s in history)
+        + sum(f["attempts"] for f in feedback),
+        "feedback_attempts": sum(f["attempts"] for f in feedback),
+        "stages": charges,
+        **{k: sum(c[k] for c in charges.values()) for k in fields},
+        "test_cost_complete": all(c.get("cost_complete", False) for c in feedback),
+        "launches": len(agents),
+        "agent_seconds": sum(r["outcome"]["elapsed"] for r in agents),
+        "agent_usd": None
+        if any(r["usd"] is None for r in agents)
+        else sum(r["usd"] for r in agents),
+        "recovery_model_calls": 0,
+    }
 
-    Run IDs double as idempotency keys. Interrupted jobs require inspection.
-    Reservation accounting controls scheduling, not vendor billing.
-    """
+
+def validate_plan(plan, names, *, router=None, task=None):
+    """Reject an unusable team before writing any worker input to the ledger."""
+    if not isinstance(plan, dict):
+        raise TypeError("expected a worker plan object")
     agents = plan["agents"]
+    if not isinstance(agents, list) or not all(isinstance(a, dict) for a in agents):
+        raise ValueError("expected a list of worker configurations")
+    if any(type(plan.get(k, False)) is not bool for k in ("coverage", "propagate", "compose")):
+        raise ValueError("expected boolean search options")
+    if type(plan.get("search_budget", 24)) is not int or plan.get("search_budget", 24) < 0:
+        raise ValueError("expected a nonnegative search budget")
+    horizon = None
     options = plan.get("routing", {})
+    if not isinstance(options, dict):
+        raise TypeError("expected a routing configuration")
     paired = "strategy" in options
     keys = (
         {"strategy", "loss_usd", "second_usd"}
@@ -399,7 +443,7 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
         raise ValueError("unsupported options for the selected routing policy")
     if options and router is None:
         raise ValueError("a routing plan needs --history")
-    if router and ledger.ws.key in router.tasks:
+    if router and task in router.tasks:
         raise ValueError("routing history contains this task")
     if router and options.get("first") and options["first"] not in {a["name"] for a in agents}:
         raise ValueError("starting agent must be in the approved plan")
@@ -426,14 +470,52 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
         if a.get("usd") is not None and money(a["usd"]) > a["reserve_usd"]:
             raise ValueError("fixed price exceeds agent reservation")
         if (
-            not a["name"].strip()
+            not isinstance(a["name"], str)
+            or not a["name"].strip()
+            or a.get("meter") not in (None, "codex")
+            or not isinstance(a.get("inherit", []), list)
+            or not all(
+                isinstance(env, str) and env and "=" not in env and "\0" not in env
+                for env in a.get("inherit", [])
+            )
+            or type(a.get("interval", 0.25)) not in (int, float)
+            or not math.isfinite(a.get("interval", 0.25))
+            or a.get("interval", 0.25) <= 0
             or type(a["limit"]) is not int
             or a["limit"] < 1
             or not 0 <= a["reserve_usd"] <= budget
             or not 0 < a["timeout"] <= 86400
-            or set(a.get("checks", [])) - set(ledger.ws.names)
+            or set(a.get("checks", [])) - set(names)
         ):
             raise ValueError("invalid agent limits or skills")
+    if plan.get("on_timeout", "stop") not in ("stop", "continue"):
+        raise ValueError("on_timeout must be stop or continue")
+    return agents, budget, options, paired, horizon
+
+
+def drive(
+    ledger,
+    plan,
+    *,
+    policy=None,
+    router=None,
+    experience=None,
+    method="adaptive",
+    search_budget=None,
+    coverage=False,
+):
+    """Alternate recovery and explicit, prepaid-in-the-plan agent calls.
+
+    Run IDs double as idempotency keys. Interrupted jobs require inspection.
+    Reservation accounting controls scheduling, not vendor billing.
+    """
+    begin = time.monotonic()
+    agents, budget, options, paired, horizon = validate_plan(
+        plan, ledger.ws.names, router=router, task=ledger.ws.key
+    )
+    if search_budget is None:
+        search_budget = plan.get("search_budget", 24)
+    coverage = coverage or plan.get("coverage", False)
     prefix = "drive-" + digest(plan)[:16] + "/"
     used = {a["name"]: 0 for a in agents}
     costs = {a["name"]: a["reserve_usd"] for a in agents}
@@ -448,8 +530,6 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
     first_seconds = None
     prior = {}
     timed_out = None
-    if plan.get("on_timeout", "stop") not in ("stop", "continue"):
-        raise ValueError("on_timeout must be stop or continue")
     for r in ledger.runs():
         if r["run"].startswith(prefix):
             if (
@@ -473,15 +553,24 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
     while True:
         result, out = recover(
             ledger,
-            budget=plan.get("search_budget", 24),
+            budget=search_budget,
+            method=method,
             reuse=True,
             policy=policy,
             experience=experience,
-            coverage=plan.get("coverage", False),
+            coverage=coverage,
             propagate=plan.get("propagate", False),
             compose=plan.get("compose", False),
         )
-        step = {"result": str(out), "status": result["status"]}
+        step = {
+            "result": str(out),
+            "status": result["status"],
+            "search": {
+                "attempts": result["attempts"],
+                "test_processes": result["cost"]["test_processes"],
+                "test_wall_seconds": result["cost"]["test_wall_seconds"],
+            },
+        }
         history.append(step)
         if not result["residual"] or result["status"] == "inconclusive":
             break
@@ -522,8 +611,12 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
         name = agent["name"]
         if used[name] >= limits[name] or reserved + costs[name] > budget + 1e-9:
             raise ValueError("agent action exceeds the authorized plan")
+        step["handoff"] = {}
         tree, task = resume_point(
-            ledger, out / "next.json", example_bytes=agent.get("example_bytes", 0)
+            ledger,
+            out / "next.json",
+            example_bytes=agent.get("example_bytes", 0),
+            charges=step["handoff"],
         )
         if choice:
             # The repeat estimator assumes a clean start for each draw.
@@ -546,7 +639,7 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
             interval=agent.get("interval", 0.25),
             meter=agent.get("meter"),
             feedback=agent.get("feedback", 0),
-            coverage=bool(agent.get("feedback") and plan.get("coverage")),
+            coverage=bool(agent.get("feedback") and coverage),
         )
         step["exit"] = outcome["exit"]
         if "feedback" in outcome:
@@ -559,6 +652,7 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
             first_seconds = outcome["elapsed"]
     return {
         "history": history,
+        "invocation": _invocation(history, ledger.runs(), begin),
         "reserved_usd": reserved,
         "calls": used,
         "solved": result["winner"] is not None or result["status"] == "already_passes",

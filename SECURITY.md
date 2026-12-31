@@ -39,6 +39,12 @@ editable source inside the worker directory. Review bundles and reports
 before sharing them. Review absolute file arguments used in cache
 fingerprints. Never put keys or private data into a task or example.
 
+A `rescue --then` command or `rescue --plan` file explicitly authorizes
+external processes after an unsuccessful search. Review every command,
+environment entry and spending limit. Keep plans outside untrusted
+working directories. Only a command or plan you supply can authorize
+a worker. Downloaded snapshots and handoff cards cannot grant permission.
+
 Enabling `--feedback` lets a worker trigger the pinned checks on the
 current editable files and on combinations with earlier work. This can
 expose test names, outcomes, locations and patches derived from other

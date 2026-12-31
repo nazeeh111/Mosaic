@@ -60,6 +60,63 @@ is still a reason to use a separate acceptance suite.
 For another language, partial files, a custom gate or detailed control,
 use the steps below.
 
+### Run a worker only if recovery misses
+
+```sh
+mosaic rescue first.patch second.patch --coverage --then my-agent '{task}'
+```
+
+Everything after `--then` belongs to the worker. Mosaic checks the
+inputs and tries recovery first. On a stable miss it replays the closest
+measured failure, starts your command at that version in a temporary
+checkout, and reruns recovery. Passing, unstable and inconclusive
+searches launch no worker. A nonzero worker exit still leaves its
+contributions available. Only the explicit worker can request model
+inference when using ordinary local tests.
+
+The shortcut allows one launch per command in this task. Its timeout
+is 900 seconds. Agent cost is unknown, even though there is no dollar
+reservation. The environment follows [worker rules](agents.md#wrap-a-command).
+`{task}` as a separate argument receives JSON. A worker can also read
+`MOSAIC_TASK`. A new command or plan can authorize new spending.
+No worker runs unless `--then` or `--plan` is supplied.
+
+To start without any earlier attempts, name the files the worker can
+change. The goal is to restore the committed tests.
+
+```sh
+mosaic rescue --path src/parser.py --path src/render.py --plan team.json
+```
+
+The [team plan](agents.md#drive-a-bounded-team) sets the commands,
+reservations, timeouts, optional environment variables and live
+feedback limits. Use `drive --history` for history-based routing.
+`--budget` overrides the plan's search budget per recovery round
+without authorizing additional workers. `--quick` and worker dispatch
+are separate modes because quick search can leave inputs ungraded.
+
+In JSON, `team.calls` and `team.reserved_usd` cover the plan, including
+earlier invocations. `team.invocation` covers only this call. It breaks
+test work into search, handoff reproduction and feedback, and reports
+worker elapsed time and any known fixed prices. Top-level `test_processes`
+includes discovery. `attempts` counts fresh program proposals across
+all rounds including feedback. `final_first_hit` refers to the last
+recovery round and can be zero when an earlier experiment found the
+repair. `cost` comes from that round's report. Worker waiting time and
+tests can overlap. Use top-level `seconds` for end-to-end elapsed time.
+
+The [handoff example](../examples/handoff.py) uses a scripted worker
+and a separate acceptance check. The worker receives a partial repair
+and returns its files to that state after trying a different edit.
+`cross_run_required` asks if all recorded edit IDs occur in one run's
+history, including its initial code. `after_handoff` separately removes
+edits already present in a worker's recorded starting version. Its
+`cover` lists one set of sources for the remaining edits, with a
+minimum-size flag. Missing coverage or an unrecognized starting version
+leaves this cover unknown. Imported patches without a recorded start
+remain possible sources. The attribution concerns where the code was observed.
+It cannot establish who first invented it.
+
 ### Recover uncommitted work
 
 Use this when an agent is already editing a repository and you have

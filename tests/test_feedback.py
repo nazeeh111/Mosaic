@@ -183,6 +183,15 @@ with data.open("w") as out, redirect_stdout(out):
         reply = json.loads(path.read_text())
         self.assertEqual(reply["prediction"]["contradicted"], ["x"])
         self.assertEqual(first["calls"], {"check": 1})
+        invoice = first["invocation"]
+        self.assertEqual(invoice["feedback_attempts"], reply["attempts"])
+        self.assertEqual(
+            invoice["test_processes"],
+            sum(
+                len(json.loads(t[0])["commands"])
+                for t in self.log.db.execute("SELECT record FROM evidence")
+            ),
+        )
         self.assertTrue(first["solved"])
         self.assertEqual(first["history"][0]["feedback"]["receipts"][0]["report"], reply["report"])
         folder = Path(first["history"][-1]["result"])
