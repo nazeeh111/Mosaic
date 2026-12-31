@@ -99,3 +99,101 @@ answers for the same 61 of 80. Binary reached 47. Pass reached 16.
 Tips reached 11. **All 357 record proposals used the paired fallback.**
 No benefit of independent splitting is established here. Public choices
 still require verification.
+
+## Results
+
+**61 of 80 failed pools recovered (76.25%).** Each of those programs
+matched the pinned function byte for byte. Each passed 48 public examples
+and 64 reserved examples twice. In 15 of the 61, no one worker's entire
+history supplied every selected edit. The other 40 draws had an existing
+answer and stay outside the recovery rate.
+
+With only a pass bit, the identical search recovered 16. Giving the
+planner agreement at each position raised this to 47. Keeping just the
+worker tips recovered 11. The strongest comparator used a purpose-built
+checker reporting a separate distance for every example. It solved the
+same 61, spent one fewer trial and took less time. The practical gain
+here is getting similar guidance from the failed assertion.
+
+| Method | Recovered | Missed | On first try | Multi-worker | Trials | Search evaluations | Wall s | CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Record | 61 | 19 | 22 | 15 | 357 | 1,887 | 348.73 | 7.44 |
+| Binary positions | 47 | 33 | 15 | 14 | 429 | 1,959 | 352.99 | 7.52 |
+| Pass bit | 16 | 64 | 0 | 0 | 598 | 2,128 | 260.52 | 6.02 |
+| Worker tips | 11 | 69 | 7 | 6 | 399 | 812 | 185.66 | 4.80 |
+| Whole unions | 20 | 60 | 0 | 2 | 587 | 2,117 | 235.71 | 5.58 |
+| Greedy | 44 | 36 | 5 | 10 | 461 | 1,991 | 226.81 | 5.35 |
+| Evolution | 25 | 55 | 8 | 5 | 540 | 2,070 | 224.39 | 5.44 |
+| Paired | 49 | 31 | 15 | 14 | 422 | 1,952 | 221.05 | 5.29 |
+| Adaptive | 49 | 31 | 15 | 14 | 422 | 1,952 | 236.27 | 5.62 |
+| Custom distance | 61 | 19 | 23 | 15 | 356 | 1,886 | 237.06 | 5.69 |
+
+Trials count new proposals on the 80 failed pools. Search evaluations
+count all programs actually requested over all 120 draws including
+bases and distinct inputs. Each policy pays for generation, its own
+search, reconstruction, and verification of every program it measured,
+including repeats when any policy selected that program or witness.
+The [verification file](results/records-grade.json.gz) binds those
+measurements to the public search. The shared physical runs took
+1,061.39 wall seconds and 22.62 CPU seconds for search, then 182.24
+wall seconds and 4.18 CPU seconds for verification by the host time
+utility. The host was heavily shared. These timings do not predict
+interactive latency on another system.
+
+Repeated draws matter. Counting only the first failed pool per distinct
+faulty source, record and custom distance each solved 49 of 66. The
+adaptive comparison solved 39. Against adaptive, record gained 13
+and lost one over all 80. No draw on `heapq` required recovery.
+On `statistics` record solved just 2 of 11 failed pools.
+
+## What was still possible?
+
+After grading, [enumerate](record_misses.py) every permitted selection of
+whole changed lines for all 19 record misses. Of the [7,264 combinations
+counted within pools](results/records-misses.json.gz), nine pools contained
+the exact answer. Each of the other ten lacked even a public pass. In
+six of those ten, search already visited a program matching the largest
+attainable number of positions. In four it missed that optimum too.
+
+| Module | Misses | Exact answer present | No public solution |
+| --- | ---: | ---: | ---: |
+| colorsys | 3 | 0 | 3 |
+| difflib | 3 | 3 | 0 |
+| ntpath | 4 | 2 | 2 |
+| statistics | 9 | 4 | 5 |
+
+Enumeration took a further 214.73 wall and 4.32 CPU seconds. Its results
+cannot change the nominations or justify any claim outside the recorded
+line alternatives. Neither the benchmark nor its verifier establishes
+performance on naturally occurring model failures.
+
+## Reproduction
+
+To check the published records without running submitted code, use
+Python 3.11 or later.
+
+```sh
+python3 -B -m bench.verify_records
+python3 -B -m bench.record_misses
+```
+
+For fresh execution use an unmodified CPython 3.14.7 installation and the
+[frozen code](https://github.com/nazeeh111/Mosaic/tree/ca3fd6f69b6ef23931baaa6de16fae4b923ca429).
+This executes the listed standard-library functions and their bounded
+operator substitutions. Review those inputs first. Choose a new folder.
+Save the public hash before grading. The driver checks completed rows
+and their code identity on resume.
+
+```sh
+python3 -B -m bench.record_study work/records
+python3 -B -m bench.record_study work/records --public work/records/records-search.json.gz
+```
+
+In the current checkout verify those two files with
+`python3 -B -m bench.verify_records --public work/records/records-search.json.gz --grade work/records/records-grade.json.gz`.
+Use `python3 -B -m bench.record_misses --run work/diagnostic.json.gz` to
+recompute the diagnostic against the published public choices. Timings
+and file digests can differ. The offline accounting checks masks, task
+coverage, pass decisions and the two records' linkage. It cannot prove
+the programs ran. The native grade regenerates each history, reconstructs
+lines and executes the checks independently of token-based edit extraction.

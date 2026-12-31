@@ -15,7 +15,7 @@ from .verify_fresh import RESULTS, read_gz
 PUBLIC = RESULTS / "records-search.json.gz"
 GRADE = RESULTS / "records-grade.json.gz"
 FROZEN = "5dc0d0a2101f047ffd10055b6e8a8312d6635544d121beaddb89e451c9f5c676"
-VERIFIED = None
+VERIFIED = "5c221a2b54a4df535e5316a39ef957ba5b2a14aae16ce6c43ce59cf73dd9331e"
 SITES = {
     "calendar": 5,
     "statistics": 10,
@@ -162,7 +162,7 @@ def recount(public, grade=None):
             shared.update(charge(item["cost"]))
     costs = defaultdict(Counter)
     results = defaultdict(Counter)
-    packages = defaultdict(Counter)
+    packages = defaultdict(Counter, {n: Counter() for n in SITES})
     votes = defaultdict(set)
     sources = set()
     total = Counter()
@@ -251,9 +251,9 @@ def main():
     args = p.parse_args()
     public = read_gz(args.public)
     grade = None if args.search_only else read_gz(args.grade)
-    if args.public == PUBLIC and FROZEN:
+    if args.public == PUBLIC:
         require(sha(public) == FROZEN, "published search changed")
-    if grade is not None and args.grade == GRADE and VERIFIED:
+    if grade is not None and args.grade == GRADE:
         require(sha(grade) == VERIFIED, "published grade changed")
     print("Public" if grade is None else "Verified", sha(public), sha(grade) if grade else "")
     summary = recount(public, grade)

@@ -159,6 +159,7 @@ mosaic challenge --git HEAD~1 HEAD --review
 
 | Question | Observed result | Limitation |
 | --- | --- | --- |
+| What if one test checks a whole record? | [Ten CPython modules](bench/RECORDS.md#results) gave 61/80 exact restorations with position differences, 16 with the verdict alone and 11 with final worker states. | Controlled faults and scripted workers. A custom checker tied at 61 and ran faster. Nine of the 19 misses were recoverable. |
 | Can Mosaic find a repair when every check starts red? | [Joint experiments](bench/INTERACTIONS.md#reserved-results) restored 35 of 40 programs versus 24 without sharing requirements and 33 with randomized questions. | Controlled library mutations. Giving the true test map solved 36 with fewer trials. Four lacked a necessary edit. |
 | Can checks be reused across different programs? | [Twelve-module trial](bench/ISOLATION.md#first-live-run-on-the-twelve-module-task) used 192 launches instead of 2,836 for the same patch. Import, recovery and audit took 233 seconds versus 2,855. | One controlled workload. Batching took 441 seconds and missed. Simple file copying also found the answer. |
 | What if replaying every commit is too expensive? | [Budgeted recovery](bench/QUICK.md#results) matched the same 13 repairs in 24 histories with 1,216 non-base program evaluations versus 5,997. | Controlled faults on library functions. All methods missed 11 histories. Only one quick recovery at 24 trials. |

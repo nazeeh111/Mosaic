@@ -14,6 +14,8 @@ Run the following commands in the repository root.
 python3 -B -m unittest discover -s tests -v
 python3 -B examples/quickstart.py
 python3 -B examples/handoff.py
+python3 -B -m bench.verify_records
+python3 -B -m bench.record_misses
 python3 -B -m bench.verify_interactions
 python3 -B -m bench.trace_study
 python3 -B -m bench.worktree_replay

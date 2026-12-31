@@ -20,7 +20,10 @@ eight of twelve fresh two-fault pools. Providing the true test map solved
 nine. Verify the recorded decisions with `python3 -B -m bench.verify_locating`.
 
 [A single failed equality](RECORDS.md) can still tell the search which
-parts of an output changed. The transfer design uses ten CPython functions.
+parts of an output changed. Across ten CPython functions, recovery restored
+61 of 80 failed pools exactly. A custom checker tied at lower cost.
+[Enumerating the misses](RECORDS.md#what-was-still-possible) showed that
+nine more had solutions among the recorded edits.
 
 [When all checks initially failed](INTERACTIONS.md#reserved-results),
 sharing requirements between checks restored 35 of 40 controlled
