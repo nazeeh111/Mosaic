@@ -88,3 +88,14 @@ This is controlled fault injection on real code. The workers have a
 limited vocabulary and part of the reference behavior. A public pass
 can still fail elsewhere. These draws cannot estimate the performance
 of model agents on issue trackers.
+
+## Public choices before the additional checks
+
+The [public choices](results/records-search.json.gz) have canonical hash
+`5dc0d0a2101f047ffd10055b6e8a8312d6635544d121beaddb89e451c9f5c676`.
+Forty draws included a passing input. The other 80 had 979 worker
+programs counted within pools. Record and custom distance nominated
+answers for the same 61 of 80. Binary reached 47. Pass reached 16.
+Tips reached 11. **All 357 record proposals used the paired fallback.**
+No benefit of independent splitting is established here. Public choices
+still require verification.
