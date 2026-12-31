@@ -54,13 +54,20 @@ def _check_scope(paths, start, pattern):
             )
 
 
-def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), previous=(), paths=()):
-    files = set(previous) | set(paths)
+def prepare(
+    repo, base, patches, branches, start, pattern, *, worktrees=(), previous=(), paths=(), only=()
+):
+    scope = set(only)
+    if scope:
+        _check_scope(scope, start, pattern)
+        if paths or (previous and set(previous) != scope):
+            raise ValueError("use the same --only paths throughout a task, without --path")
+    files = scope.copy() if scope else set(previous) | set(paths)
     data = []
     chains = []
     if not patches and not branches and not worktrees and not files:
         raise ValueError("supply at least one patch file, --branch REV or --worktree DIR")
-    views = [Worktree.inspect(p, base) for p in dict.fromkeys(worktrees)]
+    views = [Worktree.inspect(p, base, scope=scope) for p in dict.fromkeys(worktrees)]
     for view in views:
         files.update(view.paths())
     size = 0
@@ -71,13 +78,18 @@ def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), prev
         if size > MAX_TOTAL:
             raise ValueError("patch inputs exceed 256 MB")
         raw = file.read_bytes()
-        files.update(_paths(raw))
+        if not scope:
+            files.update(_paths(raw))
         data.append((file.name, raw))
     for ref in branches:
-        chain = branch_updates(repo, base, ref)
+        chain = branch_updates(repo, base, ref, scope or None)
+        if scope and not any(chain.values()):
+            raise ValueError(f"no selected changes on branch: {ref}")
         files.update(p for step in chain.values() for p in step)
         chains.append(chain)
     _check_scope(files, start, pattern)
+    if scope and scope != files:
+        raise ValueError("input escaped the selected file set")
     if not patches and not branches and not views:
         return sorted(files), []
     paths = sorted(files)
@@ -104,10 +116,10 @@ def prepare(repo, base, patches, branches, start, pattern, *, worktrees=(), prev
                 if retained > MAX_TOTAL:
                     raise ValueError("distinct rescue inputs exceed 256 MB")
                 distinct[key] = tree
-            snapshots.append((run, label, distinct[key], None))
+            snapshots.append(("selected-" + run if scope else run, label, distinct[key], None))
 
         for name, raw in data:
-            tree = ws.apply(raw)
+            tree = ws.apply(raw, only=bool(scope))
             if tree == ws.base:
                 raise ValueError(f"patch left the base unchanged: {name}")
             remember("patch-" + digest(raw), name, tree)
@@ -139,6 +151,7 @@ def rescue(
     worktrees=(),
     plan=None,
     paths=(),
+    only=(),
 ):
     if quick and plan is not None:
         raise ValueError("fully check attempts before dispatching a worker, omit --quick")
@@ -150,13 +163,14 @@ def rescue(
     root = Path(git(repo, "rev-parse", "--show-toplevel").decode().strip()).resolve()
     revision = resolve(root, base)
     previous = ()
+    goal = GOAL + " Evaluate only the selected files of each attempt on the base." if only else GOAL
     existing = (state / "mosaic.sqlite3").exists()
     if existing:
         with Ledger(state) as prior:
             if (
                 prior.ws.repo != root
                 or prior.ws.revision != revision
-                or prior.ws.spec.get("goal") != GOAL
+                or prior.ws.spec.get("goal") != goal
             ):
                 raise ValueError(
                     "different task in this ledger. Use --state with a fresh directory."
@@ -173,9 +187,10 @@ def rescue(
         worktrees=worktrees,
         previous=previous,
         paths=paths,
+        only=only,
     )
     discovery = time.monotonic()
-    task = discover(root, revision, paths, GOAL, start, pattern, timeout, runner=runner)
+    task = discover(root, revision, paths, goal, start, pattern, timeout, runner=runner)
     discovery_seconds = time.monotonic() - discovery
     if plan is not None:
         validate_plan(plan, task["probe"]["names"])
@@ -229,6 +244,8 @@ def rescue(
             "discovery_processes": 1,
             "seconds": time.monotonic() - begin,
         }
+        if only:
+            result["selected_paths_only"] = True
         if "after_handoff" in receipt:
             result["after_handoff"] = receipt["after_handoff"]
         if dispatch:
@@ -252,7 +269,10 @@ def rescue(
                         if r == run and label in ("staged", "working")
                     },
                 }
-                for run in dict.fromkeys("worktree-" + digest(str(p.resolve())) for p in worktrees)
+                for run in dict.fromkeys(
+                    ("selected-worktree-" if only else "worktree-") + digest(str(p.resolve()))
+                    for p in worktrees
+                )
             ]
         if report["winner"] is not None:
             result["patch"] = str(directory / "solution.patch")
@@ -275,6 +295,9 @@ def describe(row):
     lines = [
         f"{row['status'].capitalize()} · {row['checks']} checks · {row['snapshots']} snapshots · {row['attempts']} new trials"
     ]
+    if row.get("selected_paths_only"):
+        lines.append("Testing only the selected files from each attempt on the base.")
+        lines.extend("  " + path for path in row["paths"])
     if team := row.get("team"):
         cost = team["invocation"]
         price = "unpriced" if cost["agent_usd"] is None else f"${cost['agent_usd']:.4f}"

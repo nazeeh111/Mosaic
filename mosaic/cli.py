@@ -64,7 +64,15 @@ def parser():
     quick.add_argument(
         "--budget", type=int, help="new proposals per search (default 24 or plan value)"
     )
-    quick.add_argument(
+    scope = quick.add_mutually_exclusive_group()
+    scope.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="use only these literal source files from each attempt, keeping committed tests (repeatable)",
+    )
+    scope.add_argument(
         "--path",
         type=str,
         dest="paths",
@@ -682,6 +690,7 @@ def main(argv=None):
                 coverage=args.coverage,
                 worktrees=args.worktree,
                 paths=args.paths,
+                only=args.only,
                 plan=plan,
             )
             if args.json or not sys.stdout.isatty():

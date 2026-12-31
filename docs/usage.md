@@ -60,6 +60,35 @@ is still a reason to use a separate acceptance suite.
 For another language, partial files, a custom gate or detailed control,
 use the steps below.
 
+### Select files from mixed attempts
+
+An agent may have committed a useful edit alongside new tests, a
+reproduction script or unrelated fixes. To keep just the reviewed
+source files and run the original committed tests, use
+
+```sh
+mosaic rescue --base main --branch first ../second.patch --worktree ../third \
+  --only src/parser.py --only src/format.py
+```
+
+Each `--only` names a literal repository-relative file, including the
+directories leading to it. Use a separate `--state` from unrestricted
+trials. Every input patch must change a selected file. For renames and
+copies regenerate the patch with `git diff --no-renames`. Select both
+old and new paths when both sides matter. A branch may include commits
+that only change excluded files. Mosaic preserves those steps even when
+the selected files are unchanged. The index and working files stay put.
+
+The selected paths are also the editable scope of a follow-up worker.
+Use `--path` instead when you want to add files to automatic discovery.
+You cannot use either option to select a recognized test file.
+
+A selected input can behave differently from the original complete patch.
+All verdicts and novelty claims apply to those files over the committed
+base. See `selected_paths_only` in the JSON receipt and `selected-` run
+names in the evidence. The rest of the base, including tests and project
+configuration, must still be trusted.
+
 ### Run a worker only if recovery misses
 
 ```sh

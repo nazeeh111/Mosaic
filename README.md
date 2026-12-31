@@ -60,6 +60,14 @@ files, tries a repair, confirms it twice, and audits the evidence.
 mosaic rescue ../first.patch ../second.patch
 ```
 
+If a patch also changes tests, explicitly [select the source
+files](docs/usage.md#select-files-from-mixed-attempts). The original
+tests stay in place.
+
+```sh
+mosaic rescue first.patch second.patch --only src/parser.py
+```
+
 If agents left changes in Git worktrees, point Mosaic at their roots.
 It can recover a version still staged after a worker rewrote the file.
 

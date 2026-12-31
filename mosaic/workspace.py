@@ -452,8 +452,15 @@ class Workspace:
             )
             yield root
 
-    def apply(self, patch: bytes, *, scope=None, base=None):
-        """Use Git to decode the patch. Only editable files can be inputs or outputs."""
+    def apply(self, patch: bytes, *, scope=None, base=None, only=False):
+        """Decode with Git. Explicit selection filters before applying any hunk."""
+        if only and any(
+            line.startswith((b"rename from ", b"rename to ", b"copy from ", b"copy to "))
+            for line in patch.split(b"\n")
+        ):
+            raise ValueError("for file selection regenerate the patch with git diff --no-renames")
+        # The validated editable paths exclude wildcard and escape characters.
+        include = [f"--include={p}" for p in sorted(self.base)] if only else []
         start = self.base if base is None else validate_tree(base, self.base)
         if not patch:
             return start.copy()
@@ -463,6 +470,7 @@ class Workspace:
                 "apply",
                 "--no-index",
                 "--whitespace=nowarn",
+                *include,
                 "--numstat",
                 "-z",
                 "--apply",

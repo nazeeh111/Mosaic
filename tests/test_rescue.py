@@ -89,6 +89,77 @@ class Rescue(unittest.TestCase):
         self.assertEqual(got, code, err.getvalue() + out.getvalue()[:220])
         return err.getvalue() if code == 2 else json.loads(out.getvalue())
 
+    def test_select_sources_from_a_mixed_patch_branch_and_worktree(self):
+        # The supplied test must never be installed even when its entire
+        # directory exists in the base. Each source comes from a different input.
+        def write(name):
+            (self.repo / name).write_text(
+                "value = 1\n" + ("extra = 0\n" if name == "gamma.py" else "")
+            )
+
+        case = self.repo / "tests/test_contract.py"
+        original = case.read_bytes()
+        case.write_text("raise RuntimeError('replaced test')\n")
+        write("alpha.py")
+        mixed = self.root / "mixed.patch"
+        mixed.write_bytes(git(self.repo, "diff"))
+        self.assertIn("committed test", self.cmd(str(mixed), code=2))
+        (self.repo / "alpha.py").write_text("value = 0\n")
+        write("beta.py")
+        self.commit()
+        branch = resolve(self.repo, "HEAD")
+        git(self.repo, "switch", "-q", "--detach", self.revision)
+        self.assertEqual(case.read_bytes(), original)
+        case.write_text("raise RuntimeError('dirty test')\n")
+        write("gamma.py")
+        git(self.repo, "add", "--", "gamma.py", "tests/test_contract.py")
+        case.write_text("raise RuntimeError('second dirty test')\n")
+        inputs = [
+            str(mixed),
+            "--branch",
+            branch,
+            "--worktree",
+            str(self.repo),
+            "--only",
+            "alpha.py",
+            "--only",
+            "beta.py",
+            "--only",
+            "gamma.py",
+        ]
+        before = (case.read_bytes(), (self.repo / ".git/index").read_bytes())
+        result = self.cmd(*inputs)
+        self.assertTrue(result["selected_paths_only"] and result["new_over_failed_pool"])
+        self.assertIn("selected files", describe(result))
+        self.assertEqual(result["paths"], ["alpha.py", "beta.py", "gamma.py"])
+        self.assertIn("staged", result["worktrees"][0])
+        self.assertNotIn("working", result["worktrees"][0])
+        self.assertEqual(result["status"], "recovered")
+        self.assertNotIn(b"test_contract", Path(result["patch"]).read_bytes())
+        with Ledger(self.state) as log:
+            self.assertTrue(all(r["run"].startswith("selected-") for r in log.snapshots()))
+        self.assertEqual(self.cmd(*inputs)["added"], 0)
+        self.assertEqual(before, (case.read_bytes(), (self.repo / ".git/index").read_bytes()))
+        self.assertIn("different task", self.cmd(self.patches[0], code=2))
+
+    def test_file_selection_is_literal_and_cannot_include_tests_or_rename(self):
+        for forbidden in (
+            "*.py",
+            "alpha?.py",
+            "../beta.py",
+            "tests/test_contract.py",
+            "pytest.ini",
+        ):
+            with self.subTest(path=forbidden):
+                self.cmd(self.patches[0], "--only", forbidden, code=2)
+        self.assertIn("unchanged", self.cmd(self.patches[0], "--only", "beta.py", code=2))
+        source = self.root / "rename.patch"
+        source.write_text(
+            "diff --git a/alpha.py b/other.py\nsimilarity index 100%\nrename from alpha.py\nrename to other.py\n"
+        )
+        self.assertIn("--no-renames", self.cmd(str(source), "--only", "other.py", code=2))
+        self.assertFalse((self.state / "mosaic.sqlite3").exists())
+
     def test_rescue_never_starts_a_worker_after_a_repair(self):
         token = self.root / "unexpected"
         args = [

@@ -46,6 +46,12 @@ schema hash can still reveal information about the values and keys.
 Ordinary test diagnostics may contain raw test data. Use synthetic
 fixtures for sensitive inputs.
 
+`rescue --only` selects literal editable paths from mixed attempts.
+It does not validate the other files or establish that a full patch
+failed. A text patch must still be read and parsed by Git. Review any
+selected changes. Recognizing test paths by convention cannot prevent
+edits to code a test indirectly depends on.
+
 A `rescue --then` command or `rescue --plan` file explicitly authorizes
 external processes after an unsuccessful search. Review every command,
 environment entry and spending limit. Keep plans outside untrusted

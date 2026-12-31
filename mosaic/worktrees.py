@@ -87,9 +87,10 @@ class Worktree:
     chain: dict
     index: dict
     dirty: dict
+    scope: tuple = ()
 
     @classmethod
-    def inspect(cls, path, base):
+    def inspect(cls, path, base, *, scope=()):
         root = path.resolve()
         if Path(git(root, "rev-parse", "--show-toplevel").decode().rstrip("\n")).resolve() != root:
             raise ValueError("supply the top-level directory of the worktree")
@@ -101,8 +102,15 @@ class Worktree:
         if not index.is_file() or index.is_symlink():
             raise ValueError("worktree index is unavailable")
         tip = resolve(root, "HEAD")
-        chain = branch_updates(root, base, tip) if tip != base else {}
-        return cls(root, tip, chain, changes(root, tip), changes(root))
+        chain = branch_updates(root, base, tip, scope or None) if tip != base else {}
+        return cls(
+            root,
+            tip,
+            chain,
+            changes(root, tip, scope=scope),
+            changes(root, scope=scope),
+            tuple(scope),
+        )
 
     def paths(self):
         return (
@@ -122,8 +130,8 @@ class Worktree:
         dirty = read_tree(self.repo, self.dirty)
         if (
             resolve(self.repo, "HEAD") != self.tip
-            or changes(self.repo, self.tip) != self.index
-            or changes(self.repo) != self.dirty
+            or changes(self.repo, self.tip, scope=self.scope) != self.index
+            or changes(self.repo, scope=self.scope) != self.dirty
             or read_tree(self.repo, self.dirty) != dirty
         ):
             raise ValueError("worktree changed during capture, retry after the edits settle")
