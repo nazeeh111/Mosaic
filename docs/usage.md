@@ -445,7 +445,16 @@ Change the task `epoch` when any such input changes.
 
 ### Follow a change through a Python interface
 
-Use `mosaic recover --propagate --budget 12` or set `"propagate": true`
+For a new task, you can combine file selection and optional Python
+propagation. This [Django replay](../bench/SELECTED.md) uses the same
+file from three patches that also changed tests.
+
+```sh
+mosaic rescue a.patch b.patch c.patch --only django/forms/formsets.py --propagate
+```
+
+To add propagation after a miss, keep the ledger and run
+`mosaic recover --reuse --propagate --budget 12`. You can also set `"propagate": true`
 in a `drive` plan. Several operations use two distinct input versions. When
 a check has never passed, adaptive search can try a default observed on
 a called function in a matching forwarding wrapper. It can also replace a
@@ -463,6 +472,14 @@ A changed read of that field can prompt a trial without the overwrite.
 That last rule can use just one donor. These operations are hypotheses.
 Check the `keyword`, `lift` and `overwrite` decisions in the trace and
 inspect the resulting patch for behavior your tests did not cover.
+
+Two distinct failed versions can also share a literal keyword at the
+**same** call and disagree elsewhere. When they cover the contract
+between them with a gain in each direction, `repeat_keyword` can try
+that argument on a second call in the same function. Both assignments
+must call the same named function and write to the same destination.
+Mosaic keeps the original insertion and tests the new use. A keyword
+can be legal in both places and still be wrong in one.
 
 Inspect `propagated` in the report for the affected locations and source
 versions. The [Requests study](../bench/GUARDS.md) tests this case.

@@ -144,10 +144,11 @@ def validated(ledger, path):
         propagate="propagated" in report,
         compose="compositions" in report,
         composition_version=composition_version,
-        scoped=report.get("propagation_version") in (3, 4, 5, 6),
-        project=report.get("propagation_version") in (4, 5, 6),
-        align=report.get("propagation_version") in (5, 6),
-        hooks=report.get("propagation_version") == 6,
+        scoped=report.get("propagation_version") in (3, 4, 5, 6, 7),
+        project=report.get("propagation_version") in (4, 5, 6, 7),
+        align=report.get("propagation_version") in (5, 6, 7),
+        hooks=report.get("propagation_version") in (6, 7),
+        repeat_calls=report.get("propagation_version") == 7,
     )
     if "compositions" in report or "composition_version" in report:
         _require(
@@ -158,7 +159,7 @@ def validated(ledger, path):
         )
     if "propagated" in report or "propagation_version" in report:
         version = report.get("propagation_version", 1)
-        _require(type(version) is int and version in (1, 2, 3, 4, 5, 6), "propagation version")
+        _require(type(version) is int and version in (1, 2, 3, 4, 5, 6, 7), "propagation version")
         _require(
             _same(report.get("propagated"), {str(b): site for b, site in space.propagated.items()}),
             "propagation origins",
@@ -445,7 +446,7 @@ def validated(ledger, path):
             distance=distance,
             preferences=advice,
             isolate=ws.spec.get("isolate"),
-            partial_propagation=report.get("propagation_version") in (2, 3, 4, 5, 6),
+            partial_propagation=report.get("propagation_version") in (2, 3, 4, 5, 6, 7),
             coverage=recorded_coverage if "profiles" in report else None,
             eager_profiles=report.get("profile_plan", "eager") == "eager",
             paired_bounds=report.get("diagnosis", "v1") != "v1",

@@ -203,6 +203,10 @@ def alternatives(space, *, scoped=True):
         from .projection import alignments
 
         yield from alignments(space)
+    if space.repeat_calls:
+        from .projection import repeated_calls
+
+        yield from repeated_calls(space, modules, edits)
 
 
 def _explicit(space, mask, site):
@@ -244,6 +248,11 @@ def proposals(space, rows, incomplete, target, *, partial=True):
     for b, site in space.propagated.items():
         supporters = sorted(evidence.intersection(site["support"]))
         if len(supporters) < 2:
+            continue
+        if site["kind"] == "repeat_keyword":
+            from .projection import repeat_proposal
+
+            yield from repeat_proposal(space, b, site, rows, incomplete, supporters, target)
             continue
         if site["kind"] == "align":
             left, right = supporters

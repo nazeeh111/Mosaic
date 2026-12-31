@@ -19,6 +19,10 @@ show where combining independent experiments helped. With more proposals,
 eight of twelve fresh two-fault pools. Providing the true test map solved
 nine. Verify the recorded decisions with `python3 -B -m bench.verify_locating`.
 
+[Selecting source files from mixed patches](SELECTED.md) let an
+opt-in Python rule restore a known Django fix outside the eight possible
+combinations of three selected inputs. A simpler single-file rule tied it.
+
 [A single failed equality](RECORDS.md) can still tell the search which
 parts of an output changed. Across ten CPython functions, recovery restored
 61 of 80 failed pools exactly. A custom checker tied at lower cost.

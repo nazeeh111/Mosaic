@@ -68,6 +68,10 @@ tests stay in place.
 mosaic rescue first.patch second.patch --only src/parser.py
 ```
 
+When two failed versions agree on part of a Python change, try
+`--propagate`. It can [repeat an argument at a related call](bench/SELECTED.md)
+that no worker edited. Review that new use independently.
+
 If agents left changes in Git worktrees, point Mosaic at their roots.
 It can recover a version still staged after a worker rewrote the file.
 

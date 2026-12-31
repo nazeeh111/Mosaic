@@ -90,6 +90,11 @@ def parser():
         metavar="COMMAND",
         help="after a verified miss run this command once in a new checkout, then retry recovery",
     )
+    quick.add_argument(
+        "--propagate",
+        action="store_true",
+        help="try transferring a Python change to a related unedited site",
+    )
     policies = quick.add_mutually_exclusive_group()
     policies.add_argument(
         "--coverage",
@@ -691,6 +696,7 @@ def main(argv=None):
                 worktrees=args.worktree,
                 paths=args.paths,
                 only=args.only,
+                propagate=args.propagate,
                 plan=plan,
             )
             if args.json or not sys.stdout.isatty():

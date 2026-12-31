@@ -922,7 +922,7 @@ def recover(
         result["composition_version"] = 2
         result["compositions"] = {str(b): site for b, site in space.compositions.items()}
     if propagate:
-        result["propagation_version"] = 6
+        result["propagation_version"] = 7
         result["propagated"] = {str(b): site for b, site in space.propagated.items()}
     if experience is not None:
         result["experience"] = experience

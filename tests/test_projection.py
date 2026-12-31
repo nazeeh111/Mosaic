@@ -17,6 +17,69 @@ def score(space, values, n=3):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_contradictory_results_prompt_one_new_keyword_site(self):
+        plain = """def create(obj, records, warn):
+    obj.rows = build()
+    if warn:
+        obj.rows = build(records)
+    return obj.rows
+"""
+        a = plain.replace("build()", "build(mode='quiet')")
+        b = a.replace("if warn:", "if not warn:")
+        expected = a.replace("build(records)", "build(records, mode='quiet')")
+        base, *programs = table(plain, a, b)
+        s = Space(base, programs, propagate=True)
+        (bit,) = s.propagated
+        change = s.propagated[bit]
+        self.assertEqual((change["kind"], change["from"], change["to"]), ("repeat_keyword", 2, 4))
+        self.assertFalse(s.valid(bit))
+        self.assertFalse(Space(base, programs, propagate=True, repeat_calls=False).propagated)
+        r = score(s, {plain: 1, a: 3, b: 5, expected: 7})
+        self.assertEqual(r["trace"][-1]["decision"]["arm"], "repeat_keyword")
+        self.assertEqual(s.render(r["winner"])["p.py"], expected)
+        self.assertEqual(s.inputs(r["winner"]), s.originals[0])
+        from mosaic.propagation import proposals
+
+        one, two = s.originals
+        for rows, unknown in (
+            ({0: 1, one: 3, two: 3}, {}),
+            ({0: 1, one: 3, two: 5}, {one: 2}),
+            ({0: 1, one: 3, two: 5}, {two: 2}),
+            ({0: 3, one: 3, two: 5}, {}),
+        ):
+            self.assertFalse(list(proposals(s, rows, unknown, 7)))
+
+    def test_keyword_repetition_respects_the_destination_and_scope(self):
+        def sites(later, source="env.make()", keyword="dry=True"):
+            text = (
+                "def run(env, data):\n    δ = 0\n    env.δ = "
+                + source
+                + "\n"
+                + later
+                + "\n    return env.δ\n"
+            )
+            one = text.replace(source, source[:-1] + keyword + ")", 1)
+            two = one.replace("δ = 0", "δ = 1")
+            base, *inputs = table(text, one, two)
+            return Space(base, inputs, propagate=True)
+
+        for later in (
+            "    other.δ = env.make(data)",
+            "    env.x = env.make(data)",
+            "    env.δ = other.make(data)",
+            "    env.δ = env.make(data, dry=False)",
+            "    env.δ = env.make(**data)",
+            "    env.δ = env.make(x for x in data)",
+            "    def inner():\n        env.δ = env.make(data)",
+            "    env.δ = env.make(data)\n    env.δ = env.make(42)",
+        ):
+            self.assertFalse(sites(later).propagated, later)
+        later = "    env.δ = env.make(data,)"
+        self.assertFalse(sites(later, keyword="dry=run()").propagated)
+        s = sites(later)
+        (bit,) = s.propagated
+        self.assertIn("env.make(data,dry=True)", s.render(s.close(bit))["p.py"])
+
     def test_keyword_only_on_complementary_sites(self):
         plain = """def render(raw):
     return show(raw)

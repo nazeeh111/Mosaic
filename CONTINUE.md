@@ -19,6 +19,7 @@ python3 -B -m bench.record_misses
 python3 -B -m bench.verify_interactions
 python3 -B -m bench.trace_study
 python3 -B -m bench.worktree_replay
+python3 -B -m bench.selected_replay
 python3 -B examples/lineage.py --keep lineage-trial
 python3 -B -m bench.verify_experience --summary
 python3 -B bench/check_guards.py

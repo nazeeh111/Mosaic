@@ -152,6 +152,7 @@ def rescue(
     plan=None,
     paths=(),
     only=(),
+    propagate=False,
 ):
     if quick and plan is not None:
         raise ValueError("fully check attempts before dispatching a worker, omit --quick")
@@ -194,6 +195,8 @@ def rescue(
     discovery_seconds = time.monotonic() - discovery
     if plan is not None:
         validate_plan(plan, task["probe"]["names"])
+        if propagate:
+            plan = {**plan, "propagate": True}
     kwargs = {} if existing else {"repo": root, "spec": task, "revision": revision}
     with Ledger(state, **kwargs) as ledger:
         if ledger.ws.repo != root or ledger.ws.revision != revision or ledger.ws.spec != task:
@@ -219,6 +222,7 @@ def rescue(
                 reuse=True,
                 repeat=2,
                 coverage=coverage,
+                propagate=propagate,
             )
         captured = len(ledger.snapshots())
         path = directory / "report.json"

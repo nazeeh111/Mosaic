@@ -298,6 +298,7 @@ class Space:
         project=True,
         align=True,
         hooks=True,
+        repeat_calls=True,
     ):
         self.base = base
         self.required = requires or {}
@@ -378,6 +379,7 @@ class Space:
         self.project = project and scoped and propagate and expand
         self.align = self.project and align
         self.hooks = self.align and hooks
+        self.repeat_calls = self.hooks and repeat_calls
         self.propagated = {}
         if propagate and expand:
             from .propagation import alternatives as extensions

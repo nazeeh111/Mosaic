@@ -138,6 +138,13 @@ negative changes in paired trials and keep cross-task training optional.
 These are design influences. The measurements here use different tasks
 and do not establish a performance comparison with those systems.
 
+[Refazer](https://www.microsoft.com/en-us/research/publication/learning-syntactic-program-transformations-examples/)
+learns transformations from examples, including repeated edits inside
+a project. Our [Django trial](../bench/SELECTED.md) asks whether two
+versions with conflicting results can motivate an additional use of a
+shared edit. A same-callee control succeeded without that conflict.
+This leaves the value of the additional evidence open.
+
 ## Borrowing tools from other fields
 
 * **Diagnostic reasoning.** [Minimal hitting set enumeration](https://arxiv.org/abs/1601.02939)

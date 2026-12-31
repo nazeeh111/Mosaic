@@ -104,17 +104,15 @@ def receipt(ws, before, after, answer, grades):
     }
 
 
-def replay(folder):
-    from mosaic.rescue import rescue
-    from mosaic.workspace import Workspace, git, resolve
+def base_project(folder):
+    """Pin the same five public assertions for either intake route."""
+    from mosaic.workspace import git
 
-    from .fresh_gate import checkout, methods, outcome
     from .fresh_pool import DATA, HERE, TASKS, configure, load
     from .sources import prepare, unpack
 
     folder = folder.resolve()
     repo = folder / "repo"
-    state = folder / "state"
     public = read_gz(RESULTS / "fresh-search.json.gz")[CASE]
     prepare(configure(), CASE)
     pool, base, inputs = load(CASE)
@@ -149,6 +147,18 @@ class Product(unittest.TestCase):
         "-qm",
         TASKS[CASE]["base"],
     )
+    return repo, source, base, inputs
+
+
+def replay(folder):
+    from mosaic.rescue import rescue
+    from mosaic.workspace import Workspace, git, resolve
+
+    from .fresh_gate import checkout, methods, outcome
+
+    folder = folder.resolve()
+    state = folder / "state"
+    repo, source, base, inputs = base_project(folder)
     workers = []
     for j, tree in enumerate(inputs.values()):
         w = folder / f"agent-{j}"

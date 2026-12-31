@@ -171,6 +171,112 @@ def _keyword(text, edit):
     return None
 
 
+def repeated_calls(space, modules, edits):
+    """Two writes to the same destination inside one function, using the same callee."""
+    from .edits import Edit
+    from .propagation import _span
+
+    def named(expr):
+        return isinstance(expr, ast.Name) or (
+            isinstance(expr, ast.Attribute) and isinstance(expr.value, ast.Name)
+        )
+
+    def calls(owner):
+        stack = list(owner.body)
+        while stack:
+            node = stack.pop()
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                continue
+            if (
+                isinstance(node, ast.Assign)
+                and len(node.targets) == 1
+                and isinstance(node.value, ast.Call)
+                and named(node.targets[0])
+                and named(node.value.func)
+                and node.value.lineno == node.value.end_lineno
+            ):
+                yield (ast.dump(node.targets[0]), ast.dump(node.value.func)), node.value
+            stack.extend(ast.iter_child_nodes(node))
+
+    for path, module in modules.items():
+        source = space.base[path]
+        offers = {}
+        local = [(b, e) for b, e in edits if e.path == path]
+        for b, e in local:
+            key = _keyword(source, e)
+            if not key or "\n" in e.text or "\r" in e.text:
+                continue
+            support = sorted({m for m in space.originals if m & b})
+            if len(support) < 2:
+                continue
+            value = e.text.strip().strip(",").strip()
+            code = "f(" + value + ")"
+            node = _parse(code).body[0].value.keywords[0]
+            if ast.get_source_segment(code, node) == value:
+                offers.setdefault(e.start, []).append((b, support, key[2], value))
+        if not offers:
+            continue
+        # Avoid rescanning the entire source for every unrelated repeated call.
+        ends = [m.end() for m in re.finditer(r"\r\n?|\n", source)]
+        lines = {1 + bisect_right(ends, start) for start in offers}
+        for fn in ast.walk(module):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            groups = defaultdict(list)
+            for key, call in calls(fn):
+                groups[key].append(call)
+            for group in groups.values():
+                if len(group) != 2:
+                    continue
+                for src, dst in itertools.permutations(group):
+                    if src.end_lineno not in lines:
+                        continue
+                    at = _span(source, src)[1] - 1
+                    if at not in offers or any(k.arg is None for k in src.keywords):
+                        continue
+                    left, end = _span(source, dst)
+                    if any(left <= e.start < end or e.start < left < e.end for _, e in local):
+                        continue
+                    if any(isinstance(a, (ast.Starred, ast.GeneratorExp)) for a in dst.args):
+                        continue
+                    insert = end - 1
+                    comma = bool(dst.args or dst.keywords) and not source[
+                        left:insert
+                    ].rstrip().endswith(",")
+                    for b, support, keyword, value in offers[at]:
+                        if any(k.arg in (None, keyword) for k in [*src.keywords, *dst.keywords]):
+                            continue
+                        yield (
+                            Edit(path, insert, insert, (", " if comma else "") + value),
+                            {
+                                "kind": "repeat_keyword",
+                                "path": path,
+                                "from": src.lineno,
+                                "to": dst.lineno,
+                                "keyword": keyword,
+                                "support": support,
+                                "provider": b,
+                            },
+                        )
+
+
+def repeat_proposal(space, bit, site, rows, unknown, supporters, target):
+    """The same keyword survived in two versions with opposite gains."""
+    mask = site["provider"] | bit
+    if not space.valid(mask) or not space.parses(mask):
+        return
+    for a, b in itertools.islice(itertools.combinations(supporters, 2), 4096):
+        x, y = rows[a] & ~unknown.get(a, 0), rows[b] & ~unknown.get(b, 0)
+        left = x & ~(rows[b] | unknown.get(b, 0) | rows[0])
+        right = y & ~(rows[a] | unknown.get(a, 0) | rows[0])
+        if left and right and (x | y) == target:
+            yield (
+                mask,
+                {"arm": "repeat_keyword", "edit": bit, "sources": [a, b], "gains": [left, right]},
+            )
+            return
+
+
 def _overwrites(space, mask):
     # A diff can insert just "obj." before an unchanged field name.
     # Find the later read in the rendered tree, not the fragment text.
