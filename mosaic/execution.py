@@ -240,8 +240,8 @@ def evaluate(
                 and cmd[3:4] in (["{unittest}"], ["{pytest}"])
                 and not ws.spec["probe"].get("distance")
             )
-            env = {"MOSAIC_ASSERTIONS": "1"} if compare else None
-            info = _checked(ws, fingerprint, root, cmd, env=env)
+            options = {"env": {"MOSAIC_ASSERTIONS": "1"}} if compare else {}
+            info = _checked(ws, fingerprint, root, cmd, **options)
             info["check"] = name
             if name in isolated:
                 info["scope"] = key
