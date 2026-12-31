@@ -149,3 +149,66 @@ python3 -B -m bench.interaction_study grade work/check --public work/choices.jso
 From the current checkout, pass both files to `bench.verify_interactions`
 with `--public` and `--grade`. Wall times, CPU times and file digests
 including timing will vary. Compare decisions and verdicts.
+
+## What if a check stops early?
+
+An ordinary check might fail before it calls the second function.
+That makes the assignment inferred from the base incomplete. The
+[follow-up](trace_study.py) reused the **same 40 arrangements and
+known grades** after developing the strategy on earlier cases. It asks
+whether traces can supply the information given to the mapped control.
+
+For each named check, run all 48 public examples within one component.
+Either evaluate every component in the check, or return at the first
+component with any failure. The verdict is identical. In the second
+case the next failing program can expose a component absent from the
+original trace. Keep every ordinary execution, including repeats
+instrumented by the [unittest tracer](../mosaic/unittest_probe.py),
+and count every component visited.
+
+Each search observes the base and two inputs. Allow eight new programs
+and up to four additional profiles in this fixture. Give the untraced
+method 12 new programs. One ablation permits only the base profile
+and keeps the same eight-proposal limit. Unused profiles do not increase
+the proposal limit. These are in-process measurements, excluding source
+preparation, patch reduction, final CLI confirmations and reserved grading.
+
+| Execution and planner | Recovered / 40 | Misses | Ordinary programs | Profiles | Component evaluations | Wall / CPU s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Run every component and trace | 36 | 4 | 268 | 40 | 5,112 | 164.42 / 3.79 |
+| Stop early and trace again | 36 | 4 | 234 | 84 | 4,104 | 207.43 / 4.12 |
+| Stop early and trace only the base | 12 | 28 | 368 | 40 | 4,896 | 229.38 / 4.50 |
+| Stop early without tracing | 0 | 40 | 600 | 0 | 7,055 | 292.15 / 5.62 |
+
+All 36 solutions matched the earlier verified original trees, including
+triple 400008. Tracing just the base recovered only the 12 local cases.
+All strategies missed every case with an unavailable edit. The untraced
+method previously reached 35 after allowing up to 24 proposals. The
+zero here is a small-budget result. Stopping early reduced component
+executions but increased the number of expensive trace passes. CPU and
+elapsed time are reported separately because of heavy host contention.
+
+Each group here has disjoint source files. A real program can share
+helpers, hide effects during imports, or use code in another process.
+The test that [reproduces a two-step failure](../tests/test_trace_map.py)
+also uses a single module and real CLI executions with unittest and
+pytest. It provides a functional check, not independent field evidence.
+
+The first run stopped when the benchmark's source allowlist omitted
+the unchanged function in the first missing-edit trial. We amended
+the allowlist to include pinned base files, retained the twelve completed
+local trials and continued. A host interruption after the eleventh pair
+also used saved trials. The [record](results/trace-study.json.gz)
+preserves all 160 final decisions. A fresh replay matched every program
+digest, verdict, choice, profile count and component count. The verifier
+checks the order of
+observations, budgets, consistent verdicts and exact matches to earlier
+reserved grades. It cannot establish the cause of a failure.
+
+```sh
+python3 -B -m bench.trace_study
+```
+
+To execute the trials, prepare the same source cache as above and
+run `python3 -B -m bench.trace_study --replay work/traces` from the
+current checkout. Use a new directory for an independent run.

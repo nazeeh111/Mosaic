@@ -7,6 +7,26 @@ from bench import verify_interactions as study
 
 
 class Comparison(unittest.TestCase):
+    def test_first_failing_component_trace_replay(self):
+        from bench import trace_study as traces
+
+        data = study.read_gz(traces.OUT)
+        self.assertEqual(study.sha(data), traces.SEAL)
+        results = traces.review(data)
+        for name, wins, calls in (
+            ("full", 36, 308),
+            ("short", 36, 318),
+            ("base-only", 12, 408),
+            ("blind", 0, 600),
+        ):
+            self.assertEqual((results[name]["accepted"], results[name]["runs"]), (wins, calls))
+        trial = data["triples-400008"]["short"]
+        self.assertTrue(trial["winner"])
+        profile = next(e for e in trial["events"] if e[1] == "profile")
+        profile[0] = "f" * 64
+        with self.assertRaisesRegex(ValueError, "profile"):
+            traces.review(data)
+
     def test_cumulative_charges_and_counterexamples(self):
         public = study.read_gz(study.SEARCH)
         grade = study.read_gz(study.GRADE)

@@ -24,6 +24,8 @@ sharing requirements between checks restored 35 of 40 controlled
 programs. Disabling this step restored 24. Supplying the true file
 assignment restored 36 with fewer trials. Four cases lacked a needed
 edit, and the automatic method missed one further case.
+[Tracing the next failing program](INTERACTIONS.md#what-if-a-check-stops-early)
+subsequently recovered all 36 attainable programs on those same tasks.
 
 [A 216-commit integration trial](HISTORY.md) found an interruption bug.
 After the fix, eight proposals followed by sixteen yielded the same patch

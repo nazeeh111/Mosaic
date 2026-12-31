@@ -263,6 +263,14 @@ and active learning. The empirical question is how much of a failing
 program they can reconstruct together within a test budget. Coverage
 alone cannot answer it. No priority claim is intended.
 
+The [comparison of fault localization methods](https://arxiv.org/abs/1803.09939)
+evaluates several sources of location evidence and their cost. In
+Mosaic the question is whether paying for one more trace can reveal
+an edit that a failing assertion never reached. [Revisiting failures](../bench/INTERACTIONS.md#what-if-a-check-stops-early)
+helped on a controlled panel, with profiling overhead included. A
+location visited during a test is a search hint. A change there can
+still be irrelevant to the failure.
+
 ## Limits on interpretation
 
 Public benchmarks are exposed. OpenAI's [analysis of SWE-bench Verified](https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/)
