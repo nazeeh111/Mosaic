@@ -335,6 +335,13 @@ def validated(ledger, path):
         check(row, row["tree"])
         _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
     profiles = {}
+    if "map_version" in report:
+        _require(
+            _same(report["map_version"], 1)
+            and "profiles" in report
+            and report.get("profile_plan") == "on-demand-v3",
+            "trace map version",
+        )
     if "profiles" in report:
         _require(
             report.get("profile_plan", "eager")
@@ -344,7 +351,12 @@ def validated(ledger, path):
         eligible = {
             r["tree"]: r["passed"]
             for r in trace
-            if r["role"] in ("base", "input") and r["passed"] is not None and not r.get("unknown")
+            if (
+                r["role"] in ("base", "input")
+                or ("map_version" in report and r["role"] in ("retained", "search"))
+            )
+            and r["passed"] is not None
+            and not r.get("unknown")
         }
         for key, entry in report["profiles"].items():
             _require(key in eligible, "profile source")
@@ -412,6 +424,7 @@ def validated(ledger, path):
             separation_version=version,
             interactions="interaction_version" in report,
             compact=report.get("interaction_version") == 2,
+            map_tests="map_version" in report,
             seed=report["seed"],
             policy=report["policy_order"],
             reduce=report["reduce"],

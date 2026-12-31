@@ -545,6 +545,7 @@ def drive(ledger, plan, *, policy=None, router=None, experience=None):
             interval=agent.get("interval", 0.25),
             meter=agent.get("meter"),
             feedback=agent.get("feedback", 0),
+            coverage=bool(agent.get("feedback") and plan.get("coverage")),
         )
         step["exit"] = outcome["exit"]
         if "feedback" in outcome:

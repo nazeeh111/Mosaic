@@ -394,11 +394,14 @@ def capture(
     limit=128,
     meter=None,
     feedback=0,
+    coverage=False,
 ):
     """Sample changes and preserve the terminal state even on nonzero exit."""
     from . import feedback as live
 
     live.limit(feedback)
+    if coverage and (not feedback or "probe" not in ledger.ws.spec):
+        raise ValueError("live coverage requires feedback and a compatible batch probe")
     if not argv or timeout <= 0 or interval <= 0 or limit < 1:
         raise ValueError("agent argv, positive timeout, interval and capture limit required")
     ws = ledger.ws
@@ -526,6 +529,7 @@ def capture(
                 prompt["feedback"] = {
                     "limit": feedback,
                     "trials": live.TRIALS,
+                    **({"max_profiles": 4} if coverage else {}),
                     "timeout": timeout,
                     "instruction": "Use mosaic probe LABEL before a rewrite to test the edit and try combinations. A suggested patch is relative to the probed files.",
                 }
@@ -538,7 +542,7 @@ def capture(
             )
             args = [env["MOSAIC_TASK"] if a == "{task}" else a for a in argv]
             if feedback:
-                lab = live.Lab(ledger, events, feedback)
+                lab = live.Lab(ledger, events, feedback, coverage=coverage)
             try:
                 result = execute(
                     root,

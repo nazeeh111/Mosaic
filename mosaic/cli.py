@@ -61,7 +61,13 @@ def parser():
     quick.add_argument("--pattern")
     quick.add_argument("--timeout", type=float, default=60)
     quick.add_argument("--budget", type=int, default=24)
-    quick.add_argument(
+    policies = quick.add_mutually_exclusive_group()
+    policies.add_argument(
+        "--coverage",
+        action="store_true",
+        help="trace which checks visit which edits before choosing experiments",
+    )
+    policies.add_argument(
         "--quick",
         action="store_true",
         help="count submitted programs against the budget instead of testing every one up front",
@@ -144,6 +150,11 @@ def parser():
     run.add_argument("--timeout", type=float, default=900)
     run.add_argument("--interval", type=float, default=0.25)
     run.add_argument("--from-next", type=Path)
+    run.add_argument(
+        "--coverage",
+        action="store_true",
+        help="allow up to four profiles per live feedback request",
+    )
     run.add_argument(
         "--feedback",
         type=int,
@@ -423,6 +434,7 @@ def dispatch(args, ledger):
             agent=args.agent,
             inherit=args.inherit,
             feedback=args.feedback,
+            coverage=args.coverage,
         )
         emit(outcome)
         return 0 if outcome["exit"] == 0 else 1
@@ -617,6 +629,7 @@ def main(argv=None):
                 timeout=args.timeout,
                 budget=args.budget,
                 quick=args.quick,
+                coverage=args.coverage,
                 worktrees=args.worktree,
             )
             if args.json or not sys.stdout.isatty():

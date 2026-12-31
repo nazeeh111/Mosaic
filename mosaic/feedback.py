@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import os
 import re
+import sqlite3
+import subprocess
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -126,7 +128,26 @@ def _comparisons(report, space):
     return changes
 
 
-def experiment(state, tree):
+def _revealed(report, space):
+    """A newly visited region is a lead. Its lines belong to the pinned base."""
+    result = []
+    for row in report["trace"]:
+        for mask, test, group in row["decision"].get("revealed", []):
+            edit = space.items[group & -group]
+            result.append(
+                {
+                    "tree": digest(space.render(mask)),
+                    "check": report["names"][test.bit_length() - 1],
+                    "path": edit.path,
+                    "base_edit_line": (space.base[edit.path] or "").count("\n", 0, edit.start) + 1,
+                }
+            )
+            if len(result) == 4:
+                return result
+    return result
+
+
+def experiment(state, tree, *, coverage=False):
     """Use the same audited recovery process as a completed run, on a restricted panel."""
     from .audit import validated
     from .engine import recover
@@ -134,7 +155,13 @@ def experiment(state, tree):
 
     with Ledger(state) as log:
         report, out = recover(
-            log, budget=TRIALS, method="intervene", reuse=True, reduce=False, probe_tree=tree
+            log,
+            budget=TRIALS,
+            method="intervene",
+            reuse=True,
+            reduce=False,
+            probe_tree=tree,
+            coverage=coverage,
         )
         _, _, space, _ = validated(log, out / "report.json")
         names = report["names"]
@@ -149,6 +176,10 @@ def experiment(state, tree):
             "test_wall_seconds": report["cost"]["test_wall_seconds"],
             "unmeasured_history": report["cost"]["unmeasured_history"],
         }
+        if coverage:
+            reply["profiles"] = report["cost"]["profiles"]
+            reply["profile_errors"] = report["cost"]["profile_errors"]
+            reply["new_regions"] = _revealed(report, space)
         if (
             not current
             or current["passed"] is None
@@ -197,11 +228,12 @@ def experiment(state, tree):
 class Lab:
     """Serialize tests off the worker polling thread. Bound unique requests per run."""
 
-    def __init__(self, ledger, events, budget):
+    def __init__(self, ledger, events, budget, *, coverage=False):
         self.ledger = ledger
         self.events = events
         self.start = events.stat()
         self.budget = limit(budget)
+        self.coverage = coverage
         self.fingerprint = ledger.ws.fingerprint()
         self.jobs = {}
         self.tokens = set()
@@ -257,7 +289,9 @@ class Lab:
             return
         duplicate = tree in self.jobs
         if not duplicate:
-            self.jobs[tree] = self.pool.submit(experiment, self.ledger.state, tree)
+            self.jobs[tree] = self.pool.submit(
+                experiment, self.ledger.state, tree, coverage=self.coverage
+            )
         self.pending.append((tree, token, predicted, duplicate))
 
     def deliver(self, *, closing=False):
@@ -277,7 +311,13 @@ class Lab:
                 try:
                     reply, patch = job.result()
                     self.ledger.ws.require_fingerprint(self.fingerprint)
-                except (OSError, ValueError, RuntimeError):
+                except (
+                    OSError,
+                    ValueError,
+                    RuntimeError,
+                    sqlite3.Error,
+                    subprocess.TimeoutExpired,
+                ):
                     record["cost_incomplete"] = True
                     reply = {"tree": tree, "status": "inconclusive"}
                     patch = None
@@ -299,6 +339,8 @@ class Lab:
                         "report",
                         "status",
                         "prediction",
+                        "profiles",
+                        "profile_errors",
                         "test_processes",
                         "test_wall_seconds",
                     )

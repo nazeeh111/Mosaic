@@ -349,7 +349,24 @@ in your independent gate.
 
 ### Use test coverage to choose edits
 
-When an attempt fixes some behaviors and breaks others, try
+A test that stops on the first error may reveal its next dependency
+only after you fix the first one. Add `--coverage` to watch which
+editable functions each test visits.
+
+```sh
+mosaic rescue --coverage --worktree ../first --worktree ../second
+```
+
+If none of the inputs improves on the base, Mosaic can trace the
+starting program. It tries changes in different regions at once.
+When a trial fails and part of the program remains unseen, it can
+trace that trial too. [This phase](algorithm.md#when-a-failing-test-reaches-new-code)
+uses at most four profiles. Each profile is a separate execution
+and can be slower than an ordinary test. The regular transfer search
+below can request additional profiles. Choose either coverage or
+`--quick` in `rescue`. Quick search can skip initial verdicts.
+
+For a task already in the ledger, use
 
 ```sh
 mosaic recover --coverage --budget 8

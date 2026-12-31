@@ -12,16 +12,21 @@ from .separation import hypotheses
 
 
 def regions(space, path, group):
-    """Split an existing Python file only when every edit lies inside one function."""
+    return [g for g, _, _ in boundaries(space, path, group)]
+
+
+def boundaries(space, path, group):
+    """Split only when every edit has one enclosing function. Keep line ranges for traces."""
     text = space.base[path]
+    fallback = [(group, 1, None)]
     if not text or not path.endswith(".py") or len(text) > 131072 or group.bit_count() < 2:
-        return [group]
+        return fallback
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", SyntaxWarning)
             module = ast.parse(text)
     except (SyntaxError, ValueError, RecursionError, OverflowError):
-        return [group]
+        return fallback
     lines = [0, *(m.end() for m in re.finditer(r"\r\n?|\n", text)), len(text)]
     # Top-level functions and ordinary methods are disjoint. Nested
     # functions remain with the enclosing one.
@@ -29,21 +34,23 @@ def regions(space, path, group):
     for stmt in module.body:
         for node in stmt.body if isinstance(stmt, ast.ClassDef) else [stmt]:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                functions.append((lines[node.lineno - 1], lines[node.end_lineno]))
+                functions.append(
+                    (lines[node.lineno - 1], lines[node.end_lineno], node.lineno, node.end_lineno)
+                )
     if not 2 <= len(functions) <= 256:
-        return [group]
+        return fallback
     parts = {}
     for b in bits(group):
         e = space.items[b]
         if e.file:
-            return [group]
-        for start, end in functions:
+            return fallback
+        for start, end, first, last in functions:
             if start <= e.start < end and e.end <= end:
-                parts[start] = parts.get(start, 0) | b
+                parts[first, last] = parts.get((first, last), 0) | b
                 break
         else:
-            return [group]
-    return list(parts.values())
+            return fallback
+    return [(part, first, last) for (first, last), part in parts.items()]
 
 
 def order(space, group, votes):

@@ -79,6 +79,10 @@ intermediate commits, including ones the agent undid.
 mosaic rescue --base main --branch attempt-a --branch attempt-b --runner pytest
 ```
 
+When every attempt fails the same checks, add
+[`--coverage`](docs/usage.md#use-test-coverage-to-choose-edits).
+Mosaic can see a test reach new code even when it still fails.
+
 Long history or slow suite? Add `--quick --budget 64`. Mosaic can try
 repairs before checking every submitted version. It records how many
 remain ungraded. See [how to verify them later](docs/usage.md#try-a-repair-before-testing-every-snapshot).

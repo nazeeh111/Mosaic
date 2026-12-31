@@ -97,6 +97,16 @@ reuse a discovered solution after a failed worker, run
 mosaic recover --reuse --budget 0
 ```
 
+With the built-in Python runners, `mosaic run --feedback 2 --coverage`
+also allows up to four instrumented checks of the suite per fresh probe.
+For a team, combine `"coverage": true` on the plan with a feedback budget
+on the agent. A short-circuiting test may enter a new function and still
+fail. `new_regions` lists up to four of these observations with the
+check, program digest, source path and a representative edit line in
+the **base**. These locations suggest what to inspect. They do not prove
+an edit caused a change. The optional profiles count toward worker test
+processes and time. A repeated probe of the same tree reuses the result.
+
 The supervisor takes a checkpoint and tests editable files over the
 pinned commit in a separate checkout. It runs only the configured checks.
 Each fresh request allows a base measurement, the current snapshot,

@@ -110,6 +110,7 @@ def solve(
     separation_version=3,
     interactions=None,
     compact=False,
+    map_tests=False,
     input_masks=None,
 ):
     """The budget counts new proposals. Quick search includes history in this budget.
@@ -310,7 +311,24 @@ def solve(
                 return None
             return coverage(space.render(mask), rows[mask])
 
-        if eager_profiles:
+        if map_tests and not any(v & ~unknown.get(m, 0) & ~rows[0] for m, v in rows.items()):
+            from .trace_map import experiments as mapped
+
+            for mask, why in mapped(space, rows, unknown, seen, target, observe):
+                if expired():
+                    break
+                attempts += int(visit(mask, "search", why))
+                if rows.get(mask) == target:
+                    winner = mask
+                    status = "recovered"
+                    break
+                if attempts >= budget:
+                    break
+
+        if winner is not None or attempts >= budget or (map_tests and input_masks is not None):
+            # Keep live work bounded to the four profiles allowed by the map.
+            stream = ()
+        elif eager_profiles:
             # Preserve offline replay of reports predating on-demand profiling.
             profiles = {}
             for m in candidates:
@@ -733,6 +751,7 @@ def recover(
         input_masks={masks[k] for k in probe_inputs} if probe_inputs is not None else None,
         interactions=interactions,
         compact=interactions,
+        map_tests=coverage,
         coverage=collect if coverage else None,
         preferences=advice,
         isolate=ws.spec.get("isolate"),
@@ -849,6 +868,7 @@ def recover(
         result["cost"]["experience_queries"] = lessons.queries(result["trace"])
     if coverage:
         result["profile_plan"] = "on-demand-v3"
+        result["map_version"] = 1
         result["branches"] = {str(bit): site for bit, site in space.branches.items()}
         result["assignments"] = {str(bit): list(data) for bit, data in space.assignments.items()}
         result["profiles"] = profiles

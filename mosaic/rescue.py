@@ -134,8 +134,11 @@ def rescue(
     timeout=60,
     budget=24,
     quick=False,
+    coverage=False,
     worktrees=(),
 ):
+    if quick and coverage:
+        raise ValueError("choose quick search or coverage tracing")
     if budget < 0:
         raise ValueError("budget must be nonnegative")
     begin = time.monotonic()
@@ -173,7 +176,12 @@ def rescue(
         ledger.record_many(snaps)
         captured = len(ledger.snapshots())
         report, directory = recover(
-            ledger, budget=budget, method="quick" if quick else "separate", reuse=True, repeat=2
+            ledger,
+            budget=budget,
+            method="quick" if quick else "separate",
+            reuse=True,
+            repeat=2,
+            coverage=coverage,
         )
         path = directory / "report.json"
         receipt = audit(ledger, path)

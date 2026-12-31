@@ -105,7 +105,7 @@ def _probe_content(receipt):
     summary = {
         k: v
         for k, v in receipt.items()
-        if k not in ("contrasts", "conflict", "prediction", "current", "best")
+        if k not in ("contrasts", "conflict", "prediction", "current", "best", "new_regions")
     }
     summary["abridged"] = True
     for key in ("current", "best", "prediction"):

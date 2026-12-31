@@ -264,6 +264,42 @@ a program from exhaustive search, accepting a repair, or certifying
 that no repair exists. The [migration demo](../examples/migration.py)
 exercises the two-group case from ordinary patch files.
 
+## When a failing test reaches new code
+
+A check may validate a parser, then a conversion, then an output path.
+If the parser is broken, a trace can say little about the rest. A
+different program might reach the conversion for the first time and
+still receive exactly the same verdict. That difference can guide a
+third program before any check passes.
+
+With coverage enabled, [the planner](../mosaic/trace_map.py) can profile
+the base when no submitted program gains a check. It maps executed
+lines to editable files, using individual Python functions or methods
+when the changes can be split cleanly. It translates those line ranges
+after insertions and deletions. Unseen code may still matter. Test
+setup, dynamic dispatch and other threads can hide dependencies.
+
+1. Join edits reached by one failing check. Prefer small regions. Skip
+   broad links across existing groups and cap each group at six edits.
+   Include passing guards whose visits fit in the same group.
+2. Keep a local choice that has passed all its assigned checks. In an
+   unresolved group prefer a choice that changes the part seen in
+   earlier failed executions. Combine these questions into one ordinary
+   trial. If two programs with the same local choices disagree on a
+   check, stop using that group for this proposal.
+3. If the trial fails while some regions remain unseen, trace it and
+   expand the possible dependencies. A passing observation that shares
+   an earlier failing projection invalidates that avoidance hint.
+
+The map phase needs at least two failing checks, four to 192 source
+edits, and two regions. It tries up to eight programs subject to the
+remaining budget and uses up to four profiles. The ordinary transfer
+planner can spend more profiles outside a live worker. Every profile
+must agree with an ordinary run before providing a hint. Failed
+proposals, the trial exposing a new region, and the resulting choices
+are replayable in `report.json`. Only ordinary executions establish
+outcomes. The map can neither justify pruning nor certify impossibility.
+
 ## Joining isolated checks
 
 Consider two commands. One covers the reader and the schema. The
