@@ -122,6 +122,7 @@ def run(folder, installed):
                             sys.executable,
                             "-B",
                             str(Path(__file__).resolve()),
+                            *(["--installed"] if installed else []),
                             "--worker",
                             "{task}",
                         ],
@@ -216,7 +217,8 @@ if __name__ == "__main__":
     p.add_argument("--worker", help=argparse.SUPPRESS)
     args = p.parse_args()
     if args.worker:
-        sys.path.insert(0, str(ROOT))
+        if not args.installed:
+            sys.path.insert(0, str(ROOT))
         worker(json.loads(args.worker))
     if args.keep:
         args.keep.mkdir(parents=True)
