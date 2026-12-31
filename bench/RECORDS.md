@@ -197,3 +197,37 @@ and file digests can differ. The offline accounting checks masks, task
 coverage, pass decisions and the two records' linkage. It cannot prove
 the programs ran. The native grade regenerates each history, reconstructs
 lines and executes the checks independently of token-based edit extraction.
+
+## Installed Git replay
+
+The [driver](record_replay.py) and [receipts](results/records-native.json.gz)
+exercise a wheel built at `4982068` in a fresh environment. After grading,
+we chose both multi-worker successes that the separate adaptive checks
+missed and the first attainable miss from the same statistics module.
+Each fixture keeps the full pinned library file in a disposable Git
+repository. Four branches record 24 commits, including repeated and
+abandoned versions. A single committed `unittest` equality drives rescue.
+Each successful result must apply with Git, reproduce the original **entire
+module** and pass a separate class of CPython tests twice.
+
+| Function and draw | Upstream base | Result at eight proposals | Rescue test processes | Overall wall / CPU s |
+| --- | --- | --- | ---: | ---: |
+| `rgb_to_hls` 412107 | 5 passed, 1 failed, 2 errors | Found on trial 6. `ColorsysTest` 8/8 twice | 25 | 167.58 / 7.30 |
+| `quantiles` 412102 | 1 failed, 4 errors | Found on trial 3. `TestQuantiles` 5/5 twice | 22 | 222.32 / 8.42 |
+| `quantiles` 412104 | 1 passed, 4 failed | No solution. Fresh handoff replay matched the 44 remaining differences | 29 | 271.83 / 10.19 |
+
+Rescue charges discovery, the initial pool, new trials, deletion
+checks and confirmations. The overall clocks add repository construction,
+upstream tests and handoff reproduction as applicable. The native fixture
+includes the original CPython tests only in the separate checks. It is a
+selected integration test on known results. No generalization estimate
+comes from these three cases.
+
+In a fresh CPython 3.14.7 environment with its `test` package and Mosaic
+installed from this checkout, run
+
+```sh
+python3 -B -m bench.record_replay work/records-native
+```
+
+Use a new destination. Add `--case statistics-412104` for the miss alone.
