@@ -948,6 +948,50 @@ the supported locations, exact donor sets and whether one run's history
 contains all contributing edits. See [the Django case](../bench/CHALLENGES.md)
 for an example where simpler alternatives also worked on the initial tests.
 
+## One equality, many positions
+
+Suppose a test expects a row of twelve values and two attempts each
+change six expressions. Each attempt corrects some fields and breaks
+others. All programs fail. Even their line coverage can be identical.
+
+1. Compare each outer position with its expected value. Mark positions
+   that change from wrong to right, or right to wrong, relative to the
+   anchor. Use only the same failing check, source location and outer
+   schema on programs with the same complete verdicts.
+2. For each edit, list the programs in which it differs from the anchor.
+   Edits with identical lists are indistinguishable so far. For each
+   position, find the programs where its agreement changed. A matching
+   list identifies the edits that could have had that effect alone.
+3. Keep groups with gains alone. Leave out groups with losses alone.
+   Divide every mixed group in half and change one half of **each**
+   in the same program. Test it, then build the lists again. A group
+   containing only losses can become useful if a later test contradicts
+   this assumption. No combination is excluded from ordinary search.
+4. If no group explains a changed position or no useful split remains,
+   try a [paired distance comparison](#distances-on-failing-checks).
+   It ranks one-edit changes on matching observations. A completely
+   different error or a later assertion can end the experiment.
+
+**Conditional bound.** Consider compatible binary choices where each
+appears changed in some observation. Suppose each position's agreement
+is constant or depends on a single choice, a satisfying assignment
+exists, every subset can be run, and matching all positions passes the
+suite. A mixed group must contain at least two choices. Splitting all
+mixed groups at once halves the largest such group, rounding up. If its
+initial size is `m`, at most `ceil(log2(m))` experiments separate all
+required opposing choices. One final assembly suffices. With six edits
+always observed together this gives three splits plus one assembly.
+The planner caps this phase at eight proposals within the search budget.
+See the [exhaustive small tests](../tests/test_comparisons.py) and
+[transfer design](../bench/RECORDS.md).
+
+These conditions can fail in ordinary programs. Two jointly necessary
+changes can look inert. An assertion inside a loop can execute on a
+different example at the same line. A field can improve while another
+test fails. Every proposal runs in the ordinary checker. Position counts
+can break ties between identical verdicts. They never add tests to a
+certificate or prove that one remaining position is the minimum possible.
+
 ## Distances on failing checks
 
 An optional batch probe can give a distance from 0 to 10,000 alongside

@@ -241,6 +241,7 @@ def validated(ledger, path):
         _require(_same(obs["duration"], 0 if obs["cached"] else raw["elapsed"]), "duration")
         _require(_same(raw.get("unknown", 0), obs.get("unknown", 0)), "deferred checks")
         _require(_same(raw.get("distance"), obs.get("distance")), "distance hint")
+        _require(_same(raw.get("comparison"), obs.get("comparison")), "comparison hint")
         if obs.get("role") == "resolve":
             _require(raw.get("focus") == obs["decision"].get("check"), "resolution scope")
         _require(_same(raw.get("inherited"), obs.get("inherited")), "prior rejection")
@@ -392,6 +393,7 @@ def validated(ledger, path):
                 "cached": item["cached"],
                 "unknown": item.get("unknown", 0),
                 "distance": item.get("distance"),
+                "comparison": item.get("comparison"),
                 "inherited": item.get("inherited", {}),
             }
 

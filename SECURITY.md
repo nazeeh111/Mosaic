@@ -39,6 +39,13 @@ editable source inside the worker directory. Review bundles and reports
 before sharing them. Review absolute file arguments used in cache
 fingerprints. Never put keys or private data into a task or example.
 
+For a single failed equality, the built-in test adapters may save the
+length, a hash of the call site and schema, and a bounded difference
+score for each outer position. The hint omits operands. The scores and
+schema hash can still reveal information about the values and keys.
+Ordinary test diagnostics may contain raw test data. Use synthetic
+fixtures for sensitive inputs.
+
 A `rescue --then` command or `rescue --plan` file explicitly authorizes
 external processes after an unsuccessful search. Review every command,
 environment entry and spending limit. Keep plans outside untrusted

@@ -7,6 +7,7 @@ import math
 import time
 from dataclasses import asdict
 
+from . import comparisons
 from . import experience as lessons
 from .analogy import propose as assignment_proposals
 from .branches import propose as branch_proposals
@@ -155,6 +156,7 @@ def solve(
     unknown = {}
     aliases = {}
     distances = {}
+    comparisons_seen = {}
     cache = {}
     trace = []
 
@@ -176,6 +178,8 @@ def solve(
                 unknown[mask] = skipped
                 aliases.setdefault(key, []).append(mask)
             rows[mask] = value | skipped
+            if detail := cache[key].get("comparison"):
+                comparisons_seen[mask] = detail
             hint = cache[key].get("distance")
             if distance and not skipped and hint is not None:
                 if (
@@ -295,6 +299,17 @@ def solve(
                 break
             if mask in seen or digest(space.render(mask)) in cache:
                 continue
+            attempts += int(visit(mask, "search", why))
+            if rows.get(mask) == target:
+                winner = mask
+                status = "recovered"
+                break
+    if method == "adaptive" and comparisons_seen and winner is None and attempts < budget:
+        for mask, why in comparisons.experiments(
+            space, rows, unknown, comparisons_seen, seen, target, names
+        ):
+            if attempts >= budget or expired():
+                break
             attempts += int(visit(mask, "search", why))
             if rows.get(mask) == target:
                 winner = mask
@@ -499,6 +514,13 @@ def solve(
 
         residual["witness"] = progress["witness"]
         residual["progress"] = advanced(space, progress)
+    if (
+        residual
+        and comparisons_seen
+        and rows[residual["witness"]] == rows[0]
+        and (closer := comparisons.closest(rows, unknown, comparisons_seen, target, names))
+    ):
+        residual["witness"], residual["progress"] = closer
     # A broken probe could mask a success. It cannot support a negative claim.
     errors = [r["tree"] for r in trace if r["passed"] is None]
     if winner is None and errors and not exhaustive:
@@ -706,6 +728,7 @@ def recover(
             "error": "contradictory measurements" if conflict else rec["error"],
             "checks": rec["checks"],
             **({"distance": rec["distance"]} if "distance" in rec else {}),
+            **({"comparison": rec["comparison"]} if "comparison" in rec else {}),
             "duration": 0 if cached else rec["elapsed"],
             **({"inherited": rec["inherited"]} if "inherited" in rec else {}),
             **({"shared": rec["shared"]} if "shared" in rec else {}),

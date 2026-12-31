@@ -179,6 +179,34 @@ without `--quick` and set `--budget 0`. The previous solution can be
 reused and has to pass again. Read `new_over_failed_pool` only after
 that check. For an explicit task use `mosaic recover --method quick`.
 
+### One failing equality
+
+If one test compares an entire record, start with ordinary `mosaic rescue`.
+For instance, a test might use `self.assertEqual(export(rows), expected)`
+or a pytest `assert export(rows) == expected`. The built-in runners can
+record which positions disagree when the assertion fails. No test
+rewriting by Mosaic, extra test process or coverage switch is required.
+
+The comparison must come from a recognizable call in the checkout.
+Both sides must be matching built-in containers with 2 to 256 entries.
+Lists and tuples use sequence order. Dictionaries use sorted string
+keys and require identical keys. Values can include small, nested
+built-in containers, finite numbers, text and bytes. A nested record
+counts as one outer position. A changed assertion site or outer
+structure can make the observation unusable. Arbitrary comparators,
+missing tests, errors and skips cannot supply a successful verdict.
+
+The planner tries to separate edits that changed useful and harmful
+positions together. When effects overlap, it can reuse the measured
+change in distance between two programs differing by one edit.
+[How the experiments work](algorithm.md#one-equality-many-positions).
+
+If a witness preserves every prior match and reduces the number of
+differences at the same assertion, `next.json` can identify the remaining
+positions, **counting from one**. A mismatch at one position can have
+several causes. The item remains one failed test. Before resuming, Mosaic
+checks the recorded differences again. Keep [the ledger private](../SECURITY.md).
+
 ## 1. Pin what counts as progress
 
 A task has one Git commit, an exact list of editable UTF-8 files and a

@@ -91,6 +91,10 @@ submitted version fails one test. A later worker adds the missing
 operation, breaks an earlier step and undoes its work. Mosaic recovers
 the combined repair and checks 780 more input lists twice.
 
+If a single test compares a whole list, tuple or dictionary, Mosaic
+can use [which positions differ](docs/usage.md#one-failing-equality)
+to plan its next edit. The test stays intact.
+
 When every attempt fails the same checks, add
 [`--coverage`](docs/usage.md#use-test-coverage-to-choose-edits).
 Mosaic can see a test reach new code even when it still fails.

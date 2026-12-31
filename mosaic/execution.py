@@ -14,7 +14,7 @@ from pathlib import Path
 
 from . import demonstrations
 from .adapters import codex_usage
-from .distance import vector
+from .distance import LIMIT, vector
 from .workspace import Workspace, canonical, digest, expand, git, read_tree, resolve, validate_tree
 from .worktrees import staged
 
@@ -197,6 +197,7 @@ def evaluate(
     checks = ws.spec.get("checks", {})
     fingerprint = fingerprint or ws.fingerprint()
     results = dict(observed or {})
+    comparison = None
     hints = None
     evidence = []
     start = time.monotonic()
@@ -233,7 +234,14 @@ def evaluate(
                 continue
             view = {**ws.base, **part}
         with ws.checkout(view) as root:
-            info = _checked(ws, fingerprint, root, cmd)
+            compare = (
+                name is None
+                and cmd[:3] == ["{python}", "-I", "-B"]
+                and cmd[3:4] in (["{unittest}"], ["{pytest}"])
+                and not ws.spec["probe"].get("distance")
+            )
+            env = {"MOSAIC_ASSERTIONS": "1"} if compare else None
+            info = _checked(ws, fingerprint, root, cmd, env=env)
             info["check"] = name
             if name in isolated:
                 info["scope"] = key
@@ -246,6 +254,25 @@ def evaluate(
                     if info["exit"] != 0 or info["truncated"]:
                         raise ValueError("batch probe crashed or exceeded the output limit")
                     result = json.loads(info["stdout"], object_pairs_hook=_unique)
+                    if (
+                        compare
+                        and isinstance(result, dict)
+                        and set(result) == {"checks", "comparison"}
+                        and isinstance(result["checks"], dict)
+                    ):
+                        result, data = result["checks"], result["comparison"]
+                        if (
+                            isinstance(data, list)
+                            and len(data) == 3
+                            and all(isinstance(x, str) for x in data[:2])
+                            and result.get(data[0]) is False
+                            and len(data[1]) == 64
+                            and isinstance(data[2], list)
+                            and 2 <= len(data[2]) <= 256
+                            and all(type(x) is int and 0 <= x <= LIMIT for x in data[2])
+                            and any(data[2])
+                        ):
+                            comparison = data
                     if ws.spec["probe"].get("distance"):
                         if not isinstance(result, dict) or set(result) - {"distance"} != {"checks"}:
                             raise ValueError("expected checks and optional distance hints")
@@ -277,6 +304,7 @@ def evaluate(
         "unknown": unknown,
         "error": error,
         "checks": results,
+        **({"comparison": comparison} if comparison and not error else {}),
         **(
             {"distance": vector(hints, ws.spec["probe"]["names"], results)}
             if not error and observed is None and ws.spec.get("probe", {}).get("distance")

@@ -95,6 +95,10 @@ def _replay(ledger, card, check=None, *, pair=False, example_bytes=0):
         or sorted(task["preserve"]) != sorted(k for k, v in current.items() if v)
     ):
         raise ValueError("handoff no longer reproduces, recover again")
+    if "different_positions" in task.get("progress", {}):
+        original = next(row for row in report["trace"] if row["tree"] == task["tree"])
+        if not record.get("comparison") or record["comparison"] != original.get("comparison"):
+            raise ValueError("handoff comparison no longer reproduces, recover again")
     records = [record]
     extra = {}
     scopes = ws.spec.get("isolate", {})

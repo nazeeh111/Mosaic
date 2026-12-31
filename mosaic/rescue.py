@@ -312,11 +312,23 @@ def describe(row):
             ]
         )
         if progress := row.get("progress"):
-            lines.append(
-                "The same failing check reached additional code. Inspect these locations in the base."
-            )
-            for location in progress["new_regions"]:
-                lines.append(f"  {location['path']}:{location['base_edit_line']}")
+            if "different_positions" in progress:
+                different = progress["different_positions"]
+                lines.append(
+                    f"The failing equality went from {progress['base_differences']} to "
+                    f"{len(different)} differences among {progress['positions']} values."
+                )
+                positions = ", ".join(map(str, different[:12]))
+                lines.append(
+                    f"  Differing positions (starting at 1) {positions}"
+                    + (" …" if len(different) > 12 else "")
+                )
+            else:
+                lines.append(
+                    "The same failing check reached additional code. Inspect these locations in the base."
+                )
+                for location in progress["new_regions"]:
+                    lines.append(f"  {location['path']}:{location['base_edit_line']}")
     elif "recheck" in row:
         lines.append("Inspect the inconclusive checks in " + repr(row["recheck"]))
     lines.append("Audit passed. Replay it with " + shlex.join(command + ["audit", row["report"]]))

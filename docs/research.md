@@ -118,6 +118,26 @@ the workflow that precedes the final patch. In the [Git replay](../bench/HISTORY
 we compared individual histories and decisions. A flat success label
 would have hidden the exact point at which two searches diverged.
 
+## Can one assertion carry more than a verdict?
+
+[Test case purification](https://arxiv.org/abs/1409.3176) and
+[PYURIFY](https://conf.researchr.org/details/fse-2026/fse-2026-demonstrations/35/PYURIFY-Purifying-Python-Tests-for-Precise-Fault-Localization)
+study how to isolate separate assertions for fault localization. Mosaic
+uses positions **within one failed equality** to choose a program to try.
+It keeps the test's control flow and checks the full result. The
+[parallel splitting rule](algorithm.md#one-equality-many-positions)
+borrows the idea of sharing experiments across unknowns. It needs
+independent effects for its bound. The [transfer comparison](../bench/RECORDS.md)
+also tests overlapping effects and a stronger, manually separated checker.
+
+[Which Failure Does an Intervention Repair?](https://arxiv.org/abs/2611.29290)
+motivates distinguishing a failure to observe progress from a shortage
+of candidate edits. [CLS-RSI](https://arxiv.org/abs/2612.35114) separates
+local corrections from promotion after further testing. We retain
+negative changes in paired trials and keep cross-task training optional.
+These are design influences. The measurements here use different tasks
+and do not establish a performance comparison with those systems.
+
 ## Borrowing tools from other fields
 
 * **Diagnostic reasoning.** [Minimal hitting set enumeration](https://arxiv.org/abs/1601.02939)
