@@ -204,6 +204,16 @@ def main():
             reconstruct(case, info, public["rows"][key]["plan"])
     grade = None if opts.before_grade else load(opts.grade)
     old = None if opts.before_grade else load(prior.GRADE)
+    if grade is not None:
+        require(
+            sha(old) == "a132426bbeaabe1967c5d881e6f54baf7c16548f77e4c2978218a12c6632cbc7",
+            "prior grade digest",
+        )
+        if opts.grade == GRADE:
+            require(
+                sha(grade) == "cbdfebbba27f32ec9c787eb4a3b9182b759a056f1ac16d445530d29d907a785b",
+                "grade digest",
+            )
     print(json.dumps(verify(original, sizes, public, grade, old), indent=2, sort_keys=True))
 
 

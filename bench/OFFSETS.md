@@ -126,3 +126,78 @@ The command took 734.05 elapsed seconds and 51.46 CPU seconds.
 It reused original public measurements from the earlier study.
 [Offline reconstruction](verify_offsets.py) from the archived sources
 reproduced the full query order before grading.
+
+### Transfer result
+
+The [separate judge](results/offset-grade.json.gz) gave the same answer
+on both runs for all nine nominees. The primary comparison favored
+**file order by one**. All four tasks solved in bounds order were
+also solved in file order. One additional task, 145, was solved only
+in file order in that comparison.
+
+| Rule on 63 pools | Accepted | Rejected | No public fit | All misses |
+| --- | ---: | ---: | ---: | ---: |
+| Bounds, direct only | 3 | 0 | 60 | 60 |
+| Bounds with branch | 4 | 2 | 57 | 59 |
+| File order, direct only | 4 | 0 | 59 | 59 |
+| File order with branch | 5 | 2 | 56 | 58 |
+| Prior adaptive with branch | 3 | 2 | 58 | 60 |
+| Prior local transformations | 1 | 1 | 61 | 62 |
+| Prior simple fallback with worker | 5 | 2 | 56 | 58 |
+
+The only accepted branch in either new order was on task 741 and used
+two existing workers. **No failed offset change contributed to an
+accepted branch.** The direct changes did find new fits. Tasks 162, 170
+and 453 passed with both orders and eluded all three preceding controls
+listed in the table. The generated sources differed from the originals,
+but a previously admitted submission outside each failure pool had
+already solved the task. There was no additional task-level coverage
+over that larger collection. We have no evidence to prioritize these
+bounds over a scan in file order.
+
+The grading command used 263.27 elapsed seconds and 22.63 CPU seconds.
+Overall the two commands used 997.32 elapsed seconds and 74.09 CPU
+seconds, including compilation in each stage. They added 765 public
+queries and 18 independent grading runs, with no interruptions.
+The earlier submissions, prior public tests, download, static
+reconstruction checks and development time are outside this total.
+The historical agent cost is unknown. Neither command used a model.
+
+### Reproduction
+
+Use `python3 -B -m bench.verify_offsets` to count the recorded outcomes
+offline. Add `--rebuild work/mbpp-inputs` on Python 3.14 to regenerate
+all proposed programs and replay both orders from the archives. The
+offline verifier checks all charges and rederives branch decisions using
+sets of indices. The source rebuild also checks every individual edit.
+
+To execute the experiment again, first follow the
+[MBPP+ setup](SWITCH.md#repeat-the-mbpp-study) for the runtime and data.
+Run the following from `a319e27` or the same pinned source files. Fresh
+measurements will have new digests. The sample commands keep each stage
+in the same new directory. Keep an unmodified copy of the public file
+before invoking the last two commands.
+
+```sh
+out=work/offset-replication
+python3 -B -m bench.offset_study work/mbpp-inputs "$out"
+python3 -B -m bench.verify_offsets --before-grade --public "$out/offset-public.json.gz"
+python3 -B -m bench.offset_study work/mbpp-inputs "$out" --public "$out/offset-public.json.gz"
+python3 -B -m bench.verify_offsets --public "$out/offset-public.json.gz" \
+  --grade "$out/offset-grade.json.gz"
+```
+
+For the Django development case, review the [native execution
+precautions](README.md) and the pinned witness before running in an
+isolated environment. Only the reviewed witness and the local changes
+to it run as candidate code. The archive loader verifies all ten
+submissions before reconstruction. The published mask refers to the
+earlier recovery on the same ordered submissions.
+
+```sh
+export MOSAIC_BENCH_PYTHON="$(command -v python3.11)"
+python3 -B -m bench.deps
+python3 -B -m bench.sources 11206
+python3 -B -m bench.offset_decimal work/decimal-public.json
+python3 -B -m bench.offset_decimal work/decimal-grade.json --public work/decimal-public.json
+```
