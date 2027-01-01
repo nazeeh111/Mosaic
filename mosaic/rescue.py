@@ -155,7 +155,14 @@ def rescue(
     propagate=False,
     source_errors=False,
     by_call=False,
+    compose=False,
 ):
+    if plan is not None:
+        if compose:
+            plan = {**plan, "compose": True}
+        compose = plan.get("compose", False)
+    if compose and quick:
+        raise ValueError("check all versions with --compose or sample the history with --quick")
     if quick and plan is not None:
         raise ValueError("fully check attempts before dispatching a worker, omit --quick")
     if quick and coverage:
@@ -222,7 +229,11 @@ def rescue(
         dispatch = None
         if plan is not None:
             dispatch = drive(
-                ledger, plan, method="separate", search_budget=budget, coverage=coverage
+                ledger,
+                plan,
+                method="adaptive" if compose else "separate",
+                search_budget=budget,
+                coverage=coverage,
             )
             directory = Path(dispatch["history"][-1]["result"])
             report = ledger.report(directory.name)
@@ -230,7 +241,8 @@ def rescue(
             report, directory = recover(
                 ledger,
                 budget=24 if budget is None else budget,
-                method="quick" if quick else "separate",
+                method="quick" if quick else "adaptive" if compose else "separate",
+                compose=compose,
                 reuse=True,
                 repeat=2,
                 coverage=coverage,

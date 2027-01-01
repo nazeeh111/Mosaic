@@ -201,3 +201,59 @@ python3 -B -m bench.sources 11206
 python3 -B -m bench.offset_decimal work/decimal-public.json
 python3 -B -m bench.offset_decimal work/decimal-grade.json --public work/decimal-public.json
 ```
+
+## Combining two rejected repairs
+
+A failed public-to-private transfer can itself supply a program. Give
+Mosaic both the original decimal repair and the failed precision
+adjustment. Keep the earlier seven checks and promote only the observed
+counterexample at `-0.0001` and three places. Both inputs are
+algorithmically generated versions descended from the same archived
+search. They are **not two new independent agent runs**.
+
+The [new composer](../mosaic/local_choice.py) looks for a shared test
+elsewhere in both functions and a single expression at which they
+differ. It can use the test to choose between the two expressions.
+Specializing the new conditional either way must reconstruct the
+corresponding function syntax. This was developed after inspecting the
+two failures and the function. The experiment is a diagnostic.
+
+The [public run](results/choice-decimal-public.json) used fresh
+measurements in two separate ledgers. Each search had eight proposals
+available. The original edit search exhausted its available programs
+after three proposals. Version 2 of the composer supplied no additional
+programs. With version 3, the second proposal used `not decimal_pos`
+from line 25 to choose a precision argument on line 30. Each input
+failed one of the eight checks, on different cases. The new program
+passed all eight twice after reapplying the patch.
+
+| Search on the same two inputs | Trials | Test processes | Seconds elapsed | CPU seconds |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary | 3 | 16 | 82.87 | 8.36 |
+| Compose | 2 | 14 | 75.18 | 7.67 |
+
+These are single local timings. Preparation and both searches together
+took 191.02 seconds and 19.68 CPU seconds. There were no model calls.
+The two input versions were already available from previous experiments.
+
+### Grade fixed before execution
+
+Rerun the six upstream checks twice and recount all earlier comparisons.
+They are now regressions. For a separate gate, use [a fixed sampler](choice_probe.py)
+with seed 20270101, 8,192 distinct argument lists, and grouping settings
+2, 4 or (3, 2, 0). Previous grids used grouping 3. The sampler varies
+sign, scale, coefficient width, separator, grouping and precision,
+including unspecified precision. For comparison, the SHA-256 of the
+canonical list of Python string representations of sampled tuples was
+`cc2a6c617229105d262ac172d2431805f2b0a6b1b2430dc6f0d5826c3b967ac6`.
+Run `certify` on the new program and both earlier repairs. Require the
+gate to reject the base and inputs and to accept the candidate twice.
+Check the discrepancy counts separately. Record failures as well as
+passes. Different calls can exercise the same effective behavior.
+
+Reproduce using the Django setup above from the project root.
+
+```sh
+python3 -B -m bench.choice_decimal work/decimal-replay
+python3 -B -m bench.choice_decimal work/decimal-replay --public work/decimal-replay/public.json
+```

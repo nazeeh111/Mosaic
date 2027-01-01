@@ -96,6 +96,11 @@ def parser():
         help="after a verified miss run this command once in a new checkout, then retry recovery",
     )
     quick.add_argument(
+        "--compose",
+        action="store_true",
+        help="reuse an existing condition or term between competing Python implementations",
+    )
+    quick.add_argument(
         "--propagate",
         action="store_true",
         help="try transferring a Python change to a related unedited site",
@@ -785,6 +790,7 @@ def main(argv=None):
                 propagate=args.propagate,
                 plan=plan,
                 by_call=args.by_call,
+                compose=args.compose,
             )
             if args.json or not sys.stdout.isatty():
                 emit(result)

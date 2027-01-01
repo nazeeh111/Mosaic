@@ -713,8 +713,33 @@ preserve an answer that passed the first grade and failed a later one.
 ### Recover from conflicting function implementations
 
 When two workers wrote different bodies for the same Python function,
-try `mosaic recover --compose --budget 8` or set `"compose": true`
-in a `drive` plan. A worker that mishandles ordinary inputs can still
+try the following in a trusted repository with committed checks.
+
+```sh
+mosaic rescue first.patch second.patch --compose --budget 8
+```
+
+For an existing task, use `mosaic recover --compose --budget 8` or set
+`"compose": true` in a `drive` plan. The option uses the full adaptive
+search. Omit `--quick` in `rescue`.
+
+If two versions differ in one expression, Mosaic can reuse a condition
+already present elsewhere in the function. For example, both versions
+of a page counter have `if allow_empty and not items`. One returns
+`(items + 7) // 8` and the other `(items + 8) // 8`. The first
+gets the empty case wrong when a page is required. The second adds
+a page to a full booklet. Mosaic can try the following.
+
+```python
+return (items + (8 if not items else 7)) // 8
+```
+
+The report identifies the condition and the two sources. Repeating a
+truth test or comparison can have effects on custom objects. Check that
+the argument is stable, that the condition is meaningful at the new
+location and that both branches are correct beyond the supplied tests.
+
+A worker that mishandles ordinary inputs can still
 have the right response to an empty sequence. Mosaic can keep the
 other worker's implementation and insert that early return. It can
 also reuse a normalization of the same argument or change the

@@ -37,6 +37,8 @@ class Body:
     line: int
     rules: list[Rule]
     shadowed: set[str]
+    fn: ast.FunctionDef
+    conditions: dict
 
 
 def _symbols(text):
@@ -196,10 +198,12 @@ def _variants(key, host, donor):
             yield r, host.line, None, head + indent + prefix + newline + source[len(head) :]
 
 
-def alternatives(space, snapshots, *, version=2):
+def alternatives(space, snapshots, *, version=3):
     """Keep the complete host and exactly one changed term from a peer."""
     if not 2 <= len(snapshots) <= 64:
         return
+    from . import local_choice
+
     groups = defaultdict(list)
     bases = {}
     used = set()
@@ -260,14 +264,42 @@ def alternatives(space, snapshots, *, version=2):
                 bindings | _writes(scope) | targets | (set(scope.get_parameters()) & BUILTINS)
             )
             rules = list(itertools.islice(_rules(source, fn, body, key[3], shadowed), 16))
-            groups[path, key].append(Body(source, mask, line, rules, shadowed))
+            conditions = local_choice.selectors(fn, shadowed) if version >= 3 else {}
+            groups[path, key].append(Body(source, mask, line, rules, shadowed, fn, conditions))
+
+    pairs = 0
 
     def for_host(path, key, host, peers):
+        nonlocal pairs
         old = space.base[path]
         mask = host.mask
         for donor in peers:
             if donor.mask == mask:
                 continue
+            if pairs < 128 and host.conditions.keys() & donor.conditions.keys():
+                pairs += 1
+                for text, start, stop, line, to, test, at in local_choice.alternatives(host, donor):
+                    if text == old or (path, text) in used:
+                        continue
+                    rule = Rule("choice", "", "", line, start, stop, frozenset())
+                    origins = _source(space, donor.mask, rule)
+                    if not origins & ~mask:
+                        continue
+                    used.add((path, text))
+                    yield (
+                        Edit(path, 0, len(old or ""), text, True),
+                        {
+                            "kind": "choice",
+                            "function": key[0],
+                            "anchor": mask,
+                            "provider": donor.mask,
+                            "origins": origins,
+                            "from": line,
+                            "to": to,
+                            "condition": test,
+                            "line": at,
+                        },
+                    )
             for r, to, replaced, text in _variants(key, host, donor):
                 if text == old or (path, text) in used:
                     continue
@@ -314,7 +346,7 @@ def proposals(space, rows, target):
             a, b = rows.get(site["anchor"]), rows.get(site["provider"])
             if not a or not b or not space.valid(bit):
                 continue
-            guard = site["kind"] == "guard"
+            guard = site["kind"] in ("guard", "choice")
             if guard and not (a & ~b and b & ~a):
                 continue
             rank = (

@@ -133,7 +133,7 @@ def validated(ledger, path):
     composition_version = report.get("composition_version")
     if "compositions" in report or "composition_version" in report:
         _require(
-            type(composition_version) is int and composition_version in (1, 2),
+            type(composition_version) is int and composition_version in (1, 2, 3),
             "composition origins",
         )
     space, masks, pool = assemble(

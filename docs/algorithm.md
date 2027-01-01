@@ -528,7 +528,7 @@ indentation and surrounding source of a top-level function. If the
 file is new, it must contain a single function definition. For an
 existing file the surrounding source must also agree with the base.
 
-Three rules can produce another file.
+Four rules can produce another file.
 
 1. Copy a leading conditional with a single return into the start of
    the peer body. Leave the original alternative branch behind.
@@ -537,6 +537,23 @@ Three rules can produce another file.
 3. Transfer a strict or inclusive comparison operator between expressions
    that compare in the same direction against the same parameter or
    integer. Keep the host's expression on the left.
+4. When the functions differ at one expression, the
+   [local rule](../mosaic/local_choice.py) descends to the smallest
+   enclosing expression where they differ. It tries a conditional
+   expression using a test shared by both functions outside that change.
+   The test may inspect an unchanged parameter directly, negate it or
+   compare it to a small constant. A change to a literal can use a name
+   from its nearest enclosing expression. The rule considers at most
+   128 ordered pairs with shared conditions and up to three tests per pair.
+
+The fourth rule reparses the new code. It substitutes each side of the
+conditional at the recorded syntax location and compares the entire
+function tree with the corresponding parent. Both comparisons must
+match. This checks syntactic projections. It cannot establish that the
+condition always selects correctly or has no side effects. Leading
+guard transfers and choices inside expressions share the same early
+priority for complementary failures. Version 3 adds these local choices.
+Audits reproduce the earlier rule sets for versions 1 and 2.
 
 The donor operation must overlap added text. The result records the
 host edits and the supplying edits from the donor. A strictness change
