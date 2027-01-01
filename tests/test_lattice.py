@@ -121,6 +121,34 @@ class Lattices(unittest.TestCase):
                     self.assertEqual(not missing, can_solve)
         self.assertGreater(calls, 3000)
 
+    def test_fewest_workers_are_sufficient_across_every_small_boolean_table(self):
+        # Include repeated programs, constant columns and incompatible labels.
+        seen = 0
+        for table in product(range(8), repeat=4):
+            # The target vector is (False, True, True).
+            points = list(
+                zip(*[tuple(bool(c >> i & 1) for i in range(3)) for c in table], strict=True)
+            )
+            target = (False, True, True)
+            system = fit(zip(points, target, strict=True))
+            if isinstance(system, Conflict):
+                continue
+            seen += 1
+            reduced, proved = system.compact()
+            self.assertTrue(proved)
+            expected = next(
+                group
+                for size in range(1, 5)
+                for group in itertools.combinations(range(4), size)
+                if target in closure([tuple(x[j] for j in group) for x in points])
+            )
+            self.assertEqual([reduced.predict(p) for p in points], [(x, x) for x in target])
+            self.assertEqual(reduced.lower.support.bit_count(), len(expected))
+            self.assertEqual(reduced.upper.support.bit_count(), len(expected))
+            if len(expected) <= 2:
+                self.assertEqual(reduced.lower.support, sum(1 << i for i in expected))
+        self.assertGreater(seen, 1000)
+
     def test_worker_can_fail_every_example_and_still_be_sufficient(self):
         history = fit([([4, 2], 2), ([3, 1], 3)])
         self.assertEqual(history.contribution.requirements(), {0: "<=", 1: ">="})

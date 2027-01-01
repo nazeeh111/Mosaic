@@ -335,6 +335,86 @@ these again, even if the same tests still fail. These locations tell
 you where the exception escaped. The cause may be elsewhere. A passing
 repair still has to pass the entire test suite.
 
+### Combine outputs after an unsuccessful search
+
+Two implementations can both fail, yet one can be correct whenever
+the other overshoots. For a trusted pure Python function, try an
+expression made from the minimum or maximum of their **results**.
+
+```sh
+mosaic rescue left.patch right.patch
+# After a conclusive miss, also consider the programs rescue tried.
+mosaic combine periods.py:duration
+```
+
+The function must have the same signature and surrounding file in each
+version. Keep other editable files unchanged. Use a short synchronous,
+undecorated function without recursion, global effects or nested
+definitions. Each included body will run once on the same arguments,
+even if the final expression uses its result several times. This can
+increase execution time. Use only deterministic implementations without
+side effects.
+
+Mosaic looks for simple committed assertions, such as
+`self.assertEqual(duration(-1, 2, 6), 2)` or
+`assert duration(9, 2, 6) == 6`. Use a direct
+`from periods import duration` in a collected test file. The extractor
+uses syntax to identify examples. It cannot prove that an assertion was
+reached or a name was never rebound. Check the saved `examples.json`.
+For explicit examples, supply a JSON array as the next argument.
+
+```json
+[
+  {"args": [-1, 2, 6], "expected": 2},
+  {"args": [5, 2, 6], "expected": 5},
+  {"args": [9, 2, 6], "expected": 6}
+]
+```
+
+```sh
+mosaic combine periods.py:duration limits.json
+```
+
+Use small, immutable positional arguments. Answers can be integers,
+finite floats, strings, Booleans or one layer of these in a list or
+tuple. Write tuples as `{"tuple": [1, 2]}`. All calls must share an outer
+shape, and up to 256 calls and 2,048 positions fit in a panel.
+Use exact types. The same expression must work at every position.
+
+Mosaic replays the previous failure before trying to combine programs.
+It observes at most 32 usable failed versions from that search in trace
+order, on the examples in both orders. It skips unsupported versions and
+reports the exclusions. It tries to use as few versions as possible.
+`minimum_workers` is the smallest number of versions needed to fit the
+examples when proved. It counts distinct implementations. An agent
+can contribute several of them.
+
+* **Passed** gives a Git patch after matching the examples and passing
+  all original checks in two fresh runs. Review it, including its behavior
+  where the examples offer no guidance. See the [archived case](../bench/LATTICE.md#installed-cli-replay).
+* **Missing** gives `next.json` with a shortest conflict and the full
+  conditions for one additional function. Its `check` array runs the
+  next experiment on the worker's checkout. You can also use
+  `mosaic combine periods.py:duration limits.json --worktree .`.
+  The new implementation can satisfy the request without passing the
+  suite itself. Only a fully tested result earns a patch.
+* **Rejected** means the tested combinations did not pass the whole
+  contract. This does not exclude a different formula passing it.
+
+In `next.json`, `witness_cells` gives zero-based pairs of example index
+and position within that example. `requirements` counts positions from
+zero across the concatenated answers in `examples`. Each operator is
+relative to the expected value. A scalar has one position. All positions
+need comparable outputs. The [derivation](../bench/LATTICE.md#what-exactly-would-one-more-worker-have-to-do)
+explains why the short conflict alone may be insufficient.
+
+Use `--json` for a machine-readable result. `mosaic audit` accepts the
+reported receipt and replays the decision from stored signs, the original
+ledger and the confirmation records without running any worker. Keep the
+combination directory private. It can contain saved example values and
+a copy of the contributed source. Use `mosaic verify --patch FILE --repeat 2`
+for a fresh test of a saved solution.
+
 ### Custom commands
 
 For other runners, write a contract directly. This example assumes the

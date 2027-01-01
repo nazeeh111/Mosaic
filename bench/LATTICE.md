@@ -327,3 +327,75 @@ python3 -B -m bench.verify_lattice_tail --public "$d/more/lattice-tail-search.js
 The second run binds the original public columns from `7307f50`.
 `0c16c19` and `434233a` freeze the two sets of nominations before
 their new grades. Timing changes alter file digests on a fresh run.
+
+## Installed CLI replay
+
+Can the two failed submissions alone start this process? On the selected
+task 159 case, yes. The [driver](lattice_cli.py) writes their normalized
+functions as two patches against a stub and commits 18 literal unit
+tests. It gives Mosaic **no prior trials** or reference implementation.
+The test answers follow the documented allocation rule. The case and
+its archival solution were already known. This is an integration test.
+
+The first run ended inconclusively in 58.99 seconds when a generated
+program referred to a missing local variable. We inspected it and
+used [`--source-errors`](../docs/usage.md#when-a-test-crashes-inside-the-code-under-repair)
+on a fresh ledger. A preliminary build succeeded in 133.93 seconds.
+The build with the additional replay checks then produced this
+[receipt](results/lattice-native.json).
+
+| Stage | Observed effect | Elapsed / CPU seconds |
+| --- | --- | ---: |
+| Read and verify inputs and prepare the repository | Two patches, stub and tests | 32.34 / 2.07 |
+| `mosaic rescue` | The submissions pass 5 and 13 checks. The two new proposals pass 0 and 9. The search exhausts this edit space. | 23.70 / 2.47 |
+| `mosaic combine unit.py:eat` | It reads the tests, uses the 9-pass proposal together with both originals and passes twice. | 25.08 / 2.16 |
+| `mosaic audit` on the combination | Reconstructs the chosen expression and checks both ledger records | 4.54 / 0.46 |
+| Apply and exercise the result | 128 additional inputs and a grid of 262,144 inputs, twice each | 55.12 / 2.26 |
+
+The complete process took 147.28 elapsed and 10.23 CPU seconds.
+Recovery, including the initial discovery, launched 21 test or call
+processes. These measurements include two orders of all 18 labeled
+calls on every assessed implementation. The extra checks and fixed task
+are independent of the generated program. They do not establish a
+success rate on unfamiliar tasks. The original model calls were
+archived and their costs are unknown.
+
+### Why three contributors suffice
+
+The input contains an initial amount `n`, a request `d` and the amount
+available `r`. All are nonnegative integers. A correct implementation
+transfers `min(d,r)`. It adds this amount to `n` and subtracts it from
+`r`. The three implementations all conserve the sum `n + r`.
+
+* The first one's first result is `min(n + r, d)`. This never exceeds
+  the intended `min(n + r, n + d)` because `n` is nonnegative.
+* The second chooses between `n + r` and `n + d`. It returns the exact
+  first result whenever `r < d`.
+* The third also chooses between those two values. It returns the exact
+  first result whenever `r >= d`.
+
+The second and third therefore never undershoot. One of them is exact.
+The middle of the three first results is the intended value. Subtracting
+from the same sum reverses the order and preserves the middle element.
+The same operation on the second results gives the correct remainder.
+The generated formula takes the maximum of all pairwise minima, which
+is exactly this median. The argument covers all nonnegative integers
+for these specific bodies, assuming ordinary Python integer semantics
+and sufficient resources. No claim follows for negative inputs or for
+an arbitrary combination passing the examples.
+
+### Recheck the installed build
+
+The selected arithmetic sources were reviewed before the native run.
+It executes code with local permissions. As for the other examples,
+use a suitable isolated environment. Use CPython 3.14.7, install the
+checkout in a virtual environment and use the same pinned archive cache
+as above.
+
+```sh
+python3 -B -m bench.lattice_cli work/lattice-native
+```
+
+The generated file is in the disposable `repo` under that directory.
+The driver fails if the combination is missing, the contributor IDs
+change, the audit fails or the additional inputs disagree.

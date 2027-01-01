@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from functools import reduce
+from itertools import combinations, product
 from operator import or_
 
 from .diagnosis import minimal
@@ -44,6 +45,40 @@ class Bounds:
     @property
     def simplest_bound(self):
         return min((self.lower, self.upper), key=Formula.cost)
+
+    def compact(self):
+        """Reduce the number of worker calls. Return a proof flag for that count.
+
+        A set can supply a fit exactly when it hits all intersections of
+        lower and upper clauses. Removing supersets before intersecting
+        leaves this condition unchanged. The original bounds still
+        describe every fit. Reduced bounds only concern the chosen subset.
+        """
+        from .diagnosis import _conflict
+
+        low = self.lower.terms
+        high = self.upper.terms
+        if len(low) * len(high) > 65536:
+            return self, False
+        constraints = {a & b for a, b in product(low, high)}
+        # Prefer the earliest working pair in the observed history.
+        viable = tuple(bits(reduce(or_, constraints)))
+        if len(viable) > 64 or len(constraints) > 1024:
+            return self, False
+        for width in (1, 2):
+            for indices in combinations(viable, width):
+                active = sum(indices)
+                if all(active & c for c in constraints):
+                    return self._restricted(active), True
+        mask, proved = _conflict(list(constraints), compact=True)
+        reduced = self._restricted(mask)
+        return reduced, proved or mask.bit_count() == 3
+
+    def _restricted(self, mask):
+        def keep(formula):
+            return Formula(formula.lower, tuple(minimal(t & mask for t in formula.terms)))
+
+        return Bounds(keep(self.lower), keep(self.upper), self.workers)
 
     def predict(self, values):
         """Return both attainable endpoints. They can agree on an incorrect result."""

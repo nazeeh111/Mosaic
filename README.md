@@ -135,6 +135,21 @@ A conflict normally covers the observations. Exhaustive search or a
 [proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
 can extend a finding to the available edits. A new edit can still fix the issue.
 
+## When even the search failed
+
+For a pure Python function with comparable outputs, try the
+[failed implementations together](docs/usage.md#combine-outputs-after-an-unsuccessful-search).
+
+```sh
+mosaic combine periods.py:duration
+```
+
+Mosaic reads literal examples from the committed tests. It can combine
+the original versions with an unsuccessful program from its own search.
+When no expression of minima and maxima can fit the examples, it gives
+the next worker [the exact conditions](bench/LATTICE.md#what-exactly-would-one-more-worker-have-to-do)
+that would make a fit possible. The full tests still decide acceptance.
+
 ## When two solutions pass
 
 Run [`mosaic challenge --review`](docs/challenge.md) after recovery
@@ -175,6 +190,7 @@ mosaic challenge --git HEAD~1 HEAD --review
 
 | Question | Observed result | Limitation |
 | --- | --- | --- |
+| Can a failed search supply a useful program? | In [955 groups where eleven searches missed](bench/LATTICE.md#results), combining outputs passed in 18 groups. The simpler two-program rule passed in 23. | Overlapping groups of archived function samples. Fifteen public fits failed further checks. |
 | What if one test checks a whole record? | [Ten CPython modules](bench/RECORDS.md#results) gave 61/80 exact restorations with position differences, 16 with the verdict alone and 11 with final worker states. | Controlled faults and scripted workers. A custom checker tied at 61 and ran faster. Nine of the 19 misses were recoverable. |
 | Can Mosaic find a repair when every check starts red? | [Joint experiments](bench/INTERACTIONS.md#reserved-results) restored 35 of 40 programs versus 24 without sharing requirements and 33 with randomized questions. | Controlled library mutations. Giving the true test map solved 36 with fewer trials. Four lacked a necessary edit. |
 | Can checks be reused across different programs? | [Twelve-module trial](bench/ISOLATION.md#first-live-run-on-the-twelve-module-task) used 192 launches instead of 2,836 for the same patch. Import, recovery and audit took 233 seconds versus 2,855. | One controlled workload. Batching took 441 seconds and missed. Simple file copying also found the answer. |

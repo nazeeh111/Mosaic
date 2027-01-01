@@ -318,6 +318,26 @@ def parser():
         "audit", help="verify patch, evidence and search decisions without running tests"
     )
     audit_command.add_argument("report", type=Path)
+    combine = sub.add_parser(
+        "combine",
+        help="fit minimum and maximum expressions over failed versions of a pure Python function",
+    )
+    combine.add_argument("call", metavar="path.py:function")
+    combine.add_argument(
+        "examples",
+        nargs="?",
+        type=Path,
+        help="JSON calls with args and expected, defaults to literal test equalities",
+    )
+    combine.add_argument(
+        "--worktree",
+        type=Path,
+        help="check an additional implementation and try the combination now",
+    )
+    combine.add_argument("--request", help="require this previously measured scope")
+    combine.add_argument(
+        "--json", action="store_true", help="print machine-readable evidence even on a terminal"
+    )
     ch = sub.add_parser(
         "challenge",
         help="find a small Python call that distinguishes passing repairs or Git commits",
@@ -572,6 +592,17 @@ def dispatch(args, ledger):
         if result["status"] in ("broken_base", "unstable", "inconclusive"):
             return 2
         return 0 if result["winner"] is not None or result["status"] == "already_passes" else 1
+    elif action == "combine":
+        from .combine import combine, describe
+
+        result = combine(
+            ledger, args.call, args.examples, worktree=args.worktree, request=args.request
+        )
+        if sys.stdout.isatty() and not args.json:
+            print(describe(result))
+        else:
+            emit(result)
+        return 0 if "patch" in result else 1
     elif action == "verify":
         patch = args.patch.read_bytes() if args.patch else None
         if args.tree is not None:
@@ -587,7 +618,15 @@ def dispatch(args, ledger):
             return 2
         return 0 if result["passed"] else 1
     elif action == "audit":
-        emit(audit(ledger, args.report))
+        if args.report.resolve().parent.parent == ledger.state / "combinations":
+            from .combination_audit import audit as check
+
+            try:
+                emit(check(ledger, args.report.resolve()))
+            except (IndexError, AttributeError) as exc:
+                raise ValueError("invalid combination data") from exc
+        else:
+            emit(audit(ledger, args.report))
     elif action == "certify":
         result = certify(
             ledger,
