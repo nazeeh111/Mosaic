@@ -1,0 +1,22 @@
+{
+  "python_spring2026": {
+    "release/judge/python_spring2026.claude.jsonl": "f06c84f3a7d163a27b6cf4e3877c623f7215d8e73970996fb459b886f03ac604",
+    "release/judge/python_spring2026.claude.perm.jsonl": "ea1dcc8b0c10eec090619c956b290412ff24272599e9b0823af06e262eb70fd6",
+    "release/judge/python_spring2026.gpt.jsonl": "ccecad304c8229ea2d1a3efb4d8e9d34c007b2596c274e62735ad5d6389144e4",
+    "release/judge/python_spring2026.gpt.perm.jsonl": "a65741bb04f11076a66a712ad686ddd96c7883c1d70468291b4b039d562f2893",
+    "release/judge/python_spring2026.items.jsonl.gz": "8596d670b55801d6436fd2ce41f93e29c32cf34fb3e8cb62851bb445701c96a2",
+    "release/judge/python_spring2026.opus45.jsonl": "9116d3f56ab38a4f4051389b36a7614570001ac665de4125cf17d1d2ce98dbdf",
+    "release/derived/python_spring2026/runs.csv.gz": "3ce5b6ee66800236dc97140cac4b65e440ea632d749f49f3d71e2d7e908cbc87",
+    "release/derived/python_spring2026/selector_gains.csv.gz": "71e8d024eb0013b8c78f269314d816f561242e10cee9b1759aba2e7318d231b9"
+  },
+  "multilingual_2026_07": {
+    "release/judge/multilingual_2026_07.claude.jsonl": "803b398aa46393fbde5c4ac9d6ff8763658728c11babd86c2a82a4757209c0c0",
+    "release/judge/multilingual_2026_07.claude.perm.jsonl": "b5598e3d2d52d8bbb9795d0f7c9b8128aefa7ee605ffdd3802e5c4a878c9cd50",
+    "release/judge/multilingual_2026_07.gpt.jsonl": "2ecace0ffecf7c3cfe5b03dc2bcb9abd85e5ed4124f5addfa11663bedd77b5cc",
+    "release/judge/multilingual_2026_07.gpt.perm.jsonl": "bfa223696123697f9a6802396640e20862215a67986d2fa684ce616c83dca6e0",
+    "release/judge/multilingual_2026_07.items.jsonl.gz": "7141b787a78bf26e494f08aecd5c1a4ef7a0f27e2e8e434c8f100a9bdc74a240",
+    "release/judge/multilingual_2026_07.opus45.jsonl": "2e0aa782a017f8ac8047e967588ef91fb636c02af8cf126692d8a97aa8c13c2d",
+    "release/derived/multilingual_2026_07/runs.csv.gz": "28d4a672d6b714e9af6c7e6aec9cf7fa483be874b62c40b2451c40a42913cea4",
+    "release/derived/multilingual_2026_07/selector_gains.csv.gz": "f49ffbd2ad2d741039741591fcde184f44654a561708c885f7dba0c06b705f68"
+  }
+}
