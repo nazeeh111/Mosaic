@@ -229,3 +229,24 @@ total evaluations including repeats, time and any interruptions.
 Do not claim equal compute or known generation prices. All submissions
 execute under the [isolated runtime](collective_runtime.py) only.
 No additional model calls are part of this experiment.
+
+### Frozen public result on MBPP+
+
+63 tasks had at least two distinct failed versions, with 446 failed
+pairs. There were 16 tasks without any passing normalized submission.
+The single-condition method nominated three programs on the 63 full
+pools. The worker-plus-fallback control nominated seven. Each of the
+four source searches nominated two. These are public fits only.
+
+The [decision file](results/mbpp-public.json.gz) covers every task,
+2,932 public queries on 2,275 distinct task and program pairs and
+356 distinct nominations including original successes. The
+[reconstructed source sizes](results/mbpp-sizes.json.gz) bind the
+tie breaks. The offline check uses sets to enumerate both sides
+of every eligible split. It reconstructs all the branch choices and
+checks source search budgets, stored public verdicts and charges.
+Regenerating the actual programs requires the archives.
+
+```sh
+python3 -B -m bench.verify_mbpp --before-grade
+```
