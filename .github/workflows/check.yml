@@ -31,3 +31,5 @@ jobs:
           python -m pip install .
           python examples/quickstart.py --installed
           python examples/lineage.py --installed
+          python examples/by_call.py --installed
+          python examples/from_one.py --installed
