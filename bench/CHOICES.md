@@ -100,3 +100,23 @@ clang -std=c17 -Wall -Wextra -Werror -O3 -ffp-contract=off -dynamiclib \
 python3 -B -m bench.choice.generate work/local/inputs \
   --library work/local/score.dylib --gguf "$LOCAL_QWEN_FILE"
 ```
+
+## Collection before search
+
+All 480 decisions on all 40 draws chose **the first option**. The
+[recorded logits](results/choices.json.gz) therefore describe the same
+actions as the first-option control. This finding is sufficient to rule
+out attributing any gain over final versions to intelligent choices by
+the model. We retain the entire population and all planned comparisons.
+The strong bias could reflect the small model, prompt or implementation.
+We cannot separate these explanations from these data.
+
+The generation process exited after 8,132.65 seconds on a shared Apple
+silicon host. Its user plus system CPU time was 364.47 seconds. Scoring
+85,143 input tokens in 165 batches accounted for 8,067.25 seconds of
+elapsed time and 361.19 CPU seconds. No API was used. The price of the
+hardware and energy is unknown.
+
+The generation protocol and search source are fixed at
+`d16159f9aa718cc6babb46dccabc66ec8acc0201`. Canonical JSON SHA-256 of
+the input is `213c880efc5fb07ebb84b5590c10c9b7e1151e546b062c478591b2758e164f98`.
