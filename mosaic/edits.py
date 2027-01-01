@@ -291,7 +291,7 @@ class Space:
         simplify=False,
         propagate=False,
         compose=False,
-        composition_version=4,
+        composition_version=5,
         scoped=True,
         fragments=(),
         excerpts=(),

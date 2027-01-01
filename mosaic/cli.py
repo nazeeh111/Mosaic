@@ -98,7 +98,7 @@ def parser():
     quick.add_argument(
         "--compose",
         action="store_true",
-        help="reuse an existing condition or term between competing Python implementations",
+        help="combine Python expressions or try boundary changes for one failed version",
     )
     quick.add_argument(
         "--propagate",
@@ -263,7 +263,7 @@ def parser():
     r.add_argument(
         "--compose",
         action="store_true",
-        help="try guards, normalizations and comparison bounds from another Python implementation",
+        help="combine Python implementations or use boundary experiments on one failed version",
     )
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--repeat", type=int, default=2)

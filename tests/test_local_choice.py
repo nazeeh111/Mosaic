@@ -258,3 +258,89 @@ class Limits(unittest.TestCase):
                 )
             )
             self.assertEqual(space.compositions[result["winner"]]["kind"], "limit")
+
+
+SINGLE_BASE = "def sample(values, limit):\n    return []\n"
+SINGLE_PATCH = "def sample(values, limit):\n    preview = values[:limit]\n    return preview\n"
+SINGLE_PROBE = """import json
+from book import sample
+print(json.dumps({str(k): sample([1,2,3,4],k)==expected for k,expected in [(-2,[1]),(0,[1]),(2,[1,2])]}))
+"""
+
+
+class Single(Project):
+    def test_failed_intervention_is_a_trial_and_survives_offline_audit(self):
+        path = self.repo / "book.py"
+        path.write_text(SINGLE_BASE)
+        git(self.repo, "add", "book.py")
+        git(
+            self.repo,
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@localhost",
+            "commit",
+            "-qm",
+            "Preview",
+        )
+        log = self.create(
+            self.root / "solo",
+            {
+                "version": 1,
+                "goal": "Always preview the first entry when available",
+                "paths": ["book.py"],
+                "probe": {
+                    "names": ["-2", "0", "2"],
+                    "argv": ["{python}", "-B", "-c", SINGLE_PROBE],
+                },
+            },
+        )
+        log.record("attempt", "last", {"book.py": SINGLE_PATCH})
+        from mosaic.engine import recover
+
+        failed, prior = recover(log, budget=1, compose=True)
+        self.assertIsNone(failed["winner"])
+        self.assertTrue(audit(log, prior / "report.json")["decision_replay"])
+        report, directory = recover(log, budget=8, compose=True, reuse=True)
+        self.assertEqual(report["composition_version"], 5)
+        self.assertEqual(report["status"], "recovered")
+        self.assertEqual(report["cost"]["runs"], 1)
+        self.assertEqual(len(log.snapshots()), 1)
+        self.assertFalse(report["cross_run_required"])
+        self.assertTrue(report["new_over_failed_pool"])
+        answer = log.tree(report["tree"])["book.py"]
+        self.assertEqual(answer, SINGLE_PATCH.replace("[:limit]", "[:max(1, limit)]"))
+        direct = next(t for t in report["trace"] if t["passed"] == 2)
+        self.assertEqual(direct["role"], "search")
+        decision = next(t["decision"] for t in report["trace"] if t["passed"] == 7)
+        self.assertEqual(decision["trial"], direct["mask"])
+        self.assertEqual(decision["gained"], 2)
+        self.assertTrue(audit(log, directory / "report.json")["decision_replay"])
+        self.assertEqual(path.read_text(), SINGLE_BASE)
+
+
+class SingleRules(unittest.TestCase):
+    def test_no_gain_does_not_promote_other_evaluations_in_early_search(self):
+        blank = {"book.py": SINGLE_BASE}
+        programs = [{"book.py": SINGLE_PATCH}]
+        space = Space(blank, programs, compose=True)
+        self.assertFalse(Space(blank, programs, compose=True, composition_version=4).compositions)
+        (original,) = space.originals
+        rows = {original: 4}
+        offered = proposals(space, rows, 7)
+        first, decision = next(offered)
+        self.assertTrue(decision["offset"])
+        rows[first] = 4
+        self.assertTrue(all(why.get("offset") for _, why in offered))
+
+    def test_no_single_displacement_on_unchanged_or_unrelated_files(self):
+        for base, source in (
+            ({"one.py": "pass"}, {"one.py": "pass"}),
+            ({"one.md": SINGLE_BASE}, {"one.md": SINGLE_PATCH}),
+            (
+                {"one.py": SINGLE_BASE, "two.py": "pass"},
+                {"one.py": SINGLE_PATCH, "two.py": "pass\n"},
+            ),
+            ({"one.py": SINGLE_PATCH}, {"one.py": "# comment\n" + SINGLE_PATCH}),
+        ):
+            self.assertFalse(Space(base, [source], compose=True).compositions)

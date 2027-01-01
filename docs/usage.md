@@ -751,6 +751,22 @@ using the batch size as a bound. The operation can be new. This is a
 proposal to test, with no assumed order on your application's data.
 Review equal values of different types and any overloaded comparisons.
 
+With **one distinct complete attempt**, use the same flag.
+
+```sh
+mosaic rescue attempt.patch --compose
+```
+
+For a single changed Python file, Mosaic can try one-step adjustments
+to an edited condition, index, slice, range or return expression. When
+a failed adjustment fixes a previously failing check, the early search
+can use both versions to infer a condition or limit. The adjustment
+is a search trial. The gate and the attribution still see **one** input.
+Use `--budget 16` or more to leave room for up to eight early proposals.
+A smaller budget works too. The [offline example](../examples/from_one.py)
+uses eight. This search is experimental. Inspect arithmetic, types,
+comparisons and changed iteration counts before adoption.
+
 Open `compositions` in the report for the host implementation, the
 provider of each operation and its original location. The
 [search rules](algorithm.md#combining-competing-function-bodies)

@@ -73,6 +73,11 @@ When the attempts disagree inside a Python function, try
 It can use a condition already in the code to choose between two
 expressions, even if both edits touch the same line.
 
+Only one failed attempt? `mosaic rescue attempt.patch --compose` can
+try changing an edited boundary. A trial that fixes one check and
+breaks another can teach Mosaic which limit to try. See it offline
+with `python3 -B examples/from_one.py`.
+
 When two failed versions agree on part of a Python change, try
 `--propagate`. It can [repeat an argument at a related call](bench/SELECTED.md)
 that no worker edited. Review that new use independently.

@@ -54,21 +54,25 @@ def contract(src, limits=False):
     return spec
 
 
-def public(root, limits=False):
+def public(root, limits=False, single=False):
     start = clock()
     root.mkdir(parents=True)
     src = root / "pinned"
     unpack(CASE, src, include_tests=False)
     base, first = rebuild(src)
-    prior = read(FIRST)
-    require(
-        sha(prior) == "36a06b172074e4ff52e63357120597df410d21b9fdbc30fe77615b4286a8da97",
-        "wrong previous patch",
-    )
-    (second,) = rebuild_winners(base, first, prior).values()
-    versions = [first, second]
+    versions = {"first-repair": first}
+    if not single:
+        prior = read(FIRST)
+        require(
+            sha(prior) == "36a06b172074e4ff52e63357120597df410d21b9fdbc30fe77615b4286a8da97",
+            "wrong previous patch",
+        )
+        (second,) = rebuild_winners(base, first, prior).values()
+        versions["rejected-adjustment"] = second
     # The previous optional composer had no additional programs for this pair.
-    legacy = Space(base, versions, compose=True, composition_version=2)
+    legacy = Space(
+        base, list(versions.values()), compose=True, composition_version=4 if single else 2
+    )
     require(not legacy.compositions, "nonempty legacy composer")
     repo = root / "repo"
     for name, text in base.items():
@@ -89,23 +93,32 @@ def public(root, limits=False):
         "-qm",
         CASE,
     )
-    data = {"input": sha(prior), "trees": [WITNESS, sha(second)], "legacy": 0, "methods": {}}
+    data = {
+        "input": WITNESS if single else sha(prior),
+        "trees": [sha(t) for t in versions.values()],
+        "legacy": 0,
+        "methods": {},
+    }
+    if single:
+        data["single"] = True
     if limits:
         data["limits"] = True
     for mode in MODES:
         t = clock()
         with Ledger(root / mode, repo, contract(src, limits)) as log:
-            for label, tree in zip(("first-repair", "rejected-adjustment"), versions, strict=True):
+            for label, tree in versions.items():
                 log.record(label, "generated", tree)
-            result, folder = recover(log, budget=8, compose=mode == "compose", repeat=2)
+            result, folder = recover(
+                log, budget=16 if single else 8, compose=mode == "compose", repeat=2
+            )
             review = audit(log, folder / "report.json")
             require(review["decision_replay"] and review["consistent"], "replay")
             trace = result["trace"]
-            firsts = trace[1:3]
+            firsts = trace[1 : 1 + len(versions)]
             require(
                 [q["tree"] for q in firsts] == data["trees"]
                 and all(q["passed"].bit_count() == 7 for q in firsts)
-                and firsts[0]["passed"] | firsts[1]["passed"] == 255,
+                and (single or firsts[0]["passed"] | firsts[1]["passed"] == 255),
                 "different controls",
             )
             record = {
@@ -120,6 +133,8 @@ def public(root, limits=False):
                 "model_calls": result["cost"]["recovery_model_calls"],
                 "time": spent(t),
             }
+            if single:
+                record["decisions"] = [q["decision"] for q in trace if q["role"] == "search"]
             data["methods"][mode] = record
             print(mode, record["status"], record["trials"], record["choice"], flush=True)
     data["total"] = spent(start)
@@ -205,11 +220,16 @@ if __name__ == "__main__":
         action="store_true",
         help="promote the out-of-domain discrepancies before search",
     )
+    parser.add_argument(
+        "--single",
+        action="store_true",
+        help="start from just the first witness under the wider contract",
+    )
     args = parser.parse_args()
     prepare(read(LOCK), CASE)
     if args.public:
-        require(not args.limits, "the public record selects the checks")
+        require(not args.limits and not args.single, "the public record selects the checks")
         require(not (args.root / "grade.json").exists(), "already graded")
         grade(args.root.resolve(), read(args.public))
     else:
-        public(args.root.resolve(), args.limits)
+        public(args.root.resolve(), args.limits or args.single, args.single)

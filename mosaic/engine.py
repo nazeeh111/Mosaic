@@ -283,6 +283,8 @@ def solve(
             if mask in seen or digest(space.render(mask)) in cache:
                 continue
             attempts += int(visit(mask, "search", why))
+            if why.get("offset") and mask in rows and mask not in unknown:
+                complete[mask] = rows[mask]
             if rows.get(mask) == target:
                 winner = mask
                 status = "recovered"
@@ -920,7 +922,7 @@ def recover(
             r["decision"].get("arm") == "fragment" and not r["cached"] for r in result["trace"]
         )
     if compose:
-        result["composition_version"] = 4
+        result["composition_version"] = 5
         result["compositions"] = {str(b): site for b, site in space.compositions.items()}
     if propagate:
         result["propagation_version"] = 7

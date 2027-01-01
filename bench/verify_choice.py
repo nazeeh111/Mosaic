@@ -16,14 +16,14 @@ def verify(plan, grade):
     full = 511 if limits else 255
     label = "extended" if limits else "fresh"
     first = read(RESULTS / "offset-decimal-public.json")
-    require(sha(first) == plan["input"] and sha(plan) == grade["public"], "different nomination")
+    single = plan.get("single", False)
+    parent = first["witness"] if single else sha(first)
+    require(parent == plan["input"] and sha(plan) == grade["public"], "different nomination")
     (second,) = {m["trials"][-1]["tree"] for m in first["methods"].values()}
-    require(
-        plan["trees"] == [first["witness"], second]
-        and len(set(plan["trees"])) == 2
-        and plan["legacy"] == 0,
-        "wrong pair",
-    )
+    controls = [["base", first["base"], 60], ["input", first["witness"], 191]]
+    if not single:
+        controls.append(["input", second, 127])
+    require(plan["trees"] == [q[1] for q in controls[1:]] and plan["legacy"] == 0, "wrong pool")
     ordinary, joined = (plan["methods"][name] for name in ("ordinary", "compose"))
     require(
         ordinary["status"] == "exhausted"
@@ -41,14 +41,9 @@ def verify(plan, grade):
     for r in (ordinary, joined):
         trace = r["trace"]
         require(
-            trace[:3]
-            == [
-                ["base", first["base"], 60],
-                ["input", plan["trees"][0], 191],
-                ["input", second, 127],
-            ]
-            and r["trials"] == len(trace) - 3 <= 8
-            and all(row[0] == "search" for row in trace[3:])
+            trace[: len(controls)] == controls
+            and r["trials"] == len(trace) - len(controls) <= 8
+            and all(row[0] == "search" for row in trace[len(controls) :])
             and len({row[1] for row in trace}) == len(trace)
             and r["model_calls"] == 0
             and r["processes"] == (3 if limits else 2) * (len(trace) + 2),
@@ -61,7 +56,27 @@ def verify(plan, grade):
                 "unconfirmed repair",
             )
         else:
-            require(not passes and r["confirmations"] == [127, 127], "incorrect miss")
+            require(
+                not passes and r["confirmations"] == [191 if single else 127] * 2, "incorrect miss"
+            )
+    if single:
+        wide = read(RESULTS / "limit-decimal-public.json")
+        steps = joined["decisions"]
+        failed = joined["trace"][7]
+        require(
+            limits
+            and joined["candidate"] == wide["methods"]["compose"]["candidate"]
+            and len(steps) == joined["trials"] == 8
+            and all(s["offset"] is True for s in steps[:6])
+            and failed == ["search", second, 127]
+            and all(
+                s["trial"] == steps[5]["edit"]
+                and s["gained"] == (127 & ~191)
+                and s["joint"] == (127 | 191)
+                for s in steps[6:]
+            ),
+            "wrong intervention history",
+        )
     result = grade["methods"]["compose"]
     gate = result["gate"]
     require(
@@ -74,7 +89,9 @@ def verify(plan, grade):
         "gate identity",
     )
     outcomes = [gate["base"], *gate["inputs"], *gate["confirmations"]]
-    for row, ok in zip(outcomes, [False, False, False, True, True], strict=True):
+    if single:
+        require(set(gate["contributors"]["by_run"]) == {"first-repair"}, "incorrect attribution")
+    for row, ok in zip(outcomes, [False] * len(controls) + [True, True], strict=True):
         require(
             row["error"] is None and row["passed"] is ok and row["checks"] == {label: ok},
             "incorrect gate outcome",
@@ -165,8 +182,11 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--exposure", type=Path)
     cli.add_argument("--limits", action="store_true", help="count local min and max opportunities")
+    cli.add_argument(
+        "--single", action="store_true", help="check the replay from just the original witness"
+    )
     opts = cli.parse_args()
-    prefix = "limit" if opts.limits else "choice"
+    prefix = "single" if opts.single else "limit" if opts.limits else "choice"
     plan = read(RESULTS / f"{prefix}-decimal-public.json")
     grade = read(RESULTS / f"{prefix}-decimal-grade.json")
     pin = (
@@ -174,7 +194,14 @@ if __name__ == "__main__":
         if opts.limits
         else "9d61ef48aefddb6735bee16ef605eacce13bac286ffde0c7b484c0fe2b8633e9"
     )
-    require(sha(grade) == pin and plan.get("limits", False) is opts.limits, "grade digest")
+    if opts.single:
+        pin = "e2950fe5422e4e448569150a6e4f6b83f20f9604cce713dd31187895ce6a89ff"
+    require(
+        sha(grade) == pin
+        and plan.get("limits", False) == (opts.limits or opts.single)
+        and plan.get("single", False) is opts.single,
+        "grade digest",
+    )
     print(json.dumps(verify(plan, grade), indent=2))
     if opts.exposure:
         print(json.dumps(exposure(opts.exposure, opts.limits), indent=2))

@@ -198,8 +198,71 @@ def _variants(key, host, donor):
             yield r, host.line, None, head + indent + prefix + newline + source[len(head) :]
 
 
-def alternatives(space, snapshots, *, version=4):
-    """Keep the complete host and exactly one changed term from a peer."""
+def _single(space, tree):
+    """Predeclare each shift and its possible joins. Measure them as search trials."""
+    from .edits import Space
+    from .offsets import proposals as offsets
+
+    (mask,) = space.originals
+    changed = [path for path, text in tree.items() if text != space.base[path]]
+    if not mask or len(changed) != 1:
+        return
+    (path,) = changed
+    source = tree[path]
+    if not source or not path.endswith(".py") or len(source) > MAX_FILE:
+        return
+    raw = source.encode()
+    old = space.base[path]
+    seen = {old, source}
+    # Only touch contexts absent from the base, then follow source order.
+    direct = offsets(space.base, tree, lexical=True, changed_only=True)
+    for index, (move, moved) in enumerate(itertools.islice(direct, 8)):
+        text = moved[path]
+        if text in seen:
+            continue
+        seen.add(text)
+        part = raw[move.start : move.stop].decode()
+        metadata = {"anchor": mask, "provider": mask, "origins": 0, "experiment": index}
+        # A changed literal or comparison operator may remove a submitted
+        # atom in its entirety. Do not credit it as surviving source.
+        if move.role == "closure" or part not in move.replacement:
+            start = len(raw[: move.start].decode())
+            site = Rule("offset", "", "", move.line, start, start + len(part), frozenset())
+            replaced = _source(space, mask, site, covered=True)
+            if replaced:
+                metadata["overwritten"] = replaced
+        yield (
+            Edit(path, 0, len(old or ""), text, True),
+            {
+                **metadata,
+                "kind": "offset",
+                "role": move.role,
+                "shift": move.shift,
+                "from": move.line,
+                "to": move.line,
+            },
+        )
+        if not part.isidentifier():
+            continue
+        # Reuse the same two-body algorithm. Its temporary coordinates
+        # never become input masks, worker snapshots or attribution votes.
+        pair = [tree, moved]
+        try:
+            local = Space(space.base, pair, expand=False)
+        except ValueError:
+            continue
+        for edit, site in alternatives(local, pair, version=4):
+            if site["kind"] not in ("choice", "limit") or edit.text in seen:
+                continue
+            seen.add(edit.text)
+            yield edit, {**site, **metadata, "offset_first": site["anchor"] == local.originals[1]}
+
+
+def alternatives(space, snapshots, *, version=5):
+    """Combine peers or build an experimental peer for a single submission."""
+    if version >= 5 and len(snapshots) == 1:
+        yield from _single(space, snapshots[0])
+        return
     if not 2 <= len(snapshots) <= 64:
         return
     from . import local_choice
@@ -343,7 +406,46 @@ def alternatives(space, snapshots, *, version=4):
         yield from filter(None, batch)
 
 
+def _experiments(space, rows, target):
+    """Recheck the live row table after each displacement."""
+    groups = defaultdict(list)
+    for bit, site in space.compositions.items():
+        if "experiment" in site and space.valid(bit):
+            groups[site["experiment"]].append((bit, site))
+    for members in groups.values():
+        trial, meta = members[0]
+        before = rows.get(meta["anchor"])
+        if before is None or meta["kind"] != "offset":
+            continue
+        yield trial, {"arm": "compose", "edit": trial, "offset": True}
+        after = rows.get(trial)
+        if after is None or not after & ~before:
+            continue
+        joint = before | after
+
+        def priority(pair, joint=joint):
+            bit, site = pair
+            prefer = "choice" if joint == target else "limit"
+            return site["kind"] != prefer, len(space.items[bit].text), bit
+
+        for bit, _ in sorted(members[1:], key=priority):
+            yield (
+                bit,
+                {
+                    "arm": "compose",
+                    "edit": bit,
+                    "trial": trial,
+                    "joint": joint,
+                    "gained": after & ~before,
+                },
+            )
+
+
 def proposals(space, rows, target):
+    if any("experiment" in s for s in space.compositions.values()):
+        yield from _experiments(space, rows, target)
+        return
+
     def ranked():
         for bit, site in space.compositions.items():
             a, b = rows.get(site["anchor"]), rows.get(site["provider"])

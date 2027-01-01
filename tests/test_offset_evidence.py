@@ -104,3 +104,19 @@ class OffsetStudy(TestCase):
         panel = scope(read(REPORT))
         self.assertEqual((panel["tasks"], panel["inputs"], panel["unique"]), (22, 279, 225))
         self.assertEqual(panel["possible"], {"11206": {"choice": 8}})
+
+    def test_credit_only_the_supplied_program_and_replay_the_failed_trial(self):
+        from bench.verify_choice import verify as recount
+
+        plan = read(RESULTS / "single-decimal-public.json")
+        grade = read(RESULTS / "single-decimal-grade.json")
+        self.assertEqual(
+            sha(grade), "e2950fe5422e4e448569150a6e4f6b83f20f9604cce713dd31187895ce6a89ff"
+        )
+        result = recount(plan, grade)
+        self.assertEqual(len(result["inputs"]), 1)
+        self.assertEqual(result["trials"], {"ordinary": 2, "compose": 8})
+        plan["methods"]["compose"]["decisions"][-1]["trial"] = 0
+        grade["public"] = sha(plan)
+        with self.assertRaisesRegex(ValueError, "intervention history"):
+            recount(plan, grade)

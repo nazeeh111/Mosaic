@@ -586,6 +586,27 @@ up to eight slots with partial file observations, within half the
 budget rounded up. Ordinary search can still try other generated
 alternatives. A pair's combined check count never supplies a verdict.
 
+### Learning from an unsuccessful trial on one program
+
+Starting with composition version 5, one distinct complete snapshot can
+supply a first experiment. It must change just one Python file of at
+most 32,768 characters. Mosaic considers up to eight parseable changes
+to expression contexts absent from the base. It uses file order,
+tries +1 before −1, and can change comparison strictness. For a
+change to one identifier, it also builds possible local choices and
+limits with the same two-body algorithm. The set of alternatives is
+fixed up front so replay and bounded exhaustive search see the same
+programs. The 48-alternative cap still applies.
+
+A full observation updates the early search. If the trial fixes no
+previous failure, this stage moves on. Otherwise it tests the derived
+alternatives, preferring a choice when the original and trial together
+cover the checks and a limit when they do not. The decision records
+which earlier trial motivated it and which new checks passed there.
+The ordinary planner can also try any remaining admissible alternative
+when the early stage ends. A candidate generated from a single source
+never supplies a second worker, a second original or a free verdict.
+
 ## Transferring edits with per-test coverage
 
 With `--coverage`, a separate pass can use the same base and failed

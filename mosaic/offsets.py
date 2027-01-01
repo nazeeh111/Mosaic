@@ -178,9 +178,14 @@ def changes(path, base, source):
         return
 
 
-def proposals(base, source, *, lexical=False):
+def proposals(base, source, *, lexical=False, changed_only=False):
     """Yield concrete parseable programs, modifying one expression on one path."""
-    edits = [e for p in sorted(source) for e in changes(p, base[p], source[p])]
+    edits = [
+        e
+        for p in sorted(source)
+        for e in changes(p, base[p], source[p])
+        if not changed_only or not e.inherited
+    ]
     for edit in sorted(edits, key=lambda m: m.order(lexical)):
         body = edit.apply(source[edit.path])
         try:

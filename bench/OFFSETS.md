@@ -396,3 +396,68 @@ runtime above and run
 For the native [source setup](README.md), run
 `python3 -B -m bench.composition_scope --fetch --rebuild` to include
 all 22 archives. Omit `--fetch` when the cache is populated.
+
+## Replaying from one witness
+
+Would the wider result require a person to supply the second program?
+In a retrospective replay we removed that program. The search received
+only the earlier witness starting with `3517e581` and the same nine
+checks. Neither the file for the second input nor its test outcomes
+were loaded into the search. The [method](../mosaic/composition.py)
+had already been developed on this task.
+
+[Ordinary search](results/single-decimal-public.json) exhausted its
+two proposals in 87.09 elapsed seconds using 18 test processes. With
+`--compose` the sixth trial increased the precision in the threshold
+and reproduced the previous rejected repair. It fixed the signed-zero
+check at zero places but lost the other signed-zero check. One check
+still failed on both programs. The planner prioritized two bounds
+over choosing between the original expressions. A minimum missed.
+The maximum on trial eight produced the same passing bytes as the
+two-input search. Recovery alone used 36 test processes, 173.68
+elapsed seconds and 17.96 CPU seconds, with no model calls.
+
+The [gate](results/single-decimal-grade.json) saw one input and one
+contributor. It rejected the base and the input. The candidate passed
+twice, passed the six upstream checks twice and matched all 40,352
+previous comparisons. These are repeated checks on the same task.
+The commands for preparing the two searches and grading used 542.15
+elapsed seconds and 52.75 CPU seconds in total. Building the original
+witness and generating the archived submissions are outside this total.
+
+```sh
+python3 -B -m bench.verify_choice --single
+# Optional native replay with the dependencies and approved source cache above.
+python3 -B -m bench.choice_decimal work/one-replay --single
+python3 -B -m bench.choice_decimal work/one-replay --public work/one-replay/public.json
+```
+
+## Single-failure transfer protocol
+
+The original [120-task public panel](SWITCH.md#transfer-protocol-on-mbpp)
+contains 17 tasks with exactly one distinct failed submission after
+removing the empty stub. Forty tasks have none and 63 have at least
+two. Use **all 17**. They were excluded from the earlier multi-input
+comparisons. The original submissions have already been graded.
+This tests new proposals using the same reserve. It is not a fresh
+blind benchmark or a test of whether every original agent failed.
+The [driver](one_failure.py) receives the public verdicts of the
+stub and the sole failed implementation, never a passing submission
+as a donor. No code from an archive runs outside the pinned guest.
+
+* The primary comparison is the single-input composer against direct
+  shifts in source order, restricted to changed expression contexts.
+* Run ordinary recovery and the earlier strictness and argument
+  normalization control too. Cap each method at 16 public program
+  queries. Count usage even when methods ask the same question.
+* Give the simple fallback control the earlier constants and argument
+  projections. Use the first complete fit if there is one. Otherwise
+  try the earlier worker-plus-fallback branch with up to two conditions.
+* Record public passes and failures, counts and timing. Publish the
+  nominations before the independent judge reruns each distinct
+  proposed program twice. Count programs that reproduce another
+  admitted submission separately. Report misses even if nothing fits.
+
+This is a comparison of the underlying search policies, using the
+guest's batch verdicts. It excludes CLI discovery and provenance
+replay. No recovery model calls are allowed.

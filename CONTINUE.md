@@ -15,6 +15,7 @@ python3 -B -m unittest discover -s tests -v
 python3 -B examples/quickstart.py
 python3 -B examples/handoff.py
 python3 -B examples/by_call.py
+python3 -B examples/from_one.py
 python3 -B -m bench.verify_switch
 python3 -B -m bench.verify_switch_cli
 python3 -B -m bench.verify_mbpp
