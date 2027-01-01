@@ -80,6 +80,7 @@ def _context():
                 "scope",
                 "scope_certificate",
                 "progress",
+                "source_errors",
             )
             if key in resume
         }

@@ -242,3 +242,40 @@ a minimum conflict on those observations. Rechecking the witness twice
 kept the objective unmet. The unmodified reference module, supplied as
 a positive control, passed twice. Those rechecks are a development test.
 The search still counts as a miss.
+
+## Using the upstream tests during search
+
+The aggregate record above supplies unusually detailed feedback.
+What happens if a developer simply points Mosaic at the relevant
+standard library test class? On two of these same three known cases,
+ordinary discovery stops at a source exception. The first has two
+divisions by zero. The second raises four instances of the module's
+`StatisticsError`. The third has assertion failures alone at the base.
+
+The [opt-in adapter](../docs/usage.md#when-a-test-crashes-inside-the-code-under-repair)
+lets those tests fail visibly without changing the test bodies. The
+module-specific exception rule was added after encountering the
+statistics failure. This is a development check. All three results
+from the installed build match a prior run from the working source.
+
+| Task | New trials out of eight | Processes in rescue | Result | Rescue seconds | Full elapsed / CPU seconds |
+| --- | ---: | ---: | --- | ---: | ---: |
+| `rgb_to_hls` 412107 | 8 | 25 | Two methods still failing, reproduced | 145.28 | 169.40 / 6.45 |
+| `quantiles` 412102 | 5 | 22 | Exact upstream file, all five methods passed twice more | 323.64 | 373.45 / 11.61 |
+| `quantiles` 412104 | 8 | 29 | Three methods still failing, reproduced | 371.12 | 413.25 / 13.87 |
+
+The single win used edits from more than one worker. The class used
+to choose the patch was run again in fresh processes. These repeats
+check reproducibility. The upstream source digest is the separate
+correctness check. The first case is a regression relative to the
+richer equality at the same budget. No inference was used. The full
+times include constructing the Git histories, checking the base,
+search, audit and either reproducing the handoff or applying and
+testing the patch again on the same loaded host.
+
+Inspect [the measurements](results/records-upstream.json.gz) or
+rerun the three jobs with the installed checkout on CPython 3.14.7.
+
+```sh
+python3 -B -m bench.record_replay work/records-upstream --upstream
+```

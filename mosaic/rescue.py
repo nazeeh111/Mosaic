@@ -153,6 +153,7 @@ def rescue(
     paths=(),
     only=(),
     propagate=False,
+    source_errors=False,
 ):
     if quick and plan is not None:
         raise ValueError("fully check attempts before dispatching a worker, omit --quick")
@@ -191,7 +192,17 @@ def rescue(
         only=only,
     )
     discovery = time.monotonic()
-    task = discover(root, revision, paths, goal, start, pattern, timeout, runner=runner)
+    task = discover(
+        root,
+        revision,
+        paths,
+        goal,
+        start,
+        pattern,
+        timeout,
+        runner=runner,
+        source_errors=source_errors,
+    )
     discovery_seconds = time.monotonic() - discovery
     if plan is not None:
         validate_plan(plan, task["probe"]["names"])
@@ -286,6 +297,9 @@ def rescue(
                 missing=report["residual"]["missing"],
                 scope=report["residual"]["scope"],
             )
+            witness = next(r for r in reversed(report["trace"]) if r["tree"] == report["tree"])
+            if "source_errors" in witness:
+                result["source_errors"] = witness["source_errors"]
             if "progress" in report["residual"]:
                 result["progress"] = report["residual"]["progress"]
             if "scope_certificate" in report:
@@ -338,6 +352,8 @@ def describe(row):
                 shlex.join(command + ["reproduce", row["next"]]),
             ]
         )
+        for test, (file, line, kind) in row.get("source_errors", {}).items():
+            lines.append(f"  {test!r} raised {kind} at {file}:{line} in the saved attempt.")
         if progress := row.get("progress"):
             if "different_positions" in progress:
                 different = progress["different_positions"]

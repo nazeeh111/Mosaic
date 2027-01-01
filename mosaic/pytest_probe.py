@@ -7,6 +7,7 @@ import io
 import json
 import os
 import sys
+import unittest
 from pathlib import Path
 
 try:
@@ -18,13 +19,23 @@ except ImportError:
 
 # Isolated mode omits the adapter directory from sys.path.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from unittest_probe import Coverage, comparison, from_failure, locate, response
+from unittest_probe import (
+    Coverage,
+    arguments,
+    comparison,
+    from_failure,
+    locate,
+    response,
+    source_error,
+)
 
 sys.path.pop(0)
 
 
 class Observations:
-    def __init__(self):
+    def __init__(self, files):
+        self.files = files
+        self.failures_in_source = {}
         self.names = []
         self.calls = {}
         self.problems = []
@@ -79,7 +90,20 @@ class Observations:
             if report.failed and not (
                 call.excinfo and call.excinfo.errisinstance((AssertionError, pytest.fail.Exception))
             ):
-                self.problems.append(f"unexpected exception: {name}")
+                where = None
+                if self.files and call.excinfo:
+                    case = getattr(item, "instance", None)
+                    where = source_error(
+                        self.files,
+                        getattr(item, "obj", None),
+                        call.excinfo.type,
+                        call.excinfo.value.__traceback__,
+                        case=case if isinstance(case, unittest.TestCase) else None,
+                    )
+                if where:
+                    self.failures_in_source[name] = where
+                else:
+                    self.problems.append(f"unexpected exception: {name}")
             self.calls[name] = bool(report.passed)
             if self.compare and report.failed and call.excinfo:
                 with contextlib.suppress(Exception):
@@ -112,8 +136,8 @@ class Observations:
 
 
 def main():
-    start, *pattern = sys.argv[1:]
-    recorder = Observations()
+    (start, *pattern), files = arguments(sys.argv[1:])
+    recorder = Observations(files)
     args = ["-q", "-p", "no:cacheprovider"]
     if pattern:
         args.extend(["-o", "python_files=" + pattern[0]])
@@ -126,7 +150,7 @@ def main():
         print(", ".join(recorder.problems[:4]) or "incomplete pytest session", file=sys.stderr)
         print(log.getvalue()[-700:], file=sys.stderr)
         return 2
-    reply = response(recorder.calls, recorder.hint)
+    reply = response(recorder.calls, recorder.hint, recorder.failures_in_source)
     if recorder.profile:
         reply = {"checks": recorder.calls, "hits": recorder.profile.data}
     print(json.dumps(reply, sort_keys=True))

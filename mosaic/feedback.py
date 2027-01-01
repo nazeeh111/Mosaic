@@ -201,6 +201,8 @@ def experiment(state, tree, *, coverage=False, objective=None):
             "missing": labels(log.ws.target ^ score),
             "eligible": space.valid(current["mask"]),
         }
+        if "source_errors" in current:
+            reply["current"]["source_errors"] = current["source_errors"]
         if objective and "focus" in objective:
             from .comparisons import assess
 

@@ -736,6 +736,7 @@ def recover(
             "checks": rec["checks"],
             **({"distance": rec["distance"]} if "distance" in rec else {}),
             **({"comparison": rec["comparison"]} if "comparison" in rec else {}),
+            **({"source_errors": rec["source_errors"]} if rec.get("source_errors") else {}),
             "duration": 0 if cached else rec["elapsed"],
             **({"inherited": rec["inherited"]} if "inherited" in rec else {}),
             **({"shared": rec["shared"]} if "shared" in rec else {}),
@@ -1037,6 +1038,8 @@ def handoff(ledger, result, space=None):
         ),
         "check": ["mosaic", "--state", str(ledger.state), "verify", "--worktree", "."],
     }
+    if witness_row.get("source_errors"):
+        card["source_errors"] = witness_row["source_errors"]
     if result.get("handoff_version") == 2:
         path = ledger.state / "results" / digest(result)[:20] / "next.json"
         card["reproduce"] = ["mosaic", "--state", str(ledger.state), "reproduce", str(path)]

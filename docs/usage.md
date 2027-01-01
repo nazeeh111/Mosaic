@@ -308,6 +308,33 @@ Local `conftest.py` files still run. Use a custom probe if the suite
 requires external plugins, intentionally skips tests or needs a different
 verdict convention. [Repeat the Boltons integration check](../bench/PYTEST.md).
 
+### When a test crashes inside the code under repair
+
+Discovery normally stops on an unexpected exception. If you have
+reviewed the failure and want to search past it, give `rescue` or
+`discover` the `--source-errors` flag. Use a new ledger. For example,
+
+```sh
+mosaic --state .mosaic-crashes rescue --branch alice --branch bob --source-errors
+```
+
+A test can now count as failed when its body runs and the last
+traceback frame is a function in an editable file. Mosaic recognizes
+the exact built-in types `ValueError`, `TypeError`, `IndexError`,
+`KeyError`, `AttributeError`, `ZeroDivisionError`, `NameError`,
+`UnboundLocalError` and `OverflowError`. It also accepts ordinary
+classes defined by that module with `ValueError` as their only direct
+base. Imported exception classes outside the list, errors in the test
+itself, missing dependencies and broken setup or teardown remain
+inconclusive. A decorator or custom test runner can obscure the test
+body. Use a custom probe when its origin is ambiguous.
+
+The exception class, file and line appear in the report. A handoff
+includes the locations for its saved program. `mosaic reproduce` checks
+these again, even if the same tests still fail. These locations tell
+you where the exception escaped. The cause may be elsewhere. A passing
+repair still has to pass the entire test suite.
+
 ### Custom commands
 
 For other runners, write a contract directly. This example assumes the

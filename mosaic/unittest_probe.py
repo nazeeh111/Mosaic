@@ -2,6 +2,7 @@
 
 import contextlib
 import hashlib
+import inspect
 import io
 import json
 import math
@@ -104,8 +105,60 @@ def from_failure(tb):
     return None
 
 
-def response(checks, hint):
+def arguments(argv):
+    """Keep the opt-in part of the pinned command, including the exact file set."""
+    if len(argv) < 3 or argv[-2] != "--source-errors":
+        return argv, {}
+    return argv[:-2], {str(Path.cwd() / p): p for p in json.loads(argv[-1])}
+
+
+def source_error(files, method, kind, tb, *, case=None):
+    """Only a test body reaching an editable function can supply a negative result."""
+    if not files:
+        return None
+    supported = (
+        ValueError,
+        TypeError,
+        IndexError,
+        KeyError,
+        AttributeError,
+        ZeroDivisionError,
+        NameError,
+        UnboundLocalError,
+        OverflowError,
+    )
+    code = getattr(method, "__code__", None)
+    callback = getattr(getattr(case, "_callTestMethod", None), "__code__", None)
+    in_call = case is None
+    entered = False
+    while tb:
+        frame = tb.tb_frame.f_code
+        if entered and frame.co_name == "<module>":
+            return None
+        if not tb.tb_next:
+            path = files.get(frame.co_filename)
+            if not entered or not path or not frame.co_flags & inspect.CO_OPTIMIZED:
+                return None
+            # Projects often define a domain-specific ValueError in the throwing module.
+            local = (
+                type(kind) is type
+                and kind.__module__ == tb.tb_frame.f_globals.get("__name__")
+                and kind.__bases__ == (ValueError,)
+                and kind.__name__.isidentifier()
+            )
+            if local or any(kind is k for k in supported):
+                return [path, tb.tb_lineno, kind.__name__]
+            return None
+        in_call |= frame is callback
+        entered |= in_call and frame is code
+        tb = tb.tb_next
+    return None
+
+
+def response(checks, hint, errors=None):
     """Discovery, profiling and older callers keep the plain test protocol."""
+    if errors and os.environ.get("MOSAIC_ASSERTIONS") == "1":
+        return {"checks": checks, "source_errors": errors}
     if hint and sum(not v for v in checks.values()) == 1 and checks.get(hint[0]) is False:
         result = {"checks": checks, "comparison": hint}
         if len(json.dumps(result)) <= 65534:
@@ -144,8 +197,10 @@ class Coverage:
 
 
 class Results(unittest.TestResult):
-    def __init__(self):
+    def __init__(self, files):
         super().__init__()
+        self.files = files
+        self.failures_in_source = {}
         self.checks = {}
         self.incomplete = []
         self.hint = None
@@ -188,6 +243,11 @@ class Results(unittest.TestResult):
         self.incomplete.append(f"skipped {test.id()}: {reason}")
 
     def addError(self, test, err):
+        if self.files and test.id() in self.checks:
+            method = getattr(test, getattr(test, "_testMethodName", ""), None)
+            if where := source_error(self.files, method, err[0], err[2], case=test):
+                self.failures_in_source[test.id()] = where
+                return
         self.incomplete.append(f"error {test.id()}: {err[0].__name__}: {err[1]}")
 
     def addSubTest(self, test, subtest, err):
@@ -198,15 +258,15 @@ class Results(unittest.TestResult):
 
 def main():
     sys.path.insert(0, str(Path.cwd()))
-    result = Results()
-    start, pattern = sys.argv[1:]
+    (start, pattern), files = arguments(sys.argv[1:])
+    result = Results(files)
     with contextlib.redirect_stdout(io.StringIO()):
         suite = unittest.defaultTestLoader.discover(start, pattern=pattern)
         suite.run(result)
     if result.incomplete or not result.checks:
         print("\n".join(result.incomplete) or "no tests discovered", file=sys.stderr)
         return 2
-    reply = response(result.checks, result.hint)
+    reply = response(result.checks, result.hint, result.failures_in_source)
     if result.profile:
         reply = {"checks": result.checks, "hits": result.profile.data}
     print(json.dumps(reply, sort_keys=True))

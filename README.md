@@ -107,6 +107,10 @@ If a single test compares a whole list, tuple or dictionary, Mosaic
 can use [which positions differ](docs/usage.md#one-failing-equality)
 to plan its next edit. The test stays intact.
 
+A bug can crash a test before its first assertion. After inspecting
+the failure, use [`--source-errors`](docs/usage.md#when-a-test-crashes-inside-the-code-under-repair)
+to count supported exceptions in editable functions as failed checks.
+
 When every attempt fails the same checks, add
 [`--coverage`](docs/usage.md#use-test-coverage-to-choose-edits).
 Mosaic can see a test reach new code even when it still fails.

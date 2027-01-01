@@ -198,6 +198,7 @@ def evaluate(
     fingerprint = fingerprint or ws.fingerprint()
     results = dict(observed or {})
     comparison = None
+    source_errors = None
     hints = None
     evidence = []
     start = time.monotonic()
@@ -256,6 +257,32 @@ def evaluate(
                     result = json.loads(info["stdout"], object_pairs_hook=_unique)
                     if (
                         compare
+                        and len(cmd) >= 7
+                        and cmd[-2] == "--source-errors"
+                        and isinstance(result, dict)
+                        and set(result) == {"checks", "source_errors"}
+                        and isinstance(result["checks"], dict)
+                    ):
+                        result, source_errors = result["checks"], result["source_errors"]
+                        if (
+                            not isinstance(source_errors, dict)
+                            or not source_errors
+                            or not all(
+                                result.get(test) is False
+                                and isinstance(where, list)
+                                and len(where) == 3
+                                and isinstance(where[0], str)
+                                and where[0] in tree
+                                and type(where[1]) is int
+                                and where[1] > 0
+                                and isinstance(where[2], str)
+                                and where[2].isidentifier()
+                                for test, where in source_errors.items()
+                            )
+                        ):
+                            raise ValueError("invalid source failure")
+                    if (
+                        compare
                         and isinstance(result, dict)
                         and set(result) == {"checks", "comparison"}
                         and isinstance(result["checks"], dict)
@@ -305,6 +332,7 @@ def evaluate(
         "error": error,
         "checks": results,
         **({"comparison": comparison} if comparison and not error else {}),
+        **({"source_errors": source_errors} if source_errors and not error else {}),
         **(
             {"distance": vector(hints, ws.spec["probe"]["names"], results)}
             if not error and observed is None and ws.spec.get("probe", {}).get("distance")
@@ -630,7 +658,19 @@ def capture(
     return result
 
 
-def discover(repo, base, paths, goal, start, pattern, timeout, *, support=None, runner="unittest"):
+def discover(
+    repo,
+    base,
+    paths,
+    goal,
+    start,
+    pattern,
+    timeout,
+    *,
+    support=None,
+    runner="unittest",
+    source_errors=False,
+):
     """Run discovery against the exact base and freeze its observed test IDs."""
     from .workspace import path_ok
 
@@ -643,6 +683,8 @@ def discover(repo, base, paths, goal, start, pattern, timeout, *, support=None, 
     argv = ["{python}", "-I", "-B", "{" + runner + "}", start]
     if runner == "unittest" or pattern is not None:
         argv.append(pattern or "test*.py")
+    if source_errors:
+        argv.extend(["--source-errors", canonical(paths)])
     spec = {
         "version": 1,
         "goal": goal,

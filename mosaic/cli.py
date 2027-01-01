@@ -110,6 +110,12 @@ def parser():
     scan = sub.add_parser(
         "discover", help="run reviewed tests on a pinned copy and print a JSON task"
     )
+    for command in (scan, quick):
+        command.add_argument(
+            "--source-errors",
+            action="store_true",
+            help="treat supported exceptions raised inside editable functions during tests as failures",
+        )
     scan.add_argument("--repo", type=Path, default=Path.cwd())
     scan.add_argument("--base", default="HEAD")
     scan.add_argument("--path", action="append", required=True, dest="paths")
@@ -687,6 +693,7 @@ def main(argv=None):
                 args.patches,
                 args.branch,
                 runner=args.runner,
+                source_errors=args.source_errors,
                 start=args.start,
                 pattern=args.pattern,
                 timeout=args.timeout,
@@ -718,6 +725,7 @@ def main(argv=None):
                     args.timeout,
                     support=args.support,
                     runner=args.runner,
+                    source_errors=args.source_errors,
                 )
             )
             return 0

@@ -122,6 +122,7 @@ def _replay(ledger, card, check=None, *, pair=False, example_bytes=0):
     if (
         record["error"]
         or ledger.contradiction(task["tree"], report["fingerprint"], record["passed"])
+        or task.get("source_errors") != record.get("source_errors")
         or sorted(task["missing"]) != sorted(k for k, v in current.items() if not v)
         or sorted(task["preserve"]) != sorted(k for k, v in current.items() if v)
     ):
@@ -197,6 +198,7 @@ def _replay(ledger, card, check=None, *, pair=False, example_bytes=0):
             ),
             "contrast": choice,
             **({"progress": task["progress"]} if "progress" in task else {}),
+            **({"source_errors": task["source_errors"]} if "source_errors" in task else {}),
             "examples": demonstrated,
             "evidence": seq,
             "checks": current,

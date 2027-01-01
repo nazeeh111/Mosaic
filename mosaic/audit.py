@@ -243,6 +243,7 @@ def validated(ledger, path):
         _require(_same(raw.get("unknown", 0), obs.get("unknown", 0)), "deferred checks")
         _require(_same(raw.get("distance"), obs.get("distance")), "distance hint")
         _require(_same(raw.get("comparison"), obs.get("comparison")), "comparison hint")
+        _require(_same(raw.get("source_errors"), obs.get("source_errors")), "source errors")
         if obs.get("role") == "resolve":
             _require(raw.get("focus") == obs["decision"].get("check"), "resolution scope")
         _require(_same(raw.get("inherited"), obs.get("inherited")), "prior rejection")
