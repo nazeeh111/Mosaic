@@ -17,6 +17,9 @@ python3 -B examples/handoff.py
 python3 -B examples/by_call.py
 python3 -B -m bench.verify_switch
 python3 -B -m bench.verify_switch_cli
+python3 -B -m bench.verify_mbpp
+python3 -B -m bench.verify_offsets
+python3 -B -m bench.verify_choice
 python3 -B -m bench.variance.verify
 python3 -B -m bench.variance.budget
 python3 -B -m bench.verify_lattice
@@ -63,6 +66,7 @@ It makes no model turn and writes no user configuration.
 | Question | Evidence | Decision for the next experiment |
 | --- | --- | --- |
 | Can a contribution disappear between samples? | [Worker tests](tests/test_worker_commits.py) and [Requests 1142](bench/GUARDS.md) recover private Git commits after branch switches. [Gson](bench/CROSS_LANGUAGE.md) has a real abandoned fix. | Measure intermediate implementations separately from terminal selection. A replayed sequence is not the original command history. |
+| Can two rejected solutions supply a third? | [Django precision](bench/OFFSETS.md#independent-gate-results) passed 8,192 fresh comparisons. A Boolean and two negative precisions still failed. | Preserve input types in the next contract. Report the two earlier programs as related, generated repairs. |
 | Can two failed versions suggest a third? | [Requests](bench/GUARDS.md), [Django and SymPy](bench/PROPAGATION.md) include limits, negative controls, equal budgets and simpler interventions. | Keep Python propagation opt-in. A repair can pass a weak contract and still be wrong. |
 | Can one unresolved task help the next? | [Controlled comparison](bench/EXPERIENCE.md) recovered 101 of 172 failed pools. Adaptive recovered 90. Prior line frequency recovered 99 at lower cost. [Archive coverage](bench/RECURRENCE.md) was sparse. | Keep memory local and optional. Test generalization without exact recurring lines. Charge learning time and report regressions. |
 | What task is justified after a miss? | [Bounded diagnosis](docs/algorithm.md#the-smallest-justified-next-task), [example selection](bench/HANDOFF.md) and [selective tests](bench/CELLS.md). | Use `mosaic reproduce` for a fresh check. Separate an observed minimum from an enumerated one. A skipped test is unknown. |

@@ -59,3 +59,26 @@ class OffsetStudy(TestCase):
         self.assertEqual(
             sum(result["boundary"][k]["divergent"] for k in ("ordinary", "precise")), 1216
         )
+
+    def test_combination_controls_and_disagreement_tampering(self):
+        from bench.verify_choice import verify as recount
+
+        plan = read(RESULTS / "choice-decimal-public.json")
+        grade = read(RESULTS / "choice-decimal-grade.json")
+        self.assertEqual(
+            sha(grade), "9d61ef48aefddb6735bee16ef605eacce13bac286ffde0c7b484c0fe2b8633e9"
+        )
+        result = recount(plan, grade)
+        self.assertEqual(result["calls_in_prior_grids"], 20064)
+        self.assertEqual(result["calls_in_fresh_sample"], 8192)
+        for case in ("disagreement", "pass", "removed"):
+            bad = deepcopy(grade)
+            m = bad["methods"]["compose"]
+            if case == "pass":
+                m["gate"]["inputs"][0]["passed"] = True
+            elif case == "disagreement":
+                m["fresh"]["divergent"] = 1
+            else:
+                m["gate"]["confirmations"].pop()
+            with self.assertRaises(ValueError):
+                recount(plan, bad)

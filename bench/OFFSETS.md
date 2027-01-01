@@ -257,3 +257,46 @@ Reproduce using the Django setup above from the project root.
 python3 -B -m bench.choice_decimal work/decimal-replay
 python3 -B -m bench.choice_decimal work/decimal-replay --public work/decimal-replay/public.json
 ```
+
+### Independent gate results
+
+[The separate gate](results/choice-decimal-grade.json) rejected the base
+and both prior programs. It accepted the combined patch twice. The
+upstream module ran six checks twice with no failures or skips. The
+patch matched Django's reference on all 8,192 fresh arguments, all
+3,744 earlier calls and all 16,320 boundary calls. Grading took 190.11
+elapsed seconds and 21.88 CPU seconds including a separate recount.
+The [nomination and gate code](https://github.com/nazeeh111/Mosaic/commit/ef3509ea662d3eb0afc30c3f63694004d31fcf19)
+were published before the gate ran. The verifier and judge were run
+by this project. No outside lab was involved.
+
+After grading we inspected [the upstream change](https://github.com/django/django/pull/11206).
+For ordinary integer precision `p` from 0 to 31 the reason for the
+agreement is simple. Django right-justifies the single digit 1 to
+width `p` with leading zeros after the decimal point. Its threshold
+is one tenth when `p` is zero, and ten to the power `-p` otherwise.
+Mosaic chose the same exponent using `p + 1 if not p else p`.
+Both compare the absolute magnitude with the threshold. Below it,
+Django formats zero. The candidate starts with a zero integer part
+and `p` fractional zeros, giving the same parts before grouping. Above
+it, including equality, the original formatter runs. Unspecified
+precision bypasses both thresholds.
+
+**Limit.** An additional check after inspecting the reference found
+that for `Decimal('-0.01')` with `'.'` as separator, precision `True`,
+`-1` or `-2` causes the combined patch to raise `InvalidOperation`.
+The reference returns `'0.0'` for `True` and `'0'` at both negative
+precisions. These inputs were outside the declared evaluation.
+The diagnostic took 65.17 elapsed seconds and 6.76 CPU seconds
+including two fresh checkouts. The candidate is not a drop-in
+replacement across all values the upstream implementation accepts.
+
+**Applicability.** Replaying the 63 earlier pools statically generated
+zero such expression choices, even after adding all failed offset
+trials. That measures the narrow opportunity for this rule. The
+Django recovery says nothing about its average success rate.
+
+Recount the controls and sealed results with
+`python3 -B -m bench.verify_choice`. To check applicability from the
+pinned archives, add `--exposure work/mbpp-inputs` with Python 3.14.
+The exposure count refers to composition version 3.

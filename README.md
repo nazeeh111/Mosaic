@@ -222,6 +222,7 @@ mosaic challenge --git HEAD~1 HEAD --review
 
 | Question | Observed result | Limitation |
 | --- | --- | --- |
+| Can Mosaic salvage rejected repairs? | [Django 11206](bench/OFFSETS.md#independent-gate-results) passed 8,192 fresh comparisons and 20,064 earlier calls. Ordinary search exhausted three trials. | One development case. Negative precision and `True` still produced counterexamples. |
 | Can a branch avoid a worker's failures? | On [955 screened groups](bench/SWITCH.md#results), one condition passed additional checks in 106 groups. A worker plus a simple fallback passed in 87. | Overlapping groups on 26 tasks. The 106 successes cover nine functions. Forty-six public fits failed further checks. |
 | Did the branch result transfer? | On [63 new MBPP+ pools](bench/SWITCH.md#reserved-results-on-mbpp), one condition recovered 1. A worker with a simple fallback recovered 5. | All accepted programs solved tasks that also had a passing submission outside the failed pool. |
 | Can a failed search supply a useful program? | In [955 groups where eleven searches missed](bench/LATTICE.md#results), combining outputs passed in 18 groups. The simpler two-program rule passed in 23. | Overlapping groups of archived function samples. Fifteen public fits failed further checks. |
