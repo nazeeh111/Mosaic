@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import itertools
 import unittest
+from collections import Counter
 from copy import deepcopy
 
 from bench.evidence import sha
-from bench.variance import incidence, inputs, select
+from bench.variance import budget, grade, incidence, inputs, select, verify
 
 
 def patch(line, file="lib/module.js"):
@@ -77,9 +79,82 @@ class BlindOrders(unittest.TestCase):
         for panel, total, tasks, deltas in zip(
             incidence.FROZEN, (1156, 1189), (82, 91), (125, 126), strict=True
         ):
-            rows, matrix = incidence.frozen(panel)
+            rows, matrix, outcomes = verify.load(panel)
+            self.assertEqual(len(verify.timing(panel, rows, tasks)), 2)
+            observed = {k: verify.outcomes(q, outcomes["rows"][k]) for k, q in rows.items()}
+            self.assertTrue(all(any(o) for o in observed.values()))
+            result = {
+                k: verify.values(q, outcomes["rows"][k], observed[k]) for k, q in rows.items()
+            }
+            self.assertEqual(sum(r["peer"] for r in result.values()), 177 if tasks == 82 else 133)
+            self.assertEqual(
+                sum(r["gpt_both"] for r in result.values()), 172.5 if tasks == 82 else 174.5
+            )
             self.assertEqual((len(rows), len(matrix)), (240, tasks))
             self.assertEqual(sum(len(a["patches"]) for a in rows.values()), total)
             self.assertEqual(
                 sum(a["orders"]["own"][0] != a["orders"]["peer"][0] for a in rows.values()), deltas
             )
+
+
+class ArchivedGrades(unittest.TestCase):
+    def test_reversed_labels_and_out_of_range(self):
+        order = [2, 0, 1]
+        self.assertEqual(grade.convert_pick("A", order, True), 1)
+        self.assertEqual(grade.convert_pick("A", order, False), 2)
+        self.assertEqual(grade.convert_pick("B", order, True), 0)
+        for pick in ("", "D", "AB", None):
+            self.assertIsNone(grade.convert_pick(pick, order, True))
+        self.assertEqual(
+            verify.costs([None, 0, None, 1.25]), {"total_known": 1.25, "measured": 2, "missing": 2}
+        )
+        with self.assertRaisesRegex(ValueError, "invalid"):
+            grade.amount("nan")
+
+    def test_empty_attempts_and_contradictions_cannot_inflate_the_score(self):
+        group = {"patches": [1, 2]}
+        runs = [[0, 1], [0, 1], [1, 0], [1, 0], [None, 0]]
+        self.assertEqual(verify.outcomes(group, {"runs": runs}), [1, 0])
+        runs[4][1] = 1
+        with self.assertRaisesRegex(ValueError, "unrepresented"):
+            verify.outcomes(group, {"runs": runs})
+        runs[4] = [0, 0]
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            verify.outcomes(group, {"runs": runs})
+
+    def test_three_plus_two_against_literal_subsets(self):
+        # Duplicates consume budget. A missing attempt cannot corroborate a patch.
+        proposals = [{"a", "b", "c"}, {"x", "z"}, {"a", "b"}, {"c", "z"}, {"x"}]
+        keys = [("a", 0), ("b", 0), ("c", 1), ("d", 1), ("e", 1)]
+        good = [0, 1, 1, 0, 0]
+        labels = [[0, 0, 1, 1, None], [2, 3, 3, 4, None]]
+        occ = Counter(
+            sum(1 << i for i, s in enumerate(proposals) if t in s) for t in set.union(*proposals)
+        )
+        runs = {
+            "a": {"runs": [[i] for i in labels[0]]},
+            "b": {"runs": [[i - 2 if i is not None else None] for i in labels[1]]},
+        }
+        values = budget.pair(
+            list(occ.items()), {"a": range(2), "b": range(2, 5)}, runs, good, keys, "a", "b"
+        )
+
+        def reference(a, b):
+            left, right = set(a) - {None}, set(b) - {None}
+            ranks = []
+            for mine, peers in ((left, right), (right, left)):
+                for i in mine:
+                    shared = len(proposals[i] & set().union(*(proposals[j] for j in peers)))
+                    own = sum(len(proposals[i] & proposals[j]) for j in mine - {i})
+                    ranks.append((-shared, -own, keys[i], i))
+            return good[min(ranks)[-1]]
+
+        mixtures = [
+            reference(a, b)
+            for k in (2, 3)
+            for a in itertools.combinations(labels[0], k)
+            for b in itertools.combinations(labels[1], 5 - k)
+        ]
+        self.assertEqual(len(mixtures), 200)
+        self.assertAlmostEqual(values[4], sum(mixtures) / len(mixtures))
+        self.assertEqual(values[0], (reference(labels[0], []) + reference([], labels[1])) / 2)

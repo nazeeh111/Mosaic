@@ -4,6 +4,13 @@
 Sometimes. Even a perfect search cannot recover a solution outside its
 edit vocabulary. And passing a weak test can stop a search too early.
 
+[Choosing which patch to test first](VARIANCE.md#results) on real
+SWE-rebench retries showed a reversal. Across configurations, matching
+changed token triples found 177 passing first choices on 240 Python
+groups. On 240 multilingual groups the same rule found 133, against
+136 using retries alone. A separate fixed-budget comparison also failed
+to establish a benefit. These archived verdicts measure selection.
+
 [Reusing the unsuccessful proposals themselves](LATTICE.md#results)
 made a difference in a retrospective test with 31 archived models.
 Eleven searches had already missed on all 955 screened groups. A

@@ -15,6 +15,33 @@ the model. The discarded implementations still helped the repair search.
 The next question is whether several workers can divide the experiments
 to expose more usable changes with fewer checks.
 
+## Which evidence should change a decision?
+
+[Same Agent, Same Task, Different Outcome](https://arxiv.org/abs/2612.47484)
+separates a pool containing a correct fix from actually choosing it.
+Its archived judgments let us [freeze a selector](../bench/VARIANCE.md)
+and test whether another configuration gives useful evidence. A large
+development difference disappeared on transfer. Even the cheaper rule
+of matching whole lines did better than the proposed one there. Keep
+this signal away from acceptance and default scheduling.
+
+[SWE-Xplorer](https://arxiv.org/abs/2612.44936) combines paths that
+reach the same code state. A practical distinction in Mosaic is that
+code identity can share measured behavior while a trace still needs its
+own provenance, ordering and cost. [S-Code](https://arxiv.org/abs/2612.07455)
+distills successful repairs for later use. A failed experiment can also
+have transferable value if it rules out a specific combination under
+a known test contract. Its scope must travel with it.
+
+[TEX](https://arxiv.org/abs/2610.27290) cross-executes agent tests
+against patches. [SWEPatchTest](https://arxiv.org/abs/2610.18004)
+investigates whether tests distinguish correct and incorrect alternatives.
+These are separate questions from whether a patch reproduces the expected
+change on one example. [Work on completion claims](https://arxiv.org/abs/2612.44815)
+also separates an agent's report from evidence that justifies closing
+a task. A reused test can direct search. A later independent check is
+still necessary to measure generalization.
+
 ## What already exists
 
 [A Single Patch Is Not Enough](https://arxiv.org/html/2607.01597v1) is
