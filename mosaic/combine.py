@@ -273,11 +273,7 @@ def command(state, folder, report):
 
 
 def store_result(state, report, cases, patch, extra):
-    parent = state / "combinations"
-    parent.mkdir(exist_ok=True)
-    if parent.is_symlink():
-        raise ValueError("combination directory is a symlink")
-    folder = parent / digest(report)[:20]
+    folder = state / "combinations" / digest(report)[:20]
     outputs = {
         "report.json": (canonical(report) + "\n").encode(),
         "examples.json": (key(cases) + "\n").encode(),
@@ -294,6 +290,14 @@ def store_result(state, report, cases, patch, extra):
         task["examples"] = cases
         task["check"] = command(state, folder, report)
         outputs["next.json"] = (canonical(task) + "\n").encode()
+    return save_files(folder, outputs)
+
+
+def save_files(folder, outputs):
+    parent = folder.parent
+    parent.mkdir(exist_ok=True)
+    if parent.is_symlink():
+        raise ValueError("combination directory is a symlink")
     if not folder.exists():
         with tempfile.TemporaryDirectory(dir=parent) as temp:
             for name, data in outputs.items():

@@ -7,8 +7,6 @@ from dataclasses import dataclass
 from .call_facts import MAX_CALLS, RULES, expression
 from .switches import conditions, guard, rank
 
-LIMIT = 512
-
 
 @dataclass(frozen=True)
 class Trace:
@@ -20,6 +18,7 @@ class Trace:
     yes: int
     no: int
     chosen: int
+    matches: tuple = ()
 
     @property
     def count(self):
@@ -32,7 +31,7 @@ class Trace:
             offset += n
 
 
-def unpack(params, width, data, passed, plan):
+def unpack(params, width, data, passed, plan, matches=()):
     """Validate a recorded trace and recover which implementation each call ran."""
     visits = data["visits"]
     if (
@@ -62,7 +61,9 @@ def unpack(params, width, data, passed, plan):
         if key not in columns or type(positive) is not bool:
             raise ValueError("routed calls fell outside the supported argument domain")
         chosen &= columns[key] if positive else full ^ columns[key]
-    return Trace(visits, columns, passed, plan["yes"], plan["no"], chosen)
+    if any(type(m) is not int or not 0 <= m <= full for m in matches):
+        raise ValueError("invalid agreements")
+    return Trace(visits, columns, passed, plan["yes"], plan["no"], chosen, tuple(matches))
 
 
 def partitions(traces):
@@ -80,26 +81,40 @@ def partitions(traces):
 def blocks(trace, region):
     """Each failure forbids a rectangle in the matrix of provider pairs.
 
-    For every call on a side of this new split, look up the implementation
-    actually used. Two different implementations on the same side prevent
-    a replay. No calls on that side leave its choice unconstrained.
+    Find the providers which would replay every observed result on a
+    side of this split. No calls on that side leave its choice unconstrained.
     """
 
-    def owner(calls):
+    def owners(calls):
         if not calls:
-            return None
-        if not calls & ~trace.chosen:
-            return trace.yes
-        if not calls & trace.chosen:
-            return trace.no
-        return -1
+            return (None,)
+        if not trace.matches:
+            if not calls & ~trace.chosen:
+                return (trace.yes,)
+            if not calls & trace.chosen:
+                return (trace.no,)
+            return ()
+        # A provider may replay the result either by identity or through
+        # measured value agreement on each call routed to that side.
+        return [
+            i
+            for i, m in enumerate(trace.matches)
+            if not calls
+            & ~(
+                m
+                | (trace.chosen if trace.yes == i else 0)
+                | (~trace.chosen if trace.no == i else 0)
+            )
+        ]
 
     for test, calls in trace.tests():
         if test & trace.passed:
             continue
-        a, b = owner(calls & region), owner(calls & ~region)
-        if a != -1 and b != -1:
-            yield a, b
+        left = owners(calls & region)
+        right = owners(calls & ~region)
+        for a in left:
+            for b in right:
+                yield a, b
 
 
 def exposure(trace, region):
@@ -123,7 +138,6 @@ def choose(params, names, traces, quality):
     target = (1 << len(names)) - 1
     best = handoff = None
     remaining = attempts = total = 0
-    complete = True
 
     # Each candidate for a specialist is paired with one *original*
     # fallback. Until reaching that branch the fallback trace is unchanged.
@@ -140,10 +154,7 @@ def choose(params, names, traces, quality):
 
     for i in order:
         offer(i, full, (), False)
-    for terms, region in conditions(columns, full):
-        if total >= LIMIT:
-            complete = False
-            break
+    for terms, region in conditions(columns, full, mode="single"):
         total += 1
         left = set()
         right = set()
@@ -189,7 +200,6 @@ def choose(params, names, traces, quality):
     )
     return {
         "partitions": total,
-        "complete": complete,
         "pairs": attempts,
         "blocked": attempts - remaining,
         "remaining": remaining,

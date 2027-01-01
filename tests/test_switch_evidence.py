@@ -27,6 +27,16 @@ class SwitchEvidence(TestCase):
         self.assertEqual(report["counts"]["additional"], 29)
         self.assertEqual(report["methods"]["single"]["rejected"], 46)
 
+    def test_installed_branch_decision(self):
+        from bench.verify_switch_cli import NATIVE, SEAL, read, verify
+
+        r = read(NATIVE)
+        self.assertEqual(sha(r), SEAL)
+        self.assertEqual(len(verify(r)["survivors"]), 2)
+        r["decisions"][0]["proposal"]["yes"] = 4
+        with self.assertRaisesRegex(ValueError, "decision"):
+            verify(r)
+
     def test_changed_branch_and_unrepeated_grade(self):
         row = next(r for r in load(ARCHIVES[0])["cases"] if r["id"] == 100)
         data = deepcopy(self.s["rows"]["100"])

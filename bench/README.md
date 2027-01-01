@@ -11,6 +11,11 @@ groups. On 240 multilingual groups the same rule found 133, against
 136 using retries alone. A separate fixed-budget comparison also failed
 to establish a benefit. These archived verdicts measure selection.
 
+[Choosing a version before a call](SWITCH.md#results) let one
+condition pass additional tests in 106 of the same 955 groups below.
+A single version with a simple fallback passed in 87. Trying a second
+condition added 19 public fits and no further acceptances.
+
 [Reusing the unsuccessful proposals themselves](LATTICE.md#results)
 made a difference in a retrospective test with 31 archived models.
 Eleven searches had already missed on all 955 screened groups. A

@@ -36,6 +36,26 @@ class Decisions(unittest.TestCase):
                             offset += n
                         self.assertEqual(banned, actual)
 
+    def test_agreement_can_block_a_pair_that_would_route_every_call_differently(self):
+        # No results are equal between providers 0 and 1. Provider 2
+        # matches 0 only on the first call and 1 only on the second.
+        prior = Trace([[0, 2]], {}, 0, 0, 1, 1, (1, 2, 3))
+        self.assertEqual(set(blocks(prior, 1)), {(0, 1), (0, 2), (2, 1), (2, 2)})
+        self.assertEqual(set(blocks(prior, 2)), {(1, 0), (2, 0), (1, 2), (2, 2)})
+        self.assertEqual(set(blocks(prior, 0)), {(None, 2)})
+        for old, new, equal in itertools.product(range(8), repeat=3):
+            trace = Trace([[0, 3]], {}, 0, 0, 1, old, (0, 0, equal))
+            blocked = set(blocks(trace, new))
+            for a, b in itertools.permutations(range(3), 2):
+                match = True
+                for i in range(3):
+                    provider = a if new >> i & 1 else b
+                    original = 0 if old >> i & 1 else 1
+                    if provider != original and not (provider == 2 and equal >> i & 1):
+                        match = False
+                banned = any(i in (None, a) and j in (None, b) for i, j in blocked)
+                self.assertEqual(match, banned)
+
     def test_one_call_is_the_intersection_solver(self):
         args = [[[-5]], [[0]], [[1]], [[4]]]
         for a, b, c in itertools.product(range(15), repeat=3):
@@ -44,7 +64,7 @@ class Decisions(unittest.TestCase):
             quality = {i: (4 - v.bit_count(), 0, 3, str(i)) for i, v in passed.items()}
             plan = choose(["x"], list("abcd"), records, quality)
             columns, _ = partitions(records)
-            fast = decide(list(records[0].columns.items()), 4, passed, quality)
+            fast = decide(list(records[0].columns.items()), 4, passed, quality, mode="single")
             if fast is None:
                 self.assertIsNone(plan["proposal"])
             else:
@@ -55,7 +75,7 @@ class Decisions(unittest.TestCase):
                     (guard(columns, order, ["x"]), i, j),
                 )
             regions = {15}
-            for _, m in conditions(columns, (1 << 12) - 1):
+            for _, m in conditions(columns, (1 << 12) - 1, mode="single"):
                 regions.update([m & 15, 15 ^ (m & 15)])
             least = min(
                 (m.bit_count(), m.bit_count())

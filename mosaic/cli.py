@@ -85,6 +85,11 @@ def parser():
         "--plan", type=Path, help="on a verified miss, use an explicit Mosaic drive plan"
     )
     workers.add_argument(
+        "--by-call",
+        action="store_true",
+        help="after a miss, trace a pure Python function and try up to six conditional repairs",
+    )
+    workers.add_argument(
         "--then",
         nargs=argparse.REMAINDER,
         metavar="COMMAND",
@@ -320,9 +325,19 @@ def parser():
     audit_command.add_argument("report", type=Path)
     combine = sub.add_parser(
         "combine",
-        help="fit minimum and maximum expressions over failed versions of a pure Python function",
+        help="combine failed versions of a pure Python function using results or observed calls",
     )
-    combine.add_argument("call", metavar="path.py:function")
+    combine.add_argument("call", nargs="?", metavar="path.py:function")
+    combine.add_argument(
+        "--by-call",
+        action="store_true",
+        help="infer which version to call from the test traces, without labeled examples",
+    )
+    combine.add_argument(
+        "--trials",
+        type=int,
+        help="try up to this many branches with --by-call (0 to 16, default 6)",
+    )
     combine.add_argument(
         "examples",
         nargs="?",
@@ -598,16 +613,27 @@ def dispatch(args, ledger):
             return 2
         return 0 if result["winner"] is not None or result["status"] == "already_passes" else 1
     elif action == "combine":
-        from .combine import combine, describe
+        if args.by_call:
+            from .call_repair import describe, repair
 
-        result = combine(
-            ledger,
-            args.call,
-            args.examples,
-            worktree=args.worktree,
-            request=args.request,
-            simplify=args.simplify,
-        )
+            if args.examples or args.simplify:
+                raise ValueError("--by-call uses the existing tests. Omit examples and --simplify")
+            result = repair(
+                ledger, args.call, args.trials, request=args.request, worktree=args.worktree
+            )
+        else:
+            from .combine import combine, describe
+
+            if not args.call or args.trials is not None:
+                raise ValueError("specify path.py:function or use --by-call for trace-based trials")
+            result = combine(
+                ledger,
+                args.call,
+                args.examples,
+                worktree=args.worktree,
+                request=args.request,
+                simplify=args.simplify,
+            )
         if sys.stdout.isatty() and not args.json:
             print(describe(result))
         else:
@@ -628,8 +654,12 @@ def dispatch(args, ledger):
             return 2
         return 0 if result["passed"] else 1
     elif action == "audit":
-        if args.report.resolve().parent.parent == ledger.state / "combinations":
-            from .combination_audit import audit as check
+        location = args.report.resolve().parent.parent
+        if location in {ledger.state / "combinations", ledger.state / "branches"}:
+            if location == ledger.state / "branches":
+                from .call_repair import audit as check
+            else:
+                from .combination_audit import audit as check
 
             try:
                 emit(check(ledger, args.report.resolve()))
@@ -754,6 +784,7 @@ def main(argv=None):
                 only=args.only,
                 propagate=args.propagate,
                 plan=plan,
+                by_call=args.by_call,
             )
             if args.json or not sys.stdout.isatty():
                 emit(result)

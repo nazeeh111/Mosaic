@@ -135,6 +135,26 @@ A conflict normally covers the observations. Exhaustive search or a
 [proof from isolated checks](docs/algorithm.md#proving-a-limit-without-running-every-combination)
 can extend a finding to the available edits. A new edit can still fix the issue.
 
+## When the same test fails for everyone
+
+For a pure Python function, let Mosaic choose which version to run
+for each call. It can use an ordinary unittest or pytest suite, even
+if a single test checks many calls and contains no literal answers.
+
+```sh
+mosaic rescue first.patch second.patch --by-call
+```
+
+After an unsuccessful source search, Mosaic watches calls in the
+failing tests. A new branch must change a choice that could affect
+each failure. It tries up to six branches and confirms a passing patch
+twice with tracing off. On a miss, the [next task](docs/usage.md#choose-a-version-at-each-call)
+can ask for just one branch and supply the other automatically.
+
+Try `python3 -B examples/by_call.py`. Both rounding functions fail
+the same test. After applying the combined patch, the example compares
+200,001 amounts with decimal rounding twice.
+
 ## When even the search failed
 
 For a pure Python function with comparable outputs, try the
@@ -196,6 +216,7 @@ mosaic challenge --git HEAD~1 HEAD --review
 
 | Question | Observed result | Limitation |
 | --- | --- | --- |
+| Can a branch avoid a worker's failures? | On [955 screened groups](bench/SWITCH.md#results), one condition passed additional checks in 106 groups. A worker plus a simple fallback passed in 87. | Overlapping groups on 26 tasks. The 106 successes cover nine functions. Forty-six public fits failed further checks. |
 | Can a failed search supply a useful program? | In [955 groups where eleven searches missed](bench/LATTICE.md#results), combining outputs passed in 18 groups. The simpler two-program rule passed in 23. | Overlapping groups of archived function samples. Fifteen public fits failed further checks. |
 | What if one test checks a whole record? | [Ten CPython modules](bench/RECORDS.md#results) gave 61/80 exact restorations with position differences, 16 with the verdict alone and 11 with final worker states. | Controlled faults and scripted workers. A custom checker tied at 61 and ran faster. Nine of the 19 misses were recoverable. |
 | Can Mosaic find a repair when every check starts red? | [Joint experiments](bench/INTERACTIONS.md#reserved-results) restored 35 of 40 programs versus 24 without sharing requirements and 33 with randomized questions. | Controlled library mutations. Giving the true test map solved 36 with fewer trials. Four lacked a necessary edit. |

@@ -250,3 +250,38 @@ Regenerating the actual programs requires the archives.
 ```sh
 python3 -B -m bench.verify_mbpp --before-grade
 ```
+
+## Installed CLI replay
+
+We revisited [the arithmetic example](LATTICE.md#installed-cli-replay)
+after inspecting the archive grades. We used the same two reviewed
+normalized submissions. Each unittest now calls the function indirectly
+and checks conservation, bounds and whether either the supply or request
+is exhausted. There is no explicit answer table for the planner.
+
+After testing the base, two inputs and two unsuccessful source
+combinations, `mosaic rescue --source-errors --by-call` considered 15
+distinct call partitions and 20 ordered pairs of providers for each.
+The [independent count](verify_switch_cli.py) rules out 298 of those
+300 choices using the recorded failures. Two choices remain, differing
+in which body handles equality. The first tested branch uses the
+discarded trial when the requested amount is smaller than the supply.
+Otherwise it uses an original submission. It passed all 18 checks twice.
+
+The initial rendering used 721 bytes. After sharing common statements
+and checking both projections, the [rerun](results/switch-native.json)
+used 322 bytes. The harness applied the patch through Git, repeated
+128 further examples and checked all 262,144 triples of quantities
+between 0 and 63 inclusive, twice. All passed. The installed CLI replay
+cost 70.53 elapsed seconds and 5.39 CPU seconds including setup and
+additional tests, with 16 test processes including discovery and
+profiling. The initial run took 58.33 and 5.49 seconds respectively.
+Neither made a model call. This was a selected demo. Both programs
+were developed and checked on the same task.
+
+Run `python3 -B -m bench.verify_switch_cli` offline. After installing the
+current CLI and preparing the [pinned archive](LATTICE.md#reproduce),
+use `python3 -B -m bench.switch_cli work/branch-example` to execute it
+again. This one [driver](switch_cli.py) runs locally with the two
+reviewed arithmetic submissions pinned by digest. The larger collection
+is restricted to the isolated guest.

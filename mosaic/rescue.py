@@ -154,6 +154,7 @@ def rescue(
     only=(),
     propagate=False,
     source_errors=False,
+    by_call=False,
 ):
     if quick and plan is not None:
         raise ValueError("fully check attempts before dispatching a worker, omit --quick")
@@ -291,6 +292,36 @@ def rescue(
             ]
         if report["winner"] is not None:
             result["patch"] = str(directory / "solution.patch")
+        elif by_call and status in ("budget", "exhausted", "no_proposal", "time_limit"):
+            from .call_repair import repair
+
+            branch = repair(ledger, None)
+            extra = branch["cost"]
+            result.update(
+                search_report=result["report"],
+                search_status=status,
+                report=branch["receipt"],
+                branch=branch,
+                status="recovered" if "patch" in branch else branch["status"],
+                attempts=report["attempts"] + branch["trials"],
+                test_processes=result["test_processes"] + extra["processes"],
+                seconds=time.monotonic() - begin,
+            )
+            result["cost"] = {
+                **result["cost"],
+                "test_processes": report["cost"]["test_processes"] + extra["processes"],
+                "test_wall_seconds": report["cost"]["test_wall_seconds"]
+                + extra["measured_seconds"],
+            }
+            if "patch" in branch:
+                result["patch"] = branch["patch"]
+                result["first_hit"] = None if branch.get("reused") else result["attempts"]
+                result["new_over_failed_pool"] = branch["new_over_failed_pool"]
+            else:
+                job = branch["decisions"][-1]["specialist"]
+                result.update(
+                    next=branch["next"], check=branch["check"], missing=job["fix"], scope="branch"
+                )
         elif (directory / "next.json").is_file():
             result.update(
                 next=str(directory / "next.json"),
@@ -337,7 +368,11 @@ def describe(row):
             f"{unmeasured} distinct inputs lack a verdict here. Rerun without --quick to check them."
         )
     command = ["mosaic", "--state", row["state"]]
-    if "patch" in row:
+    if "branch" in row:
+        from .call_repair import describe as description
+
+        lines.append(description(row["branch"]))
+    elif "patch" in row:
         lines.extend(
             [
                 "Review the patch before applying it.",

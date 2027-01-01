@@ -1033,3 +1033,86 @@ the starting sides of pairs, and up to 16 anchors. Above 128 edits or
 Prior memory, file replacements, propagation and coverage can still run
 first. All proposals use the same budget. Hints are local to a measured
 execution. A skipped check cannot teach this rule.
+
+## Learning from a failing call sequence
+
+[The call planner](../mosaic/call_plan.py) tries one condition on a
+pure function's arguments. Its two sides run two different versions of
+the body, drawn from the failed search. Conditions come from a
+[fixed vocabulary](../mosaic/call_facts.py). A condition assigns every
+observed call to one side. Keep the cheapest representative when two
+conditions induce the same partition up to reversal. A later trial may
+reach new calls and distinguish formerly equivalent conditions, so
+recompute the partitions after each failure.
+
+### One test can rule out many branches
+
+Assume independent deterministic tests, pure functions and value
+semantics. Consider the calls reached by a particular failed test
+before it stopped. If a candidate would give the same response on every
+one of these calls, that test will fail again. Induct on calls. Until
+the first changed response the test has the same state, so it makes
+the same next call or ends with the same failure. A different response
+is necessary. It need not be sufficient.
+
+For a proposed split, gather the providers that would replay **all**
+observed responses on the true side of that trace. Do the same on the
+false side. No calls on a side permit every provider there. Every
+pair in the Cartesian product repeats the failure and can be removed
+from the queue. The union of these forbidden pairs over tests and
+trials leaves the remaining candidates. For one call per test the
+operation reduces to intersecting the passing providers on each side.
+When several calls occur, the first observed response change can
+also lead to an entirely new sequence. Record the trial and repeat.
+
+The [probe](../mosaic/call_probe.py) observes calls only inside tests.
+It assumes replay by identity when the same body would run. For small
+built-in scalar arguments and non-None scalar returns, a second body
+can also supply the response if the two executions agree on the test,
+call number, arguments and return. Per-invocation salted hashes travel
+from the profiling subprocess. The local receipt retains integer
+equivalence classes. Zero means no comparison. The probe skips
+agreement on exceptions, containers and arbitrary objects. Calling a
+different version is still allowed on those inputs.
+
+Prefer a simple predicate, fewer whole-test failures, shorter versions
+and stable order. The CLI uses no exception-count tie break. The
+[one-call archive](../bench/SWITCH.md) could count individual exceptions
+and included this tie break. A failure can block a choice only under
+the model above. Tracing does not establish purity or independence.
+Compiled patches must pass uninstrumented tests in two fresh processes.
+
+### Limit the next worker's scope
+
+For each fallback version, consider either side of every supported
+split and the whole function. Count the tests whose observed calls
+visit the proposed replacement region, even if the fallback passed.
+Discard choices that miss any failure of this fallback. Choose the
+fewest affected tests. Break ties by the number of calls in the
+region, then simplicity and stable program order.
+
+Until the first call into that region, a replacement cannot affect the
+trace under the stated assumptions. This gives a scoped minimum over
+observed tests and admissible branches. It does not minimize source
+length, calls after that first change or behavior on untested inputs.
+The [executable handoff](usage.md#choose-a-version-at-each-call) checks
+that the task, fallback and conditions still match, then runs the
+entire contract. A new implementation can fail as a standalone program
+while contributing the missing behavior on its branch.
+
+### What the audit checks
+
+For compatible versions [source assembly](../mosaic/call_source.py)
+shares common statements and sometimes reduces the difference to one
+conditional expression. It captures the condition before any shared
+prefix that might modify a parameter. A shared rendering has to parse
+back into the two original syntax trees after specializing its choice.
+If the forms cannot be shared or a local binding might shadow a global,
+the two bodies can remain separate.
+
+[Replay](../mosaic/call_repair.py) checks the parent search, compatible
+sources, observation shapes, branch decisions, patch bytes and recorded
+test verdicts. It does not rerun a test, authenticate the host or
+rederive measured argument properties from saved values. The values
+are deliberately absent. A changed verdict, unsupported test runner or
+failed trace stops the live operation.

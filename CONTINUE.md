@@ -14,6 +14,9 @@ Run the following commands in the repository root.
 python3 -B -m unittest discover -s tests -v
 python3 -B examples/quickstart.py
 python3 -B examples/handoff.py
+python3 -B examples/by_call.py
+python3 -B -m bench.verify_switch
+python3 -B -m bench.verify_switch_cli
 python3 -B -m bench.variance.verify
 python3 -B -m bench.variance.budget
 python3 -B -m bench.verify_lattice

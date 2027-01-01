@@ -335,6 +335,81 @@ these again, even if the same tests still fail. These locations tell
 you where the exception escaped. The cause may be elsewhere. A passing
 repair still has to pass the entire test suite.
 
+### Choose a version at each call
+
+A decoder might handle empty packets correctly while failing on a
+nonempty packet. A second version might do the reverse. If the function
+has no side effects, try choosing the implementation **before** calling
+it. This can avoid a call that would have raised an exception.
+
+```sh
+mosaic rescue first.patch second.patch --by-call
+```
+
+Use the bundled unittest or pytest runner. The flag adds one stage
+after a stable miss, including when the ordinary source budget has
+run out. It allows up to six additional branch trials. It does not
+launch a worker. To run just this stage on an existing unsuccessful
+search, use
+
+```sh
+mosaic combine --by-call
+# Specify the function if more than one changed.
+mosaic combine src/decoder.py:decode --by-call --trials 4
+```
+
+`--trials` accepts 0 to 16. Zero collects evidence and writes a task
+without executing any new branch. Use `--json` for machine-readable
+results on a terminal. A successful result gives `patch`. The combined
+report is `report` for rescue and `receipt` for combine. Check that
+file with `mosaic audit FILE`. On a repeated request for the same
+successful search, Mosaic can recheck the stored patch twice instead
+of rediscovering it.
+
+The rule looks at the shape, sign, ordering or other simple
+[properties of the arguments](../mosaic/call_facts.py). It may share
+identical statements between the branches, after checking that choosing
+each side in the generated syntax reproduces the corresponding body.
+It can also keep the bodies in separate local functions. Review the
+condition carefully. A condition that separates the observed cases can
+still be wrong on other inputs. Test the patch on unseen examples.
+
+**On a miss**, give the worker `next.json`. The worker edits just the
+named function in an otherwise unchanged checkout. It only needs to
+handle calls satisfying `use_your_body_when`. Run the saved `check`
+argument array from that checkout. Mosaic verifies the request,
+rechecks the original fallback, inserts the new body on the selected
+side and tests the result on **every** original check. The contributed
+file does not have to pass by itself. A rejected contribution has
+`failed` test names and no solution patch. Keep the original state
+and request available for another attempt.
+
+The task lists the fewest **observed checks reached** by a condition
+that can affect every failure of its fallback. This minimum ranges over
+the profiled versions, supported single conditions, both orientations
+and replacing the entire function. A failure repeated on several calls
+may need only one changed call. A passing check can also visit the
+new branch. The minimum does not prove that a suitable helper exists.
+When `untried` is positive, a branch using existing versions may
+still work. See the [trace argument](algorithm.md#learning-from-a-failing-call-sequence).
+
+**Limits.** Use deterministic, value-based code and independent tests
+that run in the current thread. Do not depend on object identity,
+stack inspection, side effects, mutation or timing. Use an undecorated,
+nonrecursive top-level function with one to six positional parameters,
+a multiline body and the same signature and surrounding source across
+versions. Keep other editable files unchanged. Use ordinary built-in
+data. The profiler limits a run to 256 checks and 2,048 calls of
+the target and requires every failed check to reach it. It considers
+up to 12 compatible, completely measured versions in trace order,
+including failed proposals, then the base if space remains.
+
+The local report stores predicates, agreement groups for supported
+scalar calls, test identifiers and evidence references. Small domains
+can disclose inputs indirectly. A contributed file is stored locally.
+Keep the ledger private. If an unexpected error prevents a test verdict,
+inspect it before considering [source errors](#when-a-test-crashes-inside-the-code-under-repair).
+
 ### Combine outputs after an unsuccessful search
 
 Two implementations can both fail, yet one can be correct whenever
