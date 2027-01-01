@@ -222,6 +222,8 @@ def verify(public, table, grade=None):
     count = Counter()
     stats = defaultdict(Counter)
     wins = defaultdict(set)
+    available = defaultdict(set)
+    gaps = Counter()
     details = {}
     for key, row in public["rows"].items():
         info = row["info"]
@@ -266,10 +268,25 @@ def verify(public, table, grade=None):
                 solved_by_input=bool(passed.intersection(originals)),
             )
         details[key] = {"originals": n, "public": len(originals), "eligible": bool(groups)}
+        if groups:
+            p = info["pools"][0]
+            missing = (1 << info["width"]) - 1
+            for k in p["members"]:
+                missing &= ~info["values"][k][0]
+            size = missing.bit_count()
+            gaps[size] += 1
+            details[key]["uncovered"] = size
+            for k in info["probes"].values():
+                missing &= ~info["values"][k][0]
+            count["covered_with_fallbacks"] += not missing
+            count["eligible_all_failed"] += not originals
+            if grade:
+                count["eligible_no_passing_original"] += not passed.intersection(originals)
         for j, actions in enumerate(groups):
             for method, choice in actions.items():
                 name = ("pairs/" if j else "pool/") + method
                 s = stats[name]
+                available[name].add((key, j))
                 s["opportunities"] += 1
                 s["proposals"] += int(bool(choice))
                 if not j and method in SEARCHES:
@@ -292,10 +309,12 @@ def verify(public, table, grade=None):
         if grade:
             s["tasks_solved"] = len({i for i, j in wins[k]})
             s["missed"] = s["opportunities"] - s["accepted"]
-            first = wins[k.split("/")[0] + "/single"]
+            # The second pass is attempted only after an adaptive miss.
+            first = wins[k.split("/")[0] + "/single"] & available[k]
             comparison[k] = [len(first - wins[k]), len(wins[k] - first), len(first & wins[k])]
     return {
         "counts": count,
+        "uncovered_inputs_per_pool": gaps,
         "methods": dict(stats),
         "single_only_other_only_both": comparison,
         "public": public["total"],
