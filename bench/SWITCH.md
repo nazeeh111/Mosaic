@@ -73,3 +73,159 @@ uses alternative execution values to synthesize patches.
 This study asks what is possible using only earlier workers, including
 discarded ones, the arguments at their boundary and whether tests failed.
 We claim no priority for conditional synthesis or equivalence pruning.
+
+## Results
+
+**One condition was enough for all 106 accepted groups.** The second
+condition added 19 programs at the group level, all rejected on extra
+tests. This informed the decision to offer one condition in the CLI.
+The result covers the one-call policy below, without measuring the
+live CLI's behavior on multi-call tests.
+
+| Provider pool and rule | Public fits | Accepted twice | Rejected | No fit | Distinct accepted programs | Functions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two workers, up to two conditions | 171 | 106 | 65 | 784 | 94 | 9 |
+| Two workers, one condition | 152 | 106 | 46 | 803 | 94 | 9 |
+| Two workers, basic conditions | 107 | 83 | 24 | 848 | 77 | 6 |
+| Worker and simple fallback | 143 | 87 | 56 | 812 | 16 | 6 |
+| Simple fallbacks only | 45 | 45 | 0 | 910 | 2 | 2 |
+| Only the original workers, up to two conditions | 108 | 80 | 28 | 847 | 74 | 8 |
+| [Earlier pairwise minimum or maximum](LATTICE.md#results) | 32 | 23 | 9 | 923 | — | — |
+
+The winning one-condition programs used two original versions in 38
+groups, one discarded proposal in 57 and two discarded proposals in
+11. In 53 groups at least one chosen provider had raised an exception
+on a public call. Moving the selection before the call let the program
+avoid that exception. Across groups, including the discarded proposals
+added 30 acceptances and lost four compared with originals alone under
+the two-condition rule. It also changed the available evidence and
+required those earlier searches.
+
+The primary rule added 34 and lost 15 against a worker with a simple
+fallback. Against the earlier pairwise result it added 101 and lost 18.
+29 groups passed only under the primary rule when compared with the
+union of the pairwise, worker-plus-fallback and simple-only controls.
+Those three together passed 36 that the primary rule missed. A union
+uses extra proposals and hindsight about which ones worked. It is an
+opportunity count.
+
+Two tasks explain all 45 simple-only results. On palindrome and
+monotonicity problems, reversing or sorting an argument puts part of
+the specification into the condition itself. In 31 other groups, all
+on the same running-maximum task, even the original workers sufficed.
+Every one of the nine functions had a passing public implementation
+elsewhere in the archive. The accepted groups are new combinations
+within the named groups. They do not establish nine previously unsolved
+problems, 106 independent wins or general correctness.
+
+| Function number | Groups | Primary fits | Passed twice |
+| --- | ---: | ---: | ---: |
+| 5 | 6 | 6 | 5 |
+| 9 | 31 | 31 | 31 |
+| 43 | 20 | 4 | 0 |
+| 48 | 4 | 4 | 3 |
+| 54 | 20 | 16 | 0 |
+| 57 | 41 | 38 | 17 |
+| 72 | 12 | 8 | 0 |
+| 80 | 62 | 8 | 0 |
+| 100 | 11 | 11 | 11 |
+| 120 | 20 | 20 | 20 |
+| 134 | 62 | 20 | 15 |
+| 138 | 88 | 2 | 1 |
+| 159 | 3 | 3 | 3 |
+| Other 13 functions | 575 | 0 | 0 |
+
+The [public choices](results/switch-search.json.gz) were
+[committed before grading](https://github.com/nazeeh111/Mosaic/commit/668f7fc8a65729ba6fd473f21952b315c5c8fdf4).
+The [two grades](results/switch-grade.json.gz) agreed for all 234
+distinct programs across the policies. We measured 294 simple providers.
+Public replay and planning took 389.48 elapsed seconds (31.40 CPU),
+including 19.30 elapsed seconds (1.27 CPU) selecting programs. The
+separate grade took 483.28 elapsed seconds (32.76 CPU). These are two
+processes on a shared Apple silicon host. Wall times include interpreter
+startup and writing, excluded from the inner clocks. The total of
+872.76 seconds and 64.16 CPU seconds is incremental to [the earlier
+work](LATTICE.md#measurement-costs), including 1,663.05 elapsed seconds
+to reconstruct the discarded proposals. Sharing executions across
+groups and strategies precludes a per-group deployment price.
+No additional model calls were made. Original generation time, dollar
+cost and a full end-to-end cost were unavailable.
+
+## Reproduce
+
+```sh
+python3 -B -m bench.verify_switch
+```
+
+The [offline verifier](verify_switch.py) requires no worker code or
+Mosaic import. It uses sets of example indices to reconstruct guard
+partitions, compatible workers, tie breaks and selections from the
+recorded facts and historical results.
+
+For fresh execution first [reconstruct the old proposals](LATTICE.md#reproduce)
+through the `bench.lattice_archive` command to create `$d/trials`.
+Keep the same source cache, CPython 3.14.7 and Wasmtime 52.0.1.
+At revision `668f7fc`, run the two stages in a fresh directory.
+The last command can use the current verifier.
+
+```sh
+python3 -B -m bench.switch_study "$d/trials" "$d/branches"
+python3 -B -m bench.switch_study "$d/trials" "$d/branches" \
+  --public "$d/branches/switch-search.json.gz"
+python3 -B -m bench.verify_switch --public "$d/branches/switch-search.json.gz" \
+  --grade "$d/branches/switch-grade.json.gz"
+```
+
+## Transfer protocol on MBPP+
+
+The [MBPP+ submission release](https://github.com/evalplus/evalplus/releases/tag/v0.2.0)
+has 22 zero-temperature archives of 399 solutions each. Use the later
+[378-task snapshot](https://github.com/evalplus/mbppplus_release/releases/tag/v0.2.0)
+by task number. The archive, [input reader](mbpp_inputs.py), static
+cohort digest and [execution plan](mbpp_study.py) are fixed before the
+first evaluations on this collection. The new tasks can share programming
+idioms and models with HumanEval. This is an evaluation of normalized
+functions under an exact type-aware comparator. It is not an official
+MBPP+ leaderboard result.
+
+The first static reader admitted no programs because the archives also
+contain top-level material such as a module docstring. We changed the
+reader before any execution to require a single definition of the named
+function, extract it alone and apply the same restricted syntax filter.
+The filter accepts positional arity matches even if parameter names
+differ. Omit tasks needing special [input conversions](https://github.com/evalplus/evalplus/blob/v0.3.1/evalplus/data/mbpp.py),
+alternative [output rules](https://github.com/evalplus/evalplus/blob/v0.3.1/evalplus/eval/_special_oracle.py)
+or nonzero tolerances. Require at least three distinct base inputs,
+all base inputs supported, and at least twenty additional cases under
+the existing size limits. Add the first eight extra cases in canonical
+input digest order to the public set. Reserve the next 12 to 128.
+
+The [byte pins](mbpp-sources.json) lead to 73 special exclusions, 107
+reference or signature exclusions, 65 input exclusions and 13 tasks
+with fewer than two distinct admitted programs. The remaining **120
+tasks** include 589 distinct task and program pairs and 9,459 reserved
+examples. Their combined data digest is
+`9497a17a4a811a362715d3f57a27231b80318b0afb44962abc8c7f61877ca319`.
+Do not expose the reserved outcomes until the public decisions are frozen.
+
+For each task record the empty stub and every admitted original on
+the public examples. Use one pool of **all public failures** per task
+excluding the stub, provided the stub failed and at least two distinct
+failed versions remain. There is no coverage screen. Report unavailable
+pools and distinguish any task where none of the admitted originals
+passed all checks. The primary comparison is a single condition against
+the worker-plus-fallback control above on the complete failed pools.
+Also try the two-condition, basic and simple-only rules. Separately
+evaluate these five rules on all unordered pairs of distinct failures.
+
+Give adaptive source search, structural composition, crossover with
+mutation and local single-source transformations eight new trials each
+on complete failed pools, using the problem number as seed. After an
+adaptive miss, also test the single-condition rule with its compatible
+discarded trials added. The latter result must include the search cost.
+Grade every original public success and each distinct nominated public
+success twice. Count successes, rejected nominations, pure misses,
+total evaluations including repeats, time and any interruptions.
+Do not claim equal compute or known generation prices. All submissions
+execute under the [isolated runtime](collective_runtime.py) only.
+No additional model calls are part of this experiment.

@@ -299,5 +299,11 @@ if __name__ == "__main__":
             sha(public) == "49cdc32c8e52b0806a2d3ef4f68236a989db593c01905747a3e9897f46650de9",
             "changed public plan",
         )
-    result = verify(public, None if args.before_grade else load(args.grade))
+    grade = None if args.before_grade else load(args.grade)
+    if grade is not None and args.grade == GRADE:
+        require(
+            sha(grade) == "3f055a448bd2a5326e4ead9598d7b8c6984fe235d3dec55ee3d744cba307ba09",
+            "grade seal",
+        )
+    result = verify(public, grade)
     print(json.dumps(result, sort_keys=True, indent=2))
