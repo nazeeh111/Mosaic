@@ -15,6 +15,7 @@ from mosaic.cli import main
 from mosaic.combine import implementation
 from mosaic.engine import recover, verify
 from mosaic.execution import discover
+from mosaic.ledger import Ledger
 from mosaic.workspace import digest, git
 
 SIGN = """import unittest
@@ -121,6 +122,8 @@ class ByCall(Project):
         self.assertTrue(second["branch"]["reused"])
         self.assertEqual(second["branch"]["trials"], 0)
         self.assertEqual(first["patch"], second["patch"])
+        review = self.invoke([*args[:2], "challenge", second["report"], "--input", "[-8]"])
+        self.assertEqual(review["versions"][0], second["branch"]["tree"])
 
     def test_route_without_literal_answers_or_original_worktree_changes(self):
         log = self.make()
@@ -195,6 +198,63 @@ class ByCall(Project):
         log = self.make(PYTEST, runner="pytest")
         result = self.invoke(self.cmd + ["example.py:magnitude"])
         self.assertEqual(audit(log, result["receipt"])["checks"], 5)
+
+    def test_gate_and_rejection_carry_the_exact_branch_into_the_next_task(self):
+        log = self.make()
+        answer = self.invoke(self.cmd)
+        file = Path(answer["receipt"])
+        gate = self.root / "gate.json"
+        spec = {
+            "version": 1,
+            "goal": "independent checks",
+            "paths": ["example.py"],
+            "checks": {
+                "extra": [
+                    "{python}",
+                    "-B",
+                    "-c",
+                    "from example import magnitude as f; assert all(f(v)==abs(v) for v in range(-32,33))",
+                ]
+            },
+        }
+        gate.write_text(json.dumps(spec))
+        cmd = [*self.prefix, "certify", str(file), "--gate", str(gate)]
+        passed = self.invoke([*cmd, "--checkpoint", "first"])
+        self.assertTrue(passed["new_over_failed_pool"])
+        self.assertEqual(passed["report"][:20], file.parent.name)
+        self.assertEqual(len(passed["inputs"]), 2)
+        self.assertEqual(len(passed["confirmations"]), 2)
+        self.assertEqual(passed["votes"], {})
+        self.assertEqual(passed["contributors"]["programs"], answer["contributors"])
+        self.assertTrue(all(not r["passed"] for r in passed["inputs"]))
+        spec["checks"]["extra"][-1] = "from example import magnitude; assert magnitude(33)==32"
+        gate.write_text(json.dumps(spec))
+        child = self.root / "stricter"
+        rejected = self.invoke([*cmd, "--refine-to", str(child)], 1)
+        self.assertEqual(rejected["status"], "rejected")
+        self.assertEqual(rejected["refinement"]["blocked"], [answer["tree"]])
+        with Ledger(child) as new:
+            _, r = new.previous(answer["tree"], new.ws.fingerprint())
+            self.assertFalse(r["checks"]["extra"])
+            self.assertEqual(len(new.snapshots()), len(log.snapshots()))
+        log.record("newer", "more", source("x+2"))
+        self.assertIn("pool changed", self.invoke(cmd, 2))
+
+    def test_challenge_runs_against_the_assembled_tree_and_can_add_a_check(self):
+        self.make()
+        answer = self.invoke(self.cmd)
+        cmd = [*self.prefix, "challenge", answer["receipt"], "--input", "[-8]"]
+        result = self.invoke(cmd)
+        self.assertEqual(result["basis"], "change_from_failing_base")
+        self.assertEqual(result["versions"][0], answer["tree"])
+        choice = next(c for c in result["choices"] if answer["tree"] in c["versions"])
+        self.assertEqual(choice["result"], {"returns": 8})
+        dest = self.root / "from-review"
+        checked = self.invoke([*cmd, "--accept", choice["id"], "--to", str(dest)])
+        self.assertTrue(checked["extension"]["inherited_rejections"])
+        self.assertTrue(dest.is_dir())
+        review = self.invoke([*cmd, "--explore", "2"])
+        self.assertLessEqual(len(review["exploration"]), 2)
 
     def test_no_proposal_budget_and_replayed_task_identity(self):
         log = self.make()

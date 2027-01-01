@@ -90,6 +90,12 @@ and up to five other fully measured passes from the same report. If
 only one solution passed, the comparison uses the failing base and says
 so. An intentional improvement can explain the whole difference.
 
+After `mosaic combine` or `mosaic rescue --by-call`, pass the printed
+report path explicitly. For example, run
+`mosaic challenge "$R/report.json" --review`. Mosaic replays the assembly
+and tests the generated patch. With `--explore`, it tries removing edits
+from that patch. If no alternative passes, it compares with the base.
+
 Choosing an answer creates a new child task with an additional check.
 The terminal prints its recovery command. That task retains the earlier
 negative evidence. Existing successes have to earn the new check.

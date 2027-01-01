@@ -8,9 +8,9 @@ import tempfile
 import time
 from pathlib import Path
 
-from .audit import validated
 from .diagnosis import _conflict, labels
 from .ledger import Ledger
+from .solutions import checked, live_source
 from .workspace import canonical, digest, expand, validate_spec
 
 
@@ -147,8 +147,9 @@ def extend(ledger, report_path, extra, destination, *, gate=None, reviewed=None)
     dest = Path(destination).absolute()
     if dest.exists() or dest.is_symlink():
         raise ValueError("extension needs a new state directory")
-    _, report, _, _ = validated(ledger, report_path)
+    _, report, _, _ = checked(ledger, report_path)
     parent = digest(report)
+    current_id = live_source(ledger, report)
     proof = None
     isolate = {}
     if gate is not None:
@@ -178,7 +179,7 @@ def extend(ledger, report_path, extra, destination, *, gate=None, reviewed=None)
         if gate is not None:
             observer.require_fingerprint(identity)
         if (
-            not ledger.current(parent[:20], snapshots)
+            not ledger.current(current_id, snapshots)
             or report["fingerprint"] != ledger.ws.fingerprint()
         ):
             raise ValueError("source report superseded or environment changed")

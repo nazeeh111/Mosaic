@@ -10,10 +10,10 @@ from itertools import chain, islice
 from pathlib import Path
 
 from . import challenge_inputs as inputs
-from .audit import validated
 from .edits import bits
 from .execution import _unique, evaluate, execute
 from .extension import extend
+from .solutions import checked, live_source
 from .workspace import Workspace, digest, git, path_ok, read_tree, resolve
 
 PROBE = Path(__file__).with_name("challenge_probe.py").resolve()
@@ -226,12 +226,15 @@ def explore(ledger, report, space, ids, limit, budget, cost, current):
 
 def reported(ledger, path, limit, budget=0, cost=None):
     ws = ledger.ws
-    _, report, space, _ = validated(ledger, path)
-    if report["status"] not in ("selected", "recovered") or report["winner"] is None:
+    _, report, space, _ = checked(ledger, path)
+    assembled = "assembly" in report
+    if report["status"] not in ("selected", "recovered") or (
+        not assembled and report["winner"] is None
+    ):
         raise ValueError("challenge needs a stable passing solution")
     fingerprint = report["fingerprint"]
     pool = [{k: v for k, v in s.items() if k != "mask"} for s in report["snapshots"]]
-    current_id = digest(report)[:20]
+    current_id = live_source(ledger, report)
 
     def current():
         if not ledger.current(current_id, pool):
@@ -246,18 +249,23 @@ def reported(ledger, path, limit, budget=0, cost=None):
     current()
     # A pre-reduction pass can expose a behavior the reduced patch lost.
     winner = report["tree"]
-    ids = list(
-        dict.fromkeys(
-            [
-                winner,
-                *(
-                    r["tree"]
-                    for r in report["trace"]
-                    if r["passed"] == ws.target and not r.get("unknown") and space.valid(r["mask"])
-                ),
-            ]
-        )
-    )
+    ids = [winner]
+    if assembled and budget:
+        from .edits import Space
+
+        # Explore removals from this generated patch. Its edits have no
+        # mask in the preceding search, so create a local vocabulary here.
+        space = Space(ws.base, [ledger.tree(winner)], ws.spec.get("requires"))
+        report = {**report, "winner": space.originals[0]}
+    if not assembled:
+        for row in report["trace"]:
+            if (
+                row["passed"] == ws.target
+                and not row.get("unknown")
+                and space.valid(row["mask"])
+                and row["tree"] not in ids
+            ):
+                ids.append(row["tree"])
     trials = explore(ledger, report, space, ids, limit, budget, cost, current) if budget else []
     basis = "passing_programs" if len(ids) > 1 else "change_from_failing_base"
     if len(ids) == 1:

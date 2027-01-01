@@ -111,6 +111,31 @@ class Reconcile(Project):
             self.cli(["--state", str(log.state), "audit", receipt["receipt"]], 0)["consistent"]
         )
         self.assertEqual(len(receipt["trials"][0]["runs"]), 2)
+        gate = self.root / "gate.json"
+        gate.write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "goal": "check other limits",
+                    "paths": ["periods.py"],
+                    "checks": {
+                        "bounds": [
+                            "{python}",
+                            "-B",
+                            "-c",
+                            "from periods import duration as f; assert all(f(x,3,8)==min(8,max(3,x)) for x in range(-10,12))",
+                        ]
+                    },
+                }
+            )
+        )
+        second = self.cli(
+            ["--state", str(log.state), "certify", receipt["receipt"], "--gate", str(gate)], 0
+        )
+        self.assertTrue(second["passed"])
+        self.assertFalse(second["new_over_failed_pool"])
+        self.assertTrue(second["contributors"]["additional_implementation"])
+        self.assertEqual(second["votes"], {})
         self.assertEqual(file.read_text(), tree("x")["periods.py"])
         patch = Path(receipt["patch"]).read_bytes()
         fixed = log.ws.apply(patch)

@@ -280,9 +280,12 @@ def certify(ledger, report_path, spec, repeat=2, *, refine_to=None, checkpoint=N
 
 
 def _certify(ledger, report_path, spec, repeat, refine_to, progress):
-    summary, report, _, _ = validated(ledger, report_path)
+    from .solutions import checked
+
+    summary, report, _, _ = checked(ledger, report_path)
     ws = ledger.ws
-    if report["task"] != ws.key or report["winner"] is None or repeat < 1:
+    assembled = "assembly" in report
+    if report["task"] != ws.key or (not assembled and report["winner"] is None) or repeat < 1:
         raise ValueError("expected a solution report for this task and a positive repeat count")
     gate = _gate(ws, spec)
     if refine_to is not None:
@@ -367,11 +370,17 @@ def _certify(ledger, report_path, spec, repeat, refine_to, progress):
         and digest(tree) not in originals
         and all(r["passed"] is False for r in controls)
     )
-    votes = feedback(report, passed)
+    # A generated function has no winning arm in the parent's edit search.
+    votes = {} if assembled else feedback(report, passed)
     receipt = {
         "version": 1,
         "task": ws.key,
-        "report": digest(report),
+        "report": report["receipt"] if assembled else digest(report),
+        **(
+            {"assembly": report["assembly"], "source_report": report["source_report"]}
+            if assembled
+            else {}
+        ),
         "gate": fingerprint,
         "status": "inconclusive" if not complete else "passed" if passed else "rejected",
         "base": negative,

@@ -366,6 +366,21 @@ file with `mosaic audit FILE`. On a repeated request for the same
 successful search, Mosaic can recheck the stored patch twice instead
 of rediscovering it.
 
+After either kind of `combine`, set `R` to the folder containing the
+passing `report.json` and `solution.patch`. Use the same state directory
+as the original recovery.
+
+```sh
+mosaic challenge "$R/report.json" --review
+mosaic certify "$R/report.json" --gate acceptance.json
+```
+
+[Review](challenge.md#compare-passing-recoveries) lets you inspect one
+difference. [Certification](#4-add-a-counterexample-without-losing-earlier-work)
+tests the exact generated patch against separate commands. Add
+`--refine-to NEW_STATE` to carry a stable rejection into a stronger task.
+The [rounding example](../examples/by_call.py) shows a complete gate.
+
 The rule looks at the shape, sign, ordering or other simple
 [properties of the arguments](../mosaic/call_facts.py). It may share
 identical statements between the branches, after checking that choosing
@@ -903,7 +918,15 @@ Their audits check the evidence for the handoff and return
 `decision_replay: false`. Keep the original folder name. Local records
 detect unintentional drift and assume a trusted machine.
 
-For a solution or a handoff witness, `audit` assigns each source edit
+For a combined function, `certify` identifies the generated report,
+the original search and the programs used in the winning expression.
+`contributors.submitted_by` maps each program to any matching original
+runs. A search trial can have no submitter. If a worker supplied a new
+helper, the certificate makes no claim of success over an entirely
+failed pool. The helper may only have been tested inside the combination.
+The original search earns no votes from a later combination.
+
+For a source search solution or a handoff witness, `audit` assigns each source edit
 to one run in `contributors.by_run`. `certify` includes the same assignment
 for a solution. Each value lists edit IDs in the report's `donors` map.
 When `minimum_cardinality` is true, no smaller group of recorded runs

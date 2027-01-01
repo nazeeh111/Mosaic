@@ -37,7 +37,7 @@ class Portions(unittest.TestCase):
 """
 
 
-def run(root):
+def run(root, *, certify=False):
     start = clock()
     exe = shutil.which("mosaic")
     require(exe and not root.exists(), "install Mosaic and choose a new directory")
@@ -120,6 +120,28 @@ def run(root):
     pick = answer["decisions"][-1]["proposal"]
     used = [answer["programs"][pick[k]] for k in ("yes", "no")]
     require(set(used) == {ORIGINALS[1], THIRD}, "expected one original and one discarded trial")
+    if certify:
+        gate = root / "acceptance.json"
+        atomic(
+            gate,
+            {
+                "version": 1,
+                "goal": "Integer grid and reserved arguments",
+                "timeout": 300,
+                "checks": {
+                    "independent": ["{python}", "-B", "-c", f"later={case['gate']!r}\n" + EXTRA]
+                },
+                "paths": [PATH],
+            },
+        )
+        evidence = invoke("certified", "certify", r["report"], "--gate", str(gate))
+        require(
+            evidence["new_over_failed_pool"]
+            and len(evidence["confirmations"]) == 2
+            and {x["tree"] for x in evidence["inputs"]} == set(ORIGINALS)
+            and set(evidence["contributors"]["programs"]) == set(used),
+            "failed controls",
+        )
     t = clock()
     git(repo, "apply", "--check", r["patch"])
     git(repo, "apply", r["patch"])
@@ -162,4 +184,6 @@ def run(root):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
-    run(p.parse_args().folder.resolve())
+    p.add_argument("--certify", action="store_true", help="also grade the base and submissions")
+    args = p.parse_args()
+    run(args.folder.resolve(), certify=args.certify)

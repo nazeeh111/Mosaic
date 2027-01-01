@@ -95,14 +95,34 @@ def run(command, root):
     print("Every version failed the single original test.")
     for i, step in enumerate(report["decisions"], 1):
         print(f"Trial {i}   {step['remaining']} choices left   {step['proposal']['condition']}")
+    # Keep the oracle out of both the project and the search contract.
+    gate = root / "acceptance.json"
+    gate.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "goal": "Match decimal rounding on both sides of zero",
+                "paths": ["amounts.py"],
+                "checks": {"decimal": ["{python}", "-B", "-c", GRADE]},
+            },
+            indent=2,
+        )
+    )
+    result = mosaic("certify", r["report"], "--gate", gate)
+    if (
+        not result["new_over_failed_pool"]
+        or len(result["inputs"]) != 2
+        or len(result["confirmations"]) != 2
+    ):
+        raise ValueError("the gate did not separate the patch from both inputs")
+    (root / "certification.json").write_text(json.dumps(result, indent=2) + "\n")
     git("apply", "--check", r["patch"])
     git("apply", r["patch"])
     print("\n" + file.read_text())
-    for _ in range(2):
-        if call([sys.executable, "-B", "-c", GRADE], repo).strip() != "200001":
-            raise ValueError("decimal comparison failed")
-    print("Audit passed. Matched decimal rounding on 200,001 amounts twice.")
-    print(f"Total test processes including discovery and profiles   {r['test_processes']}")
+    print("The separate gate rejected the base and both submissions.")
+    print("The patch matched decimal rounding on 200,001 amounts twice.")
+    print(f"Recovery processes including discovery and profiles   {r['test_processes']}")
+    print("Additional gate processes   5")
     print("Model calls during recovery   " + str(r["cost"]["recovery_model_calls"]))
     (root / "result.json").write_text(json.dumps(r, indent=2) + "\n")
 

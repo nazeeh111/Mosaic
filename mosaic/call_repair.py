@@ -474,9 +474,7 @@ def reuse_pass(ledger, oid, call, report):
             continue
         data = replay(ledger, path)
         before = ledger.report(data["parent"])
-        if before["fingerprint"] != fp or [s["tree"] for s in before["snapshots"]] != [
-            s["tree"] for s in report["snapshots"]
-        ]:
+        if before["fingerprint"] != fp or before["snapshots"] != report["snapshots"]:
             continue
         tree = ledger.tree(oid)
         checked = {"tree": oid, "role": "contribution", "runs": []}

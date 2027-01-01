@@ -285,3 +285,11 @@ use `python3 -B -m bench.switch_cli work/branch-example` to execute it
 again. This one [driver](switch_cli.py) runs locally with the two
 reviewed arithmetic submissions pinned by digest. The larger collection
 is restricted to the isolated guest.
+
+Append `--certify` to run a second, separately charged comparison before
+applying the patch. It checks the same reserve and grid against the
+base and each distinct input once, then the generated program twice. In a follow-up on the saved state, that gate rejected the
+base and both inputs and accepted both confirmations. The five test
+processes took 17.88 seconds in total, 22.87 seconds elapsed including
+replay. The original recovery costs above exclude this follow-up. This
+checks the result against the controls on previously used examples.

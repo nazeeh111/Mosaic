@@ -152,8 +152,9 @@ twice with tracing off. On a miss, the [next task](docs/usage.md#choose-a-versio
 can ask for just one branch and supply the other automatically.
 
 Try `python3 -B examples/by_call.py`. Both rounding functions fail
-the same test. After applying the combined patch, the example compares
-200,001 amounts with decimal rounding twice.
+the same test. A [separate gate](docs/usage.md#choose-a-version-at-each-call)
+rejects the base and both submissions, then checks the repair against
+decimal rounding on 200,001 amounts twice.
 
 ## When even the search failed
 
