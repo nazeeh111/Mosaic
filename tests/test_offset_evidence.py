@@ -120,3 +120,20 @@ class OffsetStudy(TestCase):
         grade["public"] = sha(plan)
         with self.assertRaisesRegex(ValueError, "intervention history"):
             recount(plan, grade)
+
+    def test_single_failure_transfer_includes_all_misses(self):
+        from bench.one_failure import verify as score
+
+        a, b = (read(RESULTS / f"one-{phase}.json") for phase in ("public", "grade"))
+        self.assertEqual(sha(a), "ff18c3593ff0f3971eebe60b1b643128be4ca2ab4147237cbb23989c9f486f2f")
+        self.assertEqual(sha(b), "457894f15752e0fc8861dda101d6e6b5b581cbf6c9b8a60a7daa105b3a21cce0")
+        totals, methods = score(a, b)
+        self.assertEqual(
+            (totals["tasks"], totals["queries"], totals["nominees"], totals["graded"]),
+            (17, 540, 1, 2),
+        )
+        self.assertEqual(methods["compose"]["missed"], 17)
+        self.assertEqual(methods["order"]["accepted"], 1)
+        b["rows"]["9"]["runs"].pop()
+        with self.assertRaisesRegex(ValueError, "repeat count"):
+            score(a, b)

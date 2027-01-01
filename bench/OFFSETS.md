@@ -461,3 +461,44 @@ as a donor. No code from an archive runs outside the pinned guest.
 This is a comparison of the underlying search policies, using the
 guest's batch verdicts. It excludes CLI discovery and provenance
 replay. No recovery model calls are allowed.
+
+### Single-failure results
+
+The [public decisions](results/one-public.json) contain 540 program
+queries on 452 distinct task and program pairs. Only one program passed
+the visible checks. [Frozen before grading](https://github.com/nazeeh111/Mosaic/commit/a1b1c4909c3f882bd6cf2b769616d84641086364),
+it passed both independent runs on task 9, including 51 reserved
+examples. It differed from the other admitted submissions. A different
+submission had already solved that task. The 17 tasks have 1,400
+reserved inputs in total. Only the nominated task reached the judge.
+
+| Search | Public queries | Accepted | No public fit | Rejected after nomination |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinary recovery | 20 | 0 | 17 | 0 |
+| Single-input composer | 91 | 0 | 17 | 0 |
+| Direct changes in source order | 90 | 1 | 16 | 0 |
+| Local transformations | 145 | 0 | 17 | 0 |
+| Simple fallback | 194 | 0 | 17 | 0 |
+
+The composer failed on all 17 and the simpler control won by one.
+This sample offers no evidence that generating a second version
+improves average performance. The option remains explicit. The
+[grade](results/one-grade.json) is a second use of the earlier
+reserve on these tasks. The same restrictions as the
+[transfer study](SWITCH.md#transfer-protocol-on-mbpp) apply.
+
+The public command used 315.00 seconds elapsed and 23.42 CPU
+seconds. The grade took 164.86 and 13.89 seconds respectively.
+Together these commands took 479.86 elapsed and 37.31 CPU seconds
+including the guest setup. Prior observations of the stub and failed
+programs were reused. The original generation cost is unknown.
+
+To rerun with the MBPP+ setup above, use revision `647c093` for
+the frozen solver. For an offline recount use `python3 -B -m
+unittest discover -s tests -p test_offset_evidence.py` on the
+current checkout.
+
+```sh
+python3 -B -m bench.one_failure work/mbpp-inputs work/one-public.json
+python3 -B -m bench.one_failure work/mbpp-inputs work/one-grade.json --public work/one-public.json
+```
