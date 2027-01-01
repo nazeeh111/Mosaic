@@ -23,6 +23,14 @@ nine. Verify the recorded decisions with `python3 -B -m bench.verify_locating`.
 opt-in Python rule restore a known Django fix outside the eight possible
 combinations of three selected inputs. A simpler single-file rule tied it.
 
+[A small local model](CHOICES.md#results) chose the first edit on
+all 480 decisions. Its workers left 39 failed pools out of 40.
+Recombining their discarded work restored the exact upstream function
+in 25 of those 39 pools. The first-option control matched this, while
+testing all the menu options produced more solutions overall.
+[Checking 11,072 programs](CHOICES.md#which-failures-could-search-have-fixed)
+separated missing edits from missed combinations.
+
 [A single failed equality](RECORDS.md) can still tell the search which
 parts of an output changed. Across ten CPython functions, recovery restored
 61 of 80 failed pools exactly. A custom checker tied at lower cost.

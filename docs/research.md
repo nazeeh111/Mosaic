@@ -1,8 +1,19 @@
 # Research position
 
-Evidence reviewed through 30 December 2026. Most recent papers below are
+Evidence reviewed through 1 January 2027. Most recent papers below are
 preprints. Their reported results come from different experiments. They
 are design inputs here, never head-to-head Mosaic scores.
+
+## What can an inexpensive worker contribute?
+
+[PriDe](https://arxiv.org/abs/2309.03882) studies a tendency to favor
+particular option identifiers. [Guided Permutation Scoring](https://aclanthology.org/2026.findings-emnlp.1290/)
+studies how to order options at inference time. In the
+[constrained edit trial](../bench/CHOICES.md), comparing with the cheapest
+positional rule was decisive. Every chosen edit was predictable without
+the model. The discarded implementations still helped the repair search.
+The next question is whether several workers can divide the experiments
+to expose more usable changes with fewer checks.
 
 ## What already exists
 

@@ -20,6 +20,8 @@ GENERATED = RESULTS / "choices.json.gz"
 PUBLIC = RESULTS / "choice-search.json.gz"
 GRADE = RESULTS / "choice-grade.json.gz"
 SEALS = {
+    PUBLIC: "0322b31fc7120605e4a5f107578d8378d592566111f681078e6d516b58cc0642",
+    GRADE: "77db4ae584a7e72b83f10043847e055cd7b71c51c67840d53acb5cdd4f742369",
     GENERATED: "213c880efc5fb07ebb84b5590c10c9b7e1151e546b062c478591b2758e164f98",
 }
 METHODS = ("select", "record", "pass", "tips", "adaptive", "distance", "greedy", "whole", "evolve")
@@ -65,6 +67,13 @@ def generation(data):
                 usage.update(batches=1, tokens=batch["tokens"], calls=len(batch["responses"]))
                 answers.extend(batch["responses"])
             require(len(answers) == len(turn["changes"]) == 4, "workers")
+            require(
+                all(
+                    type(c["index"]) is int and 0 <= c["index"] < len(c["menu"])
+                    for c in turn["changes"]
+                ),
+                "off-menu edit",
+            )
             for response, edit in zip(answers, turn["changes"], strict=True):
                 require(
                     hashed(response["tokens"])
@@ -202,7 +211,10 @@ def checks(row, observed, choices):
         )
         score, ok = answers[0]
         require(
-            type(ok) is bool and score == observed[key][1] and (not ok or score == ALL),
+            type(score) is int
+            and type(ok) is bool
+            and score == observed[key][1]
+            and (not ok or score == ALL),
             "public verification",
         )
         if ok:
