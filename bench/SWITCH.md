@@ -251,6 +251,96 @@ Regenerating the actual programs requires the archives.
 python3 -B -m bench.verify_mbpp --before-grade
 ```
 
+### Reserved results on MBPP+
+
+**The comparison reversed.** In the 63 eligible tasks the two-worker
+rule passed on one. A worker plus a simple fallback passed on five,
+including the same one. The [precommitted decisions](https://github.com/nazeeh111/Mosaic/commit/11b685d8a9882640f53a0f131888be5b125525ac)
+precede the [grade](results/mbpp-grade.json.gz). An independent
+[implementation of the judge](collective_judge.py) reran every distinct
+nominee twice on public and reserved inputs. The runs agreed throughout.
+
+| Complete pool, one per task | Accepted | Rejected | No fit | Misses overall | Source trials |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single condition | 1 | 2 | 60 | 62 | — |
+| Basic conditions | 1 | 2 | 60 | 62 | — |
+| Up to two conditions | 1 | 2 | 60 | 62 | — |
+| Worker plus simple fallback | 5 | 2 | 56 | 58 | — |
+| Two simple fallbacks | 3 | 1 | 59 | 60 | — |
+| Adaptive edits | 2 | 0 | 61 | 61 | 242 |
+| Structural composition | 2 | 0 | 61 | 61 | 254 |
+| Crossover and mutation | 2 | 0 | 61 | 61 | 239 |
+| Local transformations | 1 | 1 | 61 | 62 | 492 |
+| Adaptive, then a single condition | 3 | 2 | 58 | 60 | 242 |
+
+The final row reuses the adaptive search. Its branch stage applied
+only on the 61 misses and added one acceptance and two rejections.
+The source trial column counts new source search proposals. It excludes
+provider evaluations, repetitions and rendered branches. The search
+also ran 11 to 13 simple providers per eligible task. Those tests are
+part of the shared query count.
+
+| Overlapping pairs within tasks | Accepted | Rejected | No fit | Distinct tasks solved |
+| --- | ---: | ---: | ---: | ---: |
+| Single condition | 3 | 6 | 437 | 1 |
+| Basic conditions | 3 | 5 | 438 | 1 |
+| Up to two conditions | 3 | 6 | 437 | 1 |
+| Worker plus simple fallback | 23 | 15 | 408 | 5 |
+| Two simple fallbacks | 5 | 6 | 435 | 3 |
+
+The 446 pairs supply repeated observations on the same tasks. They
+are especially sensitive to tasks with many failures. Neither table
+supports an overall winning strategy. Of 323 admitted original public
+passes, 317 passed the full grade on 103 of 120 tasks. **No rule here
+solved any of the 15 eligible tasks with no fully passing original.**
+All accepted generated sources differed from every admitted original
+for their task. Source identity and task-level novelty are different.
+
+[Coverage](OFFSETS.md) limits recovery. Just five of 63 pools contained
+a correct output for every public input across their members. Fourteen
+pools missed one input and another ten missed two or three. Adding simple
+providers raised coverage to 17 pools. This may help explain why the
+result changed relative to a screen selected for complementary workers.
+
+**Costs.** Across the complete panel the public and grade stages used
+2,932 and 712 program evaluations respectively. These include 356
+nominees graded twice. Total measured time was 4,321.76 seconds
+elapsed and 234.39 seconds of CPU on a shared host. The public command
+used 1,476.55 and 87.99 seconds, grading 2,845.21 and 146.40. The
+receipts retain inner clocks, setup and query counts. No interrupted
+stage was resumed. Download, exploratory static filtering, offline
+verification and prior agent generation are outside these times.
+Historical generation prices and end-to-end cost are unknown. Recovery
+and grading made no model calls. This is a local replication using a
+separate judge. There has been no external replication of these results.
+
+### Repeat the MBPP+ study
+
+Run `python3 -B -m bench.verify_mbpp` offline. `--details` lists results
+by task. It checks pinned file digests, rederives the decisions from
+the public observations and source lengths, and counts both repetitions
+and all misses. The reports matched under Python 3.11 and 3.14.
+
+For a fresh run, prepare [the pinned runtime](COLLECTIVE.md#reproduce)
+with `python3 -B -m bench.collective_data --fetch`. This also downloads
+HumanEval inputs that the transfer run does not use. Keep Wasmtime
+52.0.1 on PATH and use CPython 3.14.7. The solver and roster were
+frozen at `71988b5`. The commands below also work at `bcc129a`, which
+contains the same pinned sources and the verifier. Use an empty path
+for `out`. Keep input material outside version control.
+
+```sh
+out=work/mbpp-replication
+python3 -B -m bench.mbpp_inputs work/mbpp-inputs --fetch
+python3 -B -m bench.mbpp_study work/mbpp-inputs "$out"
+python3 -B -m bench.verify_mbpp --before-grade --rebuild work/mbpp-inputs \
+  --public "$out/mbpp-public.json.gz" --sizes "$out/mbpp-sizes.json.gz"
+python3 -B -m bench.mbpp_study work/mbpp-inputs "$out" \
+  --public "$out/mbpp-public.json.gz"
+python3 -B -m bench.verify_mbpp --public "$out/mbpp-public.json.gz" \
+  --sizes "$out/mbpp-sizes.json.gz" --grade "$out/mbpp-grade.json.gz"
+```
+
 ## Installed CLI replay
 
 We revisited [the arithmetic example](LATTICE.md#installed-cli-replay)
@@ -288,7 +378,8 @@ is restricted to the isolated guest.
 
 Append `--certify` to run a second, separately charged comparison before
 applying the patch. It checks the same reserve and grid against the
-base and each distinct input once, then the generated program twice. In a follow-up on the saved state, that gate rejected the
+base and each distinct input once, then the generated program twice.
+In a follow-up on the saved state, that gate rejected the
 base and both inputs and accepted both confirmations. The five test
 processes took 17.88 seconds in total, 22.87 seconds elapsed including
 replay. The original recovery costs above exclude this follow-up. This

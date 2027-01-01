@@ -202,6 +202,8 @@ def check_decisions(data, lengths):
 
 
 def verify(public, table, grade=None):
+    if grade is not None:
+        require(isinstance(grade, dict) and grade, "missing grade")
     require(
         table["public"] == sha(public) and table["rows"].keys() == public["rows"].keys(),
         "wrong sizes",
@@ -346,7 +348,13 @@ if __name__ == "__main__":
             sha(table) == "7419b8d182a5f32ea5766f9d7ec0a61205a5657bfbc642036265e884733f80db",
             "size digest",
         )
-    r = verify(public, table, None if opts.before_grade else load(opts.grade))
+    grade = None if opts.before_grade else load(opts.grade)
+    if grade is not None and opts.grade == GRADE:
+        require(
+            sha(grade) == "a132426bbeaabe1967c5d881e6f54baf7c16548f77e4c2978218a12c6632cbc7",
+            "grade digest",
+        )
+    r = verify(public, table, grade)
     if not opts.details:
         r.pop("details")
     print(json.dumps(r, indent=2, sort_keys=True))

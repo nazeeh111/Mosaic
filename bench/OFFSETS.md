@@ -90,3 +90,17 @@ from exact decimal strings. Record every disagreement count even if
 the public and upstream tests pass. A correction motivated by this
 comparison needs a new evaluation. A single known issue cannot establish
 transfer or an advantage over an expert.
+
+### Public Django result
+
+Using the ten archived submissions and the previously selected edit
+mask, the [driver](offset_decimal.py) reconstructs the exact earlier
+witness. Its digest starts with `3517e581`. The [new public record](results/offset-decimal-public.json)
+includes the baseline, the witness that failed just the signed-zero
+check, ten proposals across both orders and four confirmations. The
+same change, increasing the precision argument in the threshold by
+one, passed for both. Bounds reached it on trial 2 in 20.10 seconds.
+Lexical reached it on trial 8 in 50.67 seconds. These times include
+two confirmations per order. Total including preparation and controls
+was 117.43 seconds elapsed and 12.37 seconds CPU for the command.
+The public result does not yet establish agreement with the reference.

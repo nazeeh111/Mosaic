@@ -15,6 +15,10 @@ to establish a benefit. These archived verdicts measure selection.
 condition pass additional tests in 106 of the same 955 groups below.
 A single version with a simple fallback passed in 87. Trying a second
 condition added 19 public fits and no further acceptances.
+On [63 new MBPP+ pools](SWITCH.md#reserved-results-on-mbpp) that
+comparison reversed. One condition recovered 1, against 5 with a simple
+fallback. On 58 tasks at least one public input defeated every member
+of the failed pool.
 
 [Reusing the unsuccessful proposals themselves](LATTICE.md#results)
 made a difference in a retrospective test with 31 archived models.
