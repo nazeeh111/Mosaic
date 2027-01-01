@@ -1,0 +1,141 @@
+"""All constant-free min/max programs consistent with observed output comparisons.
+
+Each column belongs to one complete worker. Bit i of its pair records whether
+the result at position i was >= the target, then whether it was strictly >.
+Only these signs are needed. A single formula must work at every position.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from functools import reduce
+from operator import or_
+
+from .diagnosis import minimal
+from .edits import bits
+
+
+@dataclass(frozen=True)
+class Formula:
+    """A maximum of minima (lower) or a minimum of maxima (upper)."""
+
+    lower: bool
+    terms: tuple[int, ...]
+
+    @property
+    def support(self):
+        return reduce(or_, self.terms)
+
+    def cost(self):
+        return self.support.bit_count(), sum(t.bit_count() for t in self.terms), len(self.terms)
+
+    def __call__(self, values):
+        outer, inner = (max, min) if self.lower else (min, max)
+        return outer(inner(values[b.bit_length() - 1] for b in bits(t)) for t in self.terms)
+
+
+@dataclass(frozen=True)
+class Bounds:
+    lower: Formula
+    upper: Formula
+    workers: int
+
+    @property
+    def simplest_bound(self):
+        return min((self.lower, self.upper), key=Formula.cost)
+
+    def predict(self, values):
+        """Return both attainable endpoints. They can agree on an incorrect result."""
+        ordered(values)
+        if len(values) != self.workers:
+            raise ValueError("expected one value per worker")
+        return self.lower(values), self.upper(values)
+
+
+@dataclass(frozen=True)
+class Conflict:
+    """No formula can simultaneously meet the two indicated inequalities."""
+
+    at_least: int
+    at_most: int
+
+
+def ordered(values):
+    if not values:
+        raise ValueError("expected comparable values")
+    t = type(values[0])
+    if t not in (bool, int, float, str) or any(
+        type(v) is not t or (t is float and not math.isfinite(v)) for v in values
+    ):
+        raise ValueError("expected like-typed finite numbers, booleans or strings")
+
+
+def fit(examples):
+    """Fit (worker outputs, expected) pairs of scalars in a fixed worker order."""
+    columns = None
+    for i, (values, target) in enumerate(examples):
+        if not values or i >= 2048 or len(values) > 256:
+            raise ValueError("expected 1 to 256 workers and at most 2048 observations")
+        ordered([target, *values])
+        if columns is None:
+            columns = [[0, 0] for _ in values]
+        if len(columns) != len(values):
+            raise ValueError("changed worker count")
+        for pair, value in zip(columns, values, strict=True):
+            pair[0] |= (value >= target) << i
+            pair[1] |= (value > target) << i
+    if not columns:
+        raise ValueError("expected at least one example")
+    return fit_signs(columns, [1] * (i + 1))
+
+
+def fit_signs(columns, widths):
+    """Solve from bitsets. Widths group adjacent output positions by example.
+
+    Prefer a single conflicting position, then one example, then a pair.
+    These are minimum-size obstructions in this expression class with this
+    fixed set of workers. The bounds use all the observations.
+    """
+    if (
+        not 1 <= len(columns) <= 256
+        or not widths
+        or any(type(w) is not int or w < 0 for w in widths)
+    ):
+        raise ValueError("invalid shape")
+    n = sum(widths)
+    if not 0 < n <= 2048 or any(
+        type(a) is not int or type(b) is not int or not 0 <= a < 1 << n or b < 0 or b & ~a
+        for a, b in columns
+    ):
+        raise ValueError("invalid comparison masks")
+    above = [0] * n
+    below = [0] * n
+    for j, (weak, strict) in enumerate(columns):
+        for i in range(n):
+            above[i] |= ((weak >> i) & 1) << j
+            below[i] |= (1 - ((strict >> i) & 1)) << j
+    for i, (a, b) in enumerate(zip(above, below, strict=True)):
+        if not a & b:
+            return Conflict(i, i)
+
+    # Each required minimum must intersect each required maximum.
+    # Test one representative per distinct set of providers.
+    origin = 0
+    for width in widths:
+        if width > 1:
+            cells = range(origin, origin + width)
+            for i in cells:
+                for j in cells:
+                    if not above[i] & below[j]:
+                        return Conflict(i, j)
+        origin += width
+    lo = {v: i for i, v in enumerate(above)}
+    hi = {v: j for j, v in enumerate(below)}
+    for a, i in lo.items():
+        for b, j in hi.items():
+            if not a & b:
+                return Conflict(i, j)
+    return Bounds(
+        Formula(True, tuple(minimal(lo))), Formula(False, tuple(minimal(hi))), len(columns)
+    )
