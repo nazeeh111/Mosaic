@@ -179,3 +179,82 @@ class RescueChoice(Project):
             proof = certify(log, report, gate)
             self.assertTrue(proof["new_over_failed_pool"])
             self.assertEqual(len(proof["inputs"]), 2)
+
+
+class Limits(unittest.TestCase):
+    def options(self, a, b, *, prefix="", setup="", version=4):
+        head = prefix + "def clip(value, ceiling):\n" + setup
+
+        def build(body):
+            return head + "    return " + body + "\n"
+
+        space = table(build("None"), build(a), build(b), version=version)
+        return {
+            site["operation"]: space.render(bit)["book.py"]
+            for bit, site in space.compositions.items()
+            if site["kind"] == "limit"
+        }
+
+    def test_can_learn_an_upper_or_lower_limit_without_a_shared_condition(self):
+        for operand in ("value + ceiling", "ceiling + value", "value - ceiling"):
+            texts = self.options("value", operand)
+            self.assertEqual(set(texts), {"min", "max"})
+            for name in texts:
+                env = {}
+                exec(texts[name], env)  # noqa: S102 - fixed test functions above
+                compare = min if name == "min" else max
+                for x in range(-9, 10):
+                    for cap in (-8, 0, 3, 7):
+                        self.assertEqual(env["clip"](x, cap), compare(cap, x))
+        self.assertFalse(self.options("value", "value+ceiling", version=3))
+
+    def test_puts_a_literal_first_and_guards_builtin_and_local_bindings(self):
+        texts = self.options("abs(value)", "abs(2 + value)")
+        self.assertIn("abs(max(2, value))", texts["max"])
+        for prefix, setup in (
+            ("max = None\n", ""),
+            ("", "    import math as max\n"),
+            ("", "    max = ceiling\n"),
+        ):
+            names = self.options("value", "value+2", prefix=prefix, setup=setup)
+            self.assertEqual(set(names), {"min"})
+        self.assertFalse(self.options("value", "value+ceiling", setup="    ceiling = 0\n"))
+        for operand in (
+            "value+value",
+            "ceiling-value",
+            "value+len(ceiling)",
+            "value+True",
+            "value+1.0",
+            "value+'x'",
+        ):
+            self.assertFalse(self.options("value", operand))
+
+    def test_uncovered_input_and_two_directions(self):
+        header = "def clip(n, limit):\n    return "
+        blank = header + "-100\n"
+        ordinary = header + "n\n"
+        moved = header + "n + limit\n"
+        for controls in (((7, 3, 3), (0, 0, 0), (1, 3, 1)), ((1, 3, 3), (0, 3, 3), (9, 3, 9))):
+            space = table(blank, ordinary, moved, version=4)
+
+            def check(tree, role, controls=controls):
+                env = {}
+                exec(tree["book.py"], env)  # noqa: S102 - fixed test functions above
+                return {
+                    "passed": sum(
+                        1 << i for i, (a, b, c) in enumerate(controls) if env["clip"](a, b) == c
+                    )
+                }
+
+            from mosaic.engine import solve
+
+            result = solve(space, ["unseen", "calibrate", "keep"], check, budget=4)
+            self.assertEqual(result["status"], "recovered")
+            self.assertTrue(
+                all(
+                    not row["passed"] & 1
+                    for row in result["trace"]
+                    if row["role"] in ("base", "input")
+                )
+            )
+            self.assertEqual(space.compositions[result["winner"]]["kind"], "limit")

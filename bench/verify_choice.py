@@ -12,6 +12,9 @@ from .verify_fresh import RESULTS
 
 
 def verify(plan, grade):
+    limits = plan.get("limits", False)
+    full = 511 if limits else 255
+    label = "extended" if limits else "fresh"
     first = read(RESULTS / "offset-decimal-public.json")
     require(sha(first) == plan["input"] and sha(plan) == grade["public"], "different nomination")
     (second,) = {m["trials"][-1]["tree"] for m in first["methods"].values()}
@@ -26,8 +29,12 @@ def verify(plan, grade):
         ordinary["status"] == "exhausted"
         and ordinary["candidate"] is None
         and joined["status"] == "recovered"
-        and joined["choice"]["kind"] == "choice"
-        and joined["choice"]["condition"] == "not decimal_pos",
+        and joined["choice"]["kind"] == ("limit" if limits else "choice")
+        and (
+            joined["choice"]["operation"] == "max"
+            if limits
+            else joined["choice"]["condition"] == "not decimal_pos"
+        ),
         "wrong search",
     )
     accounting(plan["total"], [ordinary["time"], joined["time"]])
@@ -44,13 +51,13 @@ def verify(plan, grade):
             and all(row[0] == "search" for row in trace[3:])
             and len({row[1] for row in trace}) == len(trace)
             and r["model_calls"] == 0
-            and r["processes"] == 2 * (len(trace) + 2),
+            and r["processes"] == (3 if limits else 2) * (len(trace) + 2),
             "different public controls or charges",
         )
-        passes = [h for _, h, outcome in trace if outcome == 255]
+        passes = [h for _, h, outcome in trace if outcome == full]
         if r["candidate"]:
             require(
-                passes == [trace[-1][1]] == [r["candidate"]] and r["confirmations"] == [255, 255],
+                passes == [trace[-1][1]] == [r["candidate"]] and r["confirmations"] == [full, full],
                 "unconfirmed repair",
             )
         else:
@@ -69,7 +76,7 @@ def verify(plan, grade):
     outcomes = [gate["base"], *gate["inputs"], *gate["confirmations"]]
     for row, ok in zip(outcomes, [False, False, False, True, True], strict=True):
         require(
-            row["error"] is None and row["passed"] is ok and row["checks"] == {"fresh": ok},
+            row["error"] is None and row["passed"] is ok and row["checks"] == {label: ok},
             "incorrect gate outcome",
         )
     require(
@@ -88,8 +95,12 @@ def verify(plan, grade):
         result["boundary"]["precise"],
         result["fresh"],
     ]
+    counts = [3744, 13872, 2448, 8192]
+    if limits:
+        datasets.append(result["extended"])
+        counts.append(12096)
     require(
-        [r["checks"] for r in datasets] == [3744, 13872, 2448, 8192]
+        [r["checks"] for r in datasets] == counts
         and all(r["divergent"] == 0 and not r["example"] for r in datasets),
         "differential checks",
     )
@@ -105,7 +116,7 @@ def verify(plan, grade):
     }
 
 
-def exposure(directory):
+def exposure(directory, limits=False):
     """Optional source-only inspection. No archive submission is executed."""
     from mosaic.edits import Space
 
@@ -114,6 +125,7 @@ def exposure(directory):
     from .verify_offsets import PUBLIC
 
     rows = load(PUBLIC)["rows"]
+    kind = "limit" if limits else "choice"
     counts = {"tasks": 0, "original": 0, "expanded": 0}
     for k, case, info in panel(directory):
         counts["tasks"] += 1
@@ -128,15 +140,19 @@ def exposure(directory):
         ]
         for group, keys in (("original", pool), ("expanded", list(dict.fromkeys(pool + extra)))):
             space = Space(
-                base(case), [unit(sources[i]) for i in keys], compose=True, composition_version=3
+                base(case),
+                [unit(sources[i]) for i in keys],
+                compose=True,
+                composition_version=4 if limits else 3,
             )
-            counts[group] += any(entry["kind"] == "choice" for entry in space.compositions.values())
+            counts[group] += any(entry["kind"] == kind for entry in space.compositions.values())
     return counts
 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--exposure", type=Path)
+    cli.add_argument("--limits", action="store_true", help="count local min and max opportunities")
     opts = cli.parse_args()
     plan = read(RESULTS / "choice-decimal-public.json")
     grade = read(RESULTS / "choice-decimal-grade.json")
@@ -146,4 +162,4 @@ if __name__ == "__main__":
     )
     print(json.dumps(verify(plan, grade), indent=2))
     if opts.exposure:
-        print(json.dumps(exposure(opts.exposure), indent=2))
+        print(json.dumps(exposure(opts.exposure, opts.limits), indent=2))

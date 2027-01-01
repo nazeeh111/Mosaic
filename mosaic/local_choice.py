@@ -177,10 +177,84 @@ def alternatives(host, donor):
                 continue
             text = render(host, donor, i, j, route, pred, value)
             if text is not None:
-                yield text, start, stop, b.lineno, a.lineno, ast.unparse(pred), pred.lineno
+                yield (
+                    text,
+                    start,
+                    stop,
+                    b.lineno,
+                    a.lineno,
+                    {"kind": "choice", "condition": ast.unparse(pred), "line": pred.lineno},
+                )
                 count += 1
                 if count == 3:
                     break
     except (ValueError, OverflowError, RecursionError):
         # An invalid location or a change in precedence cannot be a proposal.
+        return
+
+
+def limits(host, donor):
+    """A parameter and an additive displacement supply two candidate bounds.
+
+    Use only a direct operand of the changed expression. Preserve the second
+    operand on ties, even if Python would compare equal across types.
+    """
+    try:
+        point = difference(host.fn, donor.fn)
+        if not point:
+            return
+        original, moved, route = point
+        if (
+            not route
+            or route[0] != "body"
+            or len(route) > 32
+            or not isinstance(original, ast.Name)
+            or not isinstance(original.ctx, ast.Load)
+            or not isinstance(moved, ast.BinOp)
+            or not isinstance(moved.op, (ast.Add, ast.Sub))
+            or moved.lineno != moved.end_lineno
+        ):
+            return
+        arg, bound = moved.left, moved.right
+        if isinstance(moved.op, ast.Add) and ast.dump(original) == ast.dump(bound):
+            arg, bound = bound, arg
+        if ast.dump(original) != ast.dump(arg):
+            return
+        params = host.fn.args
+        blocked = host.shadowed | donor.shadowed
+        stable = {p.arg for p in (*params.posonlyargs, *params.args, *params.kwonlyargs)} - blocked
+        if original.id not in stable:
+            return
+        if isinstance(bound, ast.Name):
+            if bound.id not in stable or bound.id == arg.id:
+                return
+        elif not (
+            isinstance(bound, ast.Constant)
+            and type(bound.value) is int
+            and bound.value.bit_length() <= 128
+        ):
+            return
+
+        i, j = _span(host.source, original)
+        start, stop = _span(donor.source, bound)
+        value = donor.source[start:stop]
+        if len(value) > 64:
+            return
+        for operation in ("min", "max"):
+            if operation in blocked:
+                continue
+            term = f"{operation}({value}, {host.source[i:j]})"
+            text = host.source[:i] + term + host.source[j:]
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", SyntaxWarning)
+                compile(text, "<limit>", "exec", dont_inherit=True)
+            yield (
+                text,
+                start,
+                stop,
+                bound.lineno,
+                original.lineno,
+                {"kind": "limit", "operation": operation},
+            )
+    except (ValueError, SyntaxError, RecursionError, OverflowError):
         return

@@ -300,3 +300,47 @@ Recount the controls and sealed results with
 `python3 -B -m bench.verify_choice`. To check applicability from the
 pinned archives, add `--exposure work/mbpp-inputs` with Python 3.14.
 The exposure count refers to composition version 3.
+
+## A wider precision contract
+
+**Post hoc development.** After reading Django's reference and the
+out-of-range results we promoted the three failures above into one more
+public check. We used the same two starting programs. Version 4 can
+replace a parameter by a minimum or maximum with an operand of the
+other program's addition or subtraction. This is a new hypothesis.
+It can produce a value that neither parent returned at that input.
+
+In the [public run](results/limit-decimal-public.json) both inputs
+failed the additional check. Ordinary search again missed after
+exhausting three proposals. It used 24 test processes, 135.31 seconds
+elapsed and 12.78 CPU seconds. Composition tried a minimum, then a
+maximum. The second proposal used `max(1, decimal_pos)` and passed
+the nine checks twice. Composition used 21 test processes, 119.50
+elapsed seconds and 10.65 CPU seconds. Including preparation, the
+command used 290.64 elapsed seconds and 26.92 CPU seconds.
+
+**Pre-grade decision.** Use the [fixed comparison grid](limit_probe.py)
+of 12,096 typed calls. Include both signs, zero, very small and very
+large magnitudes, ordinary and high precision, Boolean and negative
+places, and new grouping and separator combinations. No value in
+the grid equals the newly promoted `-0.01`. Require fresh rejection
+of the base and both inputs and two confirmations of the selected
+program. Repeat the earlier 28,256 calls and the upstream test module.
+The generator has been influenced by knowledge of the reference and
+the types already known to fail. Keep this result separate from the
+earlier prospective gate.
+
+```sh
+python3 -B -m bench.choice_decimal work/wider --limits
+python3 -B -m bench.choice_decimal work/wider --public work/wider/public.json
+```
+
+On the earlier MBPP+ transfer tasks, the limit rule proposed no changes
+from the 63 original failed pools. Adding the unique failed trials from
+both boundary orders gave opportunities in eight tasks. Before testing
+them we chose to query every distinct limit proposal on the public
+checks, retain the first public fit in generated order for each task,
+and grade those nominees twice in separate WASI guests. Report all
+63 outcomes and the incremental cost in addition to the earlier public
+measurements. Neither public eligibility nor a top public score
+establishes transfer.

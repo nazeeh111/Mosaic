@@ -528,7 +528,7 @@ indentation and surrounding source of a top-level function. If the
 file is new, it must contain a single function definition. For an
 existing file the surrounding source must also agree with the base.
 
-Four rules can produce another file.
+Five rules can produce another file.
 
 1. Copy a leading conditional with a single return into the start of
    the peer body. Leave the original alternative branch behind.
@@ -545,6 +545,17 @@ Four rules can produce another file.
    compare it to a small constant. A change to a literal can use a name
    from its nearest enclosing expression. The rule considers at most
    128 ordered pairs with shared conditions and up to three tests per pair.
+5. If one implementation uses a parameter at a site and another adds
+   or subtracts a second operand there, try treating that operand as
+   a lower or upper limit. For example, `count` and `count + step`
+   suggest `min(step, count)` and `max(step, count)`. The second operand
+   must be an integer literal or another unchanged parameter. Version 4
+   inspects up to 128 ordered pairs with a possible displacement. It
+   skips operations whose built-in name has a known conflicting binding.
+   The bound comes first so that equal arguments of different types
+   keep the bound's type. Tests must establish that the new operation
+   is appropriate. Neither parent needs to produce the right value on
+   every example.
 
 The fourth rule reparses the new code. It substitutes each side of the
 conditional at the recorded syntax location and compares the entire
@@ -553,7 +564,7 @@ match. This checks syntactic projections. It cannot establish that the
 condition always selects correctly or has no side effects. Leading
 guard transfers and choices inside expressions share the same early
 priority for complementary failures. Version 3 adds these local choices.
-Audits reproduce the earlier rule sets for versions 1 and 2.
+Audits replay versions 1 through 3 using their original rules.
 
 The donor operation must overlap added text. The result records the
 host edits and the supplying edits from the donor. A strictness change

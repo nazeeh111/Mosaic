@@ -745,6 +745,12 @@ other worker's implementation and insert that early return. It can
 also reuse a normalization of the same argument or change the
 strictness of a comparison using a bound from a peer.
 
+If only one operand changes, Mosaic can also try a minimum or maximum.
+For example, a request count and a version adding a batch size suggest
+using the batch size as a bound. The operation can be new. This is a
+proposal to test, with no assumed order on your application's data.
+Review equal values of different types and any overloaded comparisons.
+
 Open `compositions` in the report for the host implementation, the
 provider of each operation and its original location. The
 [search rules](algorithm.md#combining-competing-function-bodies)

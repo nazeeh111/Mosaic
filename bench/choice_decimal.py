@@ -27,12 +27,12 @@ FIRST = ROOT / "results" / "offset-decimal-public.json"
 MODES = ("ordinary", "compose")
 
 
-def probe(src, mode, *args):
+def probe(src, mode, *args, limits=False):
     return [
         python(CASE),
         "-I",
         "-B",
-        str(ROOT / "choice_probe.py"),
+        str(ROOT / ("limit_probe.py" if limits else "choice_probe.py")),
         mode,
         str(src),
         str(DATA / "deps"),
@@ -40,8 +40,8 @@ def probe(src, mode, *args):
     ]
 
 
-def contract(src):
-    return {
+def contract(src, limits=False):
+    spec = {
         "version": 1,
         "paths": CASES[CASE],
         "goal": "Preserve both signed-zero distinctions.",
@@ -49,9 +49,12 @@ def contract(src):
         "probe": {"names": NAMES, "argv": command("signed", src)},
         "checks": {"positive-precision": probe(src, "regression")},
     }
+    if limits:
+        spec["checks"]["wider"] = probe(src, "regression", limits=True)
+    return spec
 
 
-def public(root):
+def public(root, limits=False):
     start = clock()
     root.mkdir(parents=True)
     src = root / "pinned"
@@ -87,9 +90,11 @@ def public(root):
         CASE,
     )
     data = {"input": sha(prior), "trees": [WITNESS, sha(second)], "legacy": 0, "methods": {}}
+    if limits:
+        data["limits"] = True
     for mode in MODES:
         t = clock()
-        with Ledger(root / mode, repo, contract(src)) as log:
+        with Ledger(root / mode, repo, contract(src, limits)) as log:
             for label, tree in zip(("first-repair", "rejected-adjustment"), versions, strict=True):
                 log.record(label, "generated", tree)
             result, folder = recover(log, budget=8, compose=mode == "compose", repeat=2)
@@ -126,6 +131,8 @@ def evaluate(root, src, gold, argv):
     cmd = command("audit", src, root, gold) if argv != "fresh" else probe(src, "gate", gold)
     if argv == "boundary":
         cmd[3] = str(ROOT / "offset_grid.py")
+    if argv == "extended":
+        cmd = probe(src, "gate", gold, limits=True)
     start = clock()
     completed = subprocess.run(
         cmd,
@@ -143,6 +150,10 @@ def grade(root, plan):
     require(plan == read(root / "public.json"), "different nominations")
     src = root / "pinned"
     answers = {}
+    limits = plan.get("limits", False)
+    groups = ["previous", "boundary", "fresh"]
+    if limits:
+        groups.append("extended")
     with checkout(CASE, tests=False) as gold:
         apply_bytes(gold, upstream_diff(CASE, False))
         gate = {
@@ -150,7 +161,7 @@ def grade(root, plan):
             "paths": CASES[CASE],
             "goal": "Reserved decimal comparisons",
             "timeout": 300,
-            "probe": {"names": ["fresh"], "argv": probe(src, "certify", gold)},
+            "probe": {"names": [groups[-1]], "argv": probe(src, "certify", gold, limits=limits)},
         }
         for mode, record in plan["methods"].items():
             if record["candidate"] is None:
@@ -158,7 +169,7 @@ def grade(root, plan):
             with Ledger(root / mode) as log:
                 where = log.state / "results" / record["report"]
                 require(
-                    log.ws.spec == contract(src)
+                    log.ws.spec == contract(src, limits)
                     and log.report(record["report"])["tree"] == record["candidate"],
                     "report identity",
                 )
@@ -177,9 +188,7 @@ def grade(root, plan):
             with checkout(CASE, tests=False) as actual:
                 apply_bytes(actual, public_patch)
                 require(sha(files(actual, CASE)) == record["candidate"], "file identity")
-                results = {
-                    k: evaluate(actual, src, gold, k) for k in ("previous", "boundary", "fresh")
-                }
+                results = {k: evaluate(actual, src, gold, k) for k in groups}
                 print(results, flush=True)
             answers[mode] = {"gate": receipt, "upstream": tests, **results}
     result = {"public": sha(plan), "methods": answers, "total": spent(start)}
@@ -191,10 +200,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--public", type=Path)
+    parser.add_argument(
+        "--limits",
+        action="store_true",
+        help="promote the out-of-domain discrepancies before search",
+    )
     args = parser.parse_args()
     prepare(read(LOCK), CASE)
     if args.public:
+        require(not args.limits, "the public record selects the checks")
         require(not (args.root / "grade.json").exists(), "already graded")
         grade(args.root.resolve(), read(args.public))
     else:
-        public(args.root.resolve())
+        public(args.root.resolve(), args.limits)
