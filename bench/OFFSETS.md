@@ -103,4 +103,26 @@ one, passed for both. Bounds reached it on trial 2 in 20.10 seconds.
 Lexical reached it on trial 8 in 50.67 seconds. These times include
 two confirmations per order. Total including preparation and controls
 was 117.43 seconds elapsed and 12.37 seconds CPU for the command.
-The public result does not yet establish agreement with the reference.
+
+**Reject this repair.** [Both upstream runs](results/offset-decimal-grade.json)
+passed six checks. Yet the number of discrepancies on the original
+3,744 calls doubled to 32. On the [boundary grid](offset_grid.py) there
+were 1,024 discrepancies in 13,872 ordinary calls and 192 in 2,448
+high-precision calls. The grading command took 152.83 seconds elapsed
+and 19.96 CPU seconds. It tested the single distinct patch selected
+by both orders. For example, for `-0.0001` at three decimal places,
+the patch returned `-0.000` where the reference returned `0.000`.
+These are comparisons to one historical implementation. They may
+include behavior outside a maintainer's intended contract.
+
+### Frozen public transfer decisions
+
+The [two orders](results/offset-public.json.gz) made 765 queries
+on 517 distinct task and program pairs. Bounds made 373 trials and
+nominated three direct answers plus three branches. Lexical made
+386 trials and nominated four direct answers plus three branches.
+Nine distinct task and answer pairs reached the grading queue.
+The command took 734.05 elapsed seconds and 51.46 CPU seconds.
+It reused original public measurements from the earlier study.
+[Offline reconstruction](verify_offsets.py) from the archived sources
+reproduced the full query order before grading.
