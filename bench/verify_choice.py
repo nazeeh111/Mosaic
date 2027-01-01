@@ -116,7 +116,7 @@ def verify(plan, grade):
     }
 
 
-def exposure(directory, limits=False):
+def candidates(directory, limits=False):
     """Optional source-only inspection. No archive submission is executed."""
     from mosaic.edits import Space
 
@@ -126,9 +126,8 @@ def exposure(directory, limits=False):
 
     rows = load(PUBLIC)["rows"]
     kind = "limit" if limits else "choice"
-    counts = {"tasks": 0, "original": 0, "expanded": 0}
     for k, case, info in panel(directory):
-        counts["tasks"] += 1
+        programs = {}
         plan = rows[k]["plan"]
         sources = replay(case, info, plan)
         pool = info["pools"][0]["members"]
@@ -145,7 +144,20 @@ def exposure(directory, limits=False):
                 compose=True,
                 composition_version=4 if limits else 3,
             )
-            counts[group] += any(entry["kind"] == kind for entry in space.compositions.values())
+            programs[group] = {}
+            for bit, entry in space.compositions.items():
+                if entry["kind"] == kind:
+                    tree = space.render(bit)
+                    programs[group].setdefault(sha(tree), tree)
+        yield k, case, programs
+
+
+def exposure(directory, limits=False):
+    counts = {"tasks": 0, "original": 0, "expanded": 0}
+    for _, _, programs in candidates(directory, limits):
+        counts["tasks"] += 1
+        for group, programs_ in programs.items():
+            counts[group] += bool(programs_)
     return counts
 
 
@@ -154,12 +166,15 @@ if __name__ == "__main__":
     cli.add_argument("--exposure", type=Path)
     cli.add_argument("--limits", action="store_true", help="count local min and max opportunities")
     opts = cli.parse_args()
-    plan = read(RESULTS / "choice-decimal-public.json")
-    grade = read(RESULTS / "choice-decimal-grade.json")
-    require(
-        sha(grade) == "9d61ef48aefddb6735bee16ef605eacce13bac286ffde0c7b484c0fe2b8633e9",
-        "grade digest",
+    prefix = "limit" if opts.limits else "choice"
+    plan = read(RESULTS / f"{prefix}-decimal-public.json")
+    grade = read(RESULTS / f"{prefix}-decimal-grade.json")
+    pin = (
+        "56463afb319d1a172f6509e7fbdb167950d673e0750a7bc5d7ead479519c5a0d"
+        if opts.limits
+        else "9d61ef48aefddb6735bee16ef605eacce13bac286ffde0c7b484c0fe2b8633e9"
     )
+    require(sha(grade) == pin and plan.get("limits", False) is opts.limits, "grade digest")
     print(json.dumps(verify(plan, grade), indent=2))
     if opts.exposure:
         print(json.dumps(exposure(opts.exposure, opts.limits), indent=2))

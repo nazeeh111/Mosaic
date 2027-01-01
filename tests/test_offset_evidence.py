@@ -82,3 +82,25 @@ class OffsetStudy(TestCase):
                 m["gate"]["confirmations"].pop()
             with self.assertRaises(ValueError):
                 recount(plan, bad)
+
+    def test_wider_precision_and_unchanged_archive_denominators(self):
+        from bench.composition_scope import REPORT
+        from bench.composition_scope import verify as scope
+        from bench.limit_screen import verify as screen
+        from bench.verify_choice import verify as recount
+
+        public = read(RESULTS / "limit-decimal-public.json")
+        grade = read(RESULTS / "limit-decimal-grade.json")
+        self.assertEqual(
+            sha(grade), "56463afb319d1a172f6509e7fbdb167950d673e0750a7bc5d7ead479519c5a0d"
+        )
+        r = recount(public, grade)
+        self.assertEqual((r["calls_in_prior_grids"], r["calls_in_fresh_sample"]), (28256, 12096))
+        record = read(RESULTS / "limit-screen.json")
+        self.assertEqual(
+            sha(record), "dd1f998d75fbd97c9a5b455435502ae0cc05c8c331c180c10fad696f4c503470"
+        )
+        self.assertEqual(screen(record), {"tasks": 63, "eligible": 8, "queries": 22, "public": 0})
+        panel = scope(read(REPORT))
+        self.assertEqual((panel["tasks"], panel["inputs"], panel["unique"]), (22, 279, 225))
+        self.assertEqual(panel["possible"], {"11206": {"choice": 8}})

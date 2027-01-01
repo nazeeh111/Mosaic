@@ -344,3 +344,55 @@ and grade those nominees twice in separate WASI guests. Report all
 63 outcomes and the incremental cost in addition to the earlier public
 measurements. Neither public eligibility nor a top public score
 establishes transfer.
+
+### Wider result and transfer limits
+
+[The wider gate](results/limit-decimal-grade.json) rejected the base
+and both earlier inputs, then accepted both confirmations. All 12,096
+additional calls agreed with the reference. All 28,256 previous calls
+still agreed, and the six upstream tests passed twice. The grading
+command took 156.42 seconds elapsed and 19.08 CPU seconds. Preparation,
+both searches and grading together took 447.06 elapsed seconds and
+46.00 CPU seconds. This excludes all preceding work, training and agent
+generation. No generation prices were available. No model was called
+during recovery.
+
+Why the change helps is visible in the expression. At widths below
+one, right-justifying the digit 1 still yields 1. So the threshold
+exponent should use at least one position. In Python, when `True`
+compares equal to 1, `max(1, True)` returns the first operand, the
+integer 1. This avoids formatting `True` inside a decimal exponent.
+Neither the comparisons nor this explanation establish agreement for
+arbitrary objects or precisions beyond feasible resources.
+
+**No transfer success from this rule.** The [eight eligible pools](results/limit-screen.json)
+produced 22 distinct task and program pairs. Every proposal failed
+a public check. No nominee existed for a second stage. All 63 pools
+therefore missed. The [isolated screen](limit_screen.py) took 233.93
+elapsed seconds and 19.38 CPU seconds in addition to the earlier
+measurements and static inspection.
+
+We also [checked applicability](composition_scope.py) on the 22 issues
+in the full historical, transfer and expansion manifests. Within the
+allowed source paths, 279 applied submissions gave 225 distinct task
+and program pairs. This inspection included all applicable submissions
+regardless of upstream status, without running them. Version 4 generated
+eight expression choices on Django 11206 and none elsewhere. No original
+pool generated a local limit. The [scope record](results/composition-scope.json)
+includes the empty pool. Its initial static pass used 356.59 elapsed
+seconds and 32.09 CPU seconds. The result motivates testing the use of
+an earlier failed transformation as the second input. Do not read
+these counts as a recovery rate.
+
+```sh
+python3 -B -m bench.verify_choice --limits
+python3 -B -m bench.limit_screen . bench/results/limit-screen.json --verify
+python3 -B -m bench.composition_scope
+```
+
+To regenerate the last two screens, use the pinned MBPP+ data and
+runtime above and run
+`python3 -B -m bench.limit_screen work/mbpp-inputs work/new-screen.json`.
+For the native [source setup](README.md), run
+`python3 -B -m bench.composition_scope --fetch --rebuild` to include
+all 22 archives. Omit `--fetch` when the cache is populated.
