@@ -16,7 +16,11 @@ ARCHIVES = [RESULTS / f"collective-{phase}-public.json.gz" for phase in ("develo
 INPUTS = RESULTS / "lattice-inputs.json.gz"
 PUBLIC = RESULTS / "lattice-search.json.gz"
 GRADE = RESULTS / "lattice-grade.json.gz"
-PINS = {}
+PINS = {
+    INPUTS: "8f7688f3dc4a89c644f11614a5b0f4f56c4d0f43866eb418cbb70d982dd889e5",
+    PUBLIC: "fdab2a4f0398065ba6e1b309fb506f1b4a1aa6d72cce68938a538472ff612a1d",
+    GRADE: "f6b934319d35b82a83ab1f7580a900e9a34861e4bcf77df1395450379348d6e5",
+}
 
 
 def validate(raw, row, expected):

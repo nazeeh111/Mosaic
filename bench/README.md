@@ -4,6 +4,14 @@
 Sometimes. Even a perfect search cannot recover a solution outside its
 edit vocabulary. And passing a weak test can stop a search too early.
 
+[Reusing the unsuccessful proposals themselves](LATTICE.md#results)
+made a difference in a retrospective test with 31 archived models.
+Eleven searches had already missed on all 955 screened groups. A
+simple minimum or maximum over two failed versions passed in 23
+groups. An exact method for finding and bounding all fits gave 18
+accepted nominations. It also turns a miss into an executable set of
+inequalities for one more worker. The groups overlap heavily.
+
 [Every whole-file combination](FACTORS.md#measured-inventory) on
 three tasks yielded 15 public passes in 458 tries. All 15 passed six
 upstream checks twice. Ten matched the broader reference. Verify the

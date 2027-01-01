@@ -1,7 +1,7 @@
 # What can several wrong programs agree to do?
 
-Suppose two implementations give integer results. One always
-overestimates the requested answer, and so does the other. If one of
+Suppose two implementations give integer results. Both are at least
+as high as the requested answer. If one of
 them is exact on each example, their minimum solves those examples.
 This experiment asks what changes when the workers disagree in both
 directions and an arbitrary formula of minima and maxima is allowed.
@@ -180,3 +180,150 @@ out worker. Recompute feasibility on the complete set. Also test
 requiring exact answers on every constrained position and fixing
 just the first conflicting pair. This study tests a public solvability
 statement, separate from the independent grade.
+
+## Results
+
+The original programs alone rarely fit this rule. Of 1,078 normalized
+programs across 68 tasks, 733 supplied usable comparisons. Only **20 of
+5,436** eligible groups admitted a fit. The chosen bound passed all the
+additional examples twice in 13 groups. The pair control passed the same
+13. Other methods in the [older comparison](COLLECTIVE.md) had already
+solved every one of them. In 76 additional calls across overlapping
+groups the endpoints agreed on a **wrong** answer. Do not accept an
+output on agreement alone.
+
+A more interesting test used **only groups where all eleven searches
+missed**. Of the 5,522 distinct task and program pairs replayed in the
+955 screened groups, 3,218 were usable. Thirty-three groups admitted a
+fit. The two additional grades of every nomination agreed.
+
+| Earlier panel and type of group | Screened | Fits | Chosen bound passed | Bound rejected | Simple pair passed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Development teams | 8 | 0 | 0 | 0 | 0 |
+| Development failed subsets | 8 | 0 | 0 | 0 | 0 |
+| Development pairs | 199 | 5 | 5 | 0 | 5 |
+| Transfer teams | 10 | 0 | 0 | 0 | 0 |
+| Transfer failed subsets | 10 | 2 | 0 | 2 | 2 |
+| Transfer pairs | 720 | 26 | 13 | 13 | 16 |
+| **Total** | **955** | **33** | **18** | **15** | **23** |
+
+The bound missed or was rejected in 937 groups. The simpler control
+did better. It used one minimum or maximum over two failed versions
+in each of 32 groups and left 932 groups unsolved. In a follow-up
+calculation **after seeing the grades**, trying the first fitting pair
+and falling back to the simpler bound when no pair fit would have
+passed in 24 groups. These were 19 distinct combined programs across
+six functions. Each used at least one discarded search proposal.
+This is a policy choice for future evaluation. The original bound
+and pair results above remain the fixed comparison. Group overlap,
+the earlier screen and the extra work prevent a claim of a general
+success rate or a win at equal budget.
+
+The one additional success was group 69 on task 159, which starts with
+the Code Llama 7B and Phind Code Llama 34B v2 submissions. Neither
+original nor any earlier proposal passed all 18 public examples. No
+pair of usable results could fit all 36 output positions. Both bounds
+passed the 18 public and 128 further examples twice. Three submissions
+outside this group already passed the public examples.
+
+### Withholding one worker
+
+The [withholding test](lattice_holdouts.py) checks whether a worker
+supplies everything missing for a fit on the public examples. Groups
+and withheld implementations overlap. Only complete, order-compatible
+columns count. There were 62 cases with an existing fit after removal
+in the original set and 302 in the second set. They are excluded below.
+
+| Programs available | Checks without an existing fit | Worker sufficient | Insufficient | False accepts using just the short witness | Sufficient workers lost by requiring exact answers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original group | 6,131 | 32 | 6,099 | 1,955 | 30 |
+| Including earlier trials | 10,838 | 27 | 10,811 | 363 | 14 |
+
+The full inequality task matched a separate intersection check on
+every withheld column. In the second set 114,432 of 272,242 positions
+had no output restriction beyond comparability. No successful withheld
+program was wrong at **every** position. The example above illustrates
+a possibility, separate from what occurred in this study. The result
+verifies the task definition. It does not show how often another agent
+can solve it or how often a public fit will generalize.
+
+### Measurement costs
+
+| Stage | Process elapsed seconds | User plus system CPU seconds |
+| --- | ---: | ---: |
+| Replay originals and extract comparisons | 2,209.08 | 68.97 |
+| Generate and publicly run 25 distinct programs | 371.58 | 16.43 |
+| Separate grade with repeats and agreement check | 899.26 | 25.13 |
+| Reconstruct the earlier trials with the historical planner | 1,663.05 | 36.90 |
+| Replay trials and publicly run 82 distinct programs | 2,059.51 | 52.81 |
+| Second grade with repeats and agreement check | 2,494.44 | 59.11 |
+| Withholding tests, first and second sets together | 100.12 | 3.45 |
+
+Times are process measurements on a shared Apple silicon host. Some
+processes overlapped and elapsed times varied greatly with contention.
+The compressed records include internal clocks that exclude interpreter
+startup and final writing. The methods share executions of identical
+generated code within each problem. The two earlier public searches
+also cost 993.08 and 42,042.08 seconds of charged work (68.76 and
+1,644.68 CPU seconds). The second used concurrent processes and took
+19,398.38 seconds of calendar time. These totals cover all groups in
+the earlier experiment. No marginal cost per selected group or original
+inference costs are known. Recovery made zero model calls.
+
+## Reproduce
+
+Use Python 3.11+ for the offline recount. The first two commands verify
+the saved comparison masks, formulas, clocks and repeated grades against
+the original records. The last two test the one-worker requirement.
+
+```sh
+python3 -B -m bench.verify_lattice
+python3 -B -m bench.verify_lattice_tail
+python3 -B -m bench.lattice_holdouts
+python3 -B -m bench.lattice_holdouts --tail
+```
+
+For a full replay, use CPython 3.14.7, Wasmtime 52.0.1, a full Git
+history and the [archived inputs and isolation instructions](COLLECTIVE.md).
+The commands below use three isolated source trees for the historical
+planner, the first experiment and the follow-up. Use a fresh local
+directory. The downloaded samples and reconstructed trial programs
+remain private. Only the reviewed, pinned guest runs submitted programs.
+
+```sh
+set -e
+d="$PWD/work/lattice-repeat"
+mkdir -p "$d/first" "$d/old" "$d/next"
+export MOSAIC_BENCH_DATA="$d/data"
+python3 -B -m bench.collective_data --fetch
+git archive bd69010 bench mosaic | tar -x -C "$d/first"
+git archive b3c4c0b bench mosaic | tar -x -C "$d/old"
+git archive 434233a bench mosaic | tar -x -C "$d/next"
+cp "$d/next/bench/lattice_archive.py" "$d/old/bench/"
+(
+  cd "$d/first"
+  python3 -B -m bench.lattice_inputs ../observed
+  python3 -B -m bench.lattice_study ../observed --inputs ../observed/lattice-inputs.json.gz
+  python3 -B -m bench.lattice_study ../observed --inputs ../observed/lattice-inputs.json.gz \
+    --public ../observed/lattice-search.json.gz
+)
+python3 -B -m bench.verify_lattice --inputs "$d/observed/lattice-inputs.json.gz" \
+  --public "$d/observed/lattice-search.json.gz" --grade "$d/observed/lattice-grade.json.gz"
+(
+  cd "$d/old"
+  python3 -B -m bench.lattice_archive ../trials \
+    ../next/bench/results/collective-development-public.json.gz \
+    ../next/bench/results/collective-transfer-public.json.gz
+)
+(
+  cd "$d/next"
+  python3 -B -m bench.lattice_tail ../trials ../more
+  python3 -B -m bench.lattice_tail ../trials ../more --public ../more/lattice-tail-search.json.gz
+)
+python3 -B -m bench.verify_lattice_tail --public "$d/more/lattice-tail-search.json.gz" \
+  --grade "$d/more/lattice-tail-grade.json.gz"
+```
+
+The second run binds the original public columns from `7307f50`.
+`0c16c19` and `434233a` freeze the two sets of nominations before
+their new grades. Timing changes alter file digests on a fresh run.

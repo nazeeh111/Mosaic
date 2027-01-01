@@ -12,7 +12,10 @@ from .verify_lattice import ARCHIVES, INPUTS, RESULTS, review, validate, verify_
 
 PUBLIC = RESULTS / "lattice-tail-search.json.gz"
 GRADE = RESULTS / "lattice-tail-grade.json.gz"
-PINS = {}
+PINS = {
+    PUBLIC: "5671fdf82f039b1ca4c5a00807a4a919f0b16d42647c6fdbb2cc887f7e08fcde",
+    GRADE: "1868a9afa0e240c177324691813df19db75f01341c02c3299271c67021852934",
+}
 
 
 def screened(row):
@@ -52,9 +55,14 @@ def recount(raw, public, grade=None):
     allrows = set()
     stats = defaultdict(Counter)
     tasks = defaultdict(set)
+    pair_first = defaultdict(set)
+    distinct = set()
     for f in ARCHIVES:
         prior = load(f)
         phase = prior["panel"]["phase"]
+        if grade:
+            old_grade = load(f.with_name(f.name.replace("-public.", "-grade.")))
+            require(old_grade["public"] == sha(f.read_bytes()), "previous grade seal")
         for row in prior["cases"]:
             key = str(row["id"])
             selected = dict(screened(row))
@@ -105,6 +113,14 @@ def recount(raw, public, grade=None):
                 c["accepted"] += int(solved)
                 c["rejected"] += int(not solved)
                 c["pair_accepted"] += int(bool(plan["pair"]) and answers[plan["pair"][0]] == full)
+                # Exploratory policy chosen after seeing the original two rows.
+                fallback = plan["pair"] or main
+                if answers[fallback[0]] == full:
+                    pair_first[tag].add(key)
+                    distinct.add((key, fallback[0]))
+                    c["pair_first"] += 1
+                    support = set().union(*fallback[1][1])
+                    c["needs_trial_source"] += int(bool(support - set(row["pools"][idx])))
                 if solved:
                     tasks[tag].add(key)
                     used = set().union(*main[1][1])
@@ -137,6 +153,10 @@ def recount(raw, public, grade=None):
             )
             totals.update(nominations=len(nominees), usable=len(usable))
             if gate:
+                previous = next(c for c in old_grade["cases"] if c["id"] == row["id"])
+                require(
+                    gate["hidden"] == previous["hidden"], "different number of grading examples"
+                )
                 verify_grade(gate, nominees, donors, row)
     require(
         set(sources["cases"]) == allrows == public["rows"].keys()
@@ -144,8 +164,10 @@ def recount(raw, public, grade=None):
         "task roster",
     )
     require(all(totals[k] == v for k, v in sources["counts"].items()), "screen totals")
+    totals["pair_first_programs"] = len(distinct)
     for tag, c in stats.items():
         c["tasks"] = len(tasks[tag])
+        c["pair_first_tasks"] = len(pair_first[tag])
     return totals, dict(stats)
 
 
