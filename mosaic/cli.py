@@ -334,6 +334,11 @@ def parser():
         type=Path,
         help="check an additional implementation and try the combination now",
     )
+    combine.add_argument(
+        "--simplify",
+        choices=("integers", "nonnegative"),
+        help="try a shorter formula with an equivalence check on the specified integer domain",
+    )
     combine.add_argument("--request", help="require this previously measured scope")
     combine.add_argument(
         "--json", action="store_true", help="print machine-readable evidence even on a terminal"
@@ -596,7 +601,12 @@ def dispatch(args, ledger):
         from .combine import combine, describe
 
         result = combine(
-            ledger, args.call, args.examples, worktree=args.worktree, request=args.request
+            ledger,
+            args.call,
+            args.examples,
+            worktree=args.worktree,
+            request=args.request,
+            simplify=args.simplify,
         )
         if sys.stdout.isatty() and not args.json:
             print(describe(result))

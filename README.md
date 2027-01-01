@@ -150,6 +150,12 @@ When no expression of minima and maxima can fit the examples, it gives
 the next worker [the exact conditions](bench/LATTICE.md#what-exactly-would-one-more-worker-have-to-do)
 that would make a fit possible. The full tests still decide acceptance.
 
+On [one archived problem](bench/LATTICE.md#can-the-three-calls-be-eliminated),
+two failed submissions and one failed search trial yielded a working
+function. With an explicit nonnegative integer contract, Mosaic
+[reduced the three calls to two expressions](docs/usage.md#simplify-integer-functions)
+and saved a checkable proof that the answers agree on that domain.
+
 ## When two solutions pass
 
 Run [`mosaic challenge --review`](docs/challenge.md) after recovery

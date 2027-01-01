@@ -16,6 +16,7 @@ python3 -B examples/quickstart.py
 python3 -B examples/handoff.py
 python3 -B -m bench.verify_lattice
 python3 -B -m bench.verify_lattice_tail
+python3 -B -m bench.verify_lattice_native
 python3 -B -m bench.lattice_holdouts
 python3 -B -m bench.lattice_holdouts --tail
 python3 -B -m bench.choice.verify

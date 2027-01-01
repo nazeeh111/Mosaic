@@ -31,7 +31,10 @@ def audit(ledger, receipt):
     if data["from_tests"]:
         _require(_same(checked_calls(ws, path, name), cases), "literal examples")
     programs = data["programs"]
-    _require(data["scope"] == scope(data["report"], data["call"], cases, programs), "call scope")
+    _require(
+        data["scope"] == scope(data["report"], data["call"], cases, programs, data.get("simplify")),
+        "call scope",
+    )
     ids = [p["tree"] for p in programs]
     previous = list(eligible(ws, prior, space))
     excluded = set(data["excluded"])
@@ -84,10 +87,22 @@ def audit(ledger, receipt):
         _require(len(set(scores)) <= 1, "unstable confirmations")
         return scores == [ws.target, ws.target] and ws.admissible(tree), proof
 
-    result, solution = steps(ws, signature, path, programs, bodies, cases, extra, check)
+    result, solution = steps(
+        ws, signature, path, programs, bodies, cases, extra, check, data.get("simplify")
+    )
     if extra:
         result["contribution"].pop("source")
-    fields = {"version", "report", "call", "scope", "programs", "excluded", "from_tests", "cost"}
+    fields = {
+        "version",
+        "report",
+        "call",
+        "scope",
+        "programs",
+        "excluded",
+        "from_tests",
+        "cost",
+        "simplify",
+    }
     _require(
         _same(result, {k: v for k, v in data.items() if k not in fields}), "combination replay"
     )

@@ -70,7 +70,7 @@ def inputs():
     return case, base(case), tests, [items[k] for k in keys], record
 
 
-def run(root, exe):
+def run(root, exe, *, simplify=False):
     start = clock()
     case, initial, checks, attempts, prior = inputs()
     repo = root / "repo"
@@ -142,7 +142,14 @@ def run(root, exe):
         "first", summary["outcome"], [(t[0], t[1][:7], t[2]) for t in summary["trace"]], flush=True
     )
     require("next" in rescue and rescue["status"] == "exhausted", "changed first search")
-    result = invoke("combine", ["combine", "unit.py:eat", "--json"], [0, 1])
+    options = ["--simplify", "nonnegative"] if simplify else []
+    result = invoke("combine", ["combine", "unit.py:eat", "--json", *options], [0, 1])
+    if simplify:
+        proof = result["trials"][-1]["equivalence"]
+        require(
+            proof["systems"] > 0 and proof["domain"] == "nonnegative",
+            "missing agreement certificate",
+        )
     audit = invoke("audit", ["audit", result["receipt"]], [0])
     require(audit["decision_replay"] and audit["consistent"], "failed combination audit")
     summary.update(audit=audit, programs=result["programs"], excluded=result["excluded"])
@@ -188,7 +195,12 @@ def run(root, exe):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
+    p.add_argument(
+        "--simplify",
+        action="store_true",
+        help="also require a proof for nonnegative integer arguments",
+    )
     ns = p.parse_args()
     executable = shutil.which("mosaic")
     require(executable and not ns.folder.exists(), "install Mosaic and choose a new directory")
-    run(ns.folder.resolve(), executable)
+    run(ns.folder.resolve(), executable, simplify=ns.simplify)

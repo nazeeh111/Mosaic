@@ -158,13 +158,24 @@ def labels(targets, values):
     return [weak, strict]
 
 
-def scope(report, call, cases, programs):
-    return digest([report, call, cases, programs])
+def scope(report, call, cases, programs, simplify=None):
+    values = [report, call, cases, programs]
+    if simplify:
+        values.append(simplify)
+    return digest(values)
 
 
-def steps(ws, signature, path, programs, bodies, cases, extra, check):
+def steps(ws, signature, path, programs, bodies, cases, extra, check, simplify=None):
     """Live and offline runs use the same planner with different measurement functions."""
     kind = parts(cases[0]["expected"])[0]
+    if simplify:
+        if any(len(c["args"]) != len(signature[3]) for c in cases):
+            raise ValueError("give every argument explicitly when simplifying")
+        values = [x for c in cases for x in c["args"]]
+        if simplify not in ("integers", "nonnegative") or any(
+            type(x) is not int or (simplify == "nonnegative" and x < 0) for x in values
+        ):
+            raise ValueError("labeled arguments outside the selected integer domain")
     widths = [len(parts(c["expected"])[1]) for c in cases]
     columns = [p["signs"] for p in programs]
     model = lattice.fit_signs(columns, widths)
@@ -204,31 +215,44 @@ def steps(ws, signature, path, programs, bodies, cases, extra, check):
     tried = set()
     for formula in sorted(formulas, key=lambda f: f.cost()):
         if formula.support.bit_count() == 1:
-            # A projection should remain the exact submitted implementation.
             oid = programs[formula.support.bit_length() - 1]["tree"]
             if not extra or extra["tree"] != oid:
                 continue
-            tree = {**ws.base, path: extra["source"]}
+            proposals = [(extra["source"], None)]
         else:
-            tree = {**ws.base, path: assemble(signature, bodies, formula, kind)}
-        oid = digest(tree)
-        if oid in tried:
-            continue
-        tried.add(oid)
-        patch = ws.patch(tree)
-        verdict, proof = check(tree, patch)
-        trial = {
-            "tree": oid,
-            "terms": [
-                [programs[i]["tree"] for i in range(len(programs)) if m >> i & 1]
-                for m in formula.terms
-            ],
-            "lower": formula.lower,
-            **proof,
-        }
-        result["trials"].append(trial)
-        if verdict:
-            return {**result, "status": "passed", "patch_sha256": digest(patch)}, patch
+            proposals = [(assemble(signature, bodies, formula, kind), None)]
+            if simplify:
+                from .linear import shorten
+
+                prefix, suffix, indentation, params = signature
+                if short := shorten(params, bodies, formula, kind, simplify):
+                    lines, certificate = short
+                    nl = "\r\n" if prefix.endswith("\r\n") else "\n"
+                    text = prefix + "".join(indentation + s + nl for s in lines) + suffix
+                    if len(text) < len(proposals[0][0]):
+                        proposals.insert(0, (text, certificate))
+        for text, certificate in proposals:
+            tree = {**ws.base, path: text}
+            oid = digest(tree)
+            if oid in tried:
+                continue
+            tried.add(oid)
+            patch = ws.patch(tree)
+            verdict, proof = check(tree, patch)
+            trial = {
+                "tree": oid,
+                "terms": [
+                    [programs[i]["tree"] for i in range(len(programs)) if m >> i & 1]
+                    for m in formula.terms
+                ],
+                "lower": formula.lower,
+                **proof,
+            }
+            if certificate:
+                trial["equivalence"] = certificate
+            result["trials"].append(trial)
+            if verdict:
+                return {**result, "status": "passed", "patch_sha256": digest(patch)}, patch
     return result, None
 
 
@@ -240,6 +264,7 @@ def command(state, folder, report):
         "combine",
         report["call"],
         str(folder / "examples.json"),
+        *(["--simplify", report["simplify"]] if "simplify" in report else []),
         "--request",
         report["scope"],
         "--worktree",
@@ -281,7 +306,7 @@ def store_result(state, report, cases, patch, extra):
     return folder
 
 
-def combine(ledger, call, source, *, worktree=None, request=None):
+def combine(ledger, call, source, *, worktree=None, request=None, simplify=None):
     start = time.monotonic()
     ws = ledger.ws
     path, name, signature, body = frame(ws, call)
@@ -357,7 +382,7 @@ def combine(ledger, call, source, *, worktree=None, request=None):
         raise ValueError(
             "no complete, compatible worker. Inspect the path, signature and example types"
         )
-    stamp = scope(latest, call, cases, programs)
+    stamp = scope(latest, call, cases, programs, simplify)
     if request is not None and request != stamp:
         raise ValueError("the request or the measured outputs changed, recompute first")
     extra = None
@@ -365,7 +390,7 @@ def combine(ledger, call, source, *, worktree=None, request=None):
         uploaded = read_tree(worktree, ws.base)
         bodies.append(body(uploaded))
         extra = {**measure(uploaded), "source": uploaded[path]}
-    result, patch = steps(ws, signature, path, programs, bodies, cases, extra, check)
+    result, patch = steps(ws, signature, path, programs, bodies, cases, extra, check, simplify)
     if extra:
         result["contribution"].pop("source")
     ws.require_fingerprint(fp)
@@ -385,6 +410,8 @@ def combine(ledger, call, source, *, worktree=None, request=None):
         "from_tests": not source,
         "cost": cost,
     }
+    if simplify:
+        evidence["simplify"] = simplify
     folder = store_result(ledger.state, evidence, cases, patch, extra)
     answer = {**evidence, "receipt": str(folder / "report.json")}
     if patch is not None:
@@ -404,6 +431,13 @@ def describe(result):
         lines.append(f"Excluded {len(result['excluded'])} other versions from this calculation.")
     if "patch" in result:
         lines.append("The patch passed the examples and the original checks twice.")
+        if proof := result["trials"][-1].get("equivalence"):
+            domain = "nonnegative integers" if proof["domain"] == "nonnegative" else "integers"
+            lines.append(
+                f"The shorter formula agrees with the combination for arguments that are {domain}."
+            )
+        elif result.get("simplify"):
+            lines.append("No verified simplification was used.")
         lines.append(join(["git", "apply", "--stat", result["patch"]]))
     elif result["status"] == "missing":
         rows = sorted({i + 1 for i, _ in result["witness_cells"]})

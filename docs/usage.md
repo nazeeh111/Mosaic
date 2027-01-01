@@ -415,6 +415,30 @@ combination directory private. It can contain saved example values and
 a copy of the contributed source. Use `mosaic verify --patch FILE --repeat 2`
 for a fresh test of a saved solution.
 
+### Simplify integer functions
+
+If the task specifies integer arguments, ask Mosaic to try to replace
+the calls with a shorter expression.
+
+```sh
+mosaic combine periods.py:duration limits.json --simplify integers
+```
+
+Use `--simplify nonnegative` only when **every** argument is guaranteed
+to be a nonnegative integer. A few examples cannot establish this.
+The proof assumes all arguments are supplied, ordinary Python `int`
+values, standard builtins and sufficient resources. It covers the
+result for the declared inputs. It gives no guarantee for other inputs
+or for the intended specification beyond the tests.
+
+The checker handles small functions with local assignments, addition,
+subtraction and branches on integer inequalities. It tries to show that
+each result agrees with a short expression on *every* branch. The
+receipt stores the arithmetic behind each contradiction. If this fails,
+Mosaic can still try the original combination. Use `mosaic audit` on
+the receipt to replay the decision. An [independent example check](../bench/LATTICE.md#can-the-three-calls-be-eliminated)
+shows how to verify a saved proof without running the programs.
+
 ### Custom commands
 
 For other runners, write a contract directly. This example assumes the

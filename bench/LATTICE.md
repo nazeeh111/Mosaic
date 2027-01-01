@@ -399,3 +399,69 @@ python3 -B -m bench.lattice_cli work/lattice-native
 The generated file is in the disposable `repo` under that directory.
 The driver fails if the combination is missing, the contributor IDs
 change, the audit fails or the additional inputs disagree.
+
+## Can the three calls be eliminated?
+
+For arithmetic code, each branch gives an expression in the inputs.
+[Max-min representations](https://arxiv.org/abs/math/0009026) of
+piecewise linear functions suggest looking for a smaller formula among
+these expressions. We make no continuity assumption about workers. A
+branch can jump at a boundary. The command checks a proposed replacement
+against the actual combined expression, over an explicit integer domain.
+
+Run the same [driver](lattice_cli.py) with `--simplify` to ask for a
+shorter equivalent program on nonnegative integers.
+
+```sh
+python3 -B -m bench.lattice_cli work/lattice-short --simplify
+python3 -B -m bench.verify_lattice_native
+```
+
+On the selected task, the first run with this option produced a
+192-byte function in place of the 1,308-byte combination. The return
+values simplify to
+
+* the smaller of the initial amount plus the supply and the initial
+  amount plus the request
+* the larger of zero and the supply minus the request.
+
+The [receipt](results/lattice-short.json) includes **352 certificates**.
+The [standalone check](verify_lattice_native.py) uses only standard Python
+and the recorded data. It binds the generated file to its source hash,
+checks the contributors against the original public outcomes and
+reconstructs the inequalities directly from the three reviewed branches.
+It imports no optimizer and runs no worker program.
+
+For each output, take each of the eight combinations of branches and
+each of the two possible terms controlling the short expression. To
+exceed the short expression one pair of workers must both exceed it.
+There are three such pairs. To fall below it, one member of every pair
+must be smaller. There are eight ways to select those members. This
+gives 2 × 8 × 2 × (3 + 8) systems, including redundant cases and
+infeasible paths. Ties may belong to multiple regions.
+
+Every row is an integer linear expression that must be at least zero.
+A strict inequality between integers requires a gap of at least one.
+Each [infeasibility certificate](https://people.math.carleton.ca/~kcheung/math/notes/MATH5801/02/2_2_farkas_lemma.html)
+supplies nonnegative integer multipliers. The checker adds the weighted
+rows, requires every variable coefficient to vanish, and checks that
+the remaining constant is strictly negative. Such a sum cannot be
+nonnegative. Hence no disagreement of either kind is possible on the
+stated domain. This is a proof of agreement between two programs in
+a restricted arithmetic model. The separate argument about conservation
+connects the median to the intended behavior.
+
+The domain matters. With a starting amount of −2, a request of zero
+and a supply of one, the median gives `[-1, 0]` while the short formula
+gives `[-2, 1]`. Requesting an unrestricted integer proof for this
+simplification fails. The ordinary command retains the original code
+when there is no proof.
+
+The shorter patch passed the same 18 public checks, 128 additional
+calls and the full 64 × 64 × 64 grid twice. Its process took 149.14
+elapsed and 9.42 CPU seconds including setup, local CLI search,
+audit and the grid checks. Verification after applying the patch used
+0.88 CPU seconds versus 2.26 for the larger patch in one run each.
+End-to-end elapsed time was slightly higher. This one case motivated the
+optimizer and is development evidence. The aggregate comparison above
+was fixed before this work.

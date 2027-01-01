@@ -136,6 +136,29 @@ class Reconcile(Project):
             "rejected",
         )
 
+    def test_detect_automatic_labels_and_do_not_reuse_a_different_domain(self):
+        log = self.project()
+        recover(log, budget=0)
+        command = self.command[:-1]
+        plain = self.cli(command, 1)
+        self.assertTrue(plain["from_tests"])
+        self.assertEqual(plain["example_count"], 3)
+        self.assertIn("outside", self.cli([*command, "--simplify", "nonnegative"], 2))
+        self.assertIn(
+            "request",
+            self.cli([*command, "--simplify", "integers", "--request", plain["scope"]], 2),
+        )
+        proposal = self.cli([*command, "--simplify", "integers"], 1)
+        self.assertIn("integers", proposal["check"])
+        task = Path(proposal["next"])
+        data = json.loads(task.read_bytes())
+        data["witness_cells"] = []
+        task.write_text(json.dumps(data))
+        self.assertIn(
+            "contribution task",
+            self.cli(["--state", str(log.state), "audit", proposal["receipt"]], 2),
+        )
+
     def test_invalid_examples_and_unsupported_bodies(self):
         path = self.root / "examples.json"
         for raw in (
