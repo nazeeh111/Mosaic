@@ -54,11 +54,41 @@ class Bounds:
 
 
 @dataclass(frozen=True)
+class Contribution:
+    """The exact requirements for one additional complete worker."""
+
+    size: int
+    lower: int
+    upper: int
+
+    def requirements(self):
+        """Map zero-based positions to the required relation to the target."""
+        return {
+            bit.bit_length() - 1: (
+                "==" if bit & self.lower & self.upper else ">=" if bit & self.lower else "<="
+            )
+            for bit in bits(self.lower | self.upper)
+        }
+
+    def misses(self, values, targets):
+        """Return positions that would still block a fit after adding these results."""
+        if len(values) != self.size or len(targets) != self.size:
+            raise ValueError("expected every output position")
+        failures = []
+        for i, (v, t) in enumerate(zip(values, targets, strict=True)):
+            ordered((t, v))
+            if (self.lower >> i & 1 and v < t) or (self.upper >> i & 1 and v > t):
+                failures.append(i)
+        return failures
+
+
+@dataclass(frozen=True)
 class Conflict:
-    """No formula can simultaneously meet the two indicated inequalities."""
+    """A shortest witness and the full contract for one more worker."""
 
     at_least: int
     at_most: int
+    contribution: Contribution
 
 
 def ordered(values):
@@ -115,27 +145,33 @@ def fit_signs(columns, widths):
         for i in range(n):
             above[i] |= ((weak >> i) & 1) << j
             below[i] |= (1 - ((strict >> i) & 1)) << j
-    for i, (a, b) in enumerate(zip(above, below, strict=True)):
-        if not a & b:
-            return Conflict(i, i)
-
-    # Each required minimum must intersect each required maximum.
-    # Test one representative per distinct set of providers.
-    origin = 0
+    # At i, retain just the positions j where every worker high enough
+    # at i overshoots at j. A new worker must cover every such pair.
+    full = (1 << n) - 1
+    lo = hi = 0
+    best = None
+    start = 0
     for width in widths:
-        if width > 1:
-            cells = range(origin, origin + width)
-            for i in cells:
-                for j in cells:
-                    if not above[i] & below[j]:
-                        return Conflict(i, j)
-        origin += width
-    lo = {v: i for i, v in enumerate(above)}
-    hi = {v: j for j, v in enumerate(below)}
-    for a, i in lo.items():
-        for b, j in hi.items():
-            if not a & b:
-                return Conflict(i, j)
+        block = ((1 << width) - 1) << start
+        for i in range(start, start + width):
+            missing = full
+            for bit in bits(above[i]):
+                missing &= columns[bit.bit_length() - 1][1]
+                if not missing:
+                    break
+            if not missing:
+                continue
+            lo |= 1 << i
+            hi |= missing
+            # Prefer one position, then one example, then two examples.
+            distance = 0 if missing & (1 << i) else 1 if missing & block else 2
+            first = (missing & (1 << i)) or (missing & block) or missing
+            witness = distance, i, (first & -first).bit_length() - 1
+            if best is None or witness < best:
+                best = witness
+        start += width
+    if best:
+        return Conflict(best[1], best[2], Contribution(n, lo, hi))
     return Bounds(
-        Formula(True, tuple(minimal(lo))), Formula(False, tuple(minimal(hi))), len(columns)
+        Formula(True, tuple(minimal(above))), Formula(False, tuple(minimal(below))), len(columns)
     )

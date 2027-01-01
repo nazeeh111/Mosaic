@@ -21,6 +21,10 @@ def closure(points):
 
 
 class Lattices(unittest.TestCase):
+    def conflict(self, result, i, j):
+        self.assertIsInstance(result, Conflict)
+        self.assertEqual((result.at_least, result.at_most), (i, j))
+
     def test_all_two_example_ternary_systems_across_three_workers(self):
         points = list(product(range(3), repeat=3))
         functions = closure(points)
@@ -56,16 +60,16 @@ class Lattices(unittest.TestCase):
         # The first cell conflicts with the last one. Prefer the two cells
         # in the second example, which conflict without using the first.
         conflict = fit_signs([(0b111, 0b100), (0b100, 0b000)], [1, 2])
-        self.assertEqual(conflict, Conflict(1, 2))
-        self.assertEqual(fit_signs([(0b011, 0b001), (0, 0)], [0, 2, 1]), Conflict(0, 0))
-        self.assertEqual(fit_signs([(3, 1), (1, 0)], [2]), Conflict(1, 0))
+        self.conflict(conflict, 1, 2)
+        self.conflict(fit_signs([(0b011, 0b001), (0, 0)], [0, 2, 1]), 0, 0)
+        self.conflict(fit_signs([(3, 1), (1, 0)], [2]), 1, 0)
         bounds = fit([((0, 0, 1), 1), ((1, 1, 1), 1)])
         self.assertEqual(bounds.predict([1, 0, 1]), (1, 1))
         self.assertEqual(bounds.predict([1, 0, 0]), (0, 1))
 
     def test_no_formula_can_monotonically_reverse_the_only_distinction(self):
-        self.assertEqual(fit([([4, 2], 2), ([3, 1], 3)]), Conflict(1, 0))
-        self.assertEqual(fit([([0, 2, 4], 3)]), Conflict(0, 0))
+        self.conflict(fit([([4, 2], 2), ([3, 1], 3)]), 1, 0)
+        self.conflict(fit([([0, 2, 4], 3)]), 0, 0)
         for bad in [
             [],
             [([], 0)],
@@ -93,3 +97,37 @@ class Lattices(unittest.TestCase):
         self.assertIs(pair.simplest_bound.lower, True)
         with self.assertRaises(ValueError):
             pair.predict([True])
+
+    def test_exact_next_worker_requirement_independently_of_primary_solver(self):
+        # Enumerate every possible third worker as well as every possible
+        # training set on two old workers. Compute the oracle by closure.
+        domain = list(product(range(3), repeat=3))
+        functions = closure(domain)
+        attainable = {
+            (first, second): {(f[i], f[j]) for f in functions}
+            for i, first in enumerate(domain)
+            for j, second in enumerate(domain)
+        }
+        calls = 0
+        for rows in product(product(range(3), repeat=2), repeat=2):
+            for targets in product(range(3), repeat=2):
+                outcome = fit(list(zip(rows, targets, strict=True)))
+                if not isinstance(outcome, Conflict):
+                    continue
+                for x, y in product(range(3), repeat=2):
+                    calls += 1
+                    missing = outcome.contribution.misses((x, y), targets)
+                    can_solve = targets in attainable[(*rows[0], x), (*rows[1], y)]
+                    self.assertEqual(not missing, can_solve)
+        self.assertGreater(calls, 3000)
+
+    def test_worker_can_fail_every_example_and_still_be_sufficient(self):
+        history = fit([([4, 2], 2), ([3, 1], 3)])
+        self.assertEqual(history.contribution.requirements(), {0: "<=", 1: ">="})
+        self.assertEqual(history.contribution.misses([1, 4], [2, 3]), [])
+        self.assertEqual(history.contribution.misses([2, 2], [2, 3]), [1])
+        self.assertIsInstance(fit([([4, 2, 1], 2), ([3, 1, 4], 3)]), Bounds)
+        exact = fit([([0, 2], 1)])
+        self.assertEqual(exact.contribution.requirements(), {0: "=="})
+        with self.assertRaises(ValueError):
+            exact.contribution.misses([], [])
