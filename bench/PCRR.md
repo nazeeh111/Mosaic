@@ -116,3 +116,77 @@ unittest IDs through SQLite-backed test discovery. For SymPy, the
 adapter invokes the named functions in their test module. The
 calibration and search load changed files through a source loader.
 Only the separate gate tests the installed bytes on disk.
+
+## Public search decisions
+
+The [nomination record](results/pcrr/decisions.json) covers all 125
+method and input pairs. Every restricted control agreed with the
+full run. There are 15 distinct patches to grade. A public pass alone
+does not qualify as recovery.
+
+| Method | Nominees at 1 / 2 / 4 / 8 trials | No trial | New trials | Unknown | Profiles | Calls |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Target-preserving reduction | 0 / 1 / 4 / 4 | 11 | 44 | 0 | 0 | 94 |
+| Evolutionary search | 1 / 1 / 1 / 2 | 11 | 63 | 1 | 0 | 113 |
+| Adaptive search | 1 / 3 / 3 / 4 | 11 | 51 | 0 | 0 | 101 |
+| Structural changes | 3 / 4 / 4 / 5 | 13 | 30 | 2 | 0 | 80 |
+| Structural changes with context | 7 / 8 / 8 / 9 | 9 | 35 | 2 | 18 | 103 |
+
+A method pays for its two public inputs on every assignment. A
+profile costs an additional call but does not use a candidate slot.
+On Django 11490, reduction of the version with a comment can produce
+the other worker's program. Both assignments requested exactly the
+same bytes and tests. The cache serves that observation twice with a
+different role. Each search sees only the queries it chose. Physical
+execution used 190 distinct calls, 5,169.88 summed wall seconds and
+370.52 CPU seconds inside the invocations.
+
+The static arm tries removing repeated context at an edit boundary
+or a newly added fallback clause, then transplants individual
+expressions, statement blocks and lexical scopes in either direction.
+It filters duplicate syntax trees. The context arm starts with the
+same two inexpensive operations. If needed, one trace of the
+submitted version records joint predicate values where the programs
+differ. A proposed intervention must change at least one observed
+context in each regressing test and none in the passing tests.
+Static transplants remain available afterwards. A new branch can
+still be wrong on unseen inputs.
+
+This builds on [regression repair across versions](https://www.comp.nus.edu.sg/~abhik/pdf/ICSE15-relifix.pdf),
+[conditional synthesis](https://arxiv.org/abs/1811.04211),
+[test-equivalent patch classes](https://arxiv.org/abs/1707.03139)
+and [testing under preservation conditions](https://darkrsw.net/papers/TOSEM2023.pdf).
+The specific experiment tests a small combination of these ideas.
+For any failure whose observed contexts are all shared with successes,
+Mosaic also looks for a small set of passing tests witnessing that
+obstacle. This argument assumes one fixed choice per observed context
+and uses only defined predicate columns. It cannot rule out a change
+to the operation itself or a different observation vocabulary.
+
+### Reproduce and replay
+
+From the calibrated directory above, run each stage in sequence.
+
+```sh
+for method in search structure cuts
+do
+    python3 -B -m "bench.pcrr_$method" "$root" "$root/search" --jobs 2
+done
+python3 -B -m bench.pcrr_decisions "$root" "$root/decisions.json"
+```
+
+Append `--replay` to each search command to require local observations
+for every decision. The receipt checker reopens each nominated patch,
+applies it with Git, recomputes its tree hash and accounts for every
+observation including failures. Compare per-method tree and patch
+hashes across machines. Cache identities and timings depend on the
+local environment. The reported benchmark uses the library generators
+with a separate native adapter. Its trial budget counts unknown
+observations and allows search to continue after a failed subprocess.
+The interactive command is more conservative on a checker error.
+
+We will also look for independently authored tests in
+[UTBoost](https://github.com/uiuc-kang-lab/UTBoost) for **every**
+nominated issue after publication. Where runnable, this is a separate
+stress test. No additional test result will change the original nominees
+or be substituted for the primary gate.
