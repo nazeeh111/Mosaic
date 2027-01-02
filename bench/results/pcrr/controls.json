@@ -1,0 +1,879 @@
+{
+  "cases": {
+    "django__django-11039": {
+      "base": "d72092e5158ec7535290c3bb1ac890dc0dd0590906edf5ee72fd8121747a9c7e",
+      "checks": 89,
+      "failed": 1,
+      "roster": "d0a3ef13017e523e03e145c682891f951e30d1f2ba58d7ea8b764a033da54fb5",
+      "time": {
+        "cpu": 3.089878,
+        "wall": 52.055023
+      },
+      "verdicts": "c7842eee0de672fb2e21c2c15bcb8cdf510f9776dee4e1229a1e52114f2eeae2",
+      "versions": {
+        "5687ded9cf051d254f3331fe82de27037a5facd8363f5547c3a64d5b83d552c4": {
+          "failed": 0,
+          "omitted": [
+            1
+          ],
+          "regressions": 0,
+          "states": [
+            "PCRR-0001"
+          ],
+          "status": "no_regression",
+          "time": {
+            "cpu": 3.394886,
+            "wall": 65.451218
+          },
+          "unfixed": 0,
+          "verdicts": "8a45bb4b557385549df65aad7493b2e2e1a0da22142a43c3a7f18d3138763507"
+        }
+      }
+    },
+    "django__django-11095": {
+      "base": "5e8b0c327a7f6de4ea2353dc01811502b97eb0b4ddf9fd3329cbafc037869a99",
+      "checks": 20,
+      "failed": 1,
+      "roster": "6e3c6f705a86486610149b92e3e3cadac6172fc197af002fcf4ec049798aa502",
+      "time": {
+        "cpu": 1.926118,
+        "wall": 26.888663
+      },
+      "verdicts": "2b3285cd5dc2d1c339f578af295fe075e42dd9ed4edbbb2a396ee0c55d168141",
+      "versions": {
+        "e16c16a8d74c495f7c17a7cd22ad50120f93c4c438f0f0d8eba97d43cb8040d8": {
+          "failed": 15,
+          "omitted": [
+            0
+          ],
+          "public": 16,
+          "regressions": 15,
+          "reserve": 4,
+          "states": [
+            "PCRR-V1-0063"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.879263,
+            "wall": 22.610808
+          },
+          "unfixed": 0,
+          "verdicts": "4f3a850cde9787912ca62363d4d2a835f3b1fb63f7ce5fbdb68aa6ca3349db6f"
+        }
+      }
+    },
+    "django__django-11422": {
+      "base": "e1445f79c4417a30027824716a100d48e8b5988270d30956f90ac6ca62ac2010",
+      "checks": 47,
+      "failed": 1,
+      "roster": "bef35db95262574c2a24083deb61b27972500d7f147df1c1baa1331cd83b31ec",
+      "time": {
+        "cpu": 2.287321,
+        "wall": 38.153961
+      },
+      "verdicts": "02833a9feb8d515449eed1b5924f70fbe4eef70e36fd729a0f8c6c2f3e9055dc",
+      "versions": {
+        "2860b2df8bd8b777dea62f2f477b268b90525a7bba0846c6e888c3bd0486782b": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 45,
+          "states": [
+            "PCRR-0002"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.289546,
+            "wall": 35.803571
+          },
+          "unfixed": 0,
+          "verdicts": "3019f5334449c50b0fa6624a616a4b850647c48e43b5d68d36bded36481beeba"
+        }
+      }
+    },
+    "django__django-11490": {
+      "base": "afb6e4bfefd8dd6cb78382b8dec784bec2eb18c92cefcf57e851919d497fcd70",
+      "checks": 24,
+      "failed": 1,
+      "roster": "460f8a8863edbd1df457d96c7df2690dac79567d921df7f3b3245b2a9472f7d9",
+      "time": {
+        "cpu": 2.098009,
+        "wall": 35.564343
+      },
+      "verdicts": "b25ddd777f444e5a7577917ef2c3532fa0a37739129e09a1937af42bd803ab9a",
+      "versions": {
+        "e0f2056c08611907d1928b7452c8c7569e546d18372a337c700b5499fea5cf27": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 22,
+          "states": [
+            "PCRR-V1-0066"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.127078,
+            "wall": 33.56805
+          },
+          "unfixed": 0,
+          "verdicts": "aefb136c879a319b0f22334f76199a3e28a60010af618183104f5fae1678d48a"
+        },
+        "e4c179110de80936b80b55228b360f4ae6885bba2a373d00cc889cefb1d518e3": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 22,
+          "states": [
+            "PCRR-V1-0065"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.064853,
+            "wall": 34.34857
+          },
+          "unfixed": 0,
+          "verdicts": "aefb136c879a319b0f22334f76199a3e28a60010af618183104f5fae1678d48a"
+        }
+      }
+    },
+    "django__django-11583": {
+      "base": "821f1ed5d048785f351aa2e1f4a2d8cca955a2b70611d33dfdbfe6de2741d37b",
+      "checks": 52,
+      "failed": 1,
+      "roster": "9389d69ca90c8d750bb05c36ce88c99cc1e4699fbf44d4e621784f79fb0f49ce",
+      "time": {
+        "cpu": 2.374894,
+        "wall": 41.499149
+      },
+      "verdicts": "b9d00e27f48e625e097b5dfb63bb4b972f63c2ba6cf39d598dd60720b547df96",
+      "versions": {
+        "4dffb67f60f92f3bd3e3be8808d069c19168ea67f5aba13a2149649421a60521": {
+          "failed": 6,
+          "omitted": [
+            0
+          ],
+          "public": 7,
+          "regressions": 6,
+          "reserve": 45,
+          "states": [
+            "PCRR-0003"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.083077,
+            "wall": 31.701101
+          },
+          "unfixed": 0,
+          "verdicts": "fbd40f649ccaa71c8c64146c81c8d0762f33054dc30bc10501a40bc6f0bbb1cc"
+        }
+      }
+    },
+    "django__django-11910": {
+      "base": "6b6dca7171ceb2e5888d77e3c564a95dbea84337e06880161126042481121067",
+      "checks": 114,
+      "failed": 1,
+      "roster": "5b07cc82e16c95b3716b0fe55cec9edc0327c871a5209ead80013ec00c28f3cb",
+      "time": {
+        "cpu": 2.275807,
+        "wall": 40.153704
+      },
+      "verdicts": "f7e6055cb6805317492418923e30989936a9c8acf82e8b5dc8a00b068a3cd298",
+      "versions": {
+        "0b5c2f9b3f3004043f444f6fabcd2b83cd8b76af02e9d3f278ae8f82a33187f6": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 112,
+          "states": [
+            "PCRR-0004"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.159902,
+            "wall": 37.020761
+          },
+          "unfixed": 0,
+          "verdicts": "0a5015ccbb1f55365b70fad319621c557d907bc2bc70d2d26cbf498c24a5a2be"
+        },
+        "fa13b23a509bcbb3a6f35803299be39f3d33555b94ec27ba06be0f8ac69c45c9": {
+          "failed": 1,
+          "omitted": [
+            1
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 112,
+          "states": [
+            "PCRR-0005"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.098666,
+            "wall": 31.685423
+          },
+          "unfixed": 0,
+          "verdicts": "0a5015ccbb1f55365b70fad319621c557d907bc2bc70d2d26cbf498c24a5a2be"
+        }
+      }
+    },
+    "django__django-12589": {
+      "base": "a9692fe4f18337ad835ed971b62773c6e0c7d9bf2d45b965113936afeb789103",
+      "checks": 67,
+      "failed": 1,
+      "roster": "87a40555503d98976d3bf5e2e26a8035235e2802988f8939ae2d45c752e454e8",
+      "time": {
+        "cpu": 2.074973,
+        "wall": 30.41193
+      },
+      "verdicts": "d7c4ee91e2acbc842857af3f2ac09168516aaaac70871652956e8f13b252e62d",
+      "versions": {
+        "1c83bf383417c9b33ca03bcd611668ce3b6249cfd87a4486d053eb3dc1d2836b": {
+          "failed": 2,
+          "omitted": [
+            0
+          ],
+          "public": 3,
+          "regressions": 2,
+          "reserve": 64,
+          "states": [
+            "PCRR-0006"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.878185,
+            "wall": 27.41565
+          },
+          "unfixed": 0,
+          "verdicts": "7ed7038706ff1bf47d86e710a370f318beed1b96ee5ffe08466ec6c21468f2d8"
+        },
+        "2330dc17a53ed9b20d3222081e6e6ecf34dc0e08b18b6423e7eee4ca8679ecc5": {
+          "failed": 2,
+          "omitted": [
+            0
+          ],
+          "public": 3,
+          "regressions": 2,
+          "reserve": 64,
+          "states": [
+            "PCRR-0007"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.06169,
+            "wall": 35.176564
+          },
+          "unfixed": 0,
+          "verdicts": "7ed7038706ff1bf47d86e710a370f318beed1b96ee5ffe08466ec6c21468f2d8"
+        }
+      }
+    },
+    "django__django-12708": {
+      "base": "f60c594a7cb5245decfb95e4212b555dd48a12d8a8f8833b7f32a4ad6a8f36e3",
+      "checks": 102,
+      "failed": 1,
+      "roster": "35dbbe25ef30ebbde530e364c9f96a871c980771ce9e8ddf8feb5d10a2102683",
+      "time": {
+        "cpu": 3.368673,
+        "wall": 66.299756
+      },
+      "verdicts": "c0ce6cc7031ebf86042f99fb197420aca5b977df999e50db2d0c5e9cbfcf2c1b",
+      "versions": {
+        "52719222734104c159944ad6d13a075387945766ab8393bc3ab3f3f6c8f61d41": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 100,
+          "states": [
+            "PCRR-0008"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 3.506115,
+            "wall": 74.377649
+          },
+          "unfixed": 0,
+          "verdicts": "e4adbfcbf19e11127cb4d9d0791ec2440abdb3fa39b264be5cedf46d89d901a8"
+        }
+      }
+    },
+    "django__django-13028": {
+      "base": "3ccb3b5b178c7b5f726c54fcc0497dba3927679e8d4d39c48eca5ce6a92b0f1f",
+      "checks": 279,
+      "failed": 2,
+      "roster": "d8769ddf0cd43a360076903cb903cdd177a7614b44d2a2a4baa562326594513e",
+      "time": {
+        "cpu": 3.479526,
+        "wall": 75.617225
+      },
+      "verdicts": "7f61874fd1438b87aeb1018d54b9285ee84d0439b9fe29784938c2636a06f43d",
+      "versions": {
+        "69ed982d18b8f69530e31dd1886999c1caa4de94cca3756dc576a28bf73c69bc": {
+          "failed": 70,
+          "omitted": [
+            6
+          ],
+          "public": 72,
+          "regressions": 70,
+          "reserve": 207,
+          "states": [
+            "PCRR-0009"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.934902,
+            "wall": 45.156954
+          },
+          "unfixed": 0,
+          "verdicts": "2c854f21253660c4bf3bc6ad09f6448b85011ff006c7a5b790a1163c7f872c3c"
+        }
+      }
+    },
+    "django__django-13590": {
+      "base": "cfbeaed9071ac3785dd626d332cbe31128f8d2fb1f502f2273ff743385df0f07",
+      "checks": 146,
+      "failed": 1,
+      "roster": "b067344af02a2c4ef3c41b2339d1856088b732cef9dd7d832ac5f3de4bb7c3af",
+      "time": {
+        "cpu": 2.407891,
+        "wall": 43.71008
+      },
+      "verdicts": "7f71596d165d882d5625a351f1a1acbd3eac9036c8259d1cf2e43f62a063cb58",
+      "versions": {
+        "e5e9e9becf9ca9a46bd09564d0cf0558f9a7e6e0217cd49bb9acb6e8fb61bd7c": {
+          "failed": 5,
+          "omitted": [
+            0
+          ],
+          "public": 6,
+          "regressions": 5,
+          "reserve": 140,
+          "states": [
+            "PCRR-0010"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.0056,
+            "wall": 28.806714
+          },
+          "unfixed": 0,
+          "verdicts": "aa5a93cfe7c75efb7791db3ae9344d96be9172f44e8a8d9e473794b42f138194"
+        }
+      }
+    },
+    "django__django-13660": {
+      "base": "de87105c5eb584fea915d31dedffcf557879cf6b38303776324e69b4251fd04b",
+      "checks": 8,
+      "failed": 2,
+      "roster": "019554161822b74bd3c7cccea5959a42d3272ec2869df4e92f6fc0356ccb4894",
+      "time": {
+        "cpu": 1.420468,
+        "wall": 14.040468
+      },
+      "verdicts": "b7d5fbc8dc6aff20ff2dc92f72a5fe9a9fb37328b510ed6f46c24a5bc5a5668d",
+      "versions": {
+        "0d3fb964514422d6046bc492e4bd9179345d4b9de9be7c656e5dad9748c5d21c": {
+          "failed": 2,
+          "omitted": [
+            0
+          ],
+          "public": 4,
+          "regressions": 2,
+          "reserve": 4,
+          "states": [
+            "PCRR-0015"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.547131,
+            "wall": 25.186151
+          },
+          "unfixed": 0,
+          "verdicts": "ab95b3c8f83b347cdc6a0881e9b5f4dcdaa761ce7c22744c3e84aea0f8843891"
+        },
+        "5428fb89758ca45f0cdaa9fccfb72a396a81f2adbfabc9aaf275e7f7e16b0528": {
+          "failed": 2,
+          "omitted": [
+            0
+          ],
+          "public": 4,
+          "regressions": 2,
+          "reserve": 4,
+          "states": [
+            "PCRR-0013"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.513253,
+            "wall": 22.385983
+          },
+          "unfixed": 0,
+          "verdicts": "ab95b3c8f83b347cdc6a0881e9b5f4dcdaa761ce7c22744c3e84aea0f8843891"
+        },
+        "e39dff65e5ab2a9138400a254f0d8b7580c3c6949b47bf363a0f3d84f2e959f2": {
+          "failed": 2,
+          "omitted": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "public": 4,
+          "regressions": 2,
+          "reserve": 4,
+          "states": [
+            "PCRR-0011",
+            "PCRR-0012",
+            "PCRR-0014",
+            "PCRR-0016"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.430465,
+            "wall": 16.085665
+          },
+          "unfixed": 0,
+          "verdicts": "ab95b3c8f83b347cdc6a0881e9b5f4dcdaa761ce7c22744c3e84aea0f8843891"
+        }
+      }
+    },
+    "django__django-14672": {
+      "base": "454741ac80a9ee344f06c2583cc41336184a8ce3163130343e40cfe40470ef58",
+      "checks": 168,
+      "failed": 2,
+      "roster": "f8efc1d14d817e9058c3f5f7252c0c23203ef14dbb706e54c47d67ba62c04d1b",
+      "time": {
+        "cpu": 1.873754,
+        "wall": 25.060919
+      },
+      "verdicts": "7410d9c758b62d24428b220c22f83b74306af826a94a72ad134fee9a59920ae4",
+      "versions": {
+        "79447d25f6ea599098b250136f7489a45e1f63624595e927973f72cb10f65683": {
+          "failed": 0,
+          "omitted": [
+            0
+          ],
+          "regressions": 0,
+          "states": [
+            "PCRR-0017"
+          ],
+          "status": "no_regression_tests",
+          "time": {
+            "cpu": 1.891811,
+            "wall": 27.61375
+          },
+          "unfixed": 0,
+          "verdicts": "ef5bc6b84dd042b1432543b2e43b1f81e875fc931529323a8811be27ee9bb9a4"
+        },
+        "d92fb03eb5729a72273ca84f3991d9515566119de54b4cd4a89b043c80e88c45": {
+          "failed": 0,
+          "omitted": [
+            0,
+            4,
+            2
+          ],
+          "regressions": 0,
+          "states": [
+            "PCRR-0018",
+            "PCRR-0019",
+            "PCRR-0020"
+          ],
+          "status": "no_regression_tests",
+          "time": {
+            "cpu": 1.866411,
+            "wall": 26.063188
+          },
+          "unfixed": 0,
+          "verdicts": "ef5bc6b84dd042b1432543b2e43b1f81e875fc931529323a8811be27ee9bb9a4"
+        }
+      }
+    },
+    "django__django-14787": {
+      "base": "b5ce71f07957093aedfc883ae20b8189ff66474e3bca7a89618decd97261d4c7",
+      "checks": 21,
+      "failed": 1,
+      "roster": "6723cc295ee6ded1917785422c7a2ab6793d260cf3a9681cc2a3cf9504ae2e58",
+      "time": {
+        "cpu": 1.153338,
+        "wall": 10.087077
+      },
+      "verdicts": "7b9b0748d035f0f61b14e87a9ae66cca0dd52caebe27679ab52cb6e85b1a2b4b",
+      "versions": {
+        "6dbbbd32dfb528c2f5352250486cced9214f5e06db098a68864e2629bfe4aa09": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 19,
+          "states": [
+            "PCRR-0021"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.194409,
+            "wall": 15.868747
+          },
+          "unfixed": 0,
+          "verdicts": "4fc7ad96fe9332133d794a4fbd4212e003d81adbb02425e63b5bd0fb2b755387"
+        }
+      }
+    },
+    "django__django-16408": {
+      "base": "f34a632c7cabdd8bdf411aea00158d5d4d4d18d36ba8d473b06ffca636c25e2c",
+      "checks": 20,
+      "failed": 2,
+      "roster": "82eba28a27019741cf454b115fdf655afc3bea0fe87a0831d692ef8a4861f6ba",
+      "time": {
+        "cpu": 1.391003,
+        "wall": 18.725581
+      },
+      "verdicts": "1092a3392a2c8037b4914f456164fc9e2620a36eb9e7e6c03870e737c7d4b8c2",
+      "versions": {
+        "566cae6e421cc11c84098562f6cc5fefc038668ca044eff3d68a520855411f8c": {
+          "failed": 1,
+          "omitted": [
+            1
+          ],
+          "public": 3,
+          "regressions": 1,
+          "reserve": 17,
+          "states": [
+            "PCRR-0022"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.382915,
+            "wall": 17.35982
+          },
+          "unfixed": 0,
+          "verdicts": "49c9ed66aef87b4b0f67ae35b7863df942ccd6017147e7a66ac9973b1b22298b"
+        }
+      }
+    },
+    "django__django-17087": {
+      "base": "e699e73fbb4db9a937eaecf43c3eaec0748bc36dcf5f1c5f9c86dd8ac69e982b",
+      "checks": 54,
+      "failed": 1,
+      "roster": "e2f2437450f6a556494017821ff61b3162ab7a2c5b8098c00550b4e32827d311",
+      "time": {
+        "cpu": 1.201621,
+        "wall": 11.277322
+      },
+      "verdicts": "beeb535b3636c9047eafa760ca613e49bf3a556d6bc4051966b807de20683060",
+      "versions": {
+        "3d3fffb4556243b75ec2dd4bb2d64071b8cbb641572b50ddd288855689950d14": {
+          "failed": 5,
+          "omitted": [
+            0
+          ],
+          "public": 6,
+          "regressions": 5,
+          "reserve": 48,
+          "states": [
+            "PCRR-V1-0064"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.249741,
+            "wall": 12.174651
+          },
+          "unfixed": 0,
+          "verdicts": "e2f5adfd3f98bd6c3e45221a4c4dcd80e0c0df7ef1816a8637a0bad0a9961a3c"
+        },
+        "6e7db12181c63a77c16f0a969b6c6ed27b38448a189af036c0e8979ecda11f3b": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 52,
+          "states": [
+            "PCRR-0023"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 1.245651,
+            "wall": 10.013254
+          },
+          "unfixed": 0,
+          "verdicts": "1f879c8e0a973902f3aa28de7ae29580cc78df9706028b41c0433a7b055b5888"
+        }
+      }
+    },
+    "sympy__sympy-11897": {
+      "base": "3c12da1a2426796f1ea8f45219b00ca649171a00a4dc7f3866616045f90a6d7e",
+      "checks": 96,
+      "failed": 1,
+      "roster": "7897a491874570b34b2167c1812ea27630c57a9d78dfba84d06d59274902e1d4",
+      "time": {
+        "cpu": 2.991708,
+        "wall": 43.034032
+      },
+      "verdicts": "54c70df038dc8b7a63067837e84b18aba522a2b643e524fafffcbb4be636dfd1",
+      "versions": {
+        "0106f95fe46c0799250cde69d38902ed5cba1ad31b99f25fb0c865699c99f765": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 94,
+          "states": [
+            "PCRR-0051"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 2.976547,
+            "wall": 44.529593
+          },
+          "unfixed": 0,
+          "verdicts": "11f4d5e6fe408bedcb3ed224b6b84ed1ad838d70187f48bf7249bfa2d9cf5738"
+        }
+      }
+    },
+    "sympy__sympy-13177": {
+      "base": "ba658eaff22427ea1f11700b384aae0683999fe7ff73a3148faace4f343bf0af",
+      "checks": 78,
+      "failed": 1,
+      "roster": "f6698a2284eb677fcb1822a6e7e08903ba1ad134db82ede702597f5f3940852f",
+      "time": {
+        "cpu": 2.647486,
+        "wall": 35.616033
+      },
+      "verdicts": "97495e965073f08a78d5d025656027e7ce4e6dd5f3cc9d5a01497fa32fcc511f",
+      "versions": {
+        "71b73de0d6587f288bc34213cbf1727f908800eb04512e00d40f2ebc115fe409": {
+          "failed": 0,
+          "omitted": [
+            0
+          ],
+          "regressions": 0,
+          "states": [
+            "PCRR-0052"
+          ],
+          "status": "no_regression",
+          "time": {
+            "cpu": 2.707422,
+            "wall": 37.096221
+          },
+          "unfixed": 0,
+          "verdicts": "9f80f569a5d838e84dc5cf866e8224e3f36d91439f2b18de4a925b39be014a6e"
+        }
+      }
+    },
+    "sympy__sympy-16988": {
+      "base": "9949dde3363311397b04ee7c8208ecbc33965bc19da188cb7f19b59236406f18",
+      "checks": 74,
+      "failed": 2,
+      "roster": "52792c4e75dd4e78ef1989075fca785ecdba413b9a47bc39ccb58bc1afde2750",
+      "time": {
+        "cpu": 11.287503,
+        "wall": 268.373697
+      },
+      "verdicts": "8dc4691f76bd5e7ef430106bcef00842f4468f50aa59e94cd88e9add1fd969d4",
+      "versions": {
+        "f0392ab9f01be155ce0ff12accbe1bbb2c4905c51da7c1fa4132abe03210c259": {
+          "failed": 3,
+          "omitted": [
+            0
+          ],
+          "regressions": 2,
+          "states": [
+            "PCRR-0053"
+          ],
+          "status": "target_failed",
+          "time": {
+            "cpu": 14.705929,
+            "wall": 334.996331
+          },
+          "unfixed": 1,
+          "verdicts": "c671b5518d843494729222849c43c9ba9399e44a77bf1244c29fffdb779d76b0"
+        }
+      }
+    },
+    "sympy__sympy-17655": {
+      "base": "081d2949ad03631755be9050267ade3fe2cb733f8de3303d69375e71c141a133",
+      "checks": 11,
+      "failed": 2,
+      "roster": "899aa5040d86f854a802e2edc5d02077a1df79c91e7a195c324de4681c9ad563",
+      "time": {
+        "cpu": 5.116517,
+        "wall": 102.201696
+      },
+      "verdicts": "f40c5e1528ad3becf0904515bbe609ffe309b28ed3cfeaf1e7ab7890060bd2e6",
+      "versions": {
+        "c056aaf6e88091d910a3f4ea125e5f6dea9fb2cebd47062e4ae7ad1ee4c7db73": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 3,
+          "regressions": 1,
+          "reserve": 8,
+          "states": [
+            "PCRR-0054"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 5.534229,
+            "wall": 117.14169
+          },
+          "unfixed": 0,
+          "verdicts": "d81817c28cb7f5777d0869eed031cbe4735df18e0bff5804161c8dab27673cad"
+        }
+      }
+    },
+    "sympy__sympy-18698": {
+      "base": "9449bbc1b84b6f153d838a33cc0191efc57af017af256b663cbee99ce5524c4c",
+      "checks": 148,
+      "failed": 1,
+      "roster": "8bc7503ca77b75d73e59a8d2ac329b46e0aa7c2ae689b4103d03651ff724c3a6",
+      "time": {
+        "cpu": 7.815803,
+        "wall": 178.562933
+      },
+      "verdicts": "957137eec4f4924f4dc93b13dd741cb27e33b9c2b409362a0e07af064744ce8b",
+      "versions": {
+        "bdf4154982586d463abfe828964f3c920fa8e587c9ff793443135e70537f21d3": {
+          "failed": 1,
+          "omitted": [
+            0
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 146,
+          "states": [
+            "PCRR-0055"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 7.726275,
+            "wall": 166.667163
+          },
+          "unfixed": 0,
+          "verdicts": "5ec7784b0b9f4b8f4837bf43b1be0fdea776734955fc81830233f08c1cdcef9c"
+        }
+      }
+    },
+    "sympy__sympy-20442": {
+      "base": "7a9da74b8b6242eb8ac50dd0db04adea3fb24014fa8befc0d0f8dac1a59fb27a",
+      "checks": 25,
+      "failed": 1,
+      "roster": "ed5928113a81639e921f9fde290178a0e6820597fefa509d9ed39e3f60a29441",
+      "time": {
+        "cpu": 3.449906,
+        "wall": 54.305868
+      },
+      "verdicts": "fe2ade483492e7eaa8001fa70342d2dfb746fba0191de17fd4c798731c1c38e1",
+      "versions": {
+        "6b4b2542acc0d4059039b33fd9957e3b994ea173b5bbf1179bad061cb56260f6": {
+          "failed": 2,
+          "omitted": [
+            1
+          ],
+          "public": 3,
+          "regressions": 2,
+          "reserve": 22,
+          "states": [
+            "PCRR-0057"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 3.362777,
+            "wall": 56.081899
+          },
+          "unfixed": 0,
+          "verdicts": "239171d792604df0684b04cab5d8a06934a2a059fbcc4f9ac6df571289f17110"
+        },
+        "7bc2b2a189de21d363f49c5ed4f96004f288d966f792d493221921d0a300df9a": {
+          "failed": 2,
+          "omitted": [
+            0
+          ],
+          "public": 3,
+          "regressions": 2,
+          "reserve": 22,
+          "states": [
+            "PCRR-0056"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 3.390518,
+            "wall": 51.849181
+          },
+          "unfixed": 0,
+          "verdicts": "239171d792604df0684b04cab5d8a06934a2a059fbcc4f9ac6df571289f17110"
+        }
+      }
+    },
+    "sympy__sympy-24066": {
+      "base": "7c1926654d9ffc38dd6c13af315655762102bcc5c9dba54a5eb79d29e9a9c11f",
+      "checks": 31,
+      "failed": 1,
+      "roster": "01d209b7009894944c2de5a0dc07d911a3c66be217f966898ecd4fd196b0397f",
+      "time": {
+        "cpu": 3.784859,
+        "wall": 61.961468
+      },
+      "verdicts": "bc9b474a852166bd684ec25dcb08b16843bebfe186fb5b51780db8edb2ef8b4b",
+      "versions": {
+        "07a655bffb58fe9684c8d5cfd229ed3928dcd401c811b50e12823b84d82906de": {
+          "failed": 1,
+          "omitted": [
+            1
+          ],
+          "public": 2,
+          "regressions": 1,
+          "reserve": 29,
+          "states": [
+            "PCRR-0058"
+          ],
+          "status": "reproduced",
+          "time": {
+            "cpu": 3.868736,
+            "wall": 62.394068
+          },
+          "unfixed": 0,
+          "verdicts": "634966d5eff3aca309b3648b6577d9dfaf26d737edd81823ad5c6212b78f624a"
+        }
+      }
+    }
+  },
+  "summary": {
+    "cpu": 157.595039,
+    "processes": 52,
+    "programs": {
+      "no_regression": 2,
+      "no_regression_tests": 2,
+      "reproduced": 25,
+      "target_failed": 1
+    },
+    "reproduced_tasks": 18,
+    "submissions": {
+      "no_regression": 2,
+      "no_regression_tests": 4,
+      "reproduced": 28,
+      "target_failed": 1
+    },
+    "tasks": 22,
+    "wall": 2820.231316
+  }
+}

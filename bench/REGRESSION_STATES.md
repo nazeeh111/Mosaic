@@ -2,8 +2,9 @@
 
 [Patch-Conditioned Regression Recovery](https://arxiv.org/abs/2612.41320)
 studies 67 such states with separate recovery runs. Its released dataset
-was inaccessible from this environment (HTTP 403). This study uses
-different inputs and answers a narrower question.
+was inaccessible here at the time (HTTP 403). A [later experiment](PCRR.md)
+uses the pinned release. The study below uses different inputs and
+answers a narrower question.
 
 In two public September 2026 archives, how often do the *published test
 reports* for unsuccessful terminal patches show a complete target fix and
