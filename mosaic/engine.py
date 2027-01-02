@@ -5,6 +5,7 @@ from __future__ import annotations
 import itertools
 import math
 import time
+import warnings
 from dataclasses import asdict
 
 from . import comparisons
@@ -87,6 +88,32 @@ def recall(ledger, parent, space, fingerprint, snapshots):
     return {m: records[digest(space.render(m))] for m in proposals}
 
 
+def bundled_python(spec):
+    argv = spec.get("probe", {}).get("argv", [])
+    return argv[:3] == ["{python}", "-I", "-B"] and argv[3:4] in (["{unittest}"], ["{pytest}"])
+
+
+def _malformed(space, tree):
+    """Identify a generated Python file the bundled interpreter cannot compile.
+
+    A syntax rejection is a search decision, never an observation about tests.
+    Use the actual file bytes including any encoding declaration.
+    """
+    for path, content in sorted(tree.items()):
+        if not content or not path.endswith(".py") or content == space.base[path]:
+            continue
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                compile(content.encode(), path, "exec", dont_inherit=True)
+        except SyntaxError:
+            return path
+        except (ValueError, OverflowError, RecursionError):
+            # No safe conclusion about the target result.
+            continue
+    return None
+
+
 def solve(
     space,
     names,
@@ -114,6 +141,7 @@ def solve(
     compact=False,
     map_tests=False,
     input_masks=None,
+    screen_python=False,
 ):
     """The budget counts new proposals. Quick search includes history in this budget.
 
@@ -160,12 +188,31 @@ def solve(
     comparisons_seen = {}
     cache = {}
     trace = []
+    rejected = []
+    # Keep partially edited programs out of the measurement cache. Limit
+    # planning on inputs where nearly every combination is malformed.
+    max_rejections = 64
+    originals = set(space.originals) if screen_python else set()
+
+    def stop_proposing():
+        return len(rejected) >= max_rejections or expired()
 
     def visit(mask, role, why):
         tree = space.render(mask)
         key = digest(tree)
         seen.add(mask)
         new = key not in cache
+        if (
+            screen_python
+            and new
+            and role in ("search", "reduce")
+            and mask not in originals
+            and (path := _malformed(space, tree)) is not None
+        ):
+            rejected.append(
+                {"mask": mask, "tree": key, "path": path, "role": role, "decision": why}
+            )
+            return False
         if new:
             rec = measure(tree, role)
             cache[key] = rec
@@ -242,7 +289,7 @@ def solve(
     if method == "adaptive" and isolate and winner is None and attempts < budget:
         limit = min(4, (budget + 1) // 2)
         for mask, why in join(space, names, isolate, rows, unknown, seen):
-            if attempts >= limit or expired():
+            if attempts >= limit or stop_proposing():
                 break
             if digest(space.render(mask)) in cache:
                 continue
@@ -255,7 +302,7 @@ def solve(
         # Reserve at least half of a multi-query budget (rounded down)
         # for the regular planner. Prior votes never contribute pass bits.
         for _ in range(min(8, (budget + 1) // 2, budget - attempts)):
-            if expired():
+            if stop_proposing():
                 break
             complete = {m: v for m, v in rows.items() if m not in unknown}
             step = lessons.propose(planner, complete, seen, preferences)
@@ -278,7 +325,7 @@ def solve(
         for mask, why in itertools.chain(
             overlays(space, complete), composition_proposals(space, complete, target)
         ):
-            if attempts >= limit or expired():
+            if attempts >= limit or stop_proposing():
                 break
             if mask in seen or digest(space.render(mask)) in cache:
                 continue
@@ -298,7 +345,7 @@ def solve(
         for mask, why in propagation_proposals(
             space, rows, unknown, target, partial=partial_propagation
         ):
-            if attempts >= budget or expired():
+            if attempts >= budget or stop_proposing():
                 break
             if mask in seen or digest(space.render(mask)) in cache:
                 continue
@@ -311,7 +358,7 @@ def solve(
         for mask, why in comparisons.experiments(
             space, rows, unknown, comparisons_seen, seen, target, names
         ):
-            if attempts >= budget or expired():
+            if attempts >= budget or stop_proposing():
                 break
             attempts += int(visit(mask, "search", why))
             if rows.get(mask) == target:
@@ -326,7 +373,7 @@ def solve(
         )[:32]
 
         def observe(mask):
-            if expired():
+            if stop_proposing():
                 return None
             return coverage(space.render(mask), rows[mask])
 
@@ -345,7 +392,7 @@ def solve(
                 coupled=map_tests >= 3,
                 live=input_masks is not None,
             ):
-                if expired():
+                if stop_proposing():
                     break
                 attempts += int(visit(mask, "search", why))
                 if rows.get(mask) == target:
@@ -374,7 +421,7 @@ def solve(
                 branch_proposals(space, rows, unknown, target, observe),
             )
         for mask, why in stream:
-            if attempts >= budget or expired():
+            if attempts >= budget or stop_proposing():
                 break
             if mask in seen or digest(space.render(mask)) in cache:
                 continue
@@ -387,6 +434,9 @@ def solve(
             if attempts >= budget:
                 break
     while winner is None and attempts < budget:
+        if len(rejected) >= max_rejections:
+            status = "no_proposal"
+            break
         if expired():
             status = "time_limit"
             break
@@ -443,7 +493,7 @@ def solve(
                 if not space.valid(smaller):
                     continue
                 if smaller not in seen:
-                    if attempts >= budget or (expired()):
+                    if attempts >= budget or stop_proposing():
                         break
                     attempts += int(visit(smaller, "reduce", {"remove": bit, "from": winner}))
                 if rows.get(smaller) == target:
@@ -548,6 +598,7 @@ def solve(
         "residual": residual,
         "universe": len(planner.universe) if planner.complete else None,
         "invalid_observations": errors,
+        **({"syntax_screen": {"version": 1, "skipped": rejected}} if screen_python else {}),
     }
 
 
@@ -809,6 +860,7 @@ def recover(
         isolate=ws.spec.get("isolate"),
         distance=ws.spec.get("probe", {}).get("distance", False),
         selective=lambda tree, name: measure(tree, "resolve", focus=name),
+        screen_python=bundled_python(ws.spec),
     )
     winner = result["winner"]
     residual = result["residual"]

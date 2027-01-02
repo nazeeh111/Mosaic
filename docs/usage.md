@@ -308,6 +308,24 @@ Local `conftest.py` files still run. Use a custom probe if the suite
 requires external plugins, intentionally skips tests or needs a different
 verdict convention. [Repeat the Boltons integration check](../bench/PYTEST.md).
 
+### When a generated edit does not compile
+
+With the bundled Python runners, Mosaic checks newly assembled Python
+source before spending a test process. For example, two small edits
+might insert `max(` and `, 0)` around a value. Neither half compiles
+alone. A syntax error in such a generated file no longer prevents an
+authorized worker, a live probe or `--by-call` from using a confirmed
+partial result.
+
+The `syntax_screen.skipped` list in the report identifies the
+uncompiled combinations and their paths. They have no test verdict
+and cannot support a claim that the search tested every combination.
+The screen stops proposing after 64 skips. It never substitutes for
+the normal runner on the base, complete submitted versions or a
+custom probe. Run `mosaic audit` in the original Python environment
+to replay the compilation decisions. A crash during an actual check
+still requires attention.
+
 ### When a test crashes inside the code under repair
 
 Discovery normally stops on an unexpected exception. If you have

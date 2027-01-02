@@ -382,6 +382,7 @@ def validated(ledger, path):
     else:
         _require(poll is None, "unexpected deadline poll")
     replayed = seconds is None or "deadline_poll" in report
+    _require(replayed or "syntax_screen" not in report, "unreplayed syntax decisions")
     if report["status"] == "unstable":
         _require(report["winner"] is None and report["residual"] is None, "unstable result")
     if replayed:
@@ -427,10 +428,15 @@ def validated(ledger, path):
                 and report["method"] in ("separate", "intervene", "adaptive"),
                 "interaction version",
             )
+        if "syntax_screen" in report:
+            from .engine import bundled_python
+
+            _require(bundled_python(ws.spec), "syntax screen runner")
         replay = solve(
             space,
             ws.names,
             recorded_measure,
+            screen_python="syntax_screen" in report,
             budget=report["budget"],
             method=report["method"],
             separation_version=version,
@@ -454,6 +460,9 @@ def validated(ledger, path):
             selective=(lambda tree, name: recorded_measure(tree, "resolve"))
             if report.get("diagnosis") == "selective-v3"
             else None,
+        )
+        _require(
+            _same(replay.get("syntax_screen"), report.get("syntax_screen")), "syntax decisions"
         )
         _require(replay.get("deadline_poll") == poll, "unreachable deadline poll")
         _require(used == profiles.keys(), "unused profile")

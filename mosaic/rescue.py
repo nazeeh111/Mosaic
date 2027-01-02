@@ -272,6 +272,8 @@ def rescue(
             "discovery_processes": 1,
             "seconds": time.monotonic() - begin,
         }
+        if skipped := report.get("syntax_screen", {}).get("skipped"):
+            result["syntax_skips"] = len(skipped)
         if only:
             result["selected_paths_only"] = True
         if "after_handoff" in receipt:
@@ -374,6 +376,10 @@ def describe(row):
         versions = [f"{work['commits']} commits"] if work["commits"] else []
         versions.extend(name for name in ("staged", "working") if name in work)
         lines.append(f"Worktree {i} · " + (", ".join(versions) or "no changes"))
+    if row.get("syntax_skips"):
+        lines.append(
+            f"Skipped {row['syntax_skips']} generated Python variants that did not compile."
+        )
     unmeasured = row["cost"].get("unmeasured_history", 0)
     if unmeasured:
         lines.append(
