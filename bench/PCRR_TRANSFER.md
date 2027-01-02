@@ -180,3 +180,44 @@ structural and trace generators plus the v2 implementation of
 point using temporary markers. None of the six uses upstream fix code
 or an additional model call. A subsequent design informed by this
 study has to be labeled as such.
+
+### Transfer grades
+
+The sole [sealed patch](https://github.com/nazeeh111/Mosaic/commit/88cd66fb438df6dc636f4f65de854d4da90d3516)
+passed **70 checks twice**, including 67 reserved checks. Both runs
+started in fresh copies with the Git patch applied physically. The
+same pytest adapter checked the full suite. This differs from the
+standalone judge for the first two projects. The two grade runs
+together took 216.21 s elapsed including verification of the inputs.
+
+| Method | Accepted / 7 | Misses | Public trials | Profiles | Charged calls | CPU s | Wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Reduction | 1 | 6 | 13 | 0 | 29 | 102.2 | 1,297 |
+| Evolution | 1 | 6 | 16 | 0 | 32 | 118.6 | 1,465 |
+| Adaptive | 0 | 7 | 22 | 0 | 36 | 119.4 | 1,435 |
+| Structure | 0 | 7 | 12 | 0 | 26 | 90.5 | 1,095 |
+| Statement trace | 0 | 7 | 12 | 6 | 32 | 111.6 | 1,345 |
+| Expression trace | 0 | 7 | 12 | 5 | 31 | 111.1 | 1,357 |
+
+[Costs](results/pcrr/transfer-grades.json) include planning and
+any grade for the method, with controls and environment setup
+reported separately. All 11 submissions are distinct, with four
+unevaluable for regression. Including them gives 1/11 submissions
+and 1/8 issues for each winning method. The previously promising
+trace advantage did not transfer to this small cohort.
+
+For the complete run use the code at the sealed revision above.
+After sealing the search, run
+
+```sh
+python3 -B -m bench.pcrr_transfer_evidence grade "$root" "$tx/grades.json"
+python3 -B -m bench.pcrr_transfer_evidence replay "$root" "$tx/grades.json"
+```
+
+The next development pass will consider a simpler alternative first
+when the last modified block can be rolled back intact. For the three
+failed broader behavior checks, it will also test missing default
+implementations, a local copy before mutation and whether a subclass
+inherits a built-in constructor. This is **post hoc**. The reference
+implementations and earlier results were visible when choosing these
+hypotheses. We will keep those results separate.

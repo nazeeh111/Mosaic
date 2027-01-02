@@ -1,0 +1,154 @@
+{
+  "cases": {
+    "pylint-dev__pylint-5859": {},
+    "pytest-dev__pytest-5692": {
+      "44f0ba3bd99f2cd0f21f5fa51c70c856558c653942684416f4a7b938c35f22f0": [
+        {
+          "failed": 0,
+          "time": {
+            "cpu": 6.052543,
+            "wall": 110.819421
+          },
+          "verdicts": "a401f3a362a45ea35359d1b0b29cf82cf0a17f0b969a3a1461d8d44da438b096"
+        },
+        {
+          "failed": 0,
+          "time": {
+            "cpu": 5.782604,
+            "wall": 99.505899
+          },
+          "verdicts": "a401f3a362a45ea35359d1b0b29cf82cf0a17f0b969a3a1461d8d44da438b096"
+        }
+      ]
+    },
+    "pytest-dev__pytest-7432": {},
+    "pytest-dev__pytest-7490": {},
+    "sphinx-doc__sphinx-7738": {},
+    "sphinx-doc__sphinx-8506": {}
+  },
+  "decisions": "d6460e2e4f5908c144fa770c9f82f0bfe8af01d4e27b4a9478aaec5f039910af",
+  "summary": {
+    "adaptive": {
+      "accepted": [],
+      "calls": {
+        "input": 14,
+        "missed": 7,
+        "proposal": 22,
+        "unknown": 0
+      },
+      "cost": {
+        "calls": 36,
+        "cpu": 119.004542,
+        "wall": 1430.156694
+      },
+      "planner": {
+        "calls": 7,
+        "cpu": 0.37643,
+        "wall": 5.168847
+      }
+    },
+    "cuts": {
+      "accepted": [],
+      "calls": {
+        "input": 14,
+        "missed": 7,
+        "profile": 6,
+        "proposal": 12,
+        "unknown": 0
+      },
+      "cost": {
+        "calls": 32,
+        "cpu": 110.337867,
+        "wall": 1320.279185
+      },
+      "planner": {
+        "calls": 7,
+        "cpu": 1.30181,
+        "wall": 24.984407
+      }
+    },
+    "evolve": {
+      "accepted": [
+        "PCRR-0038"
+      ],
+      "calls": {
+        "gate": 2,
+        "input": 14,
+        "missed": 6,
+        "proposal": 16,
+        "unknown": 0
+      },
+      "cost": {
+        "calls": 32,
+        "cpu": 118.216329,
+        "wall": 1459.432665
+      },
+      "planner": {
+        "calls": 7,
+        "cpu": 0.384557,
+        "wall": 5.235016
+      }
+    },
+    "points": {
+      "accepted": [],
+      "calls": {
+        "input": 14,
+        "missed": 7,
+        "profile": 5,
+        "proposal": 12,
+        "unknown": 0
+      },
+      "cost": {
+        "calls": 31,
+        "cpu": 109.40087,
+        "wall": 1324.286597
+      },
+      "planner": {
+        "calls": 7,
+        "cpu": 1.70507,
+        "wall": 32.925165
+      }
+    },
+    "reduce": {
+      "accepted": [
+        "PCRR-0038"
+      ],
+      "calls": {
+        "gate": 2,
+        "input": 14,
+        "missed": 6,
+        "proposal": 13,
+        "unknown": 0
+      },
+      "cost": {
+        "calls": 29,
+        "cpu": 101.848989,
+        "wall": 1291.513711
+      },
+      "planner": {
+        "calls": 7,
+        "cpu": 0.394026,
+        "wall": 5.659574
+      }
+    },
+    "structure": {
+      "accepted": [],
+      "calls": {
+        "input": 14,
+        "missed": 7,
+        "proposal": 12,
+        "unknown": 0
+      },
+      "cost": {
+        "calls": 26,
+        "cpu": 89.271366,
+        "wall": 1071.021969
+      },
+      "planner": {
+        "calls": 7,
+        "cpu": 1.272517,
+        "wall": 23.653571
+      }
+    }
+  }
+}
