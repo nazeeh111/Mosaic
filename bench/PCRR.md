@@ -301,3 +301,36 @@ per condition. Our search starts with the specific failing tests,
 can try eight proposals, projects production edits, runs a different
 judge and already knew which issues it was developing on. Only the
 five local methods above share a search and evaluation protocol.
+
+## Independent UTBoost follow-up
+
+The [pinned UTBoost file](https://github.com/uiuc-kang-lab/UTBoost/blob/1b84ea3f9374226dada712ba8d1772d31389167e/assets/useful_scripts/augTest.json)
+overlaps two of the eight nominated issues. Test **all** six distinct
+nominations on those issues. The [additional results](results/pcrr/utboost.json)
+leave the primary table untouched.
+
+* On Django 11583, the additional method passed on every version
+  including the base. It provided no new separation. The evolutionary
+  proposal still failed a previously reserved method.
+* On SymPy 17655, the two additional assertion groups distinguish
+  programs that had passed the original contract. The single patch
+  shared by reduction, evolutionary search and adaptive search failed
+  both augmented functions. It lost addition of a point multiplied on
+  the left by a symbolic floating-point scalar. The structural and
+  context methods chose the same different patch. It passed the
+  augmented suite twice. The original submission already satisfied
+  these two functions but failed subtraction involving a tuple.
+
+These 14 runs took 958.45 s elapsed and 85.42 CPU s including
+reconstruction. The extra checks were authored outside this project.
+This is a separate local replay, not a result certified by UTBoost.
+
+```sh
+python3 -B -m bench.pcrr_utboost "$root" "$root/utboost.json" --fetch
+```
+
+The Django file bundles the original test addition with the new one.
+The driver reconstructs the incremental change and checks that it
+preserves existing nonblank lines. The SymPy addition applies directly
+to the checked-out test file. See the [transfer and behavioral
+probes](PCRR_TRANSFER.md) for the remaining follow-up work.

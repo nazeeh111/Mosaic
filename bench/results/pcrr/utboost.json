@@ -1,0 +1,228 @@
+{
+  "cases": {
+    "django__django-11583": {
+      "augmented": 1,
+      "checks": 53,
+      "delta": "a3ad57e9939d7a4b5b9916bff2a2218e7d8327839c97c6b88722842d1a72c6a6",
+      "programs": {
+        "14db43fe67a8fb9bcfb77b989bc61a2dccd99b6076c3449e629d68fd5146c106": [
+          {
+            "all_passed": false,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 1.942688,
+              "wall": 25.798887
+            },
+            "total": {
+              "cpu": 6.237243,
+              "wall": 62.240269
+            },
+            "verdicts": "1fe4fa6ac8edea5fdffd13496543b007c12aa8d98b0d642139f47c797f059c24"
+          }
+        ],
+        "4dffb67f60f92f3bd3e3be8808d069c19168ea67f5aba13a2149649421a60521": [
+          {
+            "all_passed": false,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 1.905218,
+              "wall": 22.770016
+            },
+            "total": {
+              "cpu": 6.305944,
+              "wall": 62.527066
+            },
+            "verdicts": "15e353d921fbaa06b349ce50f6c5b6919c7ced2ebad539aa9ab9025e6a8c3568"
+          }
+        ],
+        "6490ca73b8935e9188d82e6bb8773c9a029899ff6a23e5dbdfd7885db500933c": [
+          {
+            "all_passed": true,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 1.935388,
+              "wall": 23.929255
+            },
+            "total": {
+              "cpu": 6.189662,
+              "wall": 59.062629
+            },
+            "verdicts": "3d187c29d0e3b39d5f144ead2a560a2f20eb095caa8e59c368a6c5497b22ecb5"
+          },
+          {
+            "all_passed": true,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 1.904766,
+              "wall": 23.200538
+            },
+            "total": {
+              "cpu": 6.271402,
+              "wall": 59.223081
+            },
+            "verdicts": "3d187c29d0e3b39d5f144ead2a560a2f20eb095caa8e59c368a6c5497b22ecb5"
+          }
+        ],
+        "821f1ed5d048785f351aa2e1f4a2d8cca955a2b70611d33dfdbfe6de2741d37b": [
+          {
+            "all_passed": false,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 2.065644,
+              "wall": 26.718285
+            },
+            "total": {
+              "cpu": 6.371667,
+              "wall": 67.842496
+            },
+            "verdicts": "4d7c13555e01b80be7b7e73cd9f96b49034b05f7640e487e5f225880225b23c5"
+          }
+        ],
+        "8273c25aab9fdf02376fa0550fe4d07db69a5c83ce85893759f92883483d4a0f": [
+          {
+            "all_passed": true,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 1.945171,
+              "wall": 25.094819
+            },
+            "total": {
+              "cpu": 6.314411,
+              "wall": 59.776958
+            },
+            "verdicts": "3d187c29d0e3b39d5f144ead2a560a2f20eb095caa8e59c368a6c5497b22ecb5"
+          },
+          {
+            "all_passed": true,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 2.092601,
+              "wall": 29.29673
+            },
+            "total": {
+              "cpu": 6.393225,
+              "wall": 62.057361
+            },
+            "verdicts": "3d187c29d0e3b39d5f144ead2a560a2f20eb095caa8e59c368a6c5497b22ecb5"
+          }
+        ],
+        "f5f31ec73fb3d839e1597a6aaa231a2b8476d81d002b978513b1cd424d31c32f": [
+          {
+            "all_passed": true,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 2.074321,
+              "wall": 29.581261
+            },
+            "total": {
+              "cpu": 6.29412,
+              "wall": 63.291283
+            },
+            "verdicts": "3d187c29d0e3b39d5f144ead2a560a2f20eb095caa8e59c368a6c5497b22ecb5"
+          },
+          {
+            "all_passed": true,
+            "augmented_passed": 1,
+            "time": {
+              "cpu": 2.076429,
+              "wall": 28.390221
+            },
+            "total": {
+              "cpu": 6.436419,
+              "wall": 64.21446
+            },
+            "verdicts": "3d187c29d0e3b39d5f144ead2a560a2f20eb095caa8e59c368a6c5497b22ecb5"
+          }
+        ]
+      }
+    },
+    "sympy__sympy-17655": {
+      "augmented": 2,
+      "checks": 11,
+      "delta": "89a395447f4da1c47d97c6ecadcbab140a440d64af90d2b12ee3ac80daca01c2",
+      "programs": {
+        "081d2949ad03631755be9050267ade3fe2cb733f8de3303d69375e71c141a133": [
+          {
+            "all_passed": false,
+            "augmented_passed": 0,
+            "time": {
+              "cpu": 4.807307,
+              "wall": 72.614823
+            },
+            "total": {
+              "cpu": 5.746173,
+              "wall": 79.034236
+            },
+            "verdicts": "f40c5e1528ad3becf0904515bbe609ffe309b28ed3cfeaf1e7ab7890060bd2e6"
+          }
+        ],
+        "8eaf883ee615b4271feccc9d5687c357e751ae75a7d5630b71db17f0528b4e36": [
+          {
+            "all_passed": true,
+            "augmented_passed": 2,
+            "time": {
+              "cpu": 4.792118,
+              "wall": 67.760835
+            },
+            "total": {
+              "cpu": 5.641595,
+              "wall": 72.742539
+            },
+            "verdicts": "bc833cbaaaad8aee1b06900a7b379861001ccd67c70b62c0d47260621e669d0c"
+          },
+          {
+            "all_passed": true,
+            "augmented_passed": 2,
+            "time": {
+              "cpu": 4.858351,
+              "wall": 79.271598
+            },
+            "total": {
+              "cpu": 5.80993,
+              "wall": 85.430626
+            },
+            "verdicts": "bc833cbaaaad8aee1b06900a7b379861001ccd67c70b62c0d47260621e669d0c"
+          }
+        ],
+        "c056aaf6e88091d910a3f4ea125e5f6dea9fb2cebd47062e4ae7ad1ee4c7db73": [
+          {
+            "all_passed": false,
+            "augmented_passed": 2,
+            "time": {
+              "cpu": 4.98909,
+              "wall": 78.558524
+            },
+            "total": {
+              "cpu": 5.891752,
+              "wall": 83.280468
+            },
+            "verdicts": "d81817c28cb7f5777d0869eed031cbe4735df18e0bff5804161c8dab27673cad"
+          }
+        ],
+        "e121aed7897823217733b0d5d2798c6cf1cc3cf66d189f2a37c6c176545fcea0": [
+          {
+            "all_passed": false,
+            "augmented_passed": 0,
+            "time": {
+              "cpu": 4.593455,
+              "wall": 67.077921
+            },
+            "total": {
+              "cpu": 5.514374,
+              "wall": 71.479242
+            },
+            "verdicts": "f40c5e1528ad3becf0904515bbe609ffe309b28ed3cfeaf1e7ab7890060bd2e6"
+          }
+        ]
+      }
+    }
+  },
+  "cost": {
+    "calls": 14,
+    "cpu": 85.417917,
+    "wall": 952.202714
+  },
+  "file": "66cc8846b3e7585853ef57deb39b1698acf4ad17d83c740968e0517fb9e46619",
+  "issues": 8,
+  "revision": "1b84ea3f9374226dada712ba8d1772d31389167e"
+}

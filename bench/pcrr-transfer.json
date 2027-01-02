@@ -1,0 +1,82 @@
+{
+  "pylint-dev__pylint-5859": {
+    "archive": "11eea913378610435da3a144326e94a3439ef7f003fde11265f06b123014b1a6",
+    "base": "182cc539b8154c0710fcea7e522267e42eba8899",
+    "prior": 10,
+    "repo": "pylint-dev/pylint",
+    "states": 1,
+    "target": 1,
+    "tests": "fe4a17f367335844b29ea0b9b4a7cea04bd17435c5ff0911a22ceb550dc9ecb6",
+    "version": "2.13"
+  },
+  "pytest-dev__pytest-5692": {
+    "archive": "4ca99141d7782aea10ae5a3ea19c9b5f37c909a18c696a91936dd4b423926080",
+    "base": "29e336bd9bf87eaef8e2683196ee1975f1ad4088",
+    "prior": 68,
+    "repo": "pytest-dev/pytest",
+    "states": 1,
+    "target": 2,
+    "tests": "4f2c45f495c0adf43ad64a13813f6f0035bbd1263307bcfba9102cb82302f11c",
+    "version": "5.0"
+  },
+  "pytest-dev__pytest-7168": {
+    "archive": "734863201a90369462fc32cab8aa0117897383edcb406726fc8341e5bfba8334",
+    "base": "4787fd64a4ca0dba5528b5651bddd254102fe9f3",
+    "prior": 0,
+    "repo": "pytest-dev/pytest",
+    "states": 1,
+    "target": 11,
+    "tests": "ae6288ce2b11af1e23717c3234930c64a88181491124fa236253fdd7634ccc18",
+    "version": "5.4"
+  },
+  "pytest-dev__pytest-7432": {
+    "archive": "5b7f9d7d90d2b68ed2cecb3007ebe851aec8d5cfa92b4e322eeed8a0152953cb",
+    "base": "e6e300e729dd33956e5448d8be9a0b1540b4e53a",
+    "prior": 77,
+    "repo": "pytest-dev/pytest",
+    "states": 1,
+    "target": 1,
+    "tests": "5e498d11d5bffa2d19f34627d2aa16ecadd805d313fc0fec5f197373d1df9937",
+    "version": "5.4"
+  },
+  "pytest-dev__pytest-7490": {
+    "archive": "5b1a6508e8e3cfbf99abb6b33acd04f8a7b23fa0da6adc2cf590994d4ddae2cc",
+    "base": "7f7a36478abe7dd1fa993b115d22606aa0e35e88",
+    "prior": 78,
+    "repo": "pytest-dev/pytest",
+    "states": 1,
+    "target": 2,
+    "tests": "fe5323cfe9d6be9648be22ffb13a95079c6e17c13f09987f4c1b8589d27c690c",
+    "version": "6.0"
+  },
+  "sphinx-doc__sphinx-7738": {
+    "archive": "edf40c2790c0f832faca73f4d1d9701c8406d36fb3b6dfeb6b5db795a4e8a092",
+    "base": "c087d717f6ed183dd422359bf91210dc59689d63",
+    "prior": 30,
+    "repo": "sphinx-doc/sphinx",
+    "states": 2,
+    "target": 1,
+    "tests": "38a4764b28d1030fc5dbea0c334407216e8a467eed5dfb99556b7eb6fd510b3b",
+    "version": "3.1"
+  },
+  "sphinx-doc__sphinx-8506": {
+    "archive": "d06f503248baac8544fd5db786f12d9675db7dc1f5df13350e83660be3e42c3d",
+    "base": "e4bd3bd3ddd42c6642ff779a4f7381f219655c2c",
+    "prior": 14,
+    "repo": "sphinx-doc/sphinx",
+    "states": 1,
+    "target": 1,
+    "tests": "82e61ce7eb66207b7fe78eb62a22676c15ff28b0c0e19b246efadb8b6bf45c41",
+    "version": "3.4"
+  },
+  "sphinx-doc__sphinx-8595": {
+    "archive": "3bc84c594f995feb7b15505dc9cd413caf228ab0ddb6f97b66801f56d22cad74",
+    "base": "b19bce971e82f2497d67fdacdeca8db08ae0ba56",
+    "prior": 0,
+    "repo": "sphinx-doc/sphinx",
+    "states": 3,
+    "target": 1,
+    "tests": "441f4e2ab16c90acf8161135eea31eb6e46eac4b22d100104fe35b3f9c0a3d4f",
+    "version": "3.5"
+  }
+}
