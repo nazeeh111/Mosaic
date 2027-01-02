@@ -1,0 +1,1399 @@
+{
+  "cases": {
+    "django__django-11095": {
+      "5e8b0c327a7f6de4ea2353dc01811502b97eb0b4ddf9fd3329cbafc037869a99": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.218749,
+            "wall": 31.298355
+          },
+          "total": {
+            "cpu": 6.563915,
+            "wall": 75.569392
+          },
+          "verdicts": "2b3285cd5dc2d1c339f578af295fe075e42dd9ed4edbbb2a396ee0c55d168141"
+        }
+      ],
+      "e16c16a8d74c495f7c17a7cd22ad50120f93c4c438f0f0d8eba97d43cb8040d8": [
+        {
+          "error": null,
+          "failed": 15,
+          "time": {
+            "cpu": 2.034544,
+            "wall": 26.12761
+          },
+          "total": {
+            "cpu": 6.595212,
+            "wall": 79.694019
+          },
+          "verdicts": "4f3a850cde9787912ca62363d4d2a835f3b1fb63f7ce5fbdb68aa6ca3349db6f"
+        }
+      ],
+      "f00421340b25f426f37fa68dd4acdc5d00ac1cb9a600c45695e00ffa93cdf53e": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.163678,
+            "wall": 28.207816
+          },
+          "total": {
+            "cpu": 6.637507,
+            "wall": 69.047272
+          },
+          "verdicts": "3afbbe9587201ef463dc161d446bef8447177b2e7359c789d060d7f2761746d1"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.947539,
+            "wall": 23.427345
+          },
+          "total": {
+            "cpu": 6.371393,
+            "wall": 57.721525
+          },
+          "verdicts": "3afbbe9587201ef463dc161d446bef8447177b2e7359c789d060d7f2761746d1"
+        }
+      ]
+    },
+    "django__django-11422": {
+      "2860b2df8bd8b777dea62f2f477b268b90525a7bba0846c6e888c3bd0486782b": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.229041,
+            "wall": 36.543394
+          },
+          "total": {
+            "cpu": 6.752764,
+            "wall": 89.106755
+          },
+          "verdicts": "3019f5334449c50b0fa6624a616a4b850647c48e43b5d68d36bded36481beeba"
+        }
+      ],
+      "e1445f79c4417a30027824716a100d48e8b5988270d30956f90ac6ca62ac2010": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.281669,
+            "wall": 33.928424
+          },
+          "total": {
+            "cpu": 6.846222,
+            "wall": 83.351365
+          },
+          "verdicts": "02833a9feb8d515449eed1b5924f70fbe4eef70e36fd729a0f8c6c2f3e9055dc"
+        }
+      ]
+    },
+    "django__django-11490": {
+      "1aca0540b508d829504e4274d0ca0a87a629e9a2786e82bc6a80d9082eb6b78f": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.943827,
+            "wall": 28.526891
+          },
+          "total": {
+            "cpu": 6.365848,
+            "wall": 68.453417
+          },
+          "verdicts": "f19ef781a008e579f24859d368647846bbfe1c0484bc66fe3960608bc8f7f534"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.115787,
+            "wall": 36.094231
+          },
+          "total": {
+            "cpu": 6.664221,
+            "wall": 81.827309
+          },
+          "verdicts": "f19ef781a008e579f24859d368647846bbfe1c0484bc66fe3960608bc8f7f534"
+        }
+      ],
+      "afb6e4bfefd8dd6cb78382b8dec784bec2eb18c92cefcf57e851919d497fcd70": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.079264,
+            "wall": 31.94299
+          },
+          "total": {
+            "cpu": 6.695428,
+            "wall": 80.437731
+          },
+          "verdicts": "b25ddd777f444e5a7577917ef2c3532fa0a37739129e09a1937af42bd803ab9a"
+        }
+      ],
+      "e0f2056c08611907d1928b7452c8c7569e546d18372a337c700b5499fea5cf27": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.013699,
+            "wall": 33.18989
+          },
+          "total": {
+            "cpu": 6.551602,
+            "wall": 78.9082
+          },
+          "verdicts": "aefb136c879a319b0f22334f76199a3e28a60010af618183104f5fae1678d48a"
+        }
+      ],
+      "e4c179110de80936b80b55228b360f4ae6885bba2a373d00cc889cefb1d518e3": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.054814,
+            "wall": 30.47869
+          },
+          "total": {
+            "cpu": 6.599291,
+            "wall": 71.431667
+          },
+          "verdicts": "aefb136c879a319b0f22334f76199a3e28a60010af618183104f5fae1678d48a"
+        }
+      ],
+      "fb7a2451dbea6a27d0248798c7726a33ad1662d8cb5cb34a9e296d7d63e83b8e": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.104606,
+            "wall": 32.671209
+          },
+          "total": {
+            "cpu": 6.913475,
+            "wall": 76.983579
+          },
+          "verdicts": "f19ef781a008e579f24859d368647846bbfe1c0484bc66fe3960608bc8f7f534"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.928047,
+            "wall": 23.925112
+          },
+          "total": {
+            "cpu": 6.16629,
+            "wall": 66.01959
+          },
+          "verdicts": "f19ef781a008e579f24859d368647846bbfe1c0484bc66fe3960608bc8f7f534"
+        }
+      ]
+    },
+    "django__django-11583": {
+      "14db43fe67a8fb9bcfb77b989bc61a2dccd99b6076c3449e629d68fd5146c106": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.014583,
+            "wall": 28.661191
+          },
+          "total": {
+            "cpu": 6.218029,
+            "wall": 63.816347
+          },
+          "verdicts": "2777b34c0374b9bb4abcdfbfff2dc465c2fc6396f2c9e7f30afe2a14922c47d3"
+        }
+      ],
+      "4dffb67f60f92f3bd3e3be8808d069c19168ea67f5aba13a2149649421a60521": [
+        {
+          "error": null,
+          "failed": 6,
+          "time": {
+            "cpu": 1.895683,
+            "wall": 28.387057
+          },
+          "total": {
+            "cpu": 6.11818,
+            "wall": 62.4543
+          },
+          "verdicts": "fbd40f649ccaa71c8c64146c81c8d0762f33054dc30bc10501a40bc6f0bbb1cc"
+        }
+      ],
+      "6490ca73b8935e9188d82e6bb8773c9a029899ff6a23e5dbdfd7885db500933c": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.043606,
+            "wall": 31.134461
+          },
+          "total": {
+            "cpu": 6.448818,
+            "wall": 72.43429
+          },
+          "verdicts": "37af6cede0f158b0789d72069519ca465dda251eebf39a0ac7d234bbd0c48f4a"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.033188,
+            "wall": 31.779862
+          },
+          "total": {
+            "cpu": 6.036891,
+            "wall": 69.146233
+          },
+          "verdicts": "37af6cede0f158b0789d72069519ca465dda251eebf39a0ac7d234bbd0c48f4a"
+        }
+      ],
+      "821f1ed5d048785f351aa2e1f4a2d8cca955a2b70611d33dfdbfe6de2741d37b": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.117202,
+            "wall": 27.980108
+          },
+          "total": {
+            "cpu": 6.702042,
+            "wall": 69.622692
+          },
+          "verdicts": "b9d00e27f48e625e097b5dfb63bb4b972f63c2ba6cf39d598dd60720b547df96"
+        }
+      ],
+      "8273c25aab9fdf02376fa0550fe4d07db69a5c83ce85893759f92883483d4a0f": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.095601,
+            "wall": 31.799143
+          },
+          "total": {
+            "cpu": 6.587991,
+            "wall": 70.404273
+          },
+          "verdicts": "37af6cede0f158b0789d72069519ca465dda251eebf39a0ac7d234bbd0c48f4a"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.067804,
+            "wall": 33.438842
+          },
+          "total": {
+            "cpu": 6.537293,
+            "wall": 75.314842
+          },
+          "verdicts": "37af6cede0f158b0789d72069519ca465dda251eebf39a0ac7d234bbd0c48f4a"
+        }
+      ],
+      "f5f31ec73fb3d839e1597a6aaa231a2b8476d81d002b978513b1cd424d31c32f": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.273843,
+            "wall": 38.524709
+          },
+          "total": {
+            "cpu": 6.993509,
+            "wall": 87.093546
+          },
+          "verdicts": "37af6cede0f158b0789d72069519ca465dda251eebf39a0ac7d234bbd0c48f4a"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.23308,
+            "wall": 34.567053
+          },
+          "total": {
+            "cpu": 6.977885,
+            "wall": 79.865995
+          },
+          "verdicts": "37af6cede0f158b0789d72069519ca465dda251eebf39a0ac7d234bbd0c48f4a"
+        }
+      ]
+    },
+    "django__django-11910": {
+      "0b5c2f9b3f3004043f444f6fabcd2b83cd8b76af02e9d3f278ae8f82a33187f6": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.181284,
+            "wall": 31.489867
+          },
+          "total": {
+            "cpu": 6.99283,
+            "wall": 80.370746
+          },
+          "verdicts": "0a5015ccbb1f55365b70fad319621c557d907bc2bc70d2d26cbf498c24a5a2be"
+        }
+      ],
+      "6b6dca7171ceb2e5888d77e3c564a95dbea84337e06880161126042481121067": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.063381,
+            "wall": 30.189587
+          },
+          "total": {
+            "cpu": 6.6282,
+            "wall": 75.891644
+          },
+          "verdicts": "f7e6055cb6805317492418923e30989936a9c8acf82e8b5dc8a00b068a3cd298"
+        }
+      ],
+      "fa13b23a509bcbb3a6f35803299be39f3d33555b94ec27ba06be0f8ac69c45c9": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 1.971159,
+            "wall": 25.011849
+          },
+          "total": {
+            "cpu": 6.621442,
+            "wall": 73.145989
+          },
+          "verdicts": "0a5015ccbb1f55365b70fad319621c557d907bc2bc70d2d26cbf498c24a5a2be"
+        }
+      ]
+    },
+    "django__django-12589": {
+      "1c83bf383417c9b33ca03bcd611668ce3b6249cfd87a4486d053eb3dc1d2836b": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 1.799593,
+            "wall": 28.970889
+          },
+          "total": {
+            "cpu": 6.229406,
+            "wall": 66.035857
+          },
+          "verdicts": "7ed7038706ff1bf47d86e710a370f318beed1b96ee5ffe08466ec6c21468f2d8"
+        }
+      ],
+      "2330dc17a53ed9b20d3222081e6e6ecf34dc0e08b18b6423e7eee4ca8679ecc5": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 1.789111,
+            "wall": 24.806879
+          },
+          "total": {
+            "cpu": 6.05648,
+            "wall": 66.326231
+          },
+          "verdicts": "7ed7038706ff1bf47d86e710a370f318beed1b96ee5ffe08466ec6c21468f2d8"
+        }
+      ],
+      "a9692fe4f18337ad835ed971b62773c6e0c7d9bf2d45b965113936afeb789103": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 1.759439,
+            "wall": 22.600743
+          },
+          "total": {
+            "cpu": 5.981781,
+            "wall": 65.769629
+          },
+          "verdicts": "d7c4ee91e2acbc842857af3f2ac09168516aaaac70871652956e8f13b252e62d"
+        }
+      ]
+    },
+    "django__django-12708": {
+      "0f9f53a980fabd0777368c4e496e765f42430b55923f0c49441070bba19ca9fe": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 3.151282,
+            "wall": 58.780075
+          },
+          "total": {
+            "cpu": 7.788653,
+            "wall": 103.288014
+          },
+          "verdicts": "aafc2657cf855a1741e81101a65f98654b203d87c04a341501456e8c296f2881"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 3.069105,
+            "wall": 59.07881
+          },
+          "total": {
+            "cpu": 7.675135,
+            "wall": 97.517265
+          },
+          "verdicts": "aafc2657cf855a1741e81101a65f98654b203d87c04a341501456e8c296f2881"
+        }
+      ],
+      "52719222734104c159944ad6d13a075387945766ab8393bc3ab3f3f6c8f61d41": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 3.077423,
+            "wall": 57.784409
+          },
+          "total": {
+            "cpu": 7.409353,
+            "wall": 95.086763
+          },
+          "verdicts": "e4adbfcbf19e11127cb4d9d0791ec2440abdb3fa39b264be5cedf46d89d901a8"
+        }
+      ],
+      "f60c594a7cb5245decfb95e4212b555dd48a12d8a8f8833b7f32a4ad6a8f36e3": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.807585,
+            "wall": 56.602725
+          },
+          "total": {
+            "cpu": 7.019909,
+            "wall": 97.598314
+          },
+          "verdicts": "c0ce6cc7031ebf86042f99fb197420aca5b977df999e50db2d0c5e9cbfcf2c1b"
+        }
+      ]
+    },
+    "django__django-13028": {
+      "243ad7550d5a6fe4e0303fad613a9b01be65d91740f2d21a94ee5b500f669301": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 3.113748,
+            "wall": 52.36701
+          },
+          "total": {
+            "cpu": 7.773988,
+            "wall": 91.904393
+          },
+          "verdicts": "1bd9acb17a0466815f6f3ccffa6a5c86448fcb071b860ea906ab29c26f73b78e"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 3.330796,
+            "wall": 62.440741
+          },
+          "total": {
+            "cpu": 7.769188,
+            "wall": 105.436198
+          },
+          "verdicts": "1bd9acb17a0466815f6f3ccffa6a5c86448fcb071b860ea906ab29c26f73b78e"
+        }
+      ],
+      "3ccb3b5b178c7b5f726c54fcc0497dba3927679e8d4d39c48eca5ce6a92b0f1f": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 3.334873,
+            "wall": 57.461513
+          },
+          "total": {
+            "cpu": 7.789249,
+            "wall": 95.798304
+          },
+          "verdicts": "7f61874fd1438b87aeb1018d54b9285ee84d0439b9fe29784938c2636a06f43d"
+        }
+      ],
+      "69ed982d18b8f69530e31dd1886999c1caa4de94cca3756dc576a28bf73c69bc": [
+        {
+          "error": null,
+          "failed": 70,
+          "time": {
+            "cpu": 2.848415,
+            "wall": 50.145656
+          },
+          "total": {
+            "cpu": 7.127508,
+            "wall": 85.455827
+          },
+          "verdicts": "2c854f21253660c4bf3bc6ad09f6448b85011ff006c7a5b790a1163c7f872c3c"
+        }
+      ]
+    },
+    "django__django-13590": {
+      "11db060aa51f4d00db50f825ca050190b811dea729f03d66b9e6b3eac19419fe": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.176283,
+            "wall": 35.010031
+          },
+          "total": {
+            "cpu": 6.711866,
+            "wall": 76.271487
+          },
+          "verdicts": "9ac09628b216cfe37d6ce37620b6fb4e4d51a7969a175812c96f9b54441567b9"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 2.332695,
+            "wall": 43.884703
+          },
+          "total": {
+            "cpu": 7.213115,
+            "wall": 86.850623
+          },
+          "verdicts": "9ac09628b216cfe37d6ce37620b6fb4e4d51a7969a175812c96f9b54441567b9"
+        }
+      ],
+      "cfbeaed9071ac3785dd626d332cbe31128f8d2fb1f502f2273ff743385df0f07": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 2.002456,
+            "wall": 31.185925
+          },
+          "total": {
+            "cpu": 6.46843,
+            "wall": 71.504418
+          },
+          "verdicts": "7f71596d165d882d5625a351f1a1acbd3eac9036c8259d1cf2e43f62a063cb58"
+        }
+      ],
+      "e5e9e9becf9ca9a46bd09564d0cf0558f9a7e6e0217cd49bb9acb6e8fb61bd7c": [
+        {
+          "error": null,
+          "failed": 5,
+          "time": {
+            "cpu": 2.148793,
+            "wall": 29.154384
+          },
+          "total": {
+            "cpu": 6.786243,
+            "wall": 72.97794
+          },
+          "verdicts": "aa5a93cfe7c75efb7791db3ae9344d96be9172f44e8a8d9e473794b42f138194"
+        }
+      ]
+    },
+    "django__django-13660": {
+      "0d3fb964514422d6046bc492e4bd9179345d4b9de9be7c656e5dad9748c5d21c": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 1.605756,
+            "wall": 20.420331
+          },
+          "total": {
+            "cpu": 6.193374,
+            "wall": 61.805524
+          },
+          "verdicts": "ab95b3c8f83b347cdc6a0881e9b5f4dcdaa761ce7c22744c3e84aea0f8843891"
+        }
+      ],
+      "5428fb89758ca45f0cdaa9fccfb72a396a81f2adbfabc9aaf275e7f7e16b0528": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 1.713486,
+            "wall": 24.757397
+          },
+          "total": {
+            "cpu": 6.665165,
+            "wall": 74.418831
+          },
+          "verdicts": "ab95b3c8f83b347cdc6a0881e9b5f4dcdaa761ce7c22744c3e84aea0f8843891"
+        }
+      ],
+      "de87105c5eb584fea915d31dedffcf557879cf6b38303776324e69b4251fd04b": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 1.534063,
+            "wall": 16.58731
+          },
+          "total": {
+            "cpu": 6.184264,
+            "wall": 52.969442
+          },
+          "verdicts": "b7d5fbc8dc6aff20ff2dc92f72a5fe9a9fb37328b510ed6f46c24a5bc5a5668d"
+        }
+      ],
+      "e39dff65e5ab2a9138400a254f0d8b7580c3c6949b47bf363a0f3d84f2e959f2": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 1.712785,
+            "wall": 20.857872
+          },
+          "total": {
+            "cpu": 6.587729,
+            "wall": 61.407993
+          },
+          "verdicts": "ab95b3c8f83b347cdc6a0881e9b5f4dcdaa761ce7c22744c3e84aea0f8843891"
+        }
+      ]
+    },
+    "django__django-14787": {
+      "6dbbbd32dfb528c2f5352250486cced9214f5e06db098a68864e2629bfe4aa09": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 1.257807,
+            "wall": 13.317487
+          },
+          "total": {
+            "cpu": 6.096279,
+            "wall": 64.947341
+          },
+          "verdicts": "4fc7ad96fe9332133d794a4fbd4212e003d81adbb02425e63b5bd0fb2b755387"
+        }
+      ],
+      "b5ce71f07957093aedfc883ae20b8189ff66474e3bca7a89618decd97261d4c7": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 1.390436,
+            "wall": 19.563488
+          },
+          "total": {
+            "cpu": 6.199732,
+            "wall": 59.556279
+          },
+          "verdicts": "7b9b0748d035f0f61b14e87a9ae66cca0dd52caebe27679ab52cb6e85b1a2b4b"
+        }
+      ]
+    },
+    "django__django-16408": {
+      "566cae6e421cc11c84098562f6cc5fefc038668ca044eff3d68a520855411f8c": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 1.642669,
+            "wall": 20.5788
+          },
+          "total": {
+            "cpu": 6.692817,
+            "wall": 58.335275
+          },
+          "verdicts": "49c9ed66aef87b4b0f67ae35b7863df942ccd6017147e7a66ac9973b1b22298b"
+        }
+      ],
+      "f34a632c7cabdd8bdf411aea00158d5d4d4d18d36ba8d473b06ffca636c25e2c": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 1.584182,
+            "wall": 22.563919
+          },
+          "total": {
+            "cpu": 6.258995,
+            "wall": 72.226025
+          },
+          "verdicts": "1092a3392a2c8037b4914f456164fc9e2620a36eb9e7e6c03870e737c7d4b8c2"
+        }
+      ]
+    },
+    "django__django-17087": {
+      "3d3fffb4556243b75ec2dd4bb2d64071b8cbb641572b50ddd288855689950d14": [
+        {
+          "error": null,
+          "failed": 5,
+          "time": {
+            "cpu": 1.522448,
+            "wall": 22.503689
+          },
+          "total": {
+            "cpu": 6.557866,
+            "wall": 69.291255
+          },
+          "verdicts": "e2f5adfd3f98bd6c3e45221a4c4dcd80e0c0df7ef1816a8637a0bad0a9961a3c"
+        }
+      ],
+      "6e7db12181c63a77c16f0a969b6c6ed27b38448a189af036c0e8979ecda11f3b": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 1.522495,
+            "wall": 19.436777
+          },
+          "total": {
+            "cpu": 6.506993,
+            "wall": 64.397319
+          },
+          "verdicts": "1f879c8e0a973902f3aa28de7ae29580cc78df9706028b41c0433a7b055b5888"
+        }
+      ],
+      "744ce00e328fa4f4bf7c59cc2b0579e4d74b21a4604c6c685b4526f0a670977e": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.46914,
+            "wall": 16.359207
+          },
+          "total": {
+            "cpu": 6.466929,
+            "wall": 57.208751
+          },
+          "verdicts": "f4561e22cae244cc9a51b1af6327403a27b45b2a2294863b61546939205abf4a"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.380557,
+            "wall": 12.612973
+          },
+          "total": {
+            "cpu": 6.343486,
+            "wall": 49.434224
+          },
+          "verdicts": "f4561e22cae244cc9a51b1af6327403a27b45b2a2294863b61546939205abf4a"
+        }
+      ],
+      "95fc5f155295b17d322ecde96c35d085f06ac467ec9777b8d99280cf8a1f6a14": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.396338,
+            "wall": 13.2753
+          },
+          "total": {
+            "cpu": 6.18887,
+            "wall": 58.024944
+          },
+          "verdicts": "f4561e22cae244cc9a51b1af6327403a27b45b2a2294863b61546939205abf4a"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.346341,
+            "wall": 13.291039
+          },
+          "total": {
+            "cpu": 5.914562,
+            "wall": 53.850515
+          },
+          "verdicts": "f4561e22cae244cc9a51b1af6327403a27b45b2a2294863b61546939205abf4a"
+        }
+      ],
+      "e699e73fbb4db9a937eaecf43c3eaec0748bc36dcf5f1c5f9c86dd8ac69e982b": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 1.335727,
+            "wall": 14.279465
+          },
+          "total": {
+            "cpu": 5.984982,
+            "wall": 58.802006
+          },
+          "verdicts": "beeb535b3636c9047eafa760ca613e49bf3a556d6bc4051966b807de20683060"
+        }
+      ],
+      "f739c8d3b2df8b40efa3e10a7205b21a477d350dd6e3ea9917f4a01b75c3a9c8": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.264873,
+            "wall": 11.170635
+          },
+          "total": {
+            "cpu": 5.975183,
+            "wall": 47.831322
+          },
+          "verdicts": "f4561e22cae244cc9a51b1af6327403a27b45b2a2294863b61546939205abf4a"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 1.274796,
+            "wall": 13.149272
+          },
+          "total": {
+            "cpu": 6.056388,
+            "wall": 54.9526
+          },
+          "verdicts": "f4561e22cae244cc9a51b1af6327403a27b45b2a2294863b61546939205abf4a"
+        }
+      ]
+    },
+    "sympy__sympy-11897": {
+      "0106f95fe46c0799250cde69d38902ed5cba1ad31b99f25fb0c865699c99f765": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 3.153291,
+            "wall": 52.760448
+          },
+          "total": {
+            "cpu": 3.945392,
+            "wall": 57.718048
+          },
+          "verdicts": "11f4d5e6fe408bedcb3ed224b6b84ed1ad838d70187f48bf7249bfa2d9cf5738"
+        }
+      ],
+      "3c12da1a2426796f1ea8f45219b00ca649171a00a4dc7f3866616045f90a6d7e": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 3.203696,
+            "wall": 57.450103
+          },
+          "total": {
+            "cpu": 3.962125,
+            "wall": 64.195137
+          },
+          "verdicts": "54c70df038dc8b7a63067837e84b18aba522a2b643e524fafffcbb4be636dfd1"
+        }
+      ]
+    },
+    "sympy__sympy-17655": {
+      "081d2949ad03631755be9050267ade3fe2cb733f8de3303d69375e71c141a133": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 5.353469,
+            "wall": 125.679799
+          },
+          "total": {
+            "cpu": 6.328741,
+            "wall": 133.736478
+          },
+          "verdicts": "f40c5e1528ad3becf0904515bbe609ffe309b28ed3cfeaf1e7ab7890060bd2e6"
+        }
+      ],
+      "8eaf883ee615b4271feccc9d5687c357e751ae75a7d5630b71db17f0528b4e36": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 5.153669,
+            "wall": 92.731189
+          },
+          "total": {
+            "cpu": 6.16161,
+            "wall": 98.111853
+          },
+          "verdicts": "bc833cbaaaad8aee1b06900a7b379861001ccd67c70b62c0d47260621e669d0c"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 4.98507,
+            "wall": 86.801235
+          },
+          "total": {
+            "cpu": 5.965014,
+            "wall": 95.432672
+          },
+          "verdicts": "bc833cbaaaad8aee1b06900a7b379861001ccd67c70b62c0d47260621e669d0c"
+        }
+      ],
+      "c056aaf6e88091d910a3f4ea125e5f6dea9fb2cebd47062e4ae7ad1ee4c7db73": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 5.54584,
+            "wall": 118.60673
+          },
+          "total": {
+            "cpu": 6.579089,
+            "wall": 126.457625
+          },
+          "verdicts": "d81817c28cb7f5777d0869eed031cbe4735df18e0bff5804161c8dab27673cad"
+        }
+      ],
+      "e121aed7897823217733b0d5d2798c6cf1cc3cf66d189f2a37c6c176545fcea0": [
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 5.218245,
+            "wall": 93.432995
+          },
+          "total": {
+            "cpu": 6.130512,
+            "wall": 101.477251
+          },
+          "verdicts": "bc833cbaaaad8aee1b06900a7b379861001ccd67c70b62c0d47260621e669d0c"
+        },
+        {
+          "error": null,
+          "failed": 0,
+          "time": {
+            "cpu": 5.409865,
+            "wall": 99.456058
+          },
+          "total": {
+            "cpu": 6.342336,
+            "wall": 107.557456
+          },
+          "verdicts": "bc833cbaaaad8aee1b06900a7b379861001ccd67c70b62c0d47260621e669d0c"
+        }
+      ]
+    },
+    "sympy__sympy-18698": {
+      "9449bbc1b84b6f153d838a33cc0191efc57af017af256b663cbee99ce5524c4c": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 7.962977,
+            "wall": 182.725118
+          },
+          "total": {
+            "cpu": 8.952734,
+            "wall": 192.711534
+          },
+          "verdicts": "957137eec4f4924f4dc93b13dd741cb27e33b9c2b409362a0e07af064744ce8b"
+        }
+      ],
+      "bdf4154982586d463abfe828964f3c920fa8e587c9ff793443135e70537f21d3": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 7.501101,
+            "wall": 147.838991
+          },
+          "total": {
+            "cpu": 8.481527,
+            "wall": 156.86843
+          },
+          "verdicts": "5ec7784b0b9f4b8f4837bf43b1be0fdea776734955fc81830233f08c1cdcef9c"
+        }
+      ]
+    },
+    "sympy__sympy-20442": {
+      "6b4b2542acc0d4059039b33fd9957e3b994ea173b5bbf1179bad061cb56260f6": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 3.221709,
+            "wall": 44.965627
+          },
+          "total": {
+            "cpu": 4.272038,
+            "wall": 55.022924
+          },
+          "verdicts": "239171d792604df0684b04cab5d8a06934a2a059fbcc4f9ac6df571289f17110"
+        }
+      ],
+      "7a9da74b8b6242eb8ac50dd0db04adea3fb24014fa8befc0d0f8dac1a59fb27a": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 3.347284,
+            "wall": 46.760811
+          },
+          "total": {
+            "cpu": 4.344028,
+            "wall": 56.75623
+          },
+          "verdicts": "fe2ade483492e7eaa8001fa70342d2dfb746fba0191de17fd4c798731c1c38e1"
+        }
+      ],
+      "7bc2b2a189de21d363f49c5ed4f96004f288d966f792d493221921d0a300df9a": [
+        {
+          "error": null,
+          "failed": 2,
+          "time": {
+            "cpu": 3.284587,
+            "wall": 50.858798
+          },
+          "total": {
+            "cpu": 4.209012,
+            "wall": 58.733606
+          },
+          "verdicts": "239171d792604df0684b04cab5d8a06934a2a059fbcc4f9ac6df571289f17110"
+        }
+      ]
+    },
+    "sympy__sympy-24066": {
+      "07a655bffb58fe9684c8d5cfd229ed3928dcd401c811b50e12823b84d82906de": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 3.499348,
+            "wall": 47.462748
+          },
+          "total": {
+            "cpu": 4.580673,
+            "wall": 54.453555
+          },
+          "verdicts": "634966d5eff3aca309b3648b6577d9dfaf26d737edd81823ad5c6212b78f624a"
+        }
+      ],
+      "7c1926654d9ffc38dd6c13af315655762102bcc5c9dba54a5eb79d29e9a9c11f": [
+        {
+          "error": null,
+          "failed": 1,
+          "time": {
+            "cpu": 3.664756,
+            "wall": 55.109056
+          },
+          "total": {
+            "cpu": 4.702898,
+            "wall": 63.490375
+          },
+          "verdicts": "bc9b474a852166bd684ec25dcb08b16843bebfe186fb5b51780db8edb2ef8b4b"
+        }
+      ]
+    }
+  },
+  "decisions": "630c37c5c2726e3f166da72fb24bbd49de9c2bd09347c5d0fc434da234f2ada0",
+  "summary": {
+    "control_mismatches": [],
+    "disk_controls": {
+      "calls": 43,
+      "cpu": 270.82194,
+      "wall": 3354.839015
+    },
+    "disk_grades": {
+      "calls": 29,
+      "cpu": 191.395985,
+      "wall": 2223.277786
+    },
+    "methods": {
+      "adaptive": {
+        "accepted": 4,
+        "by_budget": {
+          "1": 1,
+          "2": 3,
+          "4": 3,
+          "8": 4
+        },
+        "issues": [
+          "django__django-11583",
+          "django__django-17087",
+          "sympy__sympy-17655"
+        ],
+        "judging": {
+          "calls": 8,
+          "cpu": 51.286228,
+          "wall": 585.421145
+        },
+        "median_wall": 86.270178,
+        "misses": [
+          "PCRR-0002",
+          "PCRR-0004",
+          "PCRR-0005",
+          "PCRR-0006",
+          "PCRR-0007",
+          "PCRR-0008",
+          "PCRR-0009",
+          "PCRR-0010",
+          "PCRR-0011",
+          "PCRR-0012",
+          "PCRR-0013",
+          "PCRR-0014",
+          "PCRR-0015",
+          "PCRR-0016",
+          "PCRR-0021",
+          "PCRR-0022",
+          "PCRR-0051",
+          "PCRR-0055",
+          "PCRR-0056",
+          "PCRR-0057",
+          "PCRR-0058",
+          "PCRR-V1-0063",
+          "PCRR-V1-0065",
+          "PCRR-V1-0066"
+        ],
+        "rejected": [],
+        "states": [
+          "PCRR-0003",
+          "PCRR-0023",
+          "PCRR-0054",
+          "PCRR-V1-0064"
+        ],
+        "total": {
+          "cpu": 243.762612,
+          "wall": 3227.983911
+        }
+      },
+      "cuts": {
+        "accepted": 9,
+        "by_budget": {
+          "1": 7,
+          "2": 8,
+          "4": 8,
+          "8": 9
+        },
+        "issues": [
+          "django__django-11095",
+          "django__django-11490",
+          "django__django-11583",
+          "django__django-12708",
+          "django__django-13028",
+          "django__django-13590",
+          "django__django-17087",
+          "sympy__sympy-17655"
+        ],
+        "judging": {
+          "calls": 18,
+          "cpu": 121.473427,
+          "wall": 1423.088695
+        },
+        "median_wall": 174.3772,
+        "misses": [
+          "PCRR-0002",
+          "PCRR-0004",
+          "PCRR-0005",
+          "PCRR-0006",
+          "PCRR-0007",
+          "PCRR-0011",
+          "PCRR-0012",
+          "PCRR-0013",
+          "PCRR-0014",
+          "PCRR-0015",
+          "PCRR-0016",
+          "PCRR-0021",
+          "PCRR-0022",
+          "PCRR-0023",
+          "PCRR-0051",
+          "PCRR-0055",
+          "PCRR-0056",
+          "PCRR-0057",
+          "PCRR-0058"
+        ],
+        "rejected": [],
+        "states": [
+          "PCRR-0003",
+          "PCRR-0008",
+          "PCRR-0009",
+          "PCRR-0010",
+          "PCRR-0054",
+          "PCRR-V1-0063",
+          "PCRR-V1-0064",
+          "PCRR-V1-0065",
+          "PCRR-V1-0066"
+        ],
+        "total": {
+          "cpu": 343.625578,
+          "wall": 4662.403789
+        }
+      },
+      "evolve": {
+        "accepted": 1,
+        "by_budget": {
+          "1": 0,
+          "2": 0,
+          "4": 0,
+          "8": 1
+        },
+        "issues": [
+          "sympy__sympy-17655"
+        ],
+        "judging": {
+          "calls": 3,
+          "cpu": 18.690877,
+          "wall": 272.851054
+        },
+        "median_wall": 85.822336,
+        "misses": [
+          "PCRR-0002",
+          "PCRR-0004",
+          "PCRR-0005",
+          "PCRR-0006",
+          "PCRR-0007",
+          "PCRR-0008",
+          "PCRR-0009",
+          "PCRR-0010",
+          "PCRR-0011",
+          "PCRR-0012",
+          "PCRR-0013",
+          "PCRR-0014",
+          "PCRR-0015",
+          "PCRR-0016",
+          "PCRR-0021",
+          "PCRR-0022",
+          "PCRR-0023",
+          "PCRR-0051",
+          "PCRR-0055",
+          "PCRR-0056",
+          "PCRR-0057",
+          "PCRR-0058",
+          "PCRR-V1-0063",
+          "PCRR-V1-0064",
+          "PCRR-V1-0065",
+          "PCRR-V1-0066"
+        ],
+        "rejected": [
+          "PCRR-0003"
+        ],
+        "states": [
+          "PCRR-0054"
+        ],
+        "total": {
+          "cpu": 236.974092,
+          "wall": 3292.387792
+        }
+      },
+      "reduce": {
+        "accepted": 4,
+        "by_budget": {
+          "1": 0,
+          "2": 1,
+          "4": 4,
+          "8": 4
+        },
+        "issues": [
+          "django__django-11583",
+          "django__django-17087",
+          "sympy__sympy-17655"
+        ],
+        "judging": {
+          "calls": 8,
+          "cpu": 49.733135,
+          "wall": 569.413203
+        },
+        "median_wall": 79.296301,
+        "misses": [
+          "PCRR-0002",
+          "PCRR-0004",
+          "PCRR-0005",
+          "PCRR-0006",
+          "PCRR-0007",
+          "PCRR-0008",
+          "PCRR-0009",
+          "PCRR-0010",
+          "PCRR-0011",
+          "PCRR-0012",
+          "PCRR-0013",
+          "PCRR-0014",
+          "PCRR-0015",
+          "PCRR-0016",
+          "PCRR-0021",
+          "PCRR-0022",
+          "PCRR-0051",
+          "PCRR-0055",
+          "PCRR-0056",
+          "PCRR-0057",
+          "PCRR-0058",
+          "PCRR-V1-0063",
+          "PCRR-V1-0065",
+          "PCRR-V1-0066"
+        ],
+        "rejected": [],
+        "states": [
+          "PCRR-0003",
+          "PCRR-0023",
+          "PCRR-0054",
+          "PCRR-V1-0064"
+        ],
+        "total": {
+          "cpu": 230.348819,
+          "wall": 3065.368917
+        }
+      },
+      "structure": {
+        "accepted": 5,
+        "by_budget": {
+          "1": 3,
+          "2": 4,
+          "4": 4,
+          "8": 5
+        },
+        "issues": [
+          "django__django-11583",
+          "django__django-12708",
+          "django__django-13028",
+          "django__django-17087",
+          "sympy__sympy-17655"
+        ],
+        "judging": {
+          "calls": 10,
+          "cpu": 68.429712,
+          "wall": 839.913893
+        },
+        "median_wall": 59.972777,
+        "misses": [
+          "PCRR-0002",
+          "PCRR-0004",
+          "PCRR-0005",
+          "PCRR-0006",
+          "PCRR-0007",
+          "PCRR-0010",
+          "PCRR-0011",
+          "PCRR-0012",
+          "PCRR-0013",
+          "PCRR-0014",
+          "PCRR-0015",
+          "PCRR-0016",
+          "PCRR-0021",
+          "PCRR-0022",
+          "PCRR-0023",
+          "PCRR-0051",
+          "PCRR-0055",
+          "PCRR-0056",
+          "PCRR-0057",
+          "PCRR-0058",
+          "PCRR-V1-0063",
+          "PCRR-V1-0065",
+          "PCRR-V1-0066"
+        ],
+        "rejected": [],
+        "states": [
+          "PCRR-0003",
+          "PCRR-0008",
+          "PCRR-0009",
+          "PCRR-0054",
+          "PCRR-V1-0064"
+        ],
+        "total": {
+          "cpu": 237.876838,
+          "wall": 3290.39205
+        }
+      }
+    }
+  }
+}

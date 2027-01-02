@@ -190,3 +190,114 @@ We will also look for independently authored tests in
 nominated issue after publication. Where runnable, this is a separate
 stress test. No additional test result will change the original nominees
 or be substituted for the primary gate.
+
+## Independent execution of the sealed patches
+
+**Nine of 25 distinct versions passed the full declared test contract
+twice with context.** They cover eight of 18 issues. Sixteen versions
+remain unsolved. The [standalone judge](pcrr_disk.py) imports neither
+Mosaic nor the search adapter. It loads actual files, checks module
+origins and requires one complete result per ID. The
+[driver](pcrr_gate.py) rebuilds from the pinned archive, applies the
+test patch and the exact Git diff and verifies the files before and
+after each run. All 43 control programs reproduced their full verdict
+vectors. Fourteen of 15 distinct nominations passed the judge twice.
+One evolutionary proposal on Django 11583 failed the reserved
+`test_snapshot_files_with_duplicates` check.
+
+| Method | Accepted / 25 | Issues / 18 | No nomination | Rejected | Calls | Total CPU s | Summed wall s | Median wall s per assignment |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Target-preserving reduction | 4 | 3 | 21 | 0 | 102 | 230.3 | 3,065 | 79 |
+| Evolutionary search | 1 | 1 | 23 | 1 | 116 | 237.0 | 3,292 | 86 |
+| Adaptive search | 4 | 3 | 21 | 0 | 109 | 243.8 | 3,228 | 86 |
+| Structural changes | 5 | 5 | 20 | 0 | 90 | 237.9 | 3,290 | 60 |
+| Structural changes with context | 9 | 8 | 16 | 0 | 121 | 343.6 | 4,662 | 174 |
+
+Each row charges planning, public control calls, all requested trials,
+profiling and fresh checkouts for judging nominees, including repeats.
+Sharing a call reduces physical work only. The median sums the same
+charges per assignment. Wall times reflect parallel work on a loaded
+machine. These are measured costs for this run, with no guarantee of
+latency on another machine. The context method used 38.2 CPU seconds
+per accepted version including misses. The corresponding figures
+were 47.6 for structure and 57.6 for reduction. The context method
+required **more total work**. This is an equal proposal limit, not
+an equal time comparison.
+
+Shared costs are separate. Besides initial calibration, physical
+grading took 1,938.00 s elapsed with three workers. The 43 disk
+controls cost 270.82 CPU s and the 29 nomination runs cost 191.40
+CPU s, including checkout creation and cleanup. The original agents'
+costs, provisioning and end-to-end dollar price remain unknown.
+No search or judge here calls a model.
+
+* With one **candidate** each, the respective counts after grading
+  are 0, 0, 1, 3 and 7. With two candidates they are 1, 0, 3, 4 and 8.
+  Profiles still cost a process. Version-level and aliased submission
+  counts coincide on accepted repairs in this sample. Counting all
+  exclusions as unrecovered gives 9/30 distinct versions, 9/35
+  submissions and 8/22 issues for the context method.
+* The nine nominations account for 712 executed test IDs per round,
+  including 596 reserved during search. Two assignments use the same
+  Django 11490 contract. Those counts include repeats across
+  assignments. The four additional successes over structure came
+  from Django 11095, 11490 (two submissions) and 13590. All five
+  structural successes survived. Both reduction and adaptive search
+  recovered a different Django 17087 version that the new method missed.
+* The search selected one procedure before seeing a grade. These
+  versions are correlated within issues and represent only two
+  repositories. The extra successes over the static ablation represent
+  just **three** issues. Treat the differences as descriptive. This
+  experiment establishes test results, with no claim of general
+  superiority or agreement with the maintainers on other inputs.
+
+### Check the figures
+
+```sh
+# Recount the published decisions and grades without downloading a project.
+python3 -B -m bench.pcrr_report
+
+# Rebuild all physical measurements after reproducing the search.
+python3 -B -m bench.pcrr_gate "$root" "$root/disk-a" --jobs 3
+python3 -B -m bench.pcrr_report "$root" --output "$root/grades.json"
+```
+
+The [per-program receipts](results/pcrr/grades.json) include failed
+checks as counts and verdict digests. Recounting checks consistency
+only. Use the second pair of commands for independent execution.
+Use the [sealed search revision](https://github.com/nazeeh111/Mosaic/tree/4c43b79d22d0df9fcaffd1ad6706aece13fee974)
+for the original generators if search implementation changes.
+The subsequent CLI observes exact operand evaluation points and
+can challenge a second condition. The table refers to the frozen
+statement-entry version.
+
+### What did the published agents do on overlapping inputs?
+
+The [raw release](https://huggingface.co/datasets/DataRepo/pcrr-artifact/tree/02373f547ed37afeec8b7ed6a6e2bc5c664b438d/results)
+contains per-state labels for two prompting conditions. Our
+[archive reader](pcrr_archive.py) matches IDs and checks patch hashes
+where the table provides them. It counted the following `SUCCESS`
+labels, with generic prompting first and preservation prompting second.
+
+| Archive table | 67 states | 35 selected | 28 reproduced locally |
+| --- | ---: | ---: | ---: |
+| Qwen3-Coder | 16 / 15 | 8 / 7 | 5 / 5 |
+| Gemini Flash | 8 / 14 | 5 / 9 | 5 / 8 |
+| MiniMax M2.5 | 8 / 8 | 3 / 5 | 3 / 4 |
+| DeepSeek v3.2 supplementary table | 1 / 0 | 1 / 0 | 0 / 0 |
+
+The last table includes 44 infrastructure failures across its two
+conditions. Preserve those labels separately from failed repairs.
+[All outcome counts and IDs](results/pcrr/archive.json) can be
+reproduced using `python3 -B -m bench.pcrr_archive "$root" "$root/archive.json" --fetch`.
+No positive runtime is reported for the Qwen rows. The other tables
+also lack complete timing. No matched cost comparison is possible.
+
+Five of the nine locally accepted state IDs have no success in these
+tables. The archives also report successes that Mosaic missed, for
+example several of the identical Django 13660 submissions. **Do
+not compare these as a leaderboard.** The paper uses one generation
+per condition. Our search starts with the specific failing tests,
+can try eight proposals, projects production edits, runs a different
+judge and already knew which issues it was developing on. Only the
+five local methods above share a search and evaluation protocol.

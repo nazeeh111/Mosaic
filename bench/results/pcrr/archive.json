@@ -1,0 +1,243 @@
+{
+  "models": {
+    "DeepSeek v3.2": {
+      "generic": {
+        "all": {
+          "INFRA_FAILURE": 18,
+          "INVALID": 40,
+          "SUCCESS": 1,
+          "TARGET_ONLY": 8
+        },
+        "positive_runtime_fields": 9,
+        "reproduced": {
+          "INFRA_FAILURE": 6,
+          "INVALID": 20,
+          "TARGET_ONLY": 2
+        },
+        "selected": {
+          "INFRA_FAILURE": 7,
+          "INVALID": 21,
+          "SUCCESS": 1,
+          "TARGET_ONLY": 6
+        },
+        "successes_in_selection": [
+          "PCRR-0001"
+        ]
+      },
+      "recovery_v2": {
+        "all": {
+          "INFRA_FAILURE": 26,
+          "INVALID": 34,
+          "TARGET_ONLY": 7
+        },
+        "positive_runtime_fields": 2,
+        "reproduced": {
+          "INFRA_FAILURE": 13,
+          "INVALID": 14,
+          "TARGET_ONLY": 1
+        },
+        "selected": {
+          "INFRA_FAILURE": 15,
+          "INVALID": 16,
+          "TARGET_ONLY": 4
+        },
+        "successes_in_selection": []
+      }
+    },
+    "Gemini Flash": {
+      "generic": {
+        "all": {
+          "FAIL": 3,
+          "INVALID": 33,
+          "REGRESSION_ONLY": 2,
+          "SUCCESS": 8,
+          "TARGET_ONLY": 21
+        },
+        "positive_runtime_fields": 22,
+        "reproduced": {
+          "FAIL": 1,
+          "INVALID": 16,
+          "REGRESSION_ONLY": 1,
+          "SUCCESS": 5,
+          "TARGET_ONLY": 5
+        },
+        "selected": {
+          "FAIL": 1,
+          "INVALID": 19,
+          "REGRESSION_ONLY": 1,
+          "SUCCESS": 5,
+          "TARGET_ONLY": 9
+        },
+        "successes_in_selection": [
+          "PCRR-0003",
+          "PCRR-0009",
+          "PCRR-0016",
+          "PCRR-0023",
+          "PCRR-0057"
+        ]
+      },
+      "recovery_v2": {
+        "all": {
+          "FAIL": 2,
+          "INVALID": 27,
+          "REGRESSION_ONLY": 1,
+          "SUCCESS": 14,
+          "TARGET_ONLY": 23
+        },
+        "positive_runtime_fields": 9,
+        "reproduced": {
+          "FAIL": 1,
+          "INVALID": 11,
+          "SUCCESS": 8,
+          "TARGET_ONLY": 8
+        },
+        "selected": {
+          "FAIL": 1,
+          "INVALID": 13,
+          "SUCCESS": 9,
+          "TARGET_ONLY": 12
+        },
+        "successes_in_selection": [
+          "PCRR-0001",
+          "PCRR-0003",
+          "PCRR-0009",
+          "PCRR-0011",
+          "PCRR-0012",
+          "PCRR-0014",
+          "PCRR-0016",
+          "PCRR-0023",
+          "PCRR-0057"
+        ]
+      }
+    },
+    "MiniMax M2.5": {
+      "generic": {
+        "all": {
+          "FAIL": 3,
+          "INVALID": 37,
+          "REGRESSION_ONLY": 4,
+          "SUCCESS": 8,
+          "TARGET_ONLY": 15
+        },
+        "positive_runtime_fields": 11,
+        "reproduced": {
+          "FAIL": 1,
+          "INVALID": 17,
+          "REGRESSION_ONLY": 2,
+          "SUCCESS": 3,
+          "TARGET_ONLY": 5
+        },
+        "selected": {
+          "FAIL": 1,
+          "INVALID": 21,
+          "REGRESSION_ONLY": 2,
+          "SUCCESS": 3,
+          "TARGET_ONLY": 8
+        },
+        "successes_in_selection": [
+          "PCRR-0014",
+          "PCRR-0016",
+          "PCRR-0057"
+        ]
+      },
+      "recovery_v2": {
+        "all": {
+          "FAIL": 3,
+          "INVALID": 29,
+          "REGRESSION_ONLY": 6,
+          "SUCCESS": 8,
+          "TARGET_ONLY": 21
+        },
+        "positive_runtime_fields": 4,
+        "reproduced": {
+          "FAIL": 1,
+          "INVALID": 13,
+          "REGRESSION_ONLY": 4,
+          "SUCCESS": 4,
+          "TARGET_ONLY": 6
+        },
+        "selected": {
+          "FAIL": 1,
+          "INVALID": 15,
+          "REGRESSION_ONLY": 4,
+          "SUCCESS": 5,
+          "TARGET_ONLY": 10
+        },
+        "successes_in_selection": [
+          "PCRR-0001",
+          "PCRR-0009",
+          "PCRR-0011",
+          "PCRR-0014",
+          "PCRR-0058"
+        ]
+      }
+    },
+    "Qwen3-Coder": {
+      "generic": {
+        "all": {
+          "FAIL": 2,
+          "INVALID": 22,
+          "REGRESSION_ONLY": 2,
+          "SUCCESS": 16,
+          "TARGET_ONLY": 25
+        },
+        "positive_runtime_fields": 0,
+        "reproduced": {
+          "FAIL": 1,
+          "INVALID": 5,
+          "REGRESSION_ONLY": 1,
+          "SUCCESS": 5,
+          "TARGET_ONLY": 16
+        },
+        "selected": {
+          "FAIL": 1,
+          "INVALID": 9,
+          "REGRESSION_ONLY": 1,
+          "SUCCESS": 8,
+          "TARGET_ONLY": 16
+        },
+        "successes_in_selection": [
+          "PCRR-0001",
+          "PCRR-0003",
+          "PCRR-0008",
+          "PCRR-0017",
+          "PCRR-0019",
+          "PCRR-0023",
+          "PCRR-0054",
+          "PCRR-0058"
+        ]
+      },
+      "recovery_v2": {
+        "all": {
+          "INVALID": 24,
+          "REGRESSION_ONLY": 8,
+          "SUCCESS": 15,
+          "TARGET_ONLY": 20
+        },
+        "positive_runtime_fields": 0,
+        "reproduced": {
+          "INVALID": 7,
+          "REGRESSION_ONLY": 2,
+          "SUCCESS": 5,
+          "TARGET_ONLY": 14
+        },
+        "selected": {
+          "INVALID": 10,
+          "REGRESSION_ONLY": 4,
+          "SUCCESS": 7,
+          "TARGET_ONLY": 14
+        },
+        "successes_in_selection": [
+          "PCRR-0009",
+          "PCRR-0011",
+          "PCRR-0015",
+          "PCRR-0017",
+          "PCRR-0019",
+          "PCRR-0023",
+          "PCRR-0058"
+        ]
+      }
+    }
+  },
+  "revision": "02373f547ed37afeec8b7ed6a6e2bc5c664b438d"
+}

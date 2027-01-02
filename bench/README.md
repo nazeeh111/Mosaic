@@ -4,6 +4,13 @@
 Sometimes. Even a perfect search cannot recover a solution outside its
 edit vocabulary. And passing a weak test can stop a search too early.
 
+[One agent patch at a time](PCRR.md) on Django and SymPy, the
+context method passed 9/25 full contracts twice across eight issues.
+The static repair method passed 5, adaptive and reduction 4 each,
+and evolutionary search 1. See the [transfer protocol](PCRR_TRANSFER.md)
+for the additional checks. Recount the historical results offline
+with `python3 -B -m bench.pcrr_report`.
+
 [Choosing which patch to test first](VARIANCE.md#results) on real
 SWE-rebench retries showed a reversal. Across configurations, matching
 changed token triples found 177 passing first choices on 240 Python
