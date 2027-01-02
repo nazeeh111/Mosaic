@@ -68,6 +68,25 @@ tests stay in place.
 mosaic rescue first.patch second.patch --only src/parser.py
 ```
 
+**Did a fix break something that used to work?** Try
+[`--preserve`](docs/usage.md#keep-a-fix-that-broke-another-behavior).
+Mosaic can restore an old operation only where it is needed, including
+inside a method.
+
+```sh
+mosaic rescue attempt.patch --preserve
+```
+
+If two conditions fit the same evidence, Mosaic offers a command to
+test the alternative and look for a call where the answers differ.
+In the [shipping example](examples/preserve.py), both repairs pass
+the suite. They disagree about whether a member pays for an empty
+order. One answer from the reviewer becomes an executable check.
+
+```sh
+python3 -B examples/preserve.py
+```
+
 When the attempts disagree inside a Python function, try
 [`--compose`](docs/usage.md#recover-from-conflicting-function-implementations).
 It can use a condition already in the code to choose between two

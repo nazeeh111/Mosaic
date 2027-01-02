@@ -291,9 +291,27 @@ def rescue(
         }
         if info := report.get("preservation"):
             result["preservation"] = info
+            if info.get("blocked") and report.get("tree") == info["programs"][1]:
+                result["shared_contexts"] = info["blocked"]
             if report["winner"] is not None:
                 chosen = next(r for r in report["trace"] if r["tree"] == report["tree"])
-                result["repair"] = chosen["decision"]
+                from .preservation import tied
+
+                result["repair"] = decision = chosen["decision"]
+                if rivals := tied(info, decision):
+                    result["other_conditions"] = rivals
+                    if "." not in decision["owner"]:
+                        result["challenge"] = [
+                            "mosaic",
+                            "--state",
+                            str(ledger.state),
+                            "challenge",
+                            str(path),
+                            "--explore",
+                            str(len(rivals)),
+                            "--call",
+                            decision["path"] + ":" + decision["owner"],
+                        ]
         if skipped := report.get("syntax_screen", {}).get("skipped"):
             result["syntax_skips"] = len(skipped)
         if only:
@@ -377,8 +395,11 @@ def rescue(
 
 
 def describe(row):
+    status = row["status"].replace("_", " ").capitalize()
+    if row["status"] == "no_proposal" and row["attempts"]:
+        status = "No further proposals"
     lines = [
-        f"{row['status'].capitalize()} · {row['checks']} checks · {row['snapshots']} snapshots · {row['attempts']} new trials"
+        f"{status} · {row['checks']} checks · {row['snapshots']} snapshots · {row['attempts']} new trials"
     ]
     if row.get("selected_paths_only"):
         lines.append("Testing only the selected files from each attempt on the base.")
@@ -399,13 +420,27 @@ def describe(row):
         versions.extend(name for name in ("staged", "working") if name in work)
         lines.append(f"Worktree {i} · " + (", ".join(versions) or "no changes"))
     if info := row.get("preservation"):
+        if info.get("reset_to_base"):
+            lines.append(
+                "Dropped unfinished file edits in generated trials · "
+                + ", ".join(info["reset_to_base"])
+            )
         if decision := row.get("repair"):
             for d in decision.get("members", [decision]):
                 lines.append(f"Changed {d['path']} · {d['kind']}")
                 if d.get("guard"):
                     lines.append("Keep the submitted operation when " + d["guard"])
-        elif info.get("blocked"):
-            first = info["blocked"][0]
+            if other := row.get("other_conditions"):
+                lines.append("The trace also fits " + ", ".join(other) + ".")
+                if row.get("challenge"):
+                    lines.extend(
+                        [
+                            "Test these alternatives and look for a disagreement.",
+                            shlex.join(row["challenge"]),
+                        ]
+                    )
+        elif row.get("shared_contexts"):
+            first = row["shared_contexts"][0]
             if first["shared_with"]:
                 lines.append(
                     f"{first['failure']} shares every observed context with passing checks."

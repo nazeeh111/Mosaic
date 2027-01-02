@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import json
 from pathlib import Path
@@ -136,7 +137,7 @@ class EndToEnd(Project):
         self.assertEqual(again["test_processes"], 4)
         self.assertEqual(Path(again["patch"]).read_bytes(), patch)
 
-    @skipUnless(__import__("importlib.util").util.find_spec("pytest"), "optional pytest adapter")
+    @skipUnless(importlib.util.find_spec("pytest"), "optional pytest adapter")
     def test_pytest(self):
         self.install()
         result = self.invoke("--source-errors", "--runner", "pytest")
@@ -156,3 +157,112 @@ class EndToEnd(Project):
         self.assertEqual(task["missing"], [core["failure"]])
         self.assertIn("reproduce", task)
         self.assertEqual(result["scope"], "observed")
+
+    def test_marker_at_operand_after_an_earlier_side_effect(self):
+        self.install(CART.replace("cart[0]", "cart.pop()"), CART_TEST, ((" + 10", " + 5"),))
+        result = self.invoke()
+        self.assertEqual(result["repair"]["guard"], "member")
+        self.assertNotIn("other_conditions", result)
+        self.assertNotIn("_mosaic", Path(result["patch"]).read_text())
+        self.assertEqual(result["preservation"]["version"], 2)
+        self.assertNotEqual(
+            result["preservation"]["event"]["tree"], result["preservation"]["programs"][1]
+        )
+
+    def test_challenge_uses_an_equally_supported_alternative(self):
+        self.install(CART, CART_TEST, ((" + 10", " + 5"),))
+        result = self.invoke()
+        self.assertEqual(result["repair"]["guard"], "member")
+        self.assertEqual(result["other_conditions"], ["cart"])
+        self.assertIn("challenge", describe(result))
+        with (
+            contextlib.redirect_stdout(io.StringIO()) as out,
+            contextlib.redirect_stderr(io.StringIO()) as err,
+        ):
+            status = main(result["challenge"][1:] + ["--json"])
+        self.assertEqual(status, 0, err.getvalue())
+        challenge = json.loads(out.getvalue())
+        self.assertEqual(challenge["basis"], "passing_programs")
+        self.assertEqual(challenge["status"], "difference")
+        self.assertEqual(challenge["exploration"][0]["status"], "passed")
+        cart, member = challenge["arguments"]
+        self.assertNotEqual(bool(cart), bool(member))
+        self.assertEqual(self.path.read_text(), self.base)
+
+    def test_one_worker_supplies_the_repair_despite_two_complementary_inputs(self):
+        self.install(SHIP, ORDERS, ((SHIP, FIRST), (SHIP, SECOND)))
+        result = self.invoke()
+        report = json.loads(Path(result["report"]).read_bytes())
+        self.assertEqual(result["repair"]["kind"], "fallback")
+        self.assertFalse(report["cross_run_required"])
+        self.assertEqual(len(report["preservation"]["programs"]), 2)
+        self.assertEqual(
+            {n for runs in report["donors"].values() for n in runs}, {report["snapshots"][1]["run"]}
+        )
+        with Ledger(self.folder) as ledger:
+            self.assertTrue(audit(ledger, Path(result["report"]))["consistent"])
+
+    def test_unimported_incomplete_file_does_not_hide_valid_repair(self):
+        self.install(SHIP, ORDERS, ((SHIP, FIRST), (SHIP, SECOND)))
+        temp = self.repo / "pending.py"
+        temp.write_text("mode = 0\n")
+        git(self.repo, "add", "pending.py")
+        git(
+            self.repo,
+            "-c",
+            "user.name=Local",
+            "-c",
+            "user.email=test@localhost",
+            "commit",
+            "-qm",
+            "Draft",
+        )
+        temp.write_text("mode = function(\n")
+        extra = git(self.repo, "diff", "--", "pending.py")
+        temp.write_text("mode = 0\n")
+        patch = Path(self.patches[1])
+        patch.write_bytes(patch.read_bytes() + extra)
+        result = self.invoke()
+        self.assertEqual(result["status"], "recovered")
+        self.assertEqual(result["preservation"]["reset_to_base"], ["pending.py"])
+        self.assertNotIn(b"pending.py", Path(result["patch"]).read_bytes())
+        self.assertEqual(temp.read_text(), "mode = 0\n")
+
+
+CART = """def take(cart):
+    return cart[0] if cart else 0
+
+def quote(cart, member):
+    return take(cart) + 10
+"""
+CART_TEST = """import unittest
+from price import quote
+class Checkout(unittest.TestCase):
+    def test_eligible(self):
+        self.assertEqual(quote([100], True),105)
+    def test_standard(self):
+        self.assertEqual(quote([], False),10)
+"""
+SHIP = """def rate(priority, n):
+    return 0
+"""
+FIRST = """def rate(priority, n):
+    return 5 * n * 2
+"""
+SECOND = """def rate(priority, n):
+    if priority:
+        return 15 * n
+    else:
+        return 0
+    return n * 10
+"""
+ORDERS = """from price import rate
+import unittest
+class Orders(unittest.TestCase):
+    def test_standard(self):
+        self.assertEqual(rate(False,3),30)
+    def test_urgent(self):
+        self.assertEqual(rate(True,2),30)
+    def test_one(self):
+        self.assertEqual(rate(True,1),15)
+"""

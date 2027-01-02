@@ -184,7 +184,12 @@ def explore(ledger, report, space, ids, limit, budget, cost, current):
     fingerprint = report["fingerprint"]
     seen = {r["tree"] for r in report["trace"]}
     attempts = []
-    for mask in neighbors(space, report["winner"]):
+    rivals = ()
+    if report.get("preservation", {}).get("ties"):
+        from .preservation import alternatives
+
+        rivals = alternatives(ledger, report, space)
+    for mask in chain(rivals, neighbors(space, report["winner"])):
         if len(attempts) >= budget or len(ids) >= limit:
             break
         tree = space.render(mask)

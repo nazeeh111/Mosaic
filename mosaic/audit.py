@@ -452,6 +452,7 @@ def validated(ledger, path):
             ws.names,
             recorded_measure,
             context=context,
+            preservation_version=report.get("preservation", {}).get("version", 1),
             screen_python="syntax_screen" in report,
             budget=report["budget"],
             method=report["method"],

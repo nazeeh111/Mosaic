@@ -143,6 +143,7 @@ def solve(
     input_masks=None,
     screen_python=False,
     context=None,
+    preservation_version=2,
 ):
     """The budget counts new proposals. Quick search includes history in this budget.
 
@@ -283,7 +284,9 @@ def solve(
 
         if unknown or not screen_python:
             raise ValueError("preservation needs complete Python checks")
-        preservation = {"version": 1}
+        if type(preservation_version) is not int or preservation_version not in (1, 2):
+            raise ValueError("unsupported preservation version")
+        preservation = {"version": preservation_version}
         status = "no_proposal"
         for tree, origins, why in search(space, names, rows, context, preservation):
             if digest(tree) in cache:

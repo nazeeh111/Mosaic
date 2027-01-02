@@ -89,7 +89,7 @@ class Cut:
     rank: tuple
 
 
-def _guards(i, site, terms, users, common, passed):
+def _guards(i, site, terms, users, common, passed, ties=None):
     full = (1 << len(users)) - 1
     protected = sum(1 << k for k, m in enumerate(users.values()) if m & passed)
     if protected == full:
@@ -103,12 +103,26 @@ def _guards(i, site, terms, users, common, passed):
     # A guard keeps the submitted operation when true. Equivalent truth
     # columns need one representative on this observed domain.
     atoms = {}
+    groups = {}
+    flags = (
+        {
+            n
+            for i_col, (k, n, t) in enumerate(terms)
+            if k == "type" and t == "bool" and all(v & (1 << i_col) for v in users)
+        }
+        if ties is not None
+        else set()
+    )
     for bit in bits(common):
         yes = sum(1 << k for k, value in enumerate(users) if value & bit)
         if not yes or yes == full:
             continue
         for keep in (yes, full ^ yes):
-            score, expr = _text(terms[bit.bit_length() - 1], keep == yes)
+            term = terms[bit.bit_length() - 1]
+            score, expr = _text(term, keep == yes)
+            if term[0] == "truth" and term[1] in flags:
+                score = 1
+            groups.setdefault(keep, []).append((score, len(expr), expr))
             atoms[keep] = min(atoms.get(keep, (99,)), (score, len(expr), expr))
 
     rows = list(users.values())
@@ -134,6 +148,10 @@ def _guards(i, site, terms, users, common, passed):
         for op, keep in (("or", x | y), ("and", x & y)):
             if not protected & ~keep:
                 record(keep, 2, a[0] + b[0], f"({a[2]}) {op} ({b[2]})")
+    if ties is not None:
+        for keep, cut in candidates.items():
+            if keep in groups and len(groups[keep]) > 1:
+                ties[i, cut.choice.guard] = [g for _, _, g in sorted(groups[keep])[1:5]]
     yield from sorted(candidates.values(), key=lambda c: c.rank)[:32]
 
 
@@ -173,11 +191,12 @@ def _cover(options, sites, failures):
             yield Joint((a.choice, b.choice))
 
 
-def select(sites, observations, passed, names):
+def select(sites, observations, passed, names, *, distinguish=False):
     _require(type(observations) is dict and 0 < len(names) <= MAX_TESTS)
     failures = ((1 << len(names)) - 1) ^ passed
     spec = request(sites)
     _require(observations.keys() <= {str(i) for i, s in enumerate(spec) if s})
+    ties = {} if distinguish else None
     options, users, overflow = [], [], []
     for i, site in enumerate(sites):
         if str(i) not in observations:
@@ -189,7 +208,7 @@ def select(sites, observations, passed, names):
             continue
         rows, common = result
         users.extend(rows.values())
-        options.extend(_guards(i, site, terms, rows, common, passed))
+        options.extend(_guards(i, site, terms, rows, common, passed, ties))
     # Exhibit passing tests occupying every observed context of one failure.
     # This argument applies even to arbitrary Boolean combinations of the
     # retained columns, independent of the proposal width limit.
@@ -215,4 +234,20 @@ def select(sites, observations, passed, names):
         "blocked": blocked,
         "cuts": len(answer),
     }
-    return itertools.chain(answer, static(sites)), summary
+    # Agreement on this trace need not survive an earlier change of
+    # control flow. Retain short rival guards for a trial or a later challenge.
+    rivals = []
+    if ties:
+        for choice in answer:
+            if not isinstance(choice, Choice):
+                continue
+            if alternatives := ties.get((choice.site, choice.guard)):
+                summary.setdefault("ties", []).append(
+                    {
+                        "site": choice.site,
+                        "guard": choice.guard,
+                        "alternatives": alternatives,
+                    }
+                )
+                rivals.extend(Choice(choice.site, 1, guard) for guard in alternatives)
+    return itertools.chain(answer, rivals, static(sites)), summary

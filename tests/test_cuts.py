@@ -246,7 +246,7 @@ class Interventions(unittest.TestCase):
 
         def trace(tree, spec):
             index = next(i for i, x in enumerate(spec) if x)
-            paths, attrs = spec[index][-2:]
+            paths, attrs = spec[index][3:5]
             rows = {str(i): [facts(paths, attrs, x=v)] for i, v in enumerate((Old(), New()))}
             checks = {
                 k: bool(observe(tree, "trace")["passed"] >> i & 1) for i, k in enumerate(("a", "b"))

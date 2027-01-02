@@ -385,6 +385,24 @@ observed passing contexts alone and reach at least one recorded
 context of every failure. Mosaic can change two separate sites together.
 The untraced suite decides. Passing patches get two fresh confirmations.
 
+The profile is a disposable copy. Mosaic inserts a marker immediately
+before the operation so earlier arguments, calls and mutations can
+finish first. Markers on a skipped short-circuit path never fire.
+The profile must reproduce the submitted version's verdicts. A marker
+can change timing or source introspection. The exported patch contains
+no markers. If an unimported draft did not compile, generated trials
+can drop that file's changes and record its path in `reset_to_base`.
+
+When two simple conditions make identical choices on this trace,
+the result can list `other_conditions`. For a supported top-level
+function, run the suggested `challenge` command. It tries up to four
+alternatives against the original tests. When two pass, it searches
+for a small call on which their answers disagree. A disagreement is
+a question for the maintainer. See [how to confirm a behavior](#4-add-a-counterexample-without-losing-earlier-work)
+and [the complete example](../examples/preserve.py). If no alternative
+passes, `challenge` can still show the change relative to the failing
+base. Check `basis` before interpreting a difference.
+
 The default allows eight trials. Set `--budget N` to limit new trials.
 A search considers at most 16 reconstructed programs including cached
 trials, 48 locations and 512 checks. Each location uses a bounded set
