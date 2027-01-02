@@ -142,6 +142,7 @@ def solve(
     map_tests=False,
     input_masks=None,
     screen_python=False,
+    context=None,
 ):
     """The budget counts new proposals. Quick search includes history in this budget.
 
@@ -177,7 +178,10 @@ def solve(
     experiments = method == "separate"
     if quick or experiments or active:
         method = "adaptive"
-    planner = Planner(space, target, method, seed, policy, compact=compact)
+    preserve = method == "preserve"
+    if preserve and (context is None or coverage or reduce or memory or preferences or timed):
+        raise ValueError("preservation requires a separate bounded search")
+    planner = None if preserve else Planner(space, target, method, seed, policy, compact=compact)
     seen = set()
     # The planner may rank an optimistic upper bound. A measurement
     # with deferred bits must already contain a definite failure.
@@ -272,6 +276,28 @@ def solve(
     attempts = 0
     initial = len(cache)
     progress = {}
+    preservation = {}
+    if preserve and winner is None and budget and all(r["passed"] is not None for r in trace):
+        from .preservation import LIMIT as TRIAL_LIMIT
+        from .preservation import search
+
+        if unknown or not screen_python:
+            raise ValueError("preservation needs complete Python checks")
+        preservation = {"version": 1}
+        status = "no_proposal"
+        for tree, origins, why in search(space, names, rows, context, preservation):
+            if digest(tree) in cache:
+                continue
+            mask = space.register(tree, origins)
+            attempts += int(visit(mask, "search", why))
+            if mask not in rows:
+                break
+            if rows[mask] == target:
+                winner, status = mask, "recovered"
+                break
+            if attempts >= budget or len(space.reconstructions) >= TRIAL_LIMIT:
+                status = "budget"
+                break
     design = None
     cold = False
     if interactions is None:
@@ -433,7 +459,7 @@ def solve(
             # Pulling the next proposal can itself spend a profile.
             if attempts >= budget:
                 break
-    while winner is None and attempts < budget:
+    while winner is None and not preserve and attempts < budget:
         if len(rejected) >= max_rejections:
             status = "no_proposal"
             break
@@ -508,7 +534,7 @@ def solve(
             for bit in bits(winner)
         )
     residual = None
-    exhaustive = planner.exhausted(rows)
+    exhaustive = planner is not None and planner.exhausted(rows)
     while winner is None:
         residual, query = refine(
             rows, unknown, names, exhaustive, compact=paired_bounds, match=paired_bounds
@@ -559,7 +585,7 @@ def solve(
                 rows[alternative] = actual | remaining
                 if remaining:
                     unknown[alternative] = remaining
-        exhaustive = planner.exhausted(rows)
+        exhaustive = planner is not None and planner.exhausted(rows)
     # Only break an exact tie. A trace may guide a handoff, never change
     # its missing or preserved checks or its minimum-cardinality claim.
     if residual and progress and rows[residual["witness"]] == rows[progress["witness"]]:
@@ -596,7 +622,8 @@ def solve(
         **({"deadline_poll": cutoff} if timed else {}),
         "exhaustive": exhaustive,
         "residual": residual,
-        "universe": len(planner.universe) if planner.complete else None,
+        "universe": len(planner.universe) if planner is not None and planner.complete else None,
+        **({"preservation": preservation} if preservation else {}),
         "invalid_observations": errors,
         **({"syntax_screen": {"version": 1, "skipped": rejected}} if screen_python else {}),
     }
@@ -713,7 +740,7 @@ def recover(
     partial = {}
     parent = None
     recalled = {}
-    if reuse:
+    if reuse and method != "preserve":
         # A more recent miss may come from a smaller budget or a different
         # search space. Prefer a confirmed answer if it still renders.
         for parent in dict.fromkeys((ledger.latest(recovered_under=fingerprint), ledger.latest())):
@@ -840,10 +867,19 @@ def recover(
             )
         )
     )
+    context = None
+    if method == "preserve":
+        from .preservation import measured
+
+        if not bundled_python(ws.spec) or coverage or compose or propagate or ws.spec.get("checks"):
+            raise ValueError("use preservation alone with a bundled Python runner")
+        reduce = False
+        context = measured(ledger, fingerprint, observations, reuse)
     result = solve(
         space,
         ws.names,
         measure,
+        context=context,
         budget=budget,
         method=method,
         reduce=reduce,
@@ -1098,6 +1134,9 @@ def handoff(ledger, result, space=None):
         path = ledger.state / "results" / digest(result)[:20] / "next.json"
         card["reproduce"] = ["mosaic", "--state", str(ledger.state), "reproduce", str(path)]
         card["contrast"] = contrast(result["trace"], ws.names, residual, space.valid)
+        info = result.get("preservation", {})
+        if info.get("blocked") and result["tree"] == info["programs"][1]:
+            card["shared_contexts"] = info["blocked"]
     return card
 
 

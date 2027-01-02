@@ -353,6 +353,59 @@ these again, even if the same tests still fail. These locations tell
 you where the exception escaped. The cause may be elsewhere. A passing
 repair still has to pass the entire test suite.
 
+### Keep a fix that broke another behavior
+
+Run `mosaic rescue attempt.patch --preserve` in a trusted repository
+with failing committed unittest or pytest checks. If an old interface
+now raises a supported exception inside the source file, review the
+failure and add `--source-errors`. Keep at least one check for the new
+behavior and one for the regression.
+
+Suppose callers could read `order.amount`. A patch replaces this with
+`order.subtotal()`. Discounts now work, but older orders lack the new
+method. Mosaic can propose a change like
+
+```python
+return order.subtotal() if hasattr(order, 'subtotal') else order.amount
+```
+
+It locates the changed operation, including inside a method. One trace
+of the failing version can identify differences in attribute availability,
+object identity, built-in types or empty containers. The test names,
+argument strings and stack frames are unavailable as branch conditions.
+Review any new attribute access for side effects. A property or custom
+lookup can behave differently on an untested instance. Tracing and
+testing still run your project code.
+
+Mosaic first looks for a second version that covers all the broken
+checks. It prefers the base. Two workers can also provide the pair.
+It tries small structural repairs and can use a single trace to choose
+where to restore an earlier operation. A condition has to leave the
+observed passing contexts alone and reach at least one recorded
+context of every failure. Mosaic can change two separate sites together.
+The untraced suite decides. Passing patches get two fresh confirmations.
+
+The default allows eight trials. Set `--budget N` to limit new trials.
+A search considers at most 16 reconstructed programs including cached
+trials, 48 locations and 512 checks. Each location uses a bounded set
+of predicates. The mode handles ordinary Python files up to 512,000
+characters and changed ranges up to 12,000 characters. Keep it separate
+from the other search modes. The equivalent on an existing ledger
+with a bundled runner is `mosaic recover --method preserve --budget 8`.
+
+On a miss, look in `report.json` under `preservation.blocked`. Each
+entry describes a check that never reached an observed location or
+whose contexts also occurred in passing checks. A `minimum` flag
+refers to the number of passing checks needed to cover these recorded
+contexts. The trace omits sites with too many visits and predicates
+that were undefined during any visit. A richer observation or a new
+operation could still work. When the handoff starts from the traced
+version, `next.json` includes this information under `shared_contexts`.
+Use its `reproduce` and `check` commands to try a contribution.
+
+See [the paired repository experiment](../bench/PCRR.md) for the
+controls, alternative algorithms and limitations.
+
 ### Choose a version at each call
 
 A decoder might handle empty packets correctly while failing on a

@@ -393,6 +393,7 @@ class Space:
                 index[edit] = bit
                 if len(self.propagated) >= 16:
                     break
+        self.reconstructions = {}
         self.compositions = {}
         if compose and expand:
             from .composition import MAX_PROPOSALS
@@ -565,7 +566,50 @@ class Space:
             and {p: t for p, t in tree.items() if t != self.base[p]} in self.excerpts
         )
 
+    def register(self, tree, origins):
+        """Add a complete reconstruction after a measured intervention.
+
+        Its file changes travel as one unit. They cannot mix with arbitrary
+        subsets of prior edits or with a different reconstruction.
+        """
+        import os
+
+        if tree.keys() != self.base.keys() or not origins or origins & ~self.full:
+            raise ValueError("invalid reconstruction")
+        original = self.full
+        mask = 0
+        for path, before in sorted(self.base.items()):
+            after = tree[path]
+            if after == before:
+                continue
+            if before is None or after is None:
+                edit = Edit(path, 0, len(before or ""), after, True)
+            else:
+                start = len(os.path.commonprefix((before, after)))
+                tail = len(os.path.commonprefix((before[start:][::-1], after[start:][::-1])))
+                edit = Edit(path, start, len(before) - tail, after[start : len(after) - tail])
+            bit = 1 << len(self.items)
+            self.items[bit] = edit
+            mask |= bit
+            self.paths[path] |= bit
+            self.conflicts[bit] = original
+        if not mask or len(self.items) > 2048:
+            raise ValueError("scope preservation to fewer files")
+        for bit in bits(original):
+            self.conflicts[bit] |= mask
+        if mask.bit_count() > 1:
+            group = list(bits(mask))
+            self.needs.extend(zip(group, group[1:] + group[:1], strict=True))
+        self.full |= mask
+        self._restricted = self.full
+        self.reconstructions[mask] = origins
+        if not self.valid(mask) or self.render(mask) != tree:
+            raise ValueError("invalid reconstruction")
+        return mask
+
     def inputs(self, mask):
+        if mask in self.reconstructions:
+            return self.reconstructions[mask]
         # Simplifications reuse base text. Supporting votes are not donor bytes.
         result = mask & ~sum(self.branches) & ~sum(self.propagated)
         for b in bits(mask):

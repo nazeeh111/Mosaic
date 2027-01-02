@@ -155,12 +155,23 @@ def rescue(
     propagate=False,
     source_errors=False,
     by_call=False,
+    preserve=False,
     compose=False,
 ):
     if plan is not None:
         if compose:
             plan = {**plan, "compose": True}
         compose = plan.get("compose", False)
+    if preserve and (
+        by_call
+        or quick
+        or compose
+        or coverage
+        or propagate
+        or plan
+        and (plan.get("coverage") or plan.get("propagate"))
+    ):
+        raise ValueError("use --preserve as a separate search without other search modes")
     if compose and quick:
         raise ValueError("check all versions with --compose or sample the history with --quick")
     if quick and plan is not None:
@@ -231,7 +242,7 @@ def rescue(
             dispatch = drive(
                 ledger,
                 plan,
-                method="adaptive" if compose else "separate",
+                method="preserve" if preserve else "adaptive" if compose else "separate",
                 search_budget=budget,
                 coverage=coverage,
             )
@@ -240,8 +251,14 @@ def rescue(
         else:
             report, directory = recover(
                 ledger,
-                budget=24 if budget is None else budget,
-                method="quick" if quick else "adaptive" if compose else "separate",
+                budget=(8 if preserve else 24) if budget is None else budget,
+                method="preserve"
+                if preserve
+                else "quick"
+                if quick
+                else "adaptive"
+                if compose
+                else "separate",
                 compose=compose,
                 reuse=True,
                 repeat=2,
@@ -272,6 +289,11 @@ def rescue(
             "discovery_processes": 1,
             "seconds": time.monotonic() - begin,
         }
+        if info := report.get("preservation"):
+            result["preservation"] = info
+            if report["winner"] is not None:
+                chosen = next(r for r in report["trace"] if r["tree"] == report["tree"])
+                result["repair"] = chosen["decision"]
         if skipped := report.get("syntax_screen", {}).get("skipped"):
             result["syntax_skips"] = len(skipped)
         if only:
@@ -376,6 +398,22 @@ def describe(row):
         versions = [f"{work['commits']} commits"] if work["commits"] else []
         versions.extend(name for name in ("staged", "working") if name in work)
         lines.append(f"Worktree {i} · " + (", ".join(versions) or "no changes"))
+    if info := row.get("preservation"):
+        if decision := row.get("repair"):
+            for d in decision.get("members", [decision]):
+                lines.append(f"Changed {d['path']} · {d['kind']}")
+                if d.get("guard"):
+                    lines.append("Keep the submitted operation when " + d["guard"])
+        elif info.get("blocked"):
+            first = info["blocked"][0]
+            if first["shared_with"]:
+                lines.append(
+                    f"{first['failure']} shares every observed context with passing checks."
+                )
+            else:
+                lines.append(f"{first['failure']} never reached a usable location.")
+        elif info.get("reason"):
+            lines.append(info["reason"].capitalize() + ".")
     if row.get("syntax_skips"):
         lines.append(
             f"Skipped {row['syntax_skips']} generated Python variants that did not compile."

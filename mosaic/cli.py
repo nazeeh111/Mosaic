@@ -80,6 +80,11 @@ def parser():
         default=[],
         help="allow another editable file, or start with no attempts",
     )
+    quick.add_argument(
+        "--preserve",
+        action="store_true",
+        help="repair a Python change that fixed some checks and broke others (default 8 trials)",
+    )
     workers = quick.add_mutually_exclusive_group()
     workers.add_argument(
         "--plan", type=Path, help="on a verified miss, use an explicit Mosaic drive plan"
@@ -246,7 +251,7 @@ def parser():
     r.add_argument("--seconds", type=float, help="soft wall cap checked between proposals")
     r.add_argument(
         "--method",
-        choices=(*METHODS, "separate", "quick", "intervene"),
+        choices=(*METHODS, "separate", "quick", "intervene", "preserve"),
         default="adaptive",
         help="intervene separates mixed edits, separate learns file assignments, quick budgets the history",
     )
@@ -790,6 +795,7 @@ def main(argv=None):
                 propagate=args.propagate,
                 plan=plan,
                 by_call=args.by_call,
+                preserve=args.preserve,
                 compose=args.compose,
             )
             if args.json or not sys.stdout.isatty():

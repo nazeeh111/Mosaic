@@ -178,7 +178,16 @@ def validated(ledger, path):
             "assignment origins",
         )
     _require(all(_same(masks[s["tree"]], s["mask"]) for s in report["snapshots"]), "donor masks")
-    _check_space(report, space, ws.spec)
+    preserve = report["method"] == "preserve"
+    if preserve:
+        _require(
+            report.get("seconds") is None
+            and "profiles" not in report
+            and "carried_from" not in report,
+            "preservation mode",
+        )
+    else:
+        _check_space(report, space, ws.spec)
     _require(_same(report.get("isolate"), ws.spec.get("isolate")), "isolated checks")
     fresh = {}
 
@@ -336,7 +345,8 @@ def validated(ledger, path):
                 "retained observation",
             )
         check(row, row["tree"])
-        _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
+        if not preserve:
+            _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
     profiles = {}
     if "map_version" in report:
         _require(
@@ -432,10 +442,16 @@ def validated(ledger, path):
             from .engine import bundled_python
 
             _require(bundled_python(ws.spec), "syntax screen runner")
+        context = None
+        if preserve:
+            from .preservation import recorded
+
+            context = recorded(ledger, report, charge)
         replay = solve(
             space,
             ws.names,
             recorded_measure,
+            context=context,
             screen_python="syntax_screen" in report,
             budget=report["budget"],
             method=report["method"],
@@ -464,6 +480,13 @@ def validated(ledger, path):
         _require(
             _same(replay.get("syntax_screen"), report.get("syntax_screen")), "syntax decisions"
         )
+        _require(
+            _same(replay.get("preservation"), report.get("preservation")), "preservation decisions"
+        )
+        if preserve:
+            _check_space(report, space, ws.spec)
+            for row in trace:
+                _require(digest(space.render(row["mask"])) == row["tree"], "proposed tree")
         _require(replay.get("deadline_poll") == poll, "unreachable deadline poll")
         _require(used == profiles.keys(), "unused profile")
         _require(next(stream, None) is None, "unused observations")
