@@ -59,3 +59,59 @@ Keep out-of-domain or inconclusive observations visible. Matching a
 reference is a stronger check on these cases, not proof of correctness.
 Reference outputs remain outside search. No later repair can replace
 the primary score.
+
+## Broader behavior results
+
+**All four additional trace wins from the first study disagree with
+the reference on some of these calls.** Passing all 712 original checks
+across the nine nominations did not settle those behaviors. We use the
+first study's frozen solutions throughout this table.
+
+| Issue and observation | Calls returning a value in the reference | Differences in base | Differences in submission | Differences in nomination |
+| --- | ---: | ---: | ---: | ---: |
+| 11095 · default or custom inline getter | 162 | 108 | 108 | 108 |
+| 11095 · construct inline instances | 162 | 88 | 108 | 54 |
+| 11490 · same model | 467 | 0 | 192 | 192 |
+| 11490 · different models | 459 | 0 | 228 | 117 |
+| 13590 · plain and named sequences | 168 | 80 | 108 | 0 |
+| 13590 · inherited sequence construction | 272 | 56 | 204 | 114 |
+
+* The admin caller tolerated a missing method. An extending subclass
+  could still fail when delegating to its parent.
+* The two 11490 versions and their nominations differ in comments.
+  Both gave the same counts, shown once. Choosing by model identity
+  failed to preserve which projections the caller requested. This
+  grid creates a new query for each comparison. It misses the original
+  base failure, illustrating a second limit of these probes. The
+  reference raised exceptions on 544 of 1,470 calls. The nominated
+  patches differed on 376 of those too. They are recorded separately
+  because success on an invalid input has no clear meaning.
+* The sequence guard confused subtyping with a change to the constructor.
+  For example, a tuple subclass with the ordinary tuple constructor
+  can still require a single iterable.
+
+[The original proposal choices](https://github.com/nazeeh111/Mosaic/commit/4c43b79d22d0df9fcaffd1ad6706aece13fee974)
+preceded the [extra probes](https://github.com/nazeeh111/Mosaic/commit/a129a270832f36df0857325fc3b33b64c1e7f883).
+Only after freezing these and completing the primary gate did the
+comparison script extract reference implementations. Each program
+ran twice. A preliminary run stopped when the base returned a generator
+inside a one-field record. We changed the recorder to report the type
+without consuming it and reran the entire grid with unchanged inputs.
+The unsuccessful run took 510.60 s. The complete run took 494.58 s elapsed
+and 98.06 CPU s for reconstruction and verification of 14 programs with
+28 test processes. [Receipts](results/pcrr/behavior.json) include
+per-group digests and exception counts.
+
+To reproduce after the paired experiment, use the DuckDB environment
+for the first line and the same native setup for the others.
+
+```sh
+python3 -B -m bench.pcrr_behavior "$root" --prepare
+python3 -B -m bench.pcrr_behavior "$root" --directory behavior-2
+python3 -B -m bench.pcrr_behavior "$root" --directory behavior-2 --replay
+```
+
+The second line executes additional code. Inspect the reference
+patches first and keep using a disposable, offline environment.
+Subsequent changes informed by these findings are **development
+work**. They cannot turn this comparison into a held-out success.

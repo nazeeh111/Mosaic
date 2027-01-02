@@ -9,7 +9,7 @@ import os
 import sys
 from collections import namedtuple
 from pathlib import Path
-from types import SimpleNamespace
+from types import GeneratorType, SimpleNamespace
 
 
 def sample(output, group, specification, fn, *args):
@@ -104,6 +104,10 @@ def resolution(result):
         return factory(items) if factory in groups else factory(*items)
 
     def pack(x):
+        # The unmodified one-field record can accept a generator as a value.
+        # Record its type without consuming the lazy result.
+        if isinstance(x, GeneratorType):
+            return {"unresolved": "generator"}
         if isinstance(x, (list, tuple)):
             return [type(x).__name__, [pack(v) for v in x]]
         return x

@@ -1,0 +1,264 @@
+{
+  "django__django-11095": {
+    "base": "5e8b0c327a7f6de4ea2353dc01811502b97eb0b4ddf9fd3329cbafc037869a99",
+    "cost": {
+      "calls": 4,
+      "cpu": 25.430094,
+      "wall": 229.338119
+    },
+    "groups": {
+      "getter": {
+        "calls": 162,
+        "comparable": 162,
+        "programs": {
+          "5e8b0c327a7f6de4ea2353dc01811502b97eb0b4ddf9fd3329cbafc037869a99": {
+            "differences": 108,
+            "different_on_rejected_inputs": 0,
+            "digest": "b389365e0c11694b46079d3f1bd44e6427399218645af3513a66757f94131562",
+            "new_exceptions": 108
+          },
+          "7f21a18a42e63bc28c43fa3f506c1d7972714474ca733b6c51f5a59704bf9530": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "5521851e45eeb96b70bdc668f604147162c230bbd9dc34299f2e79c43f01c609",
+            "new_exceptions": 0
+          },
+          "e16c16a8d74c495f7c17a7cd22ad50120f93c4c438f0f0d8eba97d43cb8040d8": {
+            "differences": 108,
+            "different_on_rejected_inputs": 0,
+            "digest": "b389365e0c11694b46079d3f1bd44e6427399218645af3513a66757f94131562",
+            "new_exceptions": 108
+          },
+          "f00421340b25f426f37fa68dd4acdc5d00ac1cb9a600c45695e00ffa93cdf53e": {
+            "differences": 108,
+            "different_on_rejected_inputs": 0,
+            "digest": "b389365e0c11694b46079d3f1bd44e6427399218645af3513a66757f94131562",
+            "new_exceptions": 108
+          }
+        }
+      },
+      "instances": {
+        "calls": 162,
+        "comparable": 162,
+        "programs": {
+          "5e8b0c327a7f6de4ea2353dc01811502b97eb0b4ddf9fd3329cbafc037869a99": {
+            "differences": 88,
+            "different_on_rejected_inputs": 0,
+            "digest": "73799a3be7705f2c3d05d348fd01145d3ef6135ac9e83df0e95d2b62d9831e0c",
+            "new_exceptions": 0
+          },
+          "7f21a18a42e63bc28c43fa3f506c1d7972714474ca733b6c51f5a59704bf9530": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "ade0994a431cd455266478d1d1e27f2c616216a56f4529e24749a2304e728c2b",
+            "new_exceptions": 0
+          },
+          "e16c16a8d74c495f7c17a7cd22ad50120f93c4c438f0f0d8eba97d43cb8040d8": {
+            "differences": 108,
+            "different_on_rejected_inputs": 0,
+            "digest": "eade17d43a533080e571d6855fc34578b2fb262241f0edd34b97ad66679ab8af",
+            "new_exceptions": 108
+          },
+          "f00421340b25f426f37fa68dd4acdc5d00ac1cb9a600c45695e00ffa93cdf53e": {
+            "differences": 54,
+            "different_on_rejected_inputs": 0,
+            "digest": "4aaf446120a0e64defc953b8931f568b095290962035bd1c6c516776827c93c3",
+            "new_exceptions": 54
+          }
+        }
+      }
+    },
+    "nominees": [
+      "f00421340b25f426f37fa68dd4acdc5d00ac1cb9a600c45695e00ffa93cdf53e"
+    ],
+    "patch": {
+      "omitted": 0,
+      "sha": "07f41206809adfd7ee84e077b441ac4a048e5250ad0e4c5c1667abff8e4bd048"
+    },
+    "programs": 4,
+    "reference": "7f21a18a42e63bc28c43fa3f506c1d7972714474ca733b6c51f5a59704bf9530"
+  },
+  "django__django-11490": {
+    "base": "afb6e4bfefd8dd6cb78382b8dec784bec2eb18c92cefcf57e851919d497fcd70",
+    "cost": {
+      "calls": 6,
+      "cpu": 44.705769,
+      "wall": 477.397112
+    },
+    "groups": {
+      "different": {
+        "calls": 735,
+        "comparable": 459,
+        "programs": {
+          "1aca0540b508d829504e4274d0ca0a87a629e9a2786e82bc6a80d9082eb6b78f": {
+            "differences": 117,
+            "different_on_rejected_inputs": 132,
+            "digest": "02498ec52f4f07e46086fdbc21d5fd205308fca8a8b5c08708eff3289d1bad71",
+            "new_exceptions": 15
+          },
+          "3cb32f065d139ce01fd1ddd99b3a83de67a0733e0ddc58fd3d61f820dcf8244e": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "c8c44b67d76a987f855d285be74dab1ec14f65d9b3162a6464e06b93589e05a5",
+            "new_exceptions": 0
+          },
+          "afb6e4bfefd8dd6cb78382b8dec784bec2eb18c92cefcf57e851919d497fcd70": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "c8c44b67d76a987f855d285be74dab1ec14f65d9b3162a6464e06b93589e05a5",
+            "new_exceptions": 0
+          },
+          "e0f2056c08611907d1928b7452c8c7569e546d18372a337c700b5499fea5cf27": {
+            "differences": 228,
+            "different_on_rejected_inputs": 246,
+            "digest": "7129e9344a6c5c7fbfa073c057c17ab0121b6e64980e5a2be316a7ff2bae8452",
+            "new_exceptions": 12
+          },
+          "e4c179110de80936b80b55228b360f4ae6885bba2a373d00cc889cefb1d518e3": {
+            "differences": 228,
+            "different_on_rejected_inputs": 246,
+            "digest": "7129e9344a6c5c7fbfa073c057c17ab0121b6e64980e5a2be316a7ff2bae8452",
+            "new_exceptions": 12
+          },
+          "fb7a2451dbea6a27d0248798c7726a33ad1662d8cb5cb34a9e296d7d63e83b8e": {
+            "differences": 117,
+            "different_on_rejected_inputs": 132,
+            "digest": "02498ec52f4f07e46086fdbc21d5fd205308fca8a8b5c08708eff3289d1bad71",
+            "new_exceptions": 15
+          }
+        }
+      },
+      "same": {
+        "calls": 735,
+        "comparable": 467,
+        "programs": {
+          "1aca0540b508d829504e4274d0ca0a87a629e9a2786e82bc6a80d9082eb6b78f": {
+            "differences": 192,
+            "different_on_rejected_inputs": 244,
+            "digest": "4dc537862f6ae157e039dd750e7028195ef9614398ab530e5168eb836df1a06b",
+            "new_exceptions": 0
+          },
+          "3cb32f065d139ce01fd1ddd99b3a83de67a0733e0ddc58fd3d61f820dcf8244e": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "ab396dab249f0724db43f646ffb3bf824ddc60666c66a57faa9f01f712fb97f7",
+            "new_exceptions": 0
+          },
+          "afb6e4bfefd8dd6cb78382b8dec784bec2eb18c92cefcf57e851919d497fcd70": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "ab396dab249f0724db43f646ffb3bf824ddc60666c66a57faa9f01f712fb97f7",
+            "new_exceptions": 0
+          },
+          "e0f2056c08611907d1928b7452c8c7569e546d18372a337c700b5499fea5cf27": {
+            "differences": 192,
+            "different_on_rejected_inputs": 244,
+            "digest": "4dc537862f6ae157e039dd750e7028195ef9614398ab530e5168eb836df1a06b",
+            "new_exceptions": 0
+          },
+          "e4c179110de80936b80b55228b360f4ae6885bba2a373d00cc889cefb1d518e3": {
+            "differences": 192,
+            "different_on_rejected_inputs": 244,
+            "digest": "4dc537862f6ae157e039dd750e7028195ef9614398ab530e5168eb836df1a06b",
+            "new_exceptions": 0
+          },
+          "fb7a2451dbea6a27d0248798c7726a33ad1662d8cb5cb34a9e296d7d63e83b8e": {
+            "differences": 192,
+            "different_on_rejected_inputs": 244,
+            "digest": "4dc537862f6ae157e039dd750e7028195ef9614398ab530e5168eb836df1a06b",
+            "new_exceptions": 0
+          }
+        }
+      }
+    },
+    "nominees": [
+      "1aca0540b508d829504e4274d0ca0a87a629e9a2786e82bc6a80d9082eb6b78f",
+      "fb7a2451dbea6a27d0248798c7726a33ad1662d8cb5cb34a9e296d7d63e83b8e"
+    ],
+    "patch": {
+      "omitted": 0,
+      "sha": "0852350a723751f2b8009bafa4998709c3f7c4f2173c220c7dc041259a61defc"
+    },
+    "programs": 6,
+    "reference": "3cb32f065d139ce01fd1ddd99b3a83de67a0733e0ddc58fd3d61f820dcf8244e"
+  },
+  "django__django-13590": {
+    "base": "cfbeaed9071ac3785dd626d332cbe31128f8d2fb1f502f2273ff743385df0f07",
+    "cost": {
+      "calls": 4,
+      "cpu": 27.923689,
+      "wall": 251.343934
+    },
+    "groups": {
+      "inherited": {
+        "calls": 272,
+        "comparable": 272,
+        "programs": {
+          "11db060aa51f4d00db50f825ca050190b811dea729f03d66b9e6b3eac19419fe": {
+            "differences": 114,
+            "different_on_rejected_inputs": 0,
+            "digest": "7d87edd52ca032ebc3ec8d3240dd8f29fd1d9eb894d2c87f4c36d4539d2fd3db",
+            "new_exceptions": 98
+          },
+          "3e609661244bd8c09145de35807d7adbc43c31095e1733c6e668ade345348891": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "3a4b50b90cf34e87459b1e42c648ed231b493a372314a07fe31b39830b3a7b0c",
+            "new_exceptions": 0
+          },
+          "cfbeaed9071ac3785dd626d332cbe31128f8d2fb1f502f2273ff743385df0f07": {
+            "differences": 56,
+            "different_on_rejected_inputs": 0,
+            "digest": "3e4e377cbf8f0bec9aa0dcb08aaf90f97f88e732e843103d67145feead64a17d",
+            "new_exceptions": 36
+          },
+          "e5e9e9becf9ca9a46bd09564d0cf0558f9a7e6e0217cd49bb9acb6e8fb61bd7c": {
+            "differences": 204,
+            "different_on_rejected_inputs": 0,
+            "digest": "7a4d33e6430ae145d925f4cabc460e446dda77ab3d9545c406f1e8303e178b24",
+            "new_exceptions": 196
+          }
+        }
+      },
+      "standard": {
+        "calls": 168,
+        "comparable": 168,
+        "programs": {
+          "11db060aa51f4d00db50f825ca050190b811dea729f03d66b9e6b3eac19419fe": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "a49335e8e85cb5b465f5851d88a9df7def310094e1c9a30555e10c580aa6b8c5",
+            "new_exceptions": 0
+          },
+          "3e609661244bd8c09145de35807d7adbc43c31095e1733c6e668ade345348891": {
+            "differences": 0,
+            "different_on_rejected_inputs": 0,
+            "digest": "a49335e8e85cb5b465f5851d88a9df7def310094e1c9a30555e10c580aa6b8c5",
+            "new_exceptions": 0
+          },
+          "cfbeaed9071ac3785dd626d332cbe31128f8d2fb1f502f2273ff743385df0f07": {
+            "differences": 80,
+            "different_on_rejected_inputs": 0,
+            "digest": "151ad28b2f388c85e3c63a83772083917868b354a5f6e98e97f915b226daedc7",
+            "new_exceptions": 54
+          },
+          "e5e9e9becf9ca9a46bd09564d0cf0558f9a7e6e0217cd49bb9acb6e8fb61bd7c": {
+            "differences": 108,
+            "different_on_rejected_inputs": 0,
+            "digest": "5f9f9e047063831bfded53fa4ec71da4d2ac5674661d8062bafed5c0b4bb1046",
+            "new_exceptions": 100
+          }
+        }
+      }
+    },
+    "nominees": [
+      "11db060aa51f4d00db50f825ca050190b811dea729f03d66b9e6b3eac19419fe"
+    ],
+    "patch": {
+      "omitted": 0,
+      "sha": "ba7ed1d4001a3c163610b60e1784459414c19490ce01c7cd30bf98681b0cc0d8"
+    },
+    "programs": 4,
+    "reference": "3e609661244bd8c09145de35807d7adbc43c31095e1733c6e668ade345348891"
+  }
+}
